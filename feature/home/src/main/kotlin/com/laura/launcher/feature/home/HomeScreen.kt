@@ -514,6 +514,19 @@ fun HomeScreen(
                             fontSize = 10.sp,
                             letterSpacing = 1.2.sp,
                         )
+                        Box(
+                            modifier = Modifier
+                                .size(3.5.dp)
+                                .clip(CircleShape)
+                                .background(palette.textTertiary),
+                        )
+                        Text(
+                            text = "AURA // 144HZ",
+                            color = palette.textTertiary,
+                            fontFamily = monoFont,
+                            fontSize = 9.sp,
+                            letterSpacing = 1.4.sp,
+                        )
                     }
                 }
 
@@ -1285,15 +1298,48 @@ fun HomeScreen(
                             ) {
                                 Column(modifier = Modifier.fillMaxWidth()) {
                                     if (showSectionHeader) {
-                                        Text(
-                                            text = app.sortKey.toString(),
-                                            color = if (app.sortKey == azLetter) palette.accentRed else palette.textSecondary,
-                                            fontFamily = monoFont,
-                                            fontSize = 15.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            letterSpacing = 1.6.sp,
-                                            modifier = Modifier.padding(start = 4.dp, bottom = 10.dp),
-                                        )
+                                        val sectionActive = app.sortKey == azLetter
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(start = 4.dp, bottom = 10.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        ) {
+                                            Text(
+                                                text = app.sortKey.toString(),
+                                                color = if (sectionActive) palette.accentRed else palette.textPrimary.copy(alpha = 0.42f),
+                                                fontFamily = bodyFont,
+                                                fontSize = 26.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                lineHeight = 26.sp,
+                                            )
+                                            Text(
+                                                text = "// SECCIÓN ${app.sortKey}",
+                                                color = if (sectionActive) palette.accentRed else palette.textTertiary,
+                                                fontFamily = monoFont,
+                                                fontSize = 9.sp,
+                                                letterSpacing = 1.4.sp,
+                                            )
+                                            Canvas(
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .height(4.dp),
+                                            ) {
+                                                val step = 7.dp.toPx()
+                                                val r = 1.1.dp.toPx()
+                                                val cy = size.height / 2f
+                                                var x = r
+                                                while (x < size.width) {
+                                                    drawCircle(
+                                                        color = if (sectionActive) palette.accentRed.copy(alpha = 0.45f) else palette.border,
+                                                        radius = r,
+                                                        center = Offset(x, cy),
+                                                    )
+                                                    x += step
+                                                }
+                                            }
+                                        }
                                     }
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
@@ -1305,13 +1351,34 @@ fun HomeScreen(
                                                 modifier = Modifier.size(46.dp),
                                                 contentAlignment = Alignment.Center,
                                             ) {
-                                                if (bmp != null) {
-                                                    Image(
-                                                        bitmap = bmp,
-                                                        contentDescription = null,
-                                                        colorFilter = if (showMonochromeIcons) grayscaleFilter else null,
-                                                        modifier = Modifier.size(46.dp).clip(CircleShape),
-                                                    )
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(46.dp)
+                                                        .clip(CircleShape)
+                                                        .background(palette.surfaceElevated)
+                                                        .border(
+                                                            1.dp,
+                                                            if (hasNotif) palette.accentRed.copy(alpha = 0.7f) else palette.border,
+                                                            CircleShape,
+                                                        ),
+                                                    contentAlignment = Alignment.Center,
+                                                ) {
+                                                    if (bmp != null) {
+                                                        Image(
+                                                            bitmap = bmp,
+                                                            contentDescription = null,
+                                                            colorFilter = if (showMonochromeIcons) grayscaleFilter else null,
+                                                            modifier = Modifier.size(30.dp).clip(CircleShape),
+                                                        )
+                                                    } else {
+                                                        Text(
+                                                            text = app.label.take(1).uppercase(),
+                                                            color = palette.textSecondary,
+                                                            fontFamily = monoFont,
+                                                            fontSize = 14.sp,
+                                                            fontWeight = FontWeight.Bold,
+                                                        )
+                                                    }
                                                 }
                                                 if (hasNotif) {
                                                     Box(
@@ -1936,23 +2003,34 @@ private fun InlineMediaRow(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    val barsCount = if (expanded) 18 else 12
-                    Canvas(modifier = Modifier.size(width = if (expanded) 104.dp else 66.dp, height = if (expanded) 18.dp else 14.dp)) {
-                        val barW = 2.8.dp.toPx()
-                        val gap = (size.width - barsCount * barW) / (barsCount - 1)
-                        for (i in 0 until barsCount) {
+                    val colsCount = if (expanded) 16 else 11
+                    val rowsCount = 5
+                    Canvas(modifier = Modifier.size(width = if (expanded) 104.dp else 68.dp, height = if (expanded) 22.dp else 18.dp)) {
+                        val stepX = size.width / colsCount
+                        val stepY = size.height / rowsCount
+                        val dotR = (minOf(stepX, stepY) * 0.34f)
+                        for (c in 0 until colsCount) {
                             val norm = if (isPlaying) {
-                                0.25f + 0.75f * abs(sin(phase + i * 0.8f))
+                                0.22f + 0.78f * abs(sin(phase + c * 0.75f))
                             } else {
-                                0.30f + 0.25f * (i % 3)
+                                0.25f + 0.2f * (c % 3)
                             }
-                            val h = size.height * norm
-                            drawRoundRect(
-                                color = if (i % 4 == 0) palette.accentRed else palette.invertedOnSurface.copy(alpha = 0.85f),
-                                topLeft = Offset(i * (barW + gap), (size.height - h) / 2f),
-                                size = Size(barW, h),
-                                cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
-                            )
+                            val litRows = (norm * rowsCount).roundToInt().coerceIn(1, rowsCount)
+                            val isAccentCol = c % 4 == 0
+                            for (r in 0 until rowsCount) {
+                                val rowFromBottom = rowsCount - 1 - r
+                                val isLit = rowFromBottom < litRows
+                                val dotColor = when {
+                                    isLit && isAccentCol -> palette.accentRed
+                                    isLit -> palette.invertedOnSurface.copy(alpha = 0.90f)
+                                    else -> palette.invertedOnSurface.copy(alpha = 0.14f)
+                                }
+                                drawCircle(
+                                    color = dotColor,
+                                    radius = if (isLit) dotR else dotR * 0.72f,
+                                    center = Offset((c + 0.5f) * stepX, (r + 0.5f) * stepY),
+                                )
+                            }
                         }
                     }
                     Text(
@@ -2187,8 +2265,12 @@ private fun NiagaraAppRow(
                         modifier = Modifier
                             .size(34.dp)
                             .clip(CircleShape)
-                            .background(palette.surface)
-                            .border(1.dp, palette.border, CircleShape),
+                            .background(palette.surfaceElevated)
+                            .border(
+                                1.dp,
+                                if (hasNotifs) palette.accentRed.copy(alpha = 0.7f) else palette.border,
+                                CircleShape,
+                            ),
                         contentAlignment = Alignment.Center,
                     ) {
                         if (iconBmp != null) {

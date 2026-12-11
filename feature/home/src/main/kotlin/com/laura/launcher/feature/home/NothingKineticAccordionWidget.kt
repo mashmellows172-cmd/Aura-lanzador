@@ -1,0 +1,533 @@
+package com.laura.launcher.feature.home
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.laura.launcher.core.data.battery.BatteryFleetState
+import com.laura.launcher.core.data.weather.WeatherState
+import com.laura.launcher.core.designsystem.theme.LocalMonoFontFamily
+import com.laura.launcher.core.designsystem.theme.LocalMotionConfig
+import com.laura.launcher.core.designsystem.theme.LocalNothingPalette
+import kotlin.math.abs
+import kotlin.math.hypot
+import kotlin.math.roundToInt
+
+const val WIDGET_ID_KINETIC_ACCORDION = "NOTHING_KINETIC_ACCORDION"
+
+/**
+ * Propuesta 3 · Nothing Kinetic Accordion Dock (Dot-Matrix Edition).
+ * Two live LED dot-matrix capsules (Clima + Energía/BT) that grow and shrink dynamically
+ * on contingencies (rain, low battery <20%, Bluetooth connected) or tap, and auto-compact
+ * when the user drags the A–Z rail.
+ */
+@Composable
+fun NothingKineticAccordionWidget(
+    weather: WeatherState,
+    batteryFleet: BatteryFleetState,
+    isAzDragging: Boolean,
+    onRefreshWeather: () -> Unit,
+    onRefreshBattery: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalNothingPalette.current
+    val motion = LocalMotionConfig.current
+    val monoFont = LocalMonoFontFamily.current
+
+    // Manual override: null = auto contingency, "WEATHER", "BATTERY", or "NONE"
+    var manualTarget by remember { mutableStateOf<String?>(null) }
+
+    val isRainy = remember(weather.conditionLabel, weather.rainProbPct) {
+        val c = weather.conditionLabel.lowercase()
+        weather.rainProbPct >= 50 || c.contains("lluv") || c.contains("torment") || c.contains("rain") || c.contains("storm")
+    }
+    val isLowBattery = batteryFleet.phonePct in 1..20
+    val hasBtDevices = batteryFleet.devices.isNotEmpty()
+    val watchDevice = remember(batteryFleet.devices) { batteryFleet.devices.firstOrNull { it.kind == "WATCH" } }
+    val budsDevice = remember(batteryFleet.devices) { batteryFleet.devices.firstOrNull { it.kind == "BUDS" } }
+
+    val activeTarget: String? = when {
+        isAzDragging -> null
+        manualTarget == "NONE" -> null
+        manualTarget != null -> manualTarget
+        isLowBattery -> "BATTERY"
+        isRainy -> "WEATHER"
+        hasBtDevices -> "BATTERY"
+        else -> null
+    }
+
+    val weatherExpanded = activeTarget == "WEATHER"
+    val batteryExpanded = activeTarget == "BATTERY"
+
+    val weatherWeight by animateFloatAsState(
+        targetValue = when {
+            weatherExpanded -> 3.0f
+            batteryExpanded -> 0.85f
+            else -> 1f
+        },
+        animationSpec = if (motion.isOff) tween(0) else spring(dampingRatio = 0.78f, stiffness = 420f),
+        label = "weatherWeight",
+    )
+    val batteryWeight by animateFloatAsState(
+        targetValue = when {
+            batteryExpanded -> 3.0f
+            weatherExpanded -> 0.85f
+            else -> 1f
+        },
+        animationSpec = if (motion.isOff) tween(0) else spring(dampingRatio = 0.78f, stiffness = 420f),
+        label = "batteryWeight",
+    )
+    val azScaleY by animateFloatAsState(
+        targetValue = if (isAzDragging) 0.86f else 1f,
+        animationSpec = if (motion.isOff) tween(0) else spring(dampingRatio = 0.82f, stiffness = 500f),
+        label = "azScaleY",
+    )
+    val azAlpha by animateFloatAsState(
+        targetValue = if (isAzDragging) 0.65f else 1f,
+        animationSpec = tween(160),
+        label = "azAlpha",
+    )
+
+    // Live animation tick for 9x7 LED dot-matrix canvases
+    val infinite = rememberInfiniteTransition(label = "nothingDots")
+    val animTick by infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = 16f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = if (motion.isOff) 100000 else 3200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "dotTick",
+    )
+    val tickInt = animTick.toInt()
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                scaleY = azScaleY
+                alpha = azAlpha
+            }
+            .animateContentSize(motion.springSpec()),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        // === CAPSULE 1: CLIMA DOT-MATRIX ===
+        val weatherBorder = if (weatherExpanded || isRainy) palette.accentRed else palette.border
+        Column(
+            modifier = Modifier
+                .weight(weatherWeight)
+                .clip(RoundedCornerShape(22.dp))
+                .background(palette.surface)
+                .border(1.dp, weatherBorder, RoundedCornerShape(22.dp))
+                .clickable {
+                    manualTarget = if (weatherExpanded) "NONE" else "WEATHER"
+                    onRefreshWeather()
+                }
+                .padding(horizontal = if (batteryExpanded) 10.dp else 14.dp, vertical = 12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = if (batteryExpanded) Arrangement.Center else Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    DotMatrixWeatherCanvas(
+                        isRainy = isRainy,
+                        tick = tickInt,
+                        onColor = palette.textPrimary,
+                        offColor = palette.dotGrid,
+                        accentColor = palette.accentRed,
+                    )
+                    if (!batteryExpanded) {
+                        Column {
+                            Text(
+                                text = "${weather.tempC}°",
+                                color = palette.textPrimary,
+                                fontFamily = monoFont,
+                                fontSize = 19.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                            )
+                            Text(
+                                text = weather.conditionLabel.uppercase().take(10),
+                                color = if (isRainy) palette.accentRed else palette.textSecondary,
+                                fontFamily = monoFont,
+                                fontSize = 9.sp,
+                                letterSpacing = 1.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+                if (isRainy && !batteryExpanded) {
+                    Box(
+                        modifier = Modifier
+                            .size(7.dp)
+                            .clip(CircleShape)
+                            .background(palette.accentRed),
+                    )
+                }
+            }
+
+            AnimatedVisibility(
+                visible = weatherExpanded && !isAzDragging,
+                enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(180)),
+                exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(palette.border),
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    LedDotBarRow(
+                        label = "LLUVIA",
+                        percent = weather.rainProbPct,
+                        valueText = "${weather.rainProbPct}%",
+                        alert = isRainy,
+                    )
+                    LedDotBarRow(
+                        label = "VIENTO",
+                        percent = ((weather.windKmh.coerceIn(0, 60) / 60f) * 100f).roundToInt(),
+                        valueText = "${weather.windKmh}k",
+                        alert = false,
+                    )
+                }
+            }
+        }
+
+        // === CAPSULE 2: ENERGÍA & BLUETOOTH DOT-MATRIX ===
+        val batteryBorder = if (batteryExpanded || isLowBattery) palette.accentRed else palette.border
+        Column(
+            modifier = Modifier
+                .weight(batteryWeight)
+                .clip(RoundedCornerShape(22.dp))
+                .background(palette.surface)
+                .border(1.dp, batteryBorder, RoundedCornerShape(22.dp))
+                .clickable {
+                    manualTarget = if (batteryExpanded) "NONE" else "BATTERY"
+                    onRefreshBattery()
+                }
+                .padding(horizontal = if (weatherExpanded) 10.dp else 14.dp, vertical = 12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = if (weatherExpanded) Arrangement.Center else Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    DotMatrixBatteryCanvas(
+                        percent = batteryFleet.phonePct,
+                        hasBt = hasBtDevices,
+                        isLow = isLowBattery,
+                        tick = tickInt,
+                        onColor = palette.textPrimary,
+                        offColor = palette.dotGrid,
+                        accentColor = palette.accentRed,
+                    )
+                    if (!weatherExpanded) {
+                        Column {
+                            Text(
+                                text = "${batteryFleet.phonePct}%",
+                                color = if (isLowBattery) palette.accentRed else palette.textPrimary,
+                                fontFamily = monoFont,
+                                fontSize = 19.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                            )
+                            Text(
+                                text = when {
+                                    isLowBattery -> "CRÍTICO"
+                                    hasBtDevices -> "BT (${batteryFleet.devices.size})"
+                                    batteryFleet.isCharging -> "CARGANDO"
+                                    else -> "ENERGÍA"
+                                },
+                                color = if (isLowBattery || hasBtDevices) palette.accentRed else palette.textSecondary,
+                                fontFamily = monoFont,
+                                fontSize = 9.sp,
+                                letterSpacing = 1.sp,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+                if ((isLowBattery || hasBtDevices) && !weatherExpanded) {
+                    Box(
+                        modifier = Modifier
+                            .size(7.dp)
+                            .clip(CircleShape)
+                            .background(palette.accentRed),
+                    )
+                }
+            }
+
+            AnimatedVisibility(
+                visible = batteryExpanded && !isAzDragging,
+                enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(180)),
+                exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(palette.border),
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    LedDotBarRow(
+                        label = "EDGE 50",
+                        percent = batteryFleet.phonePct,
+                        valueText = "${batteryFleet.phonePct}%",
+                        alert = isLowBattery,
+                    )
+                    budsDevice?.let { buds ->
+                        LedDotBarRow(
+                            label = "BUDS",
+                            percent = buds.batteryPct,
+                            valueText = "${buds.batteryPct}%",
+                            alert = buds.batteryPct <= 20,
+                        )
+                    }
+                    watchDevice?.let { watch ->
+                        LedDotBarRow(
+                            label = "WATCH",
+                            percent = watch.batteryPct,
+                            valueText = "${watch.batteryPct}%",
+                            alert = watch.batteryPct <= 20,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LedDotBarRow(
+    label: String,
+    percent: Int,
+    valueText: String,
+    alert: Boolean,
+) {
+    val palette = LocalNothingPalette.current
+    val monoFont = LocalMonoFontFamily.current
+    val totalDots = 12
+    val litCount = ((percent.coerceIn(0, 100) / 100f) * totalDots).roundToInt()
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            text = label,
+            color = palette.textSecondary,
+            fontFamily = monoFont,
+            fontSize = 9.sp,
+            modifier = Modifier.width(50.dp),
+            maxLines = 1,
+        )
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            repeat(totalDots) { idx ->
+                val isLit = idx < litCount
+                Box(
+                    modifier = Modifier
+                        .size(4.5.dp)
+                        .clip(CircleShape)
+                        .background(
+                            when {
+                                isLit && alert -> palette.accentRed
+                                isLit -> palette.textPrimary
+                                else -> palette.dotGrid
+                            },
+                        ),
+                )
+            }
+        }
+        Text(
+            text = valueText,
+            color = if (alert) palette.accentRed else palette.textPrimary,
+            fontFamily = monoFont,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+@Composable
+private fun DotMatrixWeatherCanvas(
+    isRainy: Boolean,
+    tick: Int,
+    onColor: Color,
+    offColor: Color,
+    accentColor: Color,
+) {
+    Canvas(modifier = Modifier.size(width = 36.dp, height = 28.dp)) {
+        val cols = 9
+        val rows = 7
+        val stepX = size.width / cols
+        val stepY = size.height / rows
+        for (r in 0 until rows) {
+            for (c in 0 until cols) {
+                val state = if (isRainy) {
+                    when {
+                        r == 1 && c in 2..6 -> 1
+                        r == 2 && c in 1..7 -> 1
+                        r >= 3 && (c == 2 || c == 4 || c == 6) && r == (3 + ((tick + c) % 4)) -> 2
+                        else -> 0
+                    }
+                } else {
+                    val dx = (c - 4).toDouble()
+                    val dy = (r - 3).toDouble()
+                    val dist = hypot(dx, dy)
+                    val phase = tick % 2
+                    when {
+                        dist <= 1.5 -> 2
+                        phase == 0 && (c == 4 || r == 3) && dist <= 3.1 -> 1
+                        phase == 1 && abs(c - 4) == abs(r - 3) && dist <= 3.1 -> 1
+                        else -> 0
+                    }
+                }
+                val color = when (state) {
+                    2 -> accentColor
+                    1 -> onColor
+                    else -> offColor
+                }
+                val radius = if (state > 0) stepX * 0.34f else stepX * 0.24f
+                drawCircle(
+                    color = color,
+                    radius = radius,
+                    center = Offset((c + 0.5f) * stepX, (r + 0.5f) * stepY),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DotMatrixBatteryCanvas(
+    percent: Int,
+    hasBt: Boolean,
+    isLow: Boolean,
+    tick: Int,
+    onColor: Color,
+    offColor: Color,
+    accentColor: Color,
+) {
+    Canvas(modifier = Modifier.size(width = 36.dp, height = 28.dp)) {
+        val cols = 9
+        val rows = 7
+        val stepX = size.width / cols
+        val stepY = size.height / rows
+        val fillCols = 2 + ((percent.coerceIn(0, 100) / 100f) * 3f).roundToInt()
+
+        for (r in 0 until rows) {
+            for (c in 0 until cols) {
+                val state = if (hasBt && !isLow) {
+                    val wave = (tick % 4) + 1
+                    val dist = hypot((c - 2).toDouble(), (r - 3).toDouble())
+                    when {
+                        c == 2 && r in 1..5 -> 1
+                        c > 2 && abs(dist - wave * 1.35) < 0.65 -> 2
+                        else -> 0
+                    }
+                } else {
+                    val isShell =
+                        ((r == 1 || r == 5) && c in 1..6) ||
+                            ((c == 1 || c == 6) && r in 1..5) ||
+                            (c == 7 && r in 2..4)
+                    when {
+                        isShell -> 1
+                        r in 2..4 && c in 2..5 -> {
+                            if (isLow) {
+                                if (c == 2 && tick % 2 == 0) 2 else 0
+                            } else if (c <= fillCols) {
+                                if (c == fillCols) 2 else 1
+                            } else {
+                                0
+                            }
+                        }
+                        else -> 0
+                    }
+                }
+                val color = when (state) {
+                    2 -> accentColor
+                    1 -> onColor
+                    else -> offColor
+                }
+                val radius = if (state > 0) stepX * 0.34f else stepX * 0.24f
+                drawCircle(
+                    color = color,
+                    radius = radius,
+                    center = Offset((c + 0.5f) * stepX, (r + 0.5f) * stepY),
+                )
+            }
+        }
+    }
+}

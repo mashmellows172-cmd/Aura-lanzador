@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Propuestas Visuales 3, 4 y 5 — Nothing OS 3.0 × Niagara</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root { --accent: #D71921; }
+    body { margin: 0; background: #09090B; color: #E5E5E5; font-family: ui-sans-serif, system-ui, sans-serif; }
+    .mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .phone { width: 325px; height: 675px; border-radius: 44px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 22px 24px 18px 22px; box-shadow: 0 26px 65px rgba(0,0,0,.7); }
+    .dot-dark { background-image: radial-gradient(rgba(255,255,255,.13) 1px, transparent 1.4px); background-size: 16px 16px; }
+    .dot-light { background-image: radial-gradient(rgba(0,0,0,.11) 1px, transparent 1.4px); background-size: 16px 16px; }
+    .blueprint {
+      background-image:
+        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px),
+        radial-gradient(rgba(215,25,33,.22) 1px, transparent 1.5px);
+      background-size: 28px 28px, 28px 28px, 28px 28px;
+    }
+    .rail { position: absolute; right: 7px; top: 82px; bottom: 52px; display: flex; flex-direction: column; justify-content: space-between; font-family: ui-monospace, monospace; font-size: 9px; opacity: .55; }
+  </style>
+</head>
+<body class="p-6 flex flex-col items-center gap-6">
+  <header class="max-w-6xl w-full border-b border-white/10 pb-4">
+    <h1 class="mono text-base tracking-widest uppercase text-white">Propuestas Visuales 3, 4 y 5 (Complemento a Imágenes 1 y 2)</h1>
+    <p class="text-xs text-neutral-400 mt-1">La cuota de generación de imágenes se agotó tras la Propuesta 2; aquí tienes las propuestas 3, 4 y 5 renderizadas con fidelidad 9:20 para evaluar las 5 juntas.</p>
+  </header>
+
+  <main class="flex flex-wrap justify-center gap-8 max-w-6xl">
+    <!-- PROPUESTA 3: TACTILE HARDWARE & CIRCULAR WIDGETS -->
+    <div class="flex flex-col items-center gap-3">
+      <span class="mono text-xs tracking-wider text-white">PROPUESTA 3 · TACTILE HARDWARE (3 DIALES)</span>
+      <div class="phone bg-[#050506] border-4 border-[#232326] dot-dark">
+        <div>
+          <div class="mono text-[9px] tracking-widest text-neutral-400 mb-4 flex justify-between">
+            <span>5G · 144HZ · 22°C</span><span>84%</span>
+          </div>
+          <!-- 3 Circular Hardware Widgets -->
+          <div class="grid grid-cols-3 gap-2.5 mb-5 pr-4">
+            <div class="aspect-square rounded-full bg-[#121215] border border-white/15 flex flex-col items-center justify-center">
+              <span class="mono text-base font-bold text-white">16:12</span>
+              <span class="mono text-[8px] text-neutral-400">VIE 11</span>
+            </div>
+            <div class="aspect-square rounded-full bg-[#121215] border border-red-600/70 flex flex-col items-center justify-center relative">
+              <span class="mono text-base font-bold text-white">22°</span>
+              <span class="mono text-[8px] text-red-500">SOL</span>
+            </div>
+            <div class="aspect-square rounded-full bg-[#121215] border border-white/15 flex flex-col items-center justify-center">
+              <span class="mono text-base font-bold text-white">84%</span>
+              <span class="mono text-[8px] text-neutral-400">BAT</span>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-3.5 my-auto pr-5">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-neutral-900 border border-white/15 flex items-center justify-center mono text-xs relative">W<span class="w-2 h-2 rounded-full bg-red-600 absolute -top-0.5 -right-0.5"></span></div>
+            <div><div class="text-lg text-white leading-tight">WhatsApp</div><div class="text-[11px] text-neutral-400">Laura: ¿Cenamos hoy?</div></div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-neutral-900 border border-white/15 flex items-center justify-center mono text-xs">G</div>
+            <div class="text-lg text-white">Gmail</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-neutral-900 border border-red-600/50 flex items-center justify-center mono text-xs text-red-500">♪</div>
+            <div><div class="text-lg text-white leading-tight">Spotify</div><div class="mono text-[10px] text-red-500">❚❚ Midnight Dot</div></div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-neutral-900 border border-white/15 flex items-center justify-center mono text-xs">N</div>
+            <div class="text-lg text-white">Notes</div>
+          </div>
+        </div>
+        <div class="rounded-full bg-[#121215] border border-white/15 px-4 py-2.5 flex justify-between items-center mr-4">
+          <span class="mono text-xs text-white"><span class="text-red-500">✦</span> Preguntar a Gemini</span>
+          <span class="w-6 h-6 rounded-full bg-red-600/20 text-red-500 flex items-center justify-center text-xs">🎙</span>
+        </div>
+        <div class="rail text-neutral-400"><span>A</span><span>D</span><span>G</span><span>J</span><span>M</span><span>P</span><span class="text-red-500 font-bold">S</span><span>V</span><span>Z</span></div>
+      </div>
+    </div>
+
+    <!-- PROPUESTA 4: CYBER-MINIMAL BLUEPRINT + GLYPH -->
+    <div class="flex flex-col items-center gap-3">
+      <span class="mono text-xs tracking-wider text-white">PROPUESTA 4 · CYBER BLUEPRINT + GLYPH</span>
+      <div class="phone bg-[#020203] border-4 border-[#232326] blueprint">
+        <!-- Glyph edge arcs -->
+        <div class="absolute left-0 top-24 w-1 h-28 rounded-r-full bg-white/80 shadow-[0_0_12px_#fff]"></div>
+        <div class="absolute right-0 top-16 w-1 h-16 rounded-l-full bg-red-600 shadow-[0_0_12px_#D71921]"></div>
+        <div>
+          <div class="flex justify-between items-start pr-5">
+            <div>
+              <div class="mono text-4xl font-bold tracking-widest text-white">16<span class="text-red-600">:</span>12</div>
+              <div class="mono text-[9px] tracking-widest text-neutral-400 mt-1">VIE 11 DIC · 22°C · 144HZ</div>
+            </div>
+            <div class="w-8 h-8 rounded-lg border border-white/20 flex items-center justify-center text-xs text-neutral-400">⚙</div>
+          </div>
+        </div>
+        <div class="space-y-2.5 my-auto pr-5">
+          <!-- Active notification apps get crisp bordered pills -->
+          <div class="p-3 rounded-2xl bg-[#0D0D10]/90 border border-red-600/60">
+            <div class="flex justify-between items-center">
+              <span class="text-lg text-white font-medium">WhatsApp</span>
+              <span class="mono text-[9px] px-2 py-0.5 rounded-full bg-red-600 text-white">2 NUEVOS</span>
+            </div>
+            <div class="text-[11px] text-neutral-400 mt-1">Laura: ¿Vemos el diseño nuevo?</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-[#0D0D10]/90 border border-white/15 flex justify-between items-center">
+            <div><div class="text-base text-white">Midnight Dot</div><div class="mono text-[10px] text-red-500">PLAY · Nothing Audio</div></div>
+            <span class="mono text-xs text-white px-2.5 py-1 rounded-full border border-white/20">❚❚</span>
+          </div>
+          <!-- Idle apps stay minimal text -->
+          <div class="px-2 pt-2 space-y-2.5">
+            <div class="text-lg text-neutral-200">Gmail</div>
+            <div class="text-lg text-neutral-200">Instagram</div>
+            <div class="text-lg text-neutral-200">Camera</div>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-[#0D0D10] border border-white/20 px-4 py-2.5 flex justify-between items-center mr-4">
+          <span class="mono text-xs text-white"><span class="text-red-500">✦</span> Preguntar a Gemini</span>
+          <span class="mono text-[9px] text-red-500">VOZ 🎙</span>
+        </div>
+        <div class="rail text-neutral-400"><span>A</span><span>D</span><span>G</span><span>J</span><span>M</span><span>P</span><span>S</span><span>V</span><span>Z</span></div>
+      </div>
+    </div>
+
+    <!-- PROPUESTA 5: LIGHT CERAMIC / MATTE PAPER -->
+    <div class="flex flex-col items-center gap-3">
+      <span class="mono text-xs tracking-wider text-white">PROPUESTA 5 · CERÁMICA MATE (NOTHING LIGHT)</span>
+      <div class="phone bg-[#EFEFEF] border-4 border-[#CFCFD4] dot-light text-black">
+        <div>
+          <div class="flex justify-between items-start pr-5 mb-4">
+            <div>
+              <div class="mono text-4xl font-bold tracking-widest text-black">16<span class="text-red-600">:</span>12</div>
+              <div class="mono text-[9px] tracking-widest text-neutral-600 mt-1">VIE 11 DIC · 22°C · DESPEJADO</div>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-white border border-black/10 shadow-sm flex items-center justify-center text-xs text-neutral-600">⚙</div>
+          </div>
+          <!-- High contrast charcoal card on ceramic light -->
+          <div class="rounded-2xl bg-[#141416] text-white p-3.5 mr-4 shadow-md flex justify-between items-center">
+            <div>
+              <div class="text-sm font-medium">Midnight Dot</div>
+              <div class="mono text-[10px] text-red-500 mt-0.5">PLAY · Nothing Audio</div>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-red-600 flex items-center justify-center text-xs">❚❚</div>
+          </div>
+        </div>
+        <div class="space-y-3 my-auto pr-5">
+          <div class="p-2.5 rounded-2xl bg-white border border-black/10 shadow-sm flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-black text-white flex items-center justify-center mono text-xs">W</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-base font-medium text-black leading-tight">WhatsApp</div>
+              <div class="text-[11px] text-neutral-500 truncate">Laura: ¿Cenamos hoy?</div>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-red-600"></span>
+          </div>
+          <div class="px-2 flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-black/10 flex items-center justify-center mono text-xs">G</div><span class="text-lg text-black">Gmail</span></div>
+          <div class="px-2 flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-black/10 flex items-center justify-center mono text-xs">I</div><span class="text-lg text-black">Instagram</span></div>
+          <div class="px-2 flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-black/10 flex items-center justify-center mono text-xs">N</div><span class="text-lg text-black">Notes</span></div>
+        </div>
+        <div class="rounded-full bg-white border border-black/10 shadow-sm px-4 py-2.5 flex justify-between items-center mr-4">
+          <span class="mono text-xs text-black"><span class="text-red-600">✦</span> Preguntar a Gemini</span>
+          <span class="mono text-[10px] text-red-600">🎙</span>
+        </div>
+        <div class="rail text-neutral-600"><span>A</span><span>D</span><span>G</span><span>J</span><span>M</span><span>P</span><span class="text-red-600 font-bold">S</span><span>V</span><span>Z</span></div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

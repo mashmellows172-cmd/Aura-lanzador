@@ -1,0 +1,14 @@
+# Baseline Profile for Laura Launcher
+# Pre-compiles startup, launcher UI, and Compose hot paths via ART/DexOpt.
+
+# Startup & MainActivity
+Lcom/laura/launcher/MainActivity;
+HSPLcom/laura/launcher/MainActivity;->**(**)**
+
+# Launcher application, ViewModel, home, data, and design system
+Lcom/laura/launcher/**;
+HSPLcom/laura/launcher/**;->**(**)**
+
+# Jetpack Compose runtime, UI, foundation, animation, and Material3 hot paths
+Landroidx/compose/**;
+HSPLandroidx/compose/**;->**(**)**

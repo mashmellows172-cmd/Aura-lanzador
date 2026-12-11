@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6 Propuestas Elegantes A–Z — Niagara, Nothing, CMF, OnePlus y Windows Phone</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body { margin: 0; background: #08080A; color: #F4F4F5; font-family: ui-sans-serif, system-ui, sans-serif; }
+    .mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .phone { width: 355px; height: 740px; border-radius: 46px; background: #000; border: 5px solid #242428; position: relative; overflow: hidden; box-shadow: 0 26px 65px rgba(0,0,0,.75); }
+    .dot-grid { background-image: radial-gradient(rgba(255,255,255,.11) 1px, transparent 1.4px); background-size: 16px 16px; }
+    .rail { position: absolute; right: 8px; bottom: 72px; height: 360px; width: 36px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; touch-action: none; cursor: ns-resize; z-index: 20; }
+    .rch { font-family: ui-monospace, monospace; font-size: 10px; color: #71717A; pointer-events: none; will-change: transform; }
+    .row { padding: 9px 12px; border-radius: 14px; display: flex; align-items: center; gap: 12px; will-change: transform, opacity; }
+    .btn.active { background: #FFF; color: #000; border-color: #FFF; }
+  </style>
+</head>
+<body class="p-6 flex flex-col items-center gap-6">
+  <header class="w-full max-w-5xl border-b border-white/10 pb-4">
+    <h1 class="mono text-base tracking-widest uppercase text-white">6 Propuestas Elegantes A–Z (Niagara · Nothing · CMF · OnePlus · Windows Phone)</h1>
+    <p class="text-xs text-neutral-400 mt-1">Elige una propuesta a la derecha y <strong>arrastra el índice A–Z inferior derecho</strong> (zona de una sola mano) para sentir la animación.</p>
+  </header>
+
+  <main class="w-full max-w-5xl flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8">
+    <div class="phone dot-grid">
+      <div class="px-6 pt-8 pb-3 flex justify-between items-center border-b border-white/10">
+        <div>
+          <div class="mono text-xs tracking-widest text-white">APPS A–Z</div>
+          <div id="tag" class="mono text-[10px] text-[#FF4D00] mt-0.5">1 · NIAGARA SILK</div>
+        </div>
+        <div id="bubble" class="mono text-2xl font-bold opacity-0 transition-opacity duration-100">A</div>
+      </div>
+      <div id="list" class="px-5 pr-12 pt-4 flex flex-col gap-1" style="perspective: 700px;"></div>
+      <div id="rail" class="rail"></div>
+    </div>
+
+    <aside class="w-full max-w-md flex flex-col gap-2.5">
+      <button data-s="1" class="btn active text-left p-3.5 rounded-2xl border border-white/15 bg-neutral-950">
+        <div class="mono text-xs font-bold">1 · NIAGARA PURE SILK</div>
+        <p class="text-xs opacity-75 mt-0.5">Curva gaussiana sedosa 1:1, escala limpia 1.18× y atenuación sutil en los extremos.</p>
+      </button>
+      <button data-s="2" class="btn text-left p-3.5 rounded-2xl border border-white/15 bg-neutral-950">
+        <div class="mono text-xs font-bold">2 · NOTHING DOT-MATRIX</div>
+        <p class="text-xs opacity-75 mt-0.5">Pulso LED rojo #D71921 en el ítem enfocado + puntos guía iluminados en cascada.</p>
+      </button>
+      <button data-s="3" class="btn text-left p-3.5 rounded-2xl border border-white/15 bg-neutral-950">
+        <div class="mono text-xs font-bold text-[#FF4D00]">3 · CMF TACTILE MECHANICAL</div>
+        <p class="text-xs opacity-75 mt-0.5">Muescas mecánicas naranjas #FF4D00 con desplazamiento seco y borde industrial.</p>
+      </button>
+      <button data-s="4" class="btn text-left p-3.5 rounded-2xl border border-white/15 bg-neutral-950">
+        <div class="mono text-xs font-bold text-red-400">4 · ONEPLUS FLUID OXYGEN</div>
+        <p class="text-xs opacity-75 mt-0.5">Flujo líquido OxygenOS con expansión horizontal elástica y cápsula blanca translúcida.</p>
+      </button>
+      <button data-s="5" class="btn text-left p-3.5 rounded-2xl border border-white/15 bg-neutral-950">
+        <div class="mono text-xs font-bold text-sky-400">5 · WINDOWS PHONE METRO PIVOT</div>
+        <p class="text-xs opacity-75 mt-0.5">Inclinación lateral estilo Metro/Zune: tipografía ligera que se endereza y desliza con precisión.</p>
+      </button>
+      <button data-s="6" class="btn text-left p-3.5 rounded-2xl border border-white/15 bg-neutral-950">
+        <div class="mono text-xs font-bold">6 · MINIMALIST HORIZON</div>
+        <p class="text-xs opacity-75 mt-0.5">Sin desplazamiento lateral: foco tipográfico puro que agranda y aclara la app bajo tu dedo.</p>
+      </button>
+    </aside>
+  </main>
+
+  <script>
+    const APPS = ['Calendar','Camera','Clock','Files','Gemini','GitHub','Gmail','Instagram','Maps','Notes','Phone','Settings','Spotify','WhatsApp'];
+    const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const LABELS = {1:'1 · NIAGARA SILK',2:'2 · NOTHING DOT-MATRIX',3:'3 · CMF TACTILE',4:'4 · ONEPLUS OXYGEN',5:'5 · WINDOWS METRO',6:'6 · MINIMAL HORIZON'};
+    let style = 1, dragging = false;
+
+    const listEl = document.getElementById('list');
+    const railEl = document.getElementById('rail');
+    const bubble = document.getElementById('bubble');
+
+    APPS.forEach(n => {
+      const r = document.createElement('div');
+      r.className = 'row';
+      r.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-neutral-700 dot"></span><span class="text-[20px] text-white">${n}</span>`;
+      listEl.appendChild(r);
+    });
+    LETTERS.forEach(L => {
+      const c = document.createElement('div'); c.className = 'rch'; c.textContent = L; railEl.appendChild(c);
+    });
+
+    function update(clientY, on) {
+      const rr = railEl.getBoundingClientRect(), lr = listEl.getBoundingClientRect();
+      const ry = Math.max(0, Math.min(rr.height, clientY - rr.top));
+      const idx = Math.min(25, Math.floor((ry / rr.height) * 26));
+      bubble.textContent = LETTERS[idx];
+      bubble.style.opacity = on ? '1' : '0';
+      bubble.style.color = style === 3 ? '#FF4D00' : style === 5 ? '#38BDF8' : '#D71921';
+
+      railEl.querySelectorAll('.rch').forEach((el, i) => {
+        el.style.transition = on ? 'none' : 'transform 180ms cubic-bezier(.16,1,.3,1)';
+        if (!on) { el.style.transform = ''; el.style.color = '#71717A'; return; }
+        const dy = ((i + .5) / 26 * rr.height) - ry;
+        const g = Math.exp(-(dy * dy) / (2 * 36 * 36));
+        el.style.transform = `translateX(${(-32 * g).toFixed(1)}px) scale(${(1 + 0.7 * g).toFixed(2)})`;
+        el.style.color = i === idx ? bubble.style.color : '#A1A1AA';
+      });
+
+      const fy = clientY - lr.top;
+      listEl.querySelectorAll('.row').forEach(row => {
+        row.style.transition = on ? 'none' : 'transform 180ms cubic-bezier(.16,1,.3,1), opacity 150ms, background 120ms, border-color 120ms';
+        const dot = row.querySelector('.dot');
+        if (!on) { row.style.transform = ''; row.style.opacity = '1'; row.style.background = 'transparent'; dot.style.background = '#404040'; return; }
+        const dy = (row.offsetTop + row.offsetHeight / 2) - fy;
+        const g = Math.exp(-(dy * dy) / (2 * 76 * 76));
+
+        if (style === 1) {
+          row.style.transform = `translateX(${(36 * g).toFixed(1)}px) scale(${(1 + .18 * g).toFixed(3)})`;
+          row.style.opacity = (0.45 + 0.55 * g).toFixed(2);
+        } else if (style === 2) {
+          row.style.transform = `translateX(${(26 * g).toFixed(1)}px) scale(${(1 + .14 * g).toFixed(3)})`;
+          dot.style.background = g > 0.6 ? '#D71921' : '#52525B';
+          row.style.opacity = (0.4 + 0.6 * g).toFixed(2);
+        } else if (style === 3) {
+          const snap = g > 0.75;
+          row.style.transform = `translateX(${snap ? 22 : 0}px) scale(${snap ? 1.12 : 0.97})`;
+          row.style.background = snap ? '#16171A' : 'transparent';
+          dot.style.background = snap ? '#FF4D00' : '#404040';
+        } else if (style === 4) {
+          row.style.transform = `translateX(${(42 * g).toFixed(1)}px) scale(${(0.95 + 0.22 * g).toFixed(3)})`;
+          row.style.background = g > 0.7 ? 'rgba(255,255,255,.09)' : 'transparent';
+          row.style.opacity = (0.5 + 0.5 * g).toFixed(2);
+        } else if (style === 5) {
+          const skew = Math.max(-14, Math.min(14, dy * 0.08));
+          row.style.transform = `translateX(${(28 * g).toFixed(1)}px) skewX(${(-skew * (1 - g)).toFixed(1)}deg) scale(${(0.94 + 0.2 * g).toFixed(3)})`;
+          dot.style.background = g > 0.7 ? '#38BDF8' : '#404040';
+          row.style.opacity = (0.35 + 0.65 * g).toFixed(2);
+        } else if (style === 6) {
+          row.style.transform = `scale(${(0.92 + 0.24 * g).toFixed(3)})`;
+          row.style.opacity = (0.28 + 0.72 * g).toFixed(2);
+        }
+      });
+    }
+
+    railEl.addEventListener('pointerdown', e => { dragging = true; railEl.setPointerCapture(e.pointerId); update(e.clientY, true); });
+    railEl.addEventListener('pointermove', e => { if (dragging) update(e.clientY, true); });
+    const stop = () => { if (!dragging) return; dragging = false; update(0, false); };
+    railEl.addEventListener('pointerup', stop); railEl.addEventListener('pointercancel', stop);
+
+    document.querySelectorAll('.btn').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      style = Number(b.dataset.s);
+      document.getElementById('tag').textContent = LABELS[style];
+    });
+  </script>
+</body>
+</html>

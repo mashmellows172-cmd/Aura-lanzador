@@ -1,0 +1,9 @@
+{
+  "ignore": [
+    "**/build/**",
+    "**/.gradle/**",
+    "**/.git/**",
+    "**/.idea/**",
+    "**/design/concepts/**"
+  ]
+}

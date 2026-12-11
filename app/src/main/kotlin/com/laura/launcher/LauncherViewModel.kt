@@ -1,0 +1,415 @@
+package com.laura.launcher
+
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ShortcutInfo
+import android.graphics.Rect
+import android.graphics.drawable.Drawable
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.laura.launcher.core.data.apps.AppsRepository
+import com.laura.launcher.core.data.battery.BatteryFleetState
+import com.laura.launcher.core.data.battery.DeviceBatteryMonitor
+import com.laura.launcher.core.data.model.AppEntry
+import com.laura.launcher.core.data.model.AppFolder
+import com.laura.launcher.core.data.model.LauncherPreferences
+import com.laura.launcher.core.data.prefs.PreferencesRepository
+import com.laura.launcher.core.data.prefs.SecureApiKeyStore
+import com.laura.launcher.core.data.weather.WeatherRepository
+import com.laura.launcher.core.data.weather.WeatherState
+import com.laura.launcher.core.designsystem.motion.AppOpenStyle
+import com.laura.launcher.core.designsystem.motion.MotionConfig
+import com.laura.launcher.core.designsystem.motion.MotionPreset
+import com.laura.launcher.core.designsystem.motion.WaveAnimationStyle
+import com.laura.launcher.core.designsystem.theme.LauncherFontPack
+import com.laura.launcher.core.designsystem.theme.NothingSkin
+import com.laura.launcher.core.designsystem.theme.ThemeMode
+import com.laura.launcher.feature.gemini.GeminiClient
+import com.laura.launcher.feature.home.HomeWidgetSpec
+import com.laura.launcher.feature.home.defaultHomeWidgetSpecs
+import com.laura.launcher.feature.notifications.ActiveMediaState
+import com.laura.launcher.feature.notifications.LauncherNotification
+import com.laura.launcher.feature.notifications.MediaMonitor
+import com.laura.launcher.feature.notifications.NotificationQuickAction
+import com.laura.launcher.feature.notifications.NotificationRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import javax.inject.Inject
+
+data class LauncherUiState(
+    val prefs: LauncherPreferences = LauncherPreferences(),
+    val themeMode: ThemeMode = ThemeMode.AUTO_SYSTEM,
+    val skin: NothingSkin = NothingSkin.AUTO_DINAMICO,
+    val fontPack: LauncherFontPack = LauncherFontPack.NOTHING_OS,
+    val motionConfig: MotionConfig = MotionConfig(),
+    val allApps: List<AppEntry> = emptyList(),
+    val favoriteApps: List<AppEntry> = emptyList(),
+    val folders: List<AppFolder> = emptyList(),
+    val tempNotificationApps: List<AppEntry> = emptyList(),
+    val notificationsByPackage: Map<String, List<LauncherNotification>> = emptyMap(),
+    val activeMedia: ActiveMediaState? = null,
+    val weather: WeatherState = WeatherState(),
+    val batteryFleet: BatteryFleetState = BatteryFleetState(),
+    val widgetSpecs: List<HomeWidgetSpec> = defaultHomeWidgetSpecs(),
+    val notificationsConnected: Boolean = false,
+    val hasGeminiKey: Boolean = false,
+)
+
+@HiltViewModel
+class LauncherViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val appsRepository: AppsRepository,
+    private val prefsRepository: PreferencesRepository,
+    private val notificationRepository: NotificationRepository,
+    private val mediaMonitor: MediaMonitor,
+    private val weatherRepository: WeatherRepository,
+    private val batteryMonitor: DeviceBatteryMonitor,
+    val apiKeyStore: SecureApiKeyStore,
+    val geminiClient: GeminiClient,
+) : ViewModel() {
+
+    private val baseFlow = combine(
+        prefsRepository.preferences,
+        appsRepository.apps,
+        notificationRepository.byPackage,
+        notificationRepository.listenerConnected,
+        apiKeyStore.hasKey,
+    ) { prefs, apps, notifs, notifConnected, hasKey ->
+        val visibleApps = apps
+            .filterNot { prefs.hiddenPackages.contains(it.packageName) }
+            .map { app ->
+                val alias = prefs.appAliases[app.packageName]?.takeIf { it.isNotBlank() }
+                if (alias != null) app.copy(label = alias, customLabel = alias) else app
+            }
+            .sortedBy { it.label.lowercase() }
+        val favMap = prefs.favoritePackages.withIndex().associate { it.value to it.index }
+        val favorites = visibleApps
+            .filter { favMap.containsKey(it.packageName) }
+            .sortedBy { favMap[it.packageName] ?: Int.MAX_VALUE }
+        val tempApps = if (prefs.showTempNotificationApps) {
+            visibleApps.filter { !favMap.containsKey(it.packageName) && notifs.containsKey(it.packageName) }
+        } else {
+            emptyList()
+        }
+        val theme = runCatching { ThemeMode.valueOf(prefs.themeModeName) }.getOrDefault(ThemeMode.AUTO_SYSTEM)
+        val folders = runCatching {
+            Json { ignoreUnknownKeys = true }.decodeFromString<List<AppFolder>>(prefs.foldersJson)
+        }.getOrDefault(emptyList())
+        val parsedWidgets = runCatching {
+            Json { ignoreUnknownKeys = true }.decodeFromString<List<HomeWidgetSpec>>(prefs.widgetLayoutJson)
+        }.getOrNull()?.takeIf { it.isNotEmpty() } ?: defaultHomeWidgetSpecs()
+        val widgetSpecs = if (parsedWidgets.none { it.id == com.laura.launcher.feature.home.WIDGET_ID_KINETIC_ACCORDION }) {
+            listOf(HomeWidgetSpec(id = com.laura.launcher.feature.home.WIDGET_ID_KINETIC_ACCORDION, enabled = true, heightDp = 128, widthFraction = 1.0f)) + parsedWidgets
+        } else {
+            parsedWidgets
+        }
+        val skin = runCatching { NothingSkin.valueOf(prefs.skinName) }.getOrDefault(NothingSkin.AUTO_DINAMICO)
+        val fontPack = runCatching { LauncherFontPack.valueOf(prefs.fontPackName) }.getOrDefault(LauncherFontPack.NOTHING_OS)
+        val preset = runCatching { MotionPreset.valueOf(prefs.motionPresetName) }.getOrDefault(MotionPreset.NOTHING)
+        val openStyle = runCatching { AppOpenStyle.valueOf(prefs.appOpenStyleName) }.getOrDefault(AppOpenStyle.SCALE_FROM_ITEM)
+        val waveStyle = runCatching { WaveAnimationStyle.valueOf(prefs.waveStyleName) }.getOrDefault(WaveAnimationStyle.KINETIC_LENS_3D)
+        val motion = MotionConfig(
+            preset = preset,
+            speedScale = prefs.speedScale,
+            stiffness = prefs.stiffness,
+            dampingRatio = prefs.dampingRatio,
+            waveIntensity = prefs.waveIntensity,
+            waveStyle = waveStyle,
+            staggerMs = prefs.staggerMs,
+            appOpenStyle = openStyle,
+            hapticsEnabled = prefs.hapticsEnabled,
+            lock144Hz = prefs.lock144Hz,
+        )
+        LauncherUiState(
+            prefs = prefs,
+            themeMode = theme,
+            skin = skin,
+            fontPack = fontPack,
+            motionConfig = motion,
+            allApps = visibleApps,
+            favoriteApps = favorites,
+            folders = folders,
+            widgetSpecs = widgetSpecs,
+            tempNotificationApps = tempApps,
+            notificationsByPackage = notifs,
+            notificationsConnected = notifConnected,
+            hasGeminiKey = hasKey,
+        )
+    }
+
+    val uiState: StateFlow<LauncherUiState> = combine(
+        baseFlow,
+        mediaMonitor.media,
+        weatherRepository.weather,
+        batteryMonitor.state,
+    ) { state, media, weather, batteryFleet ->
+        state.copy(activeMedia = media, weather = weather, batteryFleet = batteryFleet)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LauncherUiState())
+
+    init {
+        reloadApps()
+        mediaMonitor.refresh()
+        refreshWeather()
+        batteryMonitor.refresh()
+    }
+
+    fun refreshBattery() {
+        batteryMonitor.refresh()
+    }
+
+    fun updateWidgetSpec(id: String, heightDp: Int, widthFraction: Float) {
+        val current = uiState.value.widgetSpecs
+        val updated = current.map { spec ->
+            if (spec.id == id) {
+                spec.copy(
+                    heightDp = heightDp.coerceIn(120, 280),
+                    widthFraction = widthFraction.coerceIn(0.65f, 1.0f),
+                )
+            } else {
+                spec
+            }
+        }
+        saveWidgetSpecs(updated)
+    }
+
+    fun moveWidget(id: String, direction: Int) {
+        val current = uiState.value.widgetSpecs.toMutableList()
+        val idx = current.indexOfFirst { it.id == id }
+        if (idx < 0) return
+        val target = (idx + direction).coerceIn(0, current.lastIndex)
+        if (target == idx) return
+        val item = current.removeAt(idx)
+        current.add(target, item)
+        saveWidgetSpecs(current)
+    }
+
+    fun setWidgetEnabled(id: String, enabled: Boolean) {
+        val current = uiState.value.widgetSpecs
+        val updated = current.map { spec ->
+            if (spec.id == id) spec.copy(enabled = enabled) else spec
+        }
+        saveWidgetSpecs(updated)
+    }
+
+    fun resetWidgets() {
+        saveWidgetSpecs(defaultHomeWidgetSpecs())
+    }
+
+    private fun saveWidgetSpecs(specs: List<HomeWidgetSpec>) {
+        viewModelScope.launch {
+            prefsRepository.saveWidgetLayoutJson(Json.encodeToString(specs))
+        }
+    }
+
+    fun refreshWeather() {
+        viewModelScope.launch { weatherRepository.refresh() }
+    }
+
+    fun reloadApps() {
+        viewModelScope.launch { appsRepository.reloadApps() }
+    }
+
+    fun launchApp(entry: AppEntry, sourceBounds: Rect? = null) {
+        appsRepository.launchApp(entry, sourceBounds)
+    }
+
+    fun getAppIcon(packageName: String): Drawable? = appsRepository.getAppIcon(packageName)
+
+    fun getShortcuts(entry: AppEntry): List<ShortcutInfo> = appsRepository.getAppShortcuts(entry)
+
+    fun launchShortcut(shortcut: ShortcutInfo) {
+        appsRepository.launchShortcut(shortcut)
+    }
+
+    fun openAppInfo(entry: AppEntry) {
+        appsRepository.openAppInfo(entry.packageName)
+    }
+
+    fun toggleFavorite(entry: AppEntry) {
+        viewModelScope.launch { prefsRepository.toggleFavorite(entry.packageName) }
+    }
+
+    fun hideApp(entry: AppEntry) {
+        viewModelScope.launch { prefsRepository.toggleHidden(entry.packageName) }
+    }
+
+    fun renameApp(entry: AppEntry, newName: String) {
+        viewModelScope.launch { prefsRepository.setAppAlias(entry.packageName, newName) }
+    }
+
+    fun saveFoldersJson(json: String) {
+        viewModelScope.launch { prefsRepository.saveFoldersJson(json) }
+    }
+
+    fun addAppToFolder(folderName: String, packageName: String) {
+        val cleanName = folderName.trim()
+        if (cleanName.isBlank()) return
+        val current = uiState.value.folders.toMutableList()
+        val idx = current.indexOfFirst { it.name.equals(cleanName, ignoreCase = true) }
+        if (idx >= 0) {
+            val f = current[idx]
+            if (!f.packages.contains(packageName)) {
+                current[idx] = f.copy(packages = f.packages + packageName)
+            }
+        } else {
+            current.add(
+                AppFolder(
+                    id = "f_${System.currentTimeMillis()}",
+                    name = cleanName,
+                    packages = listOf(packageName),
+                ),
+            )
+        }
+        saveFoldersJson(Json.encodeToString(current))
+    }
+
+    fun removeAppFromFolder(folderId: String, packageName: String) {
+        val updated = uiState.value.folders.mapNotNull { f ->
+            if (f.id != folderId) f
+            else {
+                val pkgs = f.packages.filterNot { it == packageName }
+                if (pkgs.isEmpty()) null else f.copy(packages = pkgs)
+            }
+        }
+        saveFoldersJson(Json.encodeToString(updated))
+    }
+
+    fun deleteFolder(folderId: String) {
+        val updated = uiState.value.folders.filterNot { it.id == folderId }
+        saveFoldersJson(Json.encodeToString(updated))
+    }
+
+    fun exportBackup(): String = prefsRepository.exportConfigJson(uiState.value.prefs)
+
+    fun importBackup(json: String, onResult: ((Boolean) -> Unit)? = null) {
+        viewModelScope.launch {
+            val ok = prefsRepository.importConfigJson(json)
+            onResult?.invoke(ok)
+        }
+    }
+
+    fun selectTheme(mode: ThemeMode) {
+        viewModelScope.launch { prefsRepository.updateThemeMode(mode.name) }
+    }
+
+    fun selectSkin(skin: NothingSkin) {
+        viewModelScope.launch { prefsRepository.updateSkin(skin.name) }
+    }
+
+    fun selectFontPack(pack: LauncherFontPack) {
+        viewModelScope.launch { prefsRepository.updateFontPack(pack.name) }
+    }
+
+    fun updateMotion(config: MotionConfig) {
+        viewModelScope.launch {
+            prefsRepository.updateMotion(
+                presetName = config.preset.name,
+                speedScale = config.speedScale,
+                stiffness = config.stiffness,
+                dampingRatio = config.dampingRatio,
+                waveIntensity = config.waveIntensity,
+                staggerMs = config.staggerMs,
+                appOpenStyleName = config.appOpenStyle.name,
+                hapticsEnabled = config.hapticsEnabled,
+                lock144Hz = config.lock144Hz,
+            )
+        }
+    }
+
+    fun setWaveStyle(style: WaveAnimationStyle) {
+        viewModelScope.launch { prefsRepository.setWaveStyle(style.name) }
+    }
+
+    fun setLeftHanded(enabled: Boolean) {
+        viewModelScope.launch { prefsRepository.setLeftHandedScroller(enabled) }
+    }
+
+    fun setGlyphEdgesEnabled(enabled: Boolean) {
+        viewModelScope.launch { prefsRepository.setGlyphEdgesEnabled(enabled) }
+    }
+
+    fun setShowTempApps(enabled: Boolean) {
+        viewModelScope.launch { prefsRepository.setShowTempNotificationApps(enabled) }
+    }
+
+    fun setShowDrawerIcons(enabled: Boolean) {
+        viewModelScope.launch { prefsRepository.setShowDrawerIcons(enabled) }
+    }
+
+    fun setShowMonochromeIcons(enabled: Boolean) {
+        viewModelScope.launch { prefsRepository.setShowMonochromeIcons(enabled) }
+    }
+
+    fun refreshNotifications() {
+        notificationRepository.refreshActive()
+        mediaMonitor.refresh()
+    }
+
+    fun setGestures(swipeDown: String, swipeUp: String, doubleTap: String) {
+        viewModelScope.launch { prefsRepository.setGestures(swipeDown, swipeUp, doubleTap) }
+    }
+
+    fun saveGeminiKey(key: String) {
+        apiKeyStore.setGeminiApiKey(key)
+    }
+
+    fun setGeminiModel(model: String) {
+        viewModelScope.launch { prefsRepository.setGeminiModel(model) }
+    }
+
+    fun openNotification(notif: LauncherNotification) {
+        notificationRepository.open(notif)
+    }
+
+    fun dismissNotification(notif: LauncherNotification) {
+        notificationRepository.dismiss(notif.key)
+    }
+
+    fun dismissAllForPackage(packageName: String) {
+        notificationRepository.dismissAllForPackage(packageName)
+    }
+
+    fun sendNotificationQuickAction(
+        notif: LauncherNotification,
+        action: NotificationQuickAction,
+        replyText: String? = null,
+    ) {
+        notificationRepository.sendQuickAction(notif, action, replyText)
+    }
+
+    fun mediaPlayPause() = mediaMonitor.togglePlayPause()
+
+    fun mediaNext() = mediaMonitor.skipNext()
+
+    fun mediaPrev() = mediaMonitor.skipPrevious()
+
+    fun notificationSummary(): String = notificationRepository.summaryTextForPrompt()
+
+    fun openOfficialGemini() {
+        val opened = appsRepository.launchPackage("com.google.android.apps.bard")
+        if (!opened) {
+            runCatching {
+                context.startActivity(
+                    Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }
+        }
+    }
+
+    fun openOfficialGeminiVoice() {
+        val voiceOk = runCatching {
+            context.startActivity(
+                Intent(Intent.ACTION_VOICE_COMMAND).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            true
+        }.getOrDefault(false)
+        if (!voiceOk) openOfficialGemini()
+    }
+}

@@ -1,0 +1,2588 @@
+package com.laura.launcher.feature.home
+
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ShortcutInfo
+import android.graphics.drawable.Drawable
+import android.provider.AlarmClock
+import android.provider.CalendarContract
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntOffsetAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.Brush
+import com.laura.launcher.core.designsystem.motion.WaveAnimationStyle
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.core.graphics.drawable.toBitmap
+import com.laura.launcher.core.data.battery.BatteryFleetState
+import com.laura.launcher.core.data.model.AppEntry
+import com.laura.launcher.core.data.model.AppFolder
+import com.laura.launcher.core.data.weather.WeatherState
+import com.laura.launcher.core.designsystem.components.DotMatrixSparkle
+import com.laura.launcher.core.designsystem.components.DotMatrixText
+import com.laura.launcher.core.designsystem.theme.LocalBodyFontFamily
+import com.laura.launcher.core.designsystem.theme.LocalMonoFontFamily
+import com.laura.launcher.core.designsystem.theme.LocalMotionConfig
+import com.laura.launcher.core.designsystem.theme.LocalNothingPalette
+import com.laura.launcher.feature.notifications.ActiveMediaState
+import com.laura.launcher.feature.notifications.LauncherNotification
+import com.laura.launcher.feature.notifications.NotificationQuickAction
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.roundToInt
+import kotlin.math.sin
+
+private val ALPHABET = ('A'..'Z').toList()
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun HomeScreen(
+    allApps: List<AppEntry>,
+    favoriteApps: List<AppEntry>,
+    folders: List<AppFolder> = emptyList(),
+    favoritePackages: Set<String>,
+    tempNotificationApps: List<AppEntry>,
+    notificationsByPackage: Map<String, List<LauncherNotification>>,
+    activeMedia: ActiveMediaState?,
+    weather: WeatherState,
+    batteryFleet: BatteryFleetState = BatteryFleetState(),
+    widgetSpecs: List<HomeWidgetSpec> = defaultHomeWidgetSpecs(),
+    leftHanded: Boolean,
+    showDrawerIcons: Boolean,
+    showMonochromeIcons: Boolean,
+    swipeDownAction: String,
+    swipeUpAction: String,
+    doubleTapAction: String,
+    getIcon: (String) -> Drawable?,
+    getShortcuts: (AppEntry) -> List<ShortcutInfo>,
+    onLaunchShortcut: (ShortcutInfo) -> Unit,
+    onToggleFavorite: (AppEntry) -> Unit,
+    onHideApp: (AppEntry) -> Unit,
+    onRenameApp: (AppEntry, String) -> Unit = { _, _ -> },
+    onAddToFolder: (String, String) -> Unit = { _, _ -> },
+    onRemoveFromFolder: (String, String) -> Unit = { _, _ -> },
+    onDeleteFolder: (String) -> Unit = {},
+    onAppInfo: (AppEntry) -> Unit,
+    onRefreshWeather: () -> Unit,
+    onRefreshBattery: () -> Unit = {},
+    onResizeWidget: (id: String, heightDp: Int, widthFraction: Float) -> Unit = { _, _, _ -> },
+    onMoveWidget: (id: String, direction: Int) -> Unit = { _, _ -> },
+    onHideWidget: (id: String) -> Unit = {},
+    onMediaPlayPause: () -> Unit,
+    onMediaPrev: () -> Unit,
+    onMediaNext: () -> Unit,
+    onLaunchApp: (AppEntry, android.graphics.Rect?) -> Unit,
+    onOpenGemini: () -> Unit,
+    onOpenGeminiWithPrompt: (String) -> Unit,
+    onOpenGeminiVoice: () -> Unit,
+    onOpenOfficialGemini: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenNotification: (LauncherNotification) -> Unit,
+    onDismissNotification: (LauncherNotification) -> Unit,
+    onDismissAllForPackage: (String) -> Unit,
+    onNotificationQuickAction: (LauncherNotification, NotificationQuickAction, String?) -> Unit = { _, _, _ -> },
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalNothingPalette.current
+    val motion = LocalMotionConfig.current
+    val bodyFont = LocalBodyFontFamily.current
+    val monoFont = LocalMonoFontFamily.current
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val haptics = LocalHapticFeedback.current
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
+
+    var now by remember { mutableStateOf(LocalDateTime.now()) }
+    var rotationTick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = LocalDateTime.now()
+            delay(4_000L)
+            rotationTick++
+        }
+    }
+
+    var expandedPackage by remember { mutableStateOf<String?>(null) }
+    var geminiExpanded by remember { mutableStateOf(false) }
+    var geminiQuickActions by remember { mutableStateOf(false) }
+    var clockFaceIndex by remember { mutableIntStateOf(0) } // 0: Dot-Matrix, 1: Stacked OS 3.0, 2: Editorial + Seconds, 3: Mono Compact
+    var renameTarget by remember { mutableStateOf<AppEntry?>(null) }
+    var renameInput by remember { mutableStateOf("") }
+    var activeFolder by remember { mutableStateOf<AppFolder?>(null) }
+    var folderPickApp by remember { mutableStateOf<AppEntry?>(null) }
+    var newFolderName by remember { mutableStateOf("") }
+    var contextMenuTarget by remember { mutableStateOf<Pair<AppEntry, Boolean>?>(null) }
+    var editingWidgetId by remember { mutableStateOf<String?>(null) }
+
+    // Continuous 1-finger Niagara A-Z overlay state (exact match to m1_niagara_pure.html)
+    var azOpen by remember { mutableStateOf(false) }
+    var azDragging by remember { mutableStateOf(false) }
+    val waveActiveState = animateFloatAsState(
+        targetValue = if (azDragging) 1f else 0f,
+        animationSpec = if (motion.isOff) motion.tweenSpec(0) else spring(dampingRatio = 0.80f, stiffness = 950f),
+        label = "wave_env",
+    )
+    var azLetter by remember { mutableStateOf('A') }
+    val azDragYState = remember { mutableFloatStateOf(-1f) }
+    var railTopWindowY by remember { mutableFloatStateOf(0f) }
+    var railHeightPx by remember { mutableIntStateOf(1) }
+    var azQuery by remember { mutableStateOf("") }
+    val azListState = rememberLazyListState()
+    var azScrollJob by remember { mutableStateOf<Job?>(null) }
+    var lastScrollTargetIdx by remember { mutableIntStateOf(-1) }
+    var lastScrollOffsetPx by remember { mutableIntStateOf(-1) }
+
+    val grayscaleFilter = remember {
+        ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+    }
+
+    // Pre-decode all app icons off the main thread so 144 Hz A-Z scrubbing never stutters
+    val iconCache = remember { androidx.compose.runtime.mutableStateMapOf<String, androidx.compose.ui.graphics.ImageBitmap>() }
+    LaunchedEffect(allApps) {
+        val missing = allApps.map { it.packageName }.distinct().filterNot { iconCache.containsKey(it) }
+        if (missing.isNotEmpty()) {
+            val decoded = withContext(Dispatchers.Default) {
+                buildMap<String, androidx.compose.ui.graphics.ImageBitmap> {
+                    for (pkg in missing) {
+                        runCatching {
+                            getIcon(pkg)?.toBitmap(96, 96)?.asImageBitmap()
+                        }.getOrNull()?.let { put(pkg, it) }
+                    }
+                }
+            }
+            iconCache.putAll(decoded)
+        }
+    }
+
+    val azFiltered = remember(allApps, azQuery) {
+        if (azQuery.isBlank()) allApps
+        else allApps.filter { it.label.contains(azQuery, ignoreCase = true) }
+    }
+
+    val letterIndexMap = remember(azFiltered) {
+        buildMap {
+            azFiltered.forEachIndexed { idx, entry ->
+                putIfAbsent(entry.sortKey, idx)
+            }
+        }
+    }
+
+    fun selectLetterAt(yPx: Float, animate: Boolean = false) {
+        val h = railHeightPx.coerceAtLeast(1).toFloat()
+        val clamped = yPx.coerceIn(0f, h)
+        azDragYState.floatValue = clamped
+        val exactPos = (clamped / h) * ALPHABET.size
+        val idx = exactPos.toInt().coerceIn(0, ALPHABET.lastIndex)
+        val letter = ALPHABET[idx]
+        val wasClosed = !azOpen
+        if (wasClosed) azOpen = true
+        val letterChanged = letter != azLetter
+        if (wasClosed || letterChanged) {
+            azLetter = letter
+            if (letterChanged && motion.hapticsEnabled) {
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            }
+        }
+        val targetIdx = letterIndexMap[letter]
+            ?: azFiltered.indexOfFirst { it.sortKey >= letter }.takeIf { it >= 0 }
+        if (targetIdx != null) {
+            val rowHeightPx = with(density) { 76.dp.toPx() }
+            val fracWithinLetter = (exactPos - idx).coerceIn(0f, 0.99f)
+            val desiredTopOffsetPx = (clamped - rowHeightPx * 0.5f).coerceAtLeast(0f)
+            val rawFloatIdx = (targetIdx + fracWithinLetter - (desiredTopOffsetPx / rowHeightPx)).coerceAtLeast(0f)
+            val scrollIdx = rawFloatIdx.toInt().coerceIn(0, (azFiltered.size - 1).coerceAtLeast(0))
+            val scrollOffsetPx = ((rawFloatIdx - scrollIdx) * rowHeightPx).toInt().coerceAtLeast(0)
+            if (wasClosed || scrollIdx != lastScrollTargetIdx || kotlin.math.abs(scrollOffsetPx - lastScrollOffsetPx) >= 4) {
+                lastScrollTargetIdx = scrollIdx
+                lastScrollOffsetPx = scrollOffsetPx
+                azScrollJob?.cancel()
+                azScrollJob = scope.launch {
+                    if (animate && !motion.isOff) {
+                        azListState.animateScrollToItem(scrollIdx, scrollOffsetPx)
+                    } else {
+                        azListState.scrollToItem(scrollIdx, scrollOffsetPx)
+                    }
+                }
+            }
+        }
+    }
+
+    val timeStr = remember(now) { now.format(DateTimeFormatter.ofPattern("HH:mm")) }
+    val dateStr = remember(now) {
+        now.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.forLanguageTag("es-ES"))).uppercase()
+    }
+    val totalNotifs = remember(notificationsByPackage) {
+        notificationsByPackage.values.sumOf { it.size }
+    }
+
+    fun runGestureAction(action: String) {
+        when (action) {
+            "NOTIFICACIONES" -> expandSystemNotifications(context)
+            "BUSQUEDA" -> azOpen = true
+            "GEMINI" -> onOpenGemini()
+            "AJUSTES" -> onOpenSettings()
+        }
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .pointerInput(azOpen, doubleTapAction) {
+                if (!azOpen && doubleTapAction != "NADA") {
+                    detectTapGestures(onDoubleTap = { runGestureAction(doubleTapAction) })
+                }
+            }
+            .pointerInput(azOpen, swipeUpAction, swipeDownAction) {
+                if (!azOpen) {
+                    var totalDragY = 0f
+                    detectVerticalDragGestures(
+                        onDragStart = { totalDragY = 0f },
+                        onVerticalDrag = { _, dragAmount -> totalDragY += dragAmount },
+                        onDragEnd = {
+                            if (totalDragY < -90f) runGestureAction(swipeUpAction)
+                            else if (totalDragY > 90f) runGestureAction(swipeDownAction)
+                        },
+                    )
+                }
+            },
+    ) {
+        // === SCREEN 1: HOME (NIAGARA PURE) ===
+        val homeScale by animateFloatAsState(
+            targetValue = if (azOpen && !motion.isOff) 0.94f else 1f,
+            animationSpec = motion.springSpec(),
+            label = "home_scale",
+        )
+        val homeAlpha by animateFloatAsState(
+            targetValue = if (azOpen) 0f else 1f,
+            animationSpec = motion.tweenSpec(180),
+            label = "home_alpha",
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = homeScale
+                    scaleY = homeScale
+                    alpha = homeAlpha
+                }
+                .navigationBarsPadding()
+                .padding(
+                    start = if (leftHanded) 38.dp else 24.dp,
+                    end = if (leftHanded) 24.dp else 38.dp,
+                    top = 56.dp,
+                    bottom = 16.dp,
+                ),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            // Interactive 4-Face Nothing OS Clock (long-press to switch face, tap for alarms)
+            val hourStr = remember(now) { now.format(DateTimeFormatter.ofPattern("HH")) }
+            val minStr = remember(now) { now.format(DateTimeFormatter.ofPattern("mm")) }
+            val secStr = remember(now) { now.format(DateTimeFormatter.ofPattern("ss")) }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp, bottom = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
+            ) {
+                Column {
+                    Box(
+                        modifier = Modifier.combinedClickable(
+                            onClick = {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                    )
+                                }
+                            },
+                            onLongClick = {
+                                clockFaceIndex = (clockFaceIndex + 1) % 4
+                                if (motion.hapticsEnabled) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                }
+                            },
+                        ),
+                    ) {
+                        AnimatedContent(
+                            targetState = clockFaceIndex,
+                            transitionSpec = { fadeIn(motion.tweenSpec(180)) togetherWith fadeOut(motion.tweenSpec(140)) },
+                            label = "clock_face",
+                        ) { face ->
+                            when (face) {
+                                1 -> Column(verticalArrangement = Arrangement.spacedBy((-6).dp)) {
+                                    Text(
+                                        text = hourStr,
+                                        color = palette.textPrimary,
+                                        fontFamily = bodyFont,
+                                        fontSize = 44.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = (-1.5).sp,
+                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(palette.accentRed))
+                                        Text(
+                                            text = minStr,
+                                            color = palette.textPrimary,
+                                            fontFamily = bodyFont,
+                                            fontSize = 44.sp,
+                                            fontWeight = FontWeight.Light,
+                                            letterSpacing = (-1.5).sp,
+                                        )
+                                    }
+                                }
+                                2 -> Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(
+                                        text = timeStr,
+                                        color = palette.textPrimary,
+                                        fontFamily = bodyFont,
+                                        fontSize = 48.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = (-1.5).sp,
+                                    )
+                                    Text(
+                                        text = ":$secStr",
+                                        color = palette.accentRed,
+                                        fontFamily = monoFont,
+                                        fontSize = 18.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(bottom = 8.dp),
+                                    )
+                                }
+                                3 -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(palette.accentRed))
+                                    Text(
+                                        text = timeStr,
+                                        color = palette.textPrimary,
+                                        fontFamily = monoFont,
+                                        fontSize = 26.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = 2.sp,
+                                    )
+                                }
+                                else -> DotMatrixText(
+                                    text = timeStr,
+                                    dotSize = 6.2.dp,
+                                    dotGap = 1.8.dp,
+                                    charGap = 8.dp,
+                                    color = palette.textPrimary,
+                                    inactiveDotColor = palette.textPrimary.copy(alpha = 0.08f),
+                                )
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = dateStr,
+                            color = palette.textSecondary,
+                            fontFamily = monoFont,
+                            fontSize = 10.sp,
+                            letterSpacing = 1.2.sp,
+                            modifier = Modifier.clickable {
+                                runCatching {
+                                    val intent = Intent(Intent.ACTION_VIEW)
+                                        .setData(CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build())
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    context.startActivity(intent)
+                                }
+                            },
+                        )
+                        Box(
+                            modifier = Modifier
+                                .size(3.5.dp)
+                                .clip(CircleShape)
+                                .background(palette.textTertiary),
+                        )
+                        Text(
+                            text = "$totalNotifs NOTIF",
+                            color = if (totalNotifs > 0) palette.accentRed else palette.textSecondary,
+                            fontFamily = monoFont,
+                            fontSize = 10.sp,
+                            letterSpacing = 1.2.sp,
+                        )
+                    }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(palette.surface)
+                        .border(1.dp, palette.border, CircleShape)
+                        .clickable { onOpenSettings() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    GearGlyphIcon(color = palette.textSecondary)
+                }
+            }
+
+            // CMF Widgets A & B rendered below the clock with Pixel Edit Mode support
+            val enabledWidgets = remember(widgetSpecs) { widgetSpecs.filter { it.enabled } }
+            if (enabledWidgets.isNotEmpty()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    enabledWidgets.forEachIndexed { idx, spec ->
+                        if (spec.id == WIDGET_ID_KINETIC_ACCORDION) {
+                            NothingKineticAccordionWidget(
+                                weather = weather,
+                                batteryFleet = batteryFleet,
+                                isAzDragging = azDragging,
+                                onRefreshWeather = onRefreshWeather,
+                                onRefreshBattery = onRefreshBattery,
+                            )
+                        } else {
+                            PixelResizableWidgetContainer(
+                                spec = spec,
+                                editing = editingWidgetId == spec.id,
+                                canMoveUp = idx > 0,
+                                canMoveDown = idx < enabledWidgets.lastIndex,
+                                onEnterEditMode = { editingWidgetId = spec.id },
+                                onExitEditMode = { editingWidgetId = null },
+                                onResize = { hDp, wFrac -> onResizeWidget(spec.id, hDp, wFrac) },
+                                onMoveUp = { onMoveWidget(spec.id, -1) },
+                                onMoveDown = { onMoveWidget(spec.id, 1) },
+                                onHide = {
+                                    if (editingWidgetId == spec.id) editingWidgetId = null
+                                    onHideWidget(spec.id)
+                                },
+                            ) {
+                                when (spec.id) {
+                                    WIDGET_ID_CMF_DOCK -> CmfTelemetryDockWidget(
+                                        weather = weather,
+                                        batteryFleet = batteryFleet,
+                                        onRefreshWeather = onRefreshWeather,
+                                        onRefreshBattery = onRefreshBattery,
+                                    )
+                                    WIDGET_ID_CMF_SPLIT -> CmfKineticSplitWidget(
+                                        weather = weather,
+                                        batteryFleet = batteryFleet,
+                                        onRefreshWeather = onRefreshWeather,
+                                        onRefreshBattery = onRefreshBattery,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Niagara Favorites + Dynamic Media Player (only occupies space when actively playing)
+            val playingMedia = activeMedia?.takeIf { it.isPlaying }
+            LazyColumn(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentPadding = PaddingValues(top = 6.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Top),
+            ) {
+                if (playingMedia != null) {
+                    item(key = "media_inline") {
+                        InlineMediaRow(
+                            media = playingMedia,
+                            onPlayPause = onMediaPlayPause,
+                            onPrev = onMediaPrev,
+                            onNext = onMediaNext,
+                            onOpenMediaApp = {
+                                allApps.firstOrNull { it.packageName == playingMedia.packageName }
+                                    ?.let { onLaunchApp(it, null) }
+                            },
+                        )
+                    }
+                }
+
+                if (favoriteApps.isEmpty() && tempNotificationApps.isEmpty() && folders.isEmpty()) {
+                    item {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(palette.surface)
+                                .border(1.dp, palette.border, RoundedCornerShape(16.dp))
+                                .clickable { azOpen = true }
+                                .padding(16.dp),
+                        ) {
+                            Text(
+                                text = "SIN FAVORITOS AÚN",
+                                color = palette.accentRed,
+                                fontFamily = monoFont,
+                                fontSize = 10.sp,
+                                letterSpacing = 1.2.sp,
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "Desliza el índice A–Z del borde derecho y mantén pulsada cualquier app para añadirla aquí.",
+                                color = palette.textSecondary,
+                                fontFamily = bodyFont,
+                                fontSize = 13.sp,
+                            )
+                        }
+                    }
+                }
+
+                itemsIndexed(tempNotificationApps, key = { _, it -> "tmp:${it.packageName}" }) { idx, app ->
+                    val notifs = notificationsByPackage[app.packageName].orEmpty()
+                    NiagaraAppRow(
+                        index = idx,
+                        app = app,
+                        notifications = notifs,
+                        rotationTick = rotationTick,
+                        isTemp = true,
+                        expanded = expandedPackage == app.packageName,
+                        dimmed = expandedPackage != null && expandedPackage != app.packageName,
+                        showMonochromeIcons = showMonochromeIcons,
+                        getIcon = getIcon,
+                        modifier = Modifier.animateItem(),
+                        onLongClick = {
+                            contextMenuTarget = app to favoritePackages.contains(app.packageName)
+                        },
+                        onToggleExpand = {
+                            expandedPackage = if (expandedPackage == app.packageName) null else app.packageName
+                        },
+                        onLaunch = { rect -> onLaunchApp(app, rect) },
+                        onOpenNotification = onOpenNotification,
+                        onDismissNotification = onDismissNotification,
+                        onDismissAll = { onDismissAllForPackage(app.packageName) },
+                        onNotificationQuickAction = onNotificationQuickAction,
+                    )
+                }
+
+                itemsIndexed(favoriteApps, key = { _, it -> "fav:${it.packageName}" }) { idx, app ->
+                    val notifs = notificationsByPackage[app.packageName].orEmpty()
+                    NiagaraAppRow(
+                        index = tempNotificationApps.size + idx,
+                        app = app,
+                        notifications = notifs,
+                        rotationTick = rotationTick,
+                        isTemp = false,
+                        expanded = expandedPackage == app.packageName,
+                        dimmed = expandedPackage != null && expandedPackage != app.packageName,
+                        showMonochromeIcons = showMonochromeIcons,
+                        getIcon = getIcon,
+                        modifier = Modifier.animateItem(),
+                        onLongClick = {
+                            contextMenuTarget = app to true
+                        },
+                        onToggleExpand = {
+                            expandedPackage = if (expandedPackage == app.packageName) null else app.packageName
+                        },
+                        onLaunch = { rect -> onLaunchApp(app, rect) },
+                        onOpenNotification = onOpenNotification,
+                        onDismissNotification = onDismissNotification,
+                        onDismissAll = { onDismissAllForPackage(app.packageName) },
+                        onNotificationQuickAction = onNotificationQuickAction,
+                    )
+                }
+
+                itemsIndexed(folders, key = { _, it -> "fld:${it.id}" }) { _, folder ->
+                    val folderHasNotif = folder.packages.any { pkg ->
+                        notificationsByPackage[pkg].orEmpty().isNotEmpty()
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { activeFolder = folder }
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier.width(10.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(if (folderHasNotif) 6.dp else 5.dp)
+                                    .clip(RoundedCornerShape(1.5.dp))
+                                    .background(if (folderHasNotif) palette.accentRed else palette.textSecondary),
+                            )
+                        }
+                        Text(
+                            text = folder.name,
+                            color = palette.textPrimary,
+                            fontFamily = bodyFont,
+                            fontSize = 24.sp,
+                            lineHeight = 26.sp,
+                            letterSpacing = (-0.36).sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = "[${folder.packages.size}]",
+                            color = palette.textSecondary,
+                            fontFamily = monoFont,
+                            fontSize = 10.sp,
+                        )
+                    }
+                }
+            }
+
+            // Bottom Centered Smart Capsule: Tap = Gemini Escribir/Dictar | Swipe Left = Búsqueda | Swipe Right = Accesos Rápidos
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                var pillDragX by remember { mutableFloatStateOf(0f) }
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = 340.dp)
+                        .fillMaxWidth()
+                        .animateContentSize(motion.springSpec())
+                        .clip(RoundedCornerShape(if (geminiExpanded || geminiQuickActions) 24.dp else 999.dp))
+                        .background(palette.surface)
+                        .border(
+                            1.dp,
+                            if (geminiExpanded || geminiQuickActions) palette.accentRed else palette.border,
+                            RoundedCornerShape(if (geminiExpanded || geminiQuickActions) 24.dp else 999.dp),
+                        )
+                        .pointerInput(Unit) {
+                            detectHorizontalDragGestures(
+                                onDragStart = { pillDragX = 0f },
+                                onHorizontalDrag = { _, dragAmount -> pillDragX += dragAmount },
+                                onDragEnd = {
+                                    if (pillDragX < -55f) {
+                                        // Swipe Left -> Universal Search / Calculator
+                                        geminiExpanded = false
+                                        geminiQuickActions = false
+                                        azOpen = true
+                                        if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    } else if (pillDragX > 55f) {
+                                        // Swipe Right -> Quick Actions
+                                        geminiExpanded = false
+                                        geminiQuickActions = !geminiQuickActions
+                                        if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    }
+                                },
+                            )
+                        }
+                        .combinedClickable(
+                            onClick = {
+                                geminiQuickActions = false
+                                geminiExpanded = !geminiExpanded
+                            },
+                            onLongClick = onOpenOfficialGemini,
+                        )
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            DotMatrixSparkle()
+                            Text(
+                                text = "Preguntar a Gemini",
+                                color = palette.textPrimary,
+                                fontFamily = bodyFont,
+                                fontSize = 14.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            if (geminiExpanded) {
+                                Text(
+                                    text = "CERRAR",
+                                    color = palette.accentRed,
+                                    fontFamily = monoFont,
+                                    fontSize = 9.sp,
+                                    letterSpacing = 1.sp,
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(CircleShape)
+                                    .clickable {
+                                        geminiExpanded = false
+                                        onOpenGeminiVoice()
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                MicGlyphIcon(color = palette.accentRed)
+                            }
+                        }
+                    }
+
+                    AnimatedVisibility(
+                        visible = geminiExpanded,
+                        enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(160)),
+                        exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(palette.surfaceElevated)
+                                    .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+                                    .clickable {
+                                        geminiExpanded = false
+                                        onOpenGemini()
+                                    }
+                                    .padding(vertical = 9.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = "ESCRIBIR",
+                                    color = palette.textPrimary,
+                                    fontFamily = monoFont,
+                                    fontSize = 11.sp,
+                                    letterSpacing = 1.sp,
+                                )
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(palette.accentRed)
+                                    .clickable {
+                                        geminiExpanded = false
+                                        onOpenGeminiVoice()
+                                    }
+                                    .padding(vertical = 9.dp),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                MicGlyphIcon(color = Color.White)
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "DICTAR",
+                                    color = Color.White,
+                                    fontFamily = monoFont,
+                                    fontSize = 11.sp,
+                                    letterSpacing = 1.sp,
+                                )
+                            }
+                        }
+                    }
+
+                    AnimatedVisibility(
+                        visible = geminiQuickActions,
+                        enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(160)),
+                        exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            listOf(
+                                "BUSCAR" to {
+                                    geminiQuickActions = false
+                                    azOpen = true
+                                },
+                                "CLIMA/BT" to {
+                                    geminiQuickActions = false
+                                    onRefreshWeather()
+                                    onRefreshBattery()
+                                },
+                                "AJUSTES" to {
+                                    geminiQuickActions = false
+                                    onOpenSettings()
+                                },
+                            ).forEach { (label, action) ->
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(palette.surfaceElevated)
+                                        .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+                                        .clickable { action() }
+                                        .padding(vertical = 8.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = label,
+                                        color = palette.textPrimary,
+                                        fontFamily = monoFont,
+                                        fontSize = 10.sp,
+                                        letterSpacing = 0.8.sp,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // === SCREEN 2: LIVE NIAGARA A-Z DRAWER OVERLAY ===
+        AnimatedVisibility(
+            visible = azOpen,
+            enter = fadeIn(motion.tweenSpec(200)) + scaleIn(
+                initialScale = 0.96f,
+                animationSpec = motion.springSpec(),
+            ),
+            exit = fadeOut(motion.tweenSpec(160)),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(palette.background.copy(alpha = 0.96f)),
+            ) {
+                val drawerStartPad = if (leftHanded) 48.dp else 24.dp
+                val drawerEndPad = if (leftHanded) 24.dp else 48.dp
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(top = 56.dp),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = drawerStartPad, end = drawerEndPad),
+                    ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        DotMatrixText(
+                            text = "APPS A-Z",
+                            dotSize = 2.6.dp,
+                            dotGap = 1.2.dp,
+                            charGap = 4.dp,
+                            color = palette.textPrimary,
+                            inactiveDotColor = palette.textPrimary.copy(alpha = 0.08f),
+                        )
+                        Text(
+                            text = "CERRAR",
+                            color = palette.textSecondary,
+                            fontFamily = monoFont,
+                            fontSize = 10.sp,
+                            letterSpacing = 1.sp,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(palette.surfaceElevated)
+                                .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+                                .clickable {
+                                    azOpen = false
+                                    azDragging = false
+                                    azQuery = ""
+                                }
+                                .padding(horizontal = 12.dp, vertical = 5.dp),
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(palette.surface)
+                            .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                    ) {
+                        if (azQuery.isEmpty()) {
+                            Text(
+                                text = "Buscar aplicación...",
+                                color = palette.textSecondary,
+                                fontFamily = monoFont,
+                                fontSize = 13.sp,
+                            )
+                        }
+                        BasicTextField(
+                            value = azQuery,
+                            onValueChange = { azQuery = it },
+                            singleLine = true,
+                            textStyle = TextStyle(
+                                color = palette.textPrimary,
+                                fontFamily = monoFont,
+                                fontSize = 13.sp,
+                            ),
+                            cursorBrush = SolidColor(palette.accentRed),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    val mathResult = remember(azQuery) { evaluateMathOrNull(azQuery) }
+                    if (mathResult != null) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 10.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(palette.surface)
+                                .border(1.dp, palette.accentRed, RoundedCornerShape(14.dp))
+                                .clickable {
+                                    clipboard.setText(AnnotatedString(mathResult))
+                                }
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "= $mathResult",
+                                color = palette.textPrimary,
+                                fontFamily = monoFont,
+                                fontSize = 18.sp,
+                            )
+                            Text(
+                                text = "COPIAR",
+                                color = palette.accentRed,
+                                fontFamily = monoFont,
+                                fontSize = 10.sp,
+                            )
+                        }
+                    }
+
+                    if (azQuery.isNotBlank()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                text = "BUSCAR EN WEB",
+                                color = palette.textSecondary,
+                                fontFamily = monoFont,
+                                fontSize = 10.sp,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(palette.surface)
+                                    .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+                                    .clickable {
+                                        val q = azQuery
+                                        azOpen = false
+                                        azQuery = ""
+                                        runCatching {
+                                            context.startActivity(
+                                                Intent(Intent.ACTION_WEB_SEARCH)
+                                                    .putExtra("query", q)
+                                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                            )
+                                        }
+                                    }
+                                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                            )
+                            Text(
+                                text = "PREGUNTAR A GEMINI",
+                                color = palette.accentRed,
+                                fontFamily = monoFont,
+                                fontSize = 10.sp,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(palette.surface)
+                                    .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+                                    .clickable {
+                                        val q = azQuery
+                                        azOpen = false
+                                        azQuery = ""
+                                        onOpenGeminiWithPrompt(q)
+                                    }
+                                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                            )
+                        }
+                    }
+
+                    }
+
+                    val maxRowShiftPx = with(density) {
+                        when (motion.waveStyle) {
+                            WaveAnimationStyle.NIAGARA_SILK -> 18.dp.toPx()
+                            WaveAnimationStyle.NOTHING_DOT_MATRIX -> 14.dp.toPx()
+                            WaveAnimationStyle.WINDOWS_METRO -> 16.dp.toPx()
+                            WaveAnimationStyle.MINIMAL_HORIZON -> 0.dp.toPx()
+                            WaveAnimationStyle.GLYPH_SNAP -> 14.dp.toPx()
+                            WaveAnimationStyle.KINETIC_LENS_3D -> 18.dp.toPx()
+                            WaveAnimationStyle.PULSE_RIBBON -> 10.dp.toPx()
+                        }
+                    }
+                    val rowWaveSigmaPx = with(density) { 78.dp.toPx() }
+                    val ribbonGapSigmaPx = with(density) { 160.dp.toPx() }
+                    val ribbonPushPx = with(density) { 8.dp.toPx() }
+                    val dynamicEndPad = if (azDragging) 108.dp else drawerEndPad
+
+                    LazyColumn(
+                        state = azListState,
+                        contentPadding = PaddingValues(
+                            start = if (leftHanded && azDragging) 108.dp else drawerStartPad,
+                            end = if (leftHanded) drawerEndPad else dynamicEndPad,
+                            top = 8.dp,
+                            bottom = 24.dp,
+                        ),
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        itemsIndexed(azFiltered, key = { _, app -> "${app.packageName}:${app.activityName}" }) { idx, app ->
+                            val showSectionHeader = idx == 0 || azFiltered[idx - 1].sortKey != app.sortKey
+                            var rowBounds by remember { mutableStateOf<android.graphics.Rect?>(null) }
+                            val rowCenterWindowYState = remember { mutableFloatStateOf(0f) }
+                            val isFav = favoritePackages.contains(app.packageName)
+                            val hasNotif = notificationsByPackage[app.packageName].orEmpty().isNotEmpty()
+                            val interactionSource = remember { MutableInteractionSource() }
+                            val isPressed by interactionSource.collectIsPressedAsState()
+                            val sign = if (leftHanded) -1f else 1f
+                            val isLetterActive = azOpen && app.sortKey == azLetter
+
+                            val metroAccent = Color(0xFF00A8E8)
+                            val pillBg = when {
+                                isPressed && motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP -> palette.textPrimary
+                                isPressed && motion.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX -> palette.accentRed.copy(alpha = 0.22f)
+                                isPressed && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent.copy(alpha = 0.22f)
+                                isPressed && motion.waveStyle == WaveAnimationStyle.KINETIC_LENS_3D -> palette.surfaceElevated
+                                isPressed && motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON -> palette.accentRed.copy(alpha = 0.18f)
+                                isPressed -> palette.surfaceElevated
+                                isLetterActive && motion.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX -> palette.accentRed.copy(alpha = 0.12f)
+                                isLetterActive && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent.copy(alpha = 0.14f)
+                                isLetterActive && motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP -> palette.surfaceElevated
+                                isLetterActive && motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON -> palette.accentRed.copy(alpha = 0.14f)
+                                else -> Color.Transparent
+                            }
+                            val pillBorder = when {
+                                isPressed && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent
+                                isPressed -> palette.accentRed
+                                isLetterActive && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent
+                                isLetterActive && (motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP ||
+                                    motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON ||
+                                    motion.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX) -> palette.accentRed
+                                else -> Color.Transparent
+                            }
+
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .graphicsLayer {
+                                        transformOrigin = TransformOrigin(0f, 0.5f)
+                                        val waveActive = waveActiveState.value
+                                        val dragY = azDragYState.floatValue
+                                        val waveOn = waveActive > 0.01f && dragY >= 0f && !motion.isOff
+                                        if (waveOn) {
+                                            val dyPx = rowCenterWindowYState.floatValue - (railTopWindowY + dragY)
+                                            val yFalloff = exp(-(dyPx * dyPx) / (2f * rowWaveSigmaPx * rowWaveSigmaPx))
+                                            when (motion.waveStyle) {
+                                                WaveAnimationStyle.NIAGARA_SILK -> {
+                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
+                                                    val s = 1f + 0.08f * yFalloff
+                                                    scaleX = 1f + (s - 1f) * waveActive
+                                                    scaleY = 1f + (s - 1f) * waveActive
+                                                    alpha = 1f - (0.48f * (1f - yFalloff) * waveActive)
+                                                }
+                                                WaveAnimationStyle.NOTHING_DOT_MATRIX -> {
+                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
+                                                    val s = 0.98f + 0.09f * yFalloff
+                                                    scaleX = 1f + (s - 1f) * waveActive
+                                                    scaleY = 1f + (s - 1f) * waveActive
+                                                    alpha = 1f - (0.50f * (1f - yFalloff) * waveActive)
+                                                }
+                                                WaveAnimationStyle.WINDOWS_METRO -> {
+                                                    cameraDistance = 14f * density.density
+                                                    rotationY = (sign * -10f * (1f - yFalloff)) * waveActive
+                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
+                                                    val s = 0.97f + 0.10f * yFalloff
+                                                    scaleX = 1f + (s - 1f) * waveActive
+                                                    scaleY = 1f + (s - 1f) * waveActive
+                                                    alpha = 1f - (0.52f * (1f - yFalloff) * waveActive)
+                                                }
+                                                WaveAnimationStyle.MINIMAL_HORIZON -> {
+                                                    translationX = 0f
+                                                    val s = 0.96f + 0.12f * yFalloff
+                                                    scaleX = 1f + (s - 1f) * waveActive
+                                                    scaleY = 1f + (s - 1f) * waveActive
+                                                    alpha = 1f - (0.60f * (1f - yFalloff) * waveActive)
+                                                }
+                                                WaveAnimationStyle.GLYPH_SNAP -> {
+                                                    val snap = if (yFalloff > 0.72f) 1f else 0f
+                                                    translationX = sign * maxRowShiftPx * snap * waveActive
+                                                    val s = if (snap > 0f) 1.06f else 0.97f
+                                                    scaleX = 1f + (s - 1f) * waveActive
+                                                    scaleY = 1f + (s - 1f) * waveActive
+                                                    alpha = if (snap > 0f) 1f else (1f - 0.50f * waveActive)
+                                                }
+                                                WaveAnimationStyle.KINETIC_LENS_3D -> {
+                                                    cameraDistance = 14f * density.density
+                                                    rotationX = (-(dyPx * 0.05f)).coerceIn(-14f, 14f) * waveActive
+                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
+                                                    val s = 0.96f + 0.12f * yFalloff
+                                                    scaleX = 1f + (s - 1f) * waveActive
+                                                    scaleY = 1f + (s - 1f) * waveActive
+                                                    alpha = 1f - (0.55f * (1f - yFalloff) * waveActive)
+                                                }
+                                                WaveAnimationStyle.PULSE_RIBBON -> {
+                                                    val dir = if (dyPx > 0f) 1f else if (dyPx < 0f) -1f else 0f
+                                                    val gapDecay = exp(-(dyPx * dyPx) / (2f * ribbonGapSigmaPx * ribbonGapSigmaPx))
+                                                    translationY = dir * ribbonPushPx * (1f - yFalloff) * gapDecay * waveActive
+                                                    val s = 1f + 0.08f * yFalloff
+                                                    scaleX = 1f + (s - 1f) * waveActive
+                                                    scaleY = 1f + (s - 1f) * waveActive
+                                                    alpha = 1f - (0.48f * (1f - yFalloff) * waveActive)
+                                                }
+                                            }
+                                        }
+                                        if (isPressed && !motion.isOff) {
+                                            val ps = when (motion.waveStyle) {
+                                                WaveAnimationStyle.NIAGARA_SILK -> 1.02f
+                                                WaveAnimationStyle.NOTHING_DOT_MATRIX -> 0.98f
+                                                WaveAnimationStyle.WINDOWS_METRO -> 0.96f
+                                                WaveAnimationStyle.MINIMAL_HORIZON -> 1.03f
+                                                WaveAnimationStyle.KINETIC_LENS_3D -> 1.04f
+                                                WaveAnimationStyle.PULSE_RIBBON -> 0.96f
+                                                WaveAnimationStyle.GLYPH_SNAP -> 0.98f
+                                            }
+                                            scaleX *= ps
+                                            scaleY *= ps
+                                        }
+                                    }
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(pillBg)
+                                    .border(1.dp, pillBorder, RoundedCornerShape(14.dp))
+                                    .onGloballyPositioned { coords ->
+                                        rowCenterWindowYState.floatValue = coords.positionInWindow().y + coords.size.height / 2f
+                                        rowBounds = coords.boundsInWindow().toAndroidIntRect()
+                                    }
+                                    .combinedClickable(
+                                        interactionSource = interactionSource,
+                                        indication = null,
+                                        onClick = {
+                                            azOpen = false
+                                            azDragging = false
+                                            azQuery = ""
+                                            onLaunchApp(app, rowBounds)
+                                        },
+                                        onLongClick = {
+                                            contextMenuTarget = app to isFav
+                                        },
+                                    )
+                                    .padding(horizontal = 14.dp, vertical = 14.dp),
+                            ) {
+                                Column(modifier = Modifier.fillMaxWidth()) {
+                                    if (showSectionHeader) {
+                                        Text(
+                                            text = app.sortKey.toString(),
+                                            color = if (app.sortKey == azLetter) palette.accentRed else palette.textSecondary,
+                                            fontFamily = monoFont,
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            letterSpacing = 1.6.sp,
+                                            modifier = Modifier.padding(start = 4.dp, bottom = 10.dp),
+                                        )
+                                    }
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(18.dp),
+                                    ) {
+                                        if (showDrawerIcons) {
+                                            val bmp = iconCache[app.packageName]
+                                            Box(
+                                                modifier = Modifier.size(46.dp),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                if (bmp != null) {
+                                                    Image(
+                                                        bitmap = bmp,
+                                                        contentDescription = null,
+                                                        colorFilter = if (showMonochromeIcons) grayscaleFilter else null,
+                                                        modifier = Modifier.size(46.dp).clip(CircleShape),
+                                                    )
+                                                }
+                                                if (hasNotif) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .align(Alignment.TopEnd)
+                                                            .size(10.dp)
+                                                            .clip(CircleShape)
+                                                            .background(palette.accentRed)
+                                                            .border(1.5.dp, palette.background, CircleShape),
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        Text(
+                                            text = app.label,
+                                            color = if (isPressed && motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP) {
+                                                palette.background
+                                            } else {
+                                                palette.textPrimary
+                                            },
+                                            fontFamily = bodyFont,
+                                            fontSize = 25.sp,
+                                            lineHeight = 29.sp,
+                                            letterSpacing = (-0.3).sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        if (isFav) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(5.dp)
+                                                    .clip(CircleShape)
+                                                    .background(palette.accentRed),
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // === COMPLETE NIAGARA EDGE A-Z WAVE SCROLLER (ALL 26 LETTERS GUARANTEED) ===
+        Column(
+            modifier = Modifier
+                .align(if (leftHanded) Alignment.CenterStart else Alignment.CenterEnd)
+                .navigationBarsPadding()
+                .padding(top = 84.dp, bottom = 88.dp, start = 2.dp, end = 4.dp)
+                .fillMaxHeight(0.72f)
+                .width(40.dp)
+                .onGloballyPositioned { railTopWindowY = it.positionInWindow().y }
+                .onSizeChanged { railHeightPx = it.height }
+                .pointerInput(azFiltered) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        down.consume()
+                        azDragging = true
+                        selectLetterAt(down.position.y, animate = false)
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (!change.pressed) {
+                                change.consume()
+                                break
+                            }
+                            change.consume()
+                            selectLetterAt(change.position.y, animate = false)
+                        }
+                        azDragging = false
+                    }
+                },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            val sigmaPx = with(density) { 52.dp.toPx() }
+            val maxShiftPx = with(density) { 22.dp.toPx() }
+
+            ALPHABET.forEachIndexed { idx, ch ->
+                val isSelected = azOpen && azLetter == ch
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = ch.toString(),
+                        color = if (isSelected) palette.accentRed else palette.textSecondary,
+                        fontFamily = monoFont,
+                        fontSize = 11.sp,
+                        lineHeight = 11.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        modifier = Modifier.graphicsLayer {
+                            val dragY = azDragYState.floatValue
+                            val waveActive = waveActiveState.value
+                            val itemY = ((idx + 0.5f) / ALPHABET.size) * railHeightPx.coerceAtLeast(1)
+                            val gaussian = if (dragY >= 0f && !motion.isOff) {
+                                gaussianRailFalloff(dy = itemY - dragY, sigmaPx = sigmaPx)
+                            } else {
+                                0f
+                            }
+                            translationX = computeWaveShiftX(
+                                maxShiftPx = maxShiftPx,
+                                waveIntensity = motion.waveIntensity,
+                                falloff = gaussian,
+                                waveActive = waveActive,
+                                leftHanded = leftHanded,
+                            )
+                            val scale = computeRailWaveScale(
+                                waveIntensity = motion.waveIntensity,
+                                falloff = gaussian,
+                                waveActive = waveActive,
+                            )
+                            scaleX = scale
+                            scaleY = scale
+                        },
+                    )
+                }
+            }
+        }
+
+        // === NIAGARA FLOATING LETTER BUBBLE (SINGLE MINIMALIST PILL, NO OVERLAP) ===
+        AnimatedVisibility(
+            visible = azDragging,
+            enter = fadeIn(tween(80)),
+            exit = fadeOut(tween(120)),
+            modifier = Modifier
+                .align(if (leftHanded) Alignment.TopStart else Alignment.TopEnd)
+                .padding(horizontal = 52.dp)
+                .graphicsLayer {
+                    val bubbleY = (railTopWindowY + azDragYState.floatValue - with(density) { 24.dp.toPx() })
+                        .coerceAtLeast(with(density) { 72.dp.toPx() })
+                    translationY = bubbleY
+                },
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(palette.accentRed),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = azLetter.toString(),
+                    color = Color.White,
+                    fontFamily = monoFont,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+
+        // === PULSE RIBBON EDGE LIGHT (Style 5) ===
+        if (azDragging && motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON && !motion.isOff) {
+            Box(
+                modifier = Modifier
+                    .align(if (leftHanded) Alignment.TopStart else Alignment.TopEnd)
+                    .offset {
+                        val y = (railTopWindowY + azDragYState.floatValue - with(density) { 48.dp.toPx() }).roundToInt()
+                        IntOffset(0, y)
+                    }
+                    .padding(horizontal = 3.dp)
+                    .size(width = 4.dp, height = 96.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                palette.textPrimary.copy(alpha = 0.85f),
+                                palette.accentRed,
+                                palette.textPrimary.copy(alpha = 0.85f),
+                                Color.Transparent,
+                            ),
+                        ),
+                    ),
+            )
+        }
+
+        // (Duplicate giant dot-matrix bubble removed to prevent overlap with A-Z app tiles)
+
+        contextMenuTarget?.let { (target, isFav) ->
+            val shortcuts = remember(target.packageName) { getShortcuts(target) }
+            val actions = listOf(
+                (if (isFav) "Quitar de favoritos" else "Añadir a favoritos") to {
+                    contextMenuTarget = null
+                    onToggleFavorite(target)
+                },
+                "Renombrar app" to {
+                    contextMenuTarget = null
+                    renameTarget = target
+                    renameInput = target.customLabel.ifBlank { target.label }
+                },
+                "Añadir a carpeta" to {
+                    contextMenuTarget = null
+                    folderPickApp = target
+                    newFolderName = ""
+                },
+                "Ocultar aplicación" to {
+                    contextMenuTarget = null
+                    onHideApp(target)
+                },
+                "Información de la app" to {
+                    contextMenuTarget = null
+                    onAppInfo(target)
+                },
+            )
+            Dialog(onDismissRequest = { contextMenuTarget = null }) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(palette.surface)
+                        .border(1.dp, palette.border, RoundedCornerShape(20.dp))
+                        .padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    DotMatrixText(
+                        text = target.label.uppercase().take(14),
+                        dotSize = 2.4.dp,
+                        dotGap = 1.1.dp,
+                        charGap = 3.5.dp,
+                        color = palette.textPrimary,
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 4.dp),
+                        thickness = 1.dp,
+                        color = palette.border,
+                    )
+                    if (shortcuts.isNotEmpty()) {
+                        shortcuts.forEach { sc ->
+                            val scLabel = sc.shortLabel?.toString() ?: sc.longLabel?.toString() ?: "Acceso directo"
+                            ContextMenuActionRow(
+                                label = "↳ $scLabel",
+                                isSecondary = true,
+                                onClick = {
+                                    contextMenuTarget = null
+                                    azOpen = false
+                                    azDragging = false
+                                    azQuery = ""
+                                    onLaunchShortcut(sc)
+                                },
+                            )
+                        }
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 4.dp),
+                            thickness = 1.dp,
+                            color = palette.border,
+                        )
+                    }
+                    actions.forEach { (label, onClick) ->
+                        ContextMenuActionRow(
+                            label = label,
+                            onClick = onClick,
+                        )
+                    }
+                }
+            }
+        }
+
+        activeFolder?.let { currentFolder ->
+            val liveFolder = folders.firstOrNull { it.id == currentFolder.id } ?: currentFolder
+            val folderApps = allApps.filter { liveFolder.packages.contains(it.packageName) }
+            Dialog(onDismissRequest = { activeFolder = null }) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(palette.surface)
+                        .border(1.dp, palette.border, RoundedCornerShape(20.dp))
+                        .padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        DotMatrixText(
+                            text = liveFolder.name.uppercase(),
+                            dotSize = 2.4.dp,
+                            dotGap = 1.1.dp,
+                            charGap = 3.5.dp,
+                            color = palette.textPrimary,
+                        )
+                        Text(
+                            text = "ELIMINAR",
+                            color = palette.accentRed,
+                            fontFamily = monoFont,
+                            fontSize = 10.sp,
+                            modifier = Modifier.clickable {
+                                onDeleteFolder(liveFolder.id)
+                                activeFolder = null
+                            },
+                        )
+                    }
+                    folderApps.forEach { app ->
+                        val hasNotif = notificationsByPackage[app.packageName].orEmpty().isNotEmpty()
+                        var rowBounds by remember { mutableStateOf<android.graphics.Rect?>(null) }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .onGloballyPositioned { coords ->
+                                    rowBounds = coords.boundsInWindow().toAndroidIntRect()
+                                }
+                                .clickable {
+                                    activeFolder = null
+                                    onLaunchApp(app, rowBounds)
+                                }
+                                .padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                if (hasNotif) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(6.dp)
+                                            .clip(CircleShape)
+                                            .background(palette.accentRed),
+                                    )
+                                }
+                                Text(
+                                    text = app.label,
+                                    color = palette.textPrimary,
+                                    fontFamily = bodyFont,
+                                    fontSize = 19.sp,
+                                )
+                            }
+                            Text(
+                                text = "QUITAR",
+                                color = palette.textSecondary,
+                                fontFamily = monoFont,
+                                fontSize = 9.sp,
+                                modifier = Modifier.clickable {
+                                    onRemoveFromFolder(liveFolder.id, app.packageName)
+                                    if (folderApps.size <= 1) activeFolder = null
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        folderPickApp?.let { targetApp ->
+            Dialog(onDismissRequest = { folderPickApp = null }) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(palette.surface)
+                        .border(1.dp, palette.border, RoundedCornerShape(16.dp))
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        text = "AÑADIR A CARPETA · ${targetApp.label.uppercase()}",
+                        color = palette.textSecondary,
+                        fontFamily = monoFont,
+                        fontSize = 10.sp,
+                        letterSpacing = 1.2.sp,
+                    )
+                    folders.forEach { f ->
+                        Text(
+                            text = "↳ ${f.name} [${f.packages.size}]",
+                            color = palette.textPrimary,
+                            fontFamily = bodyFont,
+                            fontSize = 16.sp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    onAddToFolder(f.name, targetApp.packageName)
+                                    folderPickApp = null
+                                }
+                                .padding(vertical = 6.dp),
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(palette.background)
+                            .border(1.dp, palette.border, RoundedCornerShape(10.dp))
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                    ) {
+                        if (newFolderName.isEmpty()) {
+                            Text(
+                                text = "Nueva carpeta (ej. Bancos)...",
+                                color = palette.textSecondary,
+                                fontFamily = monoFont,
+                                fontSize = 12.sp,
+                            )
+                        }
+                        BasicTextField(
+                            value = newFolderName,
+                            onValueChange = { newFolderName = it },
+                            singleLine = true,
+                            textStyle = TextStyle(
+                                color = palette.textPrimary,
+                                fontFamily = monoFont,
+                                fontSize = 12.sp,
+                            ),
+                            cursorBrush = SolidColor(palette.accentRed),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        Text(
+                            text = "CREAR Y AÑADIR",
+                            color = palette.accentRed,
+                            fontFamily = monoFont,
+                            fontSize = 11.sp,
+                            modifier = Modifier
+                                .clickable {
+                                    if (newFolderName.isNotBlank()) {
+                                        onAddToFolder(newFolderName, targetApp.packageName)
+                                        folderPickApp = null
+                                    }
+                                }
+                                .padding(6.dp),
+                        )
+                    }
+                }
+            }
+        }
+
+        renameTarget?.let { target ->
+            Dialog(onDismissRequest = { renameTarget = null }) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(palette.surface)
+                        .border(1.dp, palette.border, RoundedCornerShape(16.dp))
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        text = "RENOMBRAR APP",
+                        color = palette.textSecondary,
+                        fontFamily = monoFont,
+                        fontSize = 10.sp,
+                        letterSpacing = 1.2.sp,
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(palette.background)
+                            .border(1.dp, palette.border, RoundedCornerShape(10.dp))
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                    ) {
+                        if (renameInput.isEmpty()) {
+                            Text(
+                                text = "Nombre personalizado (vacío = original)",
+                                color = palette.textSecondary,
+                                fontFamily = monoFont,
+                                fontSize = 12.sp,
+                            )
+                        }
+                        BasicTextField(
+                            value = renameInput,
+                            onValueChange = { renameInput = it },
+                            singleLine = true,
+                            textStyle = TextStyle(
+                                color = palette.textPrimary,
+                                fontFamily = bodyFont,
+                                fontSize = 14.sp,
+                            ),
+                            cursorBrush = SolidColor(palette.accentRed),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                            keyboardActions = KeyboardActions(
+                                onDone = {
+                                    onRenameApp(target, renameInput.trim())
+                                    renameTarget = null
+                                },
+                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (target.customLabel.isNotBlank()) {
+                            Text(
+                                text = "ORIGINAL",
+                                color = palette.textSecondary,
+                                fontFamily = monoFont,
+                                fontSize = 10.sp,
+                                letterSpacing = 1.sp,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .clickable {
+                                        onRenameApp(target, "")
+                                        renameTarget = null
+                                    }
+                                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                            )
+                        }
+                        Text(
+                            text = "CANCELAR",
+                            color = palette.textSecondary,
+                            fontFamily = monoFont,
+                            fontSize = 10.sp,
+                            letterSpacing = 1.sp,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+                                .clickable { renameTarget = null }
+                                .padding(horizontal = 12.dp, vertical = 7.dp),
+                        )
+                        Text(
+                            text = "GUARDAR",
+                            color = palette.background,
+                            fontFamily = monoFont,
+                            fontSize = 10.sp,
+                            letterSpacing = 1.sp,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(palette.textPrimary)
+                                .clickable {
+                                    onRenameApp(target, renameInput.trim())
+                                    renameTarget = null
+                                }
+                                .padding(horizontal = 14.dp, vertical = 7.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InlineMediaRow(
+    media: ActiveMediaState,
+    onPlayPause: () -> Unit,
+    onPrev: () -> Unit,
+    onNext: () -> Unit,
+    onOpenMediaApp: () -> Unit,
+) {
+    val palette = LocalNothingPalette.current
+    val motion = LocalMotionConfig.current
+    val bodyFont = LocalBodyFontFamily.current
+    val monoFont = LocalMonoFontFamily.current
+    val isPlaying = media.isPlaying
+    var expanded by remember { mutableStateOf(false) }
+
+    val phase = if (isPlaying && !motion.isOff) {
+        val inf = rememberInfiniteTransition(label = "media_wave")
+        val v by inf.animateFloat(
+            initialValue = 0f,
+            targetValue = 6.28f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(motion.scaledMs(850)),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "wave_phase",
+        )
+        v
+    } else {
+        0f
+    }
+
+    val invertedSecondary = palette.invertedOnSurface.copy(alpha = 0.65f)
+    val invertedControlBg = palette.invertedOnSurface.copy(alpha = 0.12f)
+    val invertedControlBorder = palette.invertedOnSurface.copy(alpha = 0.18f)
+    val cardShape = RoundedCornerShape(20.dp)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 8.dp)
+            .clip(cardShape)
+            .background(palette.invertedSurface)
+            .border(1.dp, palette.border, cardShape)
+            .animateContentSize(motion.springSpec())
+            .clickable { expanded = !expanded }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = media.title,
+                        color = palette.invertedOnSurface,
+                        fontFamily = bodyFont,
+                        fontSize = if (expanded) 20.sp else 18.sp,
+                        letterSpacing = (-0.3).sp,
+                        maxLines = if (expanded) 2 else 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Text(
+                        text = if (isPlaying) "PLAY" else "PAUSA",
+                        color = palette.accentRed,
+                        fontFamily = monoFont,
+                        fontSize = 10.sp,
+                        letterSpacing = 1.2.sp,
+                    )
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val barsCount = if (expanded) 18 else 12
+                    Canvas(modifier = Modifier.size(width = if (expanded) 104.dp else 66.dp, height = if (expanded) 18.dp else 14.dp)) {
+                        val barW = 2.8.dp.toPx()
+                        val gap = (size.width - barsCount * barW) / (barsCount - 1)
+                        for (i in 0 until barsCount) {
+                            val norm = if (isPlaying) {
+                                0.25f + 0.75f * abs(sin(phase + i * 0.8f))
+                            } else {
+                                0.30f + 0.25f * (i % 3)
+                            }
+                            val h = size.height * norm
+                            drawRoundRect(
+                                color = if (i % 4 == 0) palette.accentRed else palette.invertedOnSurface.copy(alpha = 0.85f),
+                                topLeft = Offset(i * (barW + gap), (size.height - h) / 2f),
+                                size = Size(barW, h),
+                                cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
+                            )
+                        }
+                    }
+                    Text(
+                        text = media.artist.ifBlank { "En reproducción" },
+                        color = invertedSecondary,
+                        fontFamily = monoFont,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+
+            if (!expanded) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(start = 10.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(CircleShape)
+                            .background(palette.accentRed)
+                            .clickable { onPlayPause() },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = if (isPlaying) "❚❚" else "▶",
+                            color = Color.White,
+                            fontFamily = monoFont,
+                            fontSize = 11.sp,
+                            modifier = if (isPlaying) Modifier else Modifier.offset(x = 1.dp),
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(CircleShape)
+                            .background(invertedControlBg)
+                            .border(1.dp, invertedControlBorder, CircleShape)
+                            .clickable { onNext() },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = "⏭",
+                            color = palette.invertedOnSurface,
+                            fontFamily = monoFont,
+                            fontSize = 11.sp,
+                        )
+                    }
+                }
+            }
+        }
+
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(160)),
+            exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(invertedControlBg)
+                        .border(1.dp, invertedControlBorder, CircleShape)
+                        .clickable { onPrev() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(text = "⏮", color = palette.invertedOnSurface, fontFamily = monoFont, fontSize = 11.sp)
+                }
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(palette.accentRed)
+                        .clickable { onPlayPause() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = if (isPlaying) "❚❚" else "▶",
+                        color = Color.White,
+                        fontFamily = monoFont,
+                        fontSize = 11.sp,
+                        modifier = if (isPlaying) Modifier else Modifier.offset(x = 1.dp),
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(invertedControlBg)
+                        .border(1.dp, invertedControlBorder, CircleShape)
+                        .clickable { onNext() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(text = "⏭", color = palette.invertedOnSurface, fontFamily = monoFont, fontSize = 11.sp)
+                }
+                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    text = "ABRIR APP",
+                    color = invertedSecondary,
+                    fontFamily = monoFont,
+                    fontSize = 10.sp,
+                    letterSpacing = 1.sp,
+                    modifier = Modifier
+                        .clickable { onOpenMediaApp() }
+                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
+@Composable
+private fun NiagaraAppRow(
+    index: Int,
+    app: AppEntry,
+    notifications: List<LauncherNotification>,
+    rotationTick: Int,
+    isTemp: Boolean,
+    expanded: Boolean,
+    dimmed: Boolean = false,
+    showMonochromeIcons: Boolean,
+    getIcon: (String) -> Drawable?,
+    modifier: Modifier = Modifier,
+    onLongClick: () -> Unit,
+    onToggleExpand: () -> Unit,
+    onLaunch: (android.graphics.Rect?) -> Unit,
+    onOpenNotification: (LauncherNotification) -> Unit,
+    onDismissNotification: (LauncherNotification) -> Unit,
+    onDismissAll: () -> Unit,
+    onNotificationQuickAction: (LauncherNotification, NotificationQuickAction, String?) -> Unit,
+) {
+    val palette = LocalNothingPalette.current
+    val motion = LocalMotionConfig.current
+    val bodyFont = LocalBodyFontFamily.current
+    val monoFont = LocalMonoFontFamily.current
+    val hasNotifs = notifications.isNotEmpty()
+    val currentNotif = if (notifications.isEmpty()) null else notifications[rotationTick % notifications.size]
+    val grayscaleFilter = remember {
+        ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+    }
+    val iconBmp = remember(app.packageName) {
+        getIcon(app.packageName)?.toBitmap(96, 96)?.asImageBitmap()
+    }
+    var rowSwipeX by remember { mutableFloatStateOf(0f) }
+    var rowBounds by remember { mutableStateOf<android.graphics.Rect?>(null) }
+
+    val enterProgress = remember(app.packageName) { Animatable(if (motion.isOff) 1f else 0f) }
+    LaunchedEffect(app.packageName) {
+        if (!motion.isOff) {
+            delay((index.coerceAtMost(8) * motion.staggerMs).toLong())
+            enterProgress.animateTo(1f, motion.springSpec())
+        } else {
+            enterProgress.snapTo(1f)
+        }
+    }
+
+    val animRowSwipeX by animateFloatAsState(rowSwipeX, motion.springSpec(), label = "row_swipe")
+    val focusAlpha by animateFloatAsState(
+        targetValue = if (dimmed) 0.40f else 1f,
+        animationSpec = motion.tweenSpec(180),
+        label = "focus_dim",
+    )
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .onGloballyPositioned { coords ->
+                rowBounds = coords.boundsInWindow().toAndroidIntRect()
+            }
+            .graphicsLayer {
+                alpha = enterProgress.value * focusAlpha
+                translationY = (1f - enterProgress.value) * 16f
+                translationX = animRowSwipeX
+            }
+            .pointerInput(app.packageName, notifications.size) {
+                if (notifications.isNotEmpty()) {
+                    detectHorizontalDragGestures(
+                        onDragStart = { rowSwipeX = 0f },
+                        onHorizontalDrag = { _, delta ->
+                            if (rowSwipeX + delta >= 0f) {
+                                rowSwipeX = (rowSwipeX + delta * 0.45f).coerceAtMost(120f)
+                            }
+                        },
+                        onDragEnd = {
+                            if (rowSwipeX > 42f) onToggleExpand()
+                            rowSwipeX = 0f
+                        },
+                        onDragCancel = { rowSwipeX = 0f },
+                    )
+                }
+            }
+            .combinedClickable(
+                onClick = { onLaunch(rowBounds) },
+                onLongClick = onLongClick,
+            )
+            .padding(vertical = 4.dp),
+    ) {
+        val rowHeadModifier = if (hasNotifs) {
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(palette.surface)
+                .border(1.dp, palette.border, RoundedCornerShape(18.dp))
+                .padding(horizontal = 12.dp, vertical = 10.dp)
+        } else {
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 2.dp)
+        }
+
+        Column(modifier = rowHeadModifier) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier = Modifier.size(34.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(CircleShape)
+                            .background(palette.surface)
+                            .border(1.dp, palette.border, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (iconBmp != null) {
+                            Image(
+                                bitmap = iconBmp,
+                                contentDescription = null,
+                                colorFilter = if (showMonochromeIcons) grayscaleFilter else null,
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .clip(CircleShape),
+                            )
+                        } else {
+                            Text(
+                                text = app.label.take(1).uppercase(),
+                                color = palette.textSecondary,
+                                fontFamily = monoFont,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                    if (hasNotifs) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .size(8.dp)
+                                .clip(CircleShape)
+                                .background(palette.accentRed)
+                                .border(1.dp, palette.surface, CircleShape),
+                        )
+                    }
+                }
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = app.label,
+                            color = palette.textPrimary,
+                            fontFamily = bodyFont,
+                            fontSize = 22.sp,
+                            lineHeight = 25.sp,
+                            letterSpacing = (-0.32).sp,
+                            fontWeight = FontWeight.Normal,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        if (isTemp) {
+                            Text(
+                                text = "TEMP",
+                                color = palette.textSecondary,
+                                fontFamily = monoFont,
+                                fontSize = 9.sp,
+                                letterSpacing = 1.sp,
+                                modifier = Modifier
+                                    .border(1.dp, palette.border, RoundedCornerShape(4.dp))
+                                    .padding(horizontal = 4.dp, vertical = 1.dp),
+                            )
+                        }
+                        if (notifications.size > 1) {
+                            Text(
+                                text = "+${notifications.size - 1}",
+                                color = palette.accentRed,
+                                fontFamily = monoFont,
+                                fontSize = 9.sp,
+                                modifier = Modifier.clickable { onToggleExpand() },
+                            )
+                        }
+                    }
+
+                    if (currentNotif != null && !expanded) {
+                        AnimatedContent(
+                            targetState = currentNotif,
+                            transitionSpec = {
+                                fadeIn(motion.tweenSpec(160)) togetherWith fadeOut(motion.tweenSpec(120))
+                            },
+                            label = "notif_preview",
+                        ) { notif ->
+                            val preview = listOf(notif.title, notif.text).filter { it.isNotBlank() }.joinToString(": ")
+                            Text(
+                                text = preview,
+                                color = palette.textSecondary,
+                                fontFamily = bodyFont,
+                                fontSize = 12.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .padding(top = 2.dp)
+                                    .clickable { onToggleExpand() },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        AnimatedVisibility(
+            visible = expanded && notifications.isNotEmpty(),
+            enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(160)),
+            exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 18.dp, top = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                notifications.forEach { notif ->
+                    var cardOffsetX by remember(notif.key) { mutableFloatStateOf(0f) }
+                    var activeReplyAction by remember(notif.key) { mutableStateOf<NotificationQuickAction?>(null) }
+                    var replyText by remember(notif.key) { mutableStateOf("") }
+                    val animOffsetX by animateFloatAsState(
+                        targetValue = cardOffsetX,
+                        animationSpec = motion.springSpec(),
+                        label = "notif_swipe",
+                    )
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .offset { IntOffset(animOffsetX.roundToInt(), 0) }
+                            .pointerInput(notif.key) {
+                                detectHorizontalDragGestures(
+                                    onHorizontalDrag = { _, delta ->
+                                        if (cardOffsetX + delta <= 0f) cardOffsetX += delta
+                                    },
+                                    onDragEnd = {
+                                        if (cardOffsetX < -120f && notif.isClearable) {
+                                            onDismissNotification(notif)
+                                        }
+                                        cardOffsetX = 0f
+                                    },
+                                    onDragCancel = { cardOffsetX = 0f },
+                                )
+                            }
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(palette.surface)
+                            .border(1.dp, palette.accentRed.copy(alpha = 0.45f), RoundedCornerShape(16.dp))
+                            .clickable { onOpenNotification(notif) }
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                    ) {
+                        if (notif.title.isNotBlank()) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(5.dp)
+                                        .clip(CircleShape)
+                                        .background(palette.accentRed),
+                                )
+                                Text(
+                                    text = notif.title,
+                                    color = palette.textPrimary,
+                                    fontFamily = bodyFont,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                        if (notif.text.isNotBlank()) {
+                            Text(
+                                text = notif.text,
+                                color = palette.textSecondary,
+                                fontFamily = bodyFont,
+                                fontSize = 12.sp,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        FlowRow(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            notif.quickActions.forEach { action ->
+                                val isReplyOpen = activeReplyAction == action
+                                Text(
+                                    text = action.title.uppercase(Locale.getDefault()),
+                                    color = if (isReplyOpen) palette.accentRed else palette.textPrimary,
+                                    fontFamily = monoFont,
+                                    fontSize = 10.sp,
+                                    letterSpacing = 1.sp,
+                                    modifier = Modifier.clickable {
+                                        if (action.hasRemoteInput) {
+                                            activeReplyAction = if (isReplyOpen) null else action
+                                        } else {
+                                            onNotificationQuickAction(notif, action, null)
+                                        }
+                                    },
+                                )
+                            }
+                            Text(
+                                text = "ABRIR",
+                                color = palette.textPrimary,
+                                fontFamily = monoFont,
+                                fontSize = 10.sp,
+                                letterSpacing = 1.sp,
+                                modifier = Modifier.clickable { onOpenNotification(notif) },
+                            )
+                            if (notif.isClearable) {
+                                Text(
+                                    text = "DESCARTAR",
+                                    color = palette.accentRed,
+                                    fontFamily = monoFont,
+                                    fontSize = 10.sp,
+                                    letterSpacing = 1.sp,
+                                    modifier = Modifier.clickable { onDismissNotification(notif) },
+                                )
+                            }
+                        }
+                        val replyAction = activeReplyAction
+                        if (replyAction != null) {
+                            val submitReply = {
+                                val trimmed = replyText.trim()
+                                if (trimmed.isNotEmpty()) {
+                                    onNotificationQuickAction(notif, replyAction, trimmed)
+                                    replyText = ""
+                                    activeReplyAction = null
+                                }
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 8.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(palette.background)
+                                    .border(1.dp, palette.border, RoundedCornerShape(8.dp))
+                                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Box(modifier = Modifier.weight(1f)) {
+                                    if (replyText.isEmpty()) {
+                                        Text(
+                                            text = replyAction.remoteInput?.label?.toString()
+                                                ?.takeIf { it.isNotBlank() } ?: "Responder...",
+                                            color = palette.textSecondary,
+                                            fontFamily = monoFont,
+                                            fontSize = 11.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                    BasicTextField(
+                                        value = replyText,
+                                        onValueChange = { replyText = it },
+                                        singleLine = true,
+                                        textStyle = TextStyle(
+                                            color = palette.textPrimary,
+                                            fontFamily = monoFont,
+                                            fontSize = 11.sp,
+                                        ),
+                                        cursorBrush = SolidColor(palette.accentRed),
+                                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                                        keyboardActions = KeyboardActions(onSend = { submitReply() }),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                                Text(
+                                    text = "ENVIAR",
+                                    color = if (replyText.isNotBlank()) palette.accentRed else palette.textSecondary,
+                                    fontFamily = monoFont,
+                                    fontSize = 10.sp,
+                                    letterSpacing = 1.sp,
+                                    modifier = Modifier.clickable(enabled = replyText.isNotBlank()) {
+                                        submitReply()
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+                if (notifications.size > 1) {
+                    Text(
+                        text = "LIMPIAR TODO",
+                        color = palette.textSecondary,
+                        fontFamily = monoFont,
+                        fontSize = 10.sp,
+                        letterSpacing = 1.sp,
+                        modifier = Modifier
+                            .align(Alignment.End)
+                            .clickable { onDismissAll() }
+                            .padding(top = 2.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GearGlyphIcon(color: Color) {
+    Canvas(modifier = Modifier.size(15.dp)) {
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val rInner = size.minDimension * 0.2f
+        val rOuter = size.minDimension * 0.36f
+        val stroke = 1.5.dp.toPx()
+        drawCircle(color = color, radius = rInner, style = Stroke(stroke))
+        drawCircle(color = color, radius = rOuter, style = Stroke(stroke))
+        for (i in 0 until 8) {
+            val angle = Math.toRadians(i * 45.0)
+            val x1 = cx + (rOuter * cos(angle)).toFloat()
+            val y1 = cy + (rOuter * sin(angle)).toFloat()
+            val x2 = cx + ((rOuter + 2.dp.toPx()) * cos(angle)).toFloat()
+            val y2 = cy + ((rOuter + 2.dp.toPx()) * sin(angle)).toFloat()
+            drawLine(color = color, start = Offset(x1, y1), end = Offset(x2, y2), strokeWidth = stroke, cap = StrokeCap.Round)
+        }
+    }
+}
+
+@Composable
+private fun MicGlyphIcon(
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier = modifier.size(14.dp)) {
+        val stroke = 1.5.dp.toPx()
+        val cx = size.width / 2f
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(cx - 2.3.dp.toPx(), 1.dp.toPx()),
+            size = Size(4.6.dp.toPx(), 7.dp.toPx()),
+            cornerRadius = CornerRadius(2.3.dp.toPx()),
+            style = Stroke(stroke),
+        )
+        drawArc(
+            color = color,
+            startAngle = 0f,
+            sweepAngle = 180f,
+            useCenter = false,
+            topLeft = Offset(cx - 4.5.dp.toPx(), 3.dp.toPx()),
+            size = Size(9.dp.toPx(), 7.dp.toPx()),
+            style = Stroke(stroke, cap = StrokeCap.Round),
+        )
+        drawLine(
+            color = color,
+            start = Offset(cx, 10.dp.toPx()),
+            end = Offset(cx, 13.dp.toPx()),
+            strokeWidth = stroke,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+@Composable
+private fun ContextMenuActionRow(
+    label: String,
+    isSecondary: Boolean = false,
+    onClick: () -> Unit,
+) {
+    val palette = LocalNothingPalette.current
+    val bodyFont = LocalBodyFontFamily.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            color = if (isSecondary) palette.textSecondary else palette.textPrimary,
+            fontFamily = bodyFont,
+            fontSize = 16.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+private fun expandSystemNotifications(context: Context) {
+    runCatching {
+        val service = context.getSystemService("statusbar")
+        val clazz = Class.forName("android.app.StatusBarManager")
+        val method = clazz.getMethod("expandNotificationsPanel")
+        method.invoke(service)
+    }
+}
+
+private fun androidx.compose.ui.geometry.Rect.toAndroidIntRect(): android.graphics.Rect =
+    android.graphics.Rect(
+        left.roundToInt(),
+        top.roundToInt(),
+        right.roundToInt(),
+        bottom.roundToInt(),
+    )

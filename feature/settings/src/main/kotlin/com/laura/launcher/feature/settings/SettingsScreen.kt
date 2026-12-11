@@ -1,0 +1,820 @@
+package com.laura.launcher.feature.settings
+
+import android.content.Intent
+import android.provider.Settings
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.laura.launcher.core.data.model.LauncherPreferences
+import com.laura.launcher.core.designsystem.components.DotMatrixText
+import com.laura.launcher.core.designsystem.motion.MotionConfig
+import com.laura.launcher.core.designsystem.motion.MotionPreset
+import com.laura.launcher.core.designsystem.motion.WaveAnimationStyle
+import com.laura.launcher.core.designsystem.theme.LauncherFontPack
+import com.laura.launcher.core.designsystem.theme.LocalBodyFontFamily
+import com.laura.launcher.core.designsystem.theme.LocalNothingPalette
+import com.laura.launcher.core.designsystem.theme.NothingSkin
+import com.laura.launcher.core.designsystem.theme.ThemeMode
+import kotlin.math.exp
+
+private enum class SettingsTab(val label: String) {
+    APARIENCIA("APARIENCIA"),
+    MOTION("MOTION"),
+    INICIO("INICIO"),
+    IA_DATOS("IA & DATOS"),
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SettingsScreen(
+    prefs: LauncherPreferences,
+    motionConfig: MotionConfig,
+    notificationsConnected: Boolean,
+    hasGeminiKey: Boolean,
+    onSelectTheme: (ThemeMode) -> Unit,
+    onSelectSkin: (NothingSkin) -> Unit,
+    onSelectFontPack: (LauncherFontPack) -> Unit,
+    onUpdateMotion: (MotionConfig) -> Unit,
+    onSelectWaveStyle: (WaveAnimationStyle) -> Unit,
+    onToggleGlyphEdges: (Boolean) -> Unit,
+    onToggleLeftHanded: (Boolean) -> Unit,
+    onToggleTempApps: (Boolean) -> Unit,
+    onToggleDrawerIcons: (Boolean) -> Unit,
+    onToggleMonochromeIcons: (Boolean) -> Unit,
+    cmfDockEnabled: Boolean = true,
+    cmfSplitEnabled: Boolean = true,
+    onToggleCmfDock: (Boolean) -> Unit = {},
+    onToggleCmfSplit: (Boolean) -> Unit = {},
+    onResetCmfWidgets: () -> Unit = {},
+    onUpdateGestures: (swipeDown: String, swipeUp: String, doubleTap: String) -> Unit,
+    onSaveGeminiKey: (String) -> Unit,
+    onSelectGeminiModel: (String) -> Unit,
+    onExportBackup: () -> String = { "" },
+    onImportBackup: (String) -> Unit = {},
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalNothingPalette.current
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    var activeTab by remember { mutableStateOf(SettingsTab.APARIENCIA) }
+    var apiKeyInput by remember { mutableStateOf("") }
+    var backupStatus by remember { mutableStateOf<String?>(null) }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(top = 48.dp, bottom = 24.dp),
+    ) {
+        // Header
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            DotMatrixText(text = "AJUSTES", dotSize = 2.4.dp, dotGap = 1.2.dp, charGap = 4.dp)
+            Text(
+                text = "VOLVER",
+                color = palette.textSecondary,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(palette.surface)
+                    .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+                    .clickable { onBack() }
+                    .padding(horizontal = 14.dp, vertical = 7.dp),
+            )
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Live Interactive Preview Card (sticky at top)
+        LiveLauncherPreviewCard(
+            prefs = prefs,
+            motionConfig = motionConfig,
+            activeTab = activeTab,
+            modifier = Modifier.padding(horizontal = 24.dp),
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Segmented Category Tabs
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SettingsTab.entries.forEach { tab ->
+                val selected = activeTab == tab
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(if (selected) palette.textPrimary else palette.surface)
+                        .border(
+                            1.dp,
+                            if (selected) palette.textPrimary else palette.border,
+                            RoundedCornerShape(999.dp),
+                        )
+                        .clickable { activeTab = tab }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    if (selected) {
+                        Box(
+                            modifier = Modifier
+                                .size(5.dp)
+                                .clip(CircleShape)
+                                .background(palette.accentRed),
+                        )
+                    }
+                    Text(
+                        text = tab.label,
+                        color = if (selected) palette.background else palette.textSecondary,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 10.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        letterSpacing = 1.sp,
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Scrollable Tab Content
+        AnimatedContent(
+            targetState = activeTab,
+            transitionSpec = { fadeIn(tween(150)) togetherWith fadeOut(tween(120)) },
+            label = "settingsTab",
+            modifier = Modifier.weight(1f),
+        ) { tab ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                when (tab) {
+                    SettingsTab.APARIENCIA -> {
+                        SectionCard(title = "TEMA (CLARO / OSCURO / AUTOMÁTICO)") {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                ThemeMode.entries.forEach { mode ->
+                                    ChipButton(
+                                        label = mode.label,
+                                        selected = prefs.themeModeName == mode.name,
+                                        onClick = { onSelectTheme(mode) },
+                                    )
+                                }
+                            }
+                        }
+
+                        SectionCard(title = "PIELES VISUALES NOTHING (${NothingSkin.entries.size})") {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                NothingSkin.entries.forEach { skin ->
+                                    ChipButton(
+                                        label = skin.label,
+                                        selected = prefs.skinName == skin.name,
+                                        onClick = { onSelectSkin(skin) },
+                                    )
+                                }
+                            }
+                        }
+
+                        SectionCard(title = "TIPOGRAFÍA (${LauncherFontPack.entries.size})") {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                LauncherFontPack.entries.forEach { pack ->
+                                    ChipButton(
+                                        label = pack.label,
+                                        selected = prefs.fontPackName == pack.name,
+                                        onClick = { onSelectFontPack(pack) },
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    SettingsTab.MOTION -> {
+                        SectionCard(title = "ESTILO DE ANIMACIÓN A–Z (${WaveAnimationStyle.entries.size})") {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                WaveAnimationStyle.entries.forEach { style ->
+                                    ChipButton(
+                                        label = style.label,
+                                        selected = motionConfig.waveStyle == style,
+                                        onClick = { onSelectWaveStyle(style) },
+                                    )
+                                }
+                            }
+                        }
+
+                        SectionCard(title = "PERFIL DE FÍSICA Y VELOCIDAD") {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                MotionPreset.entries.forEach { preset ->
+                                    ChipButton(
+                                        label = preset.label,
+                                        selected = motionConfig.preset == preset,
+                                        onClick = { onUpdateMotion(MotionConfig.fromPreset(preset)) },
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(12.dp))
+                            SliderRow(
+                                label = "Velocidad (${String.format("%.1fx", motionConfig.speedScale)})",
+                                value = motionConfig.speedScale,
+                                range = 0.5f..2.0f,
+                                onValueChange = { onUpdateMotion(motionConfig.copy(speedScale = it)) },
+                            )
+                            SliderRow(
+                                label = "Intensidad onda A–Z (${String.format("%.1fx", motionConfig.waveIntensity)})",
+                                value = motionConfig.waveIntensity,
+                                range = 0f..1.6f,
+                                onValueChange = { onUpdateMotion(motionConfig.copy(waveIntensity = it)) },
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            ToggleRow("Vibración háptica", motionConfig.hapticsEnabled) {
+                                onUpdateMotion(motionConfig.copy(hapticsEnabled = it))
+                            }
+                            ToggleRow("Fijar 144 Hz en Edge 50 Ultra", motionConfig.lock144Hz) {
+                                onUpdateMotion(motionConfig.copy(lock144Hz = it))
+                            }
+                            ToggleRow("Bordes Glyph Visuales (pOLED)", prefs.glyphEdgesEnabled, onToggleGlyphEdges)
+                        }
+                    }
+
+                    SettingsTab.INICIO -> {
+                        SectionCard(title = "WIDGETS CMF (MANTÉN PULSADO PARA EDITAR)") {
+                            ToggleRow("Propuesta A: Dock Telemetría CMF", cmfDockEnabled, onToggleCmfDock)
+                            ToggleRow("Propuesta B: Tarjetas Cinéticas CMF", cmfSplitEnabled, onToggleCmfSplit)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            ChipButton(
+                                label = "RESTABLECER WIDGETS CMF",
+                                selected = !cmfDockEnabled || !cmfSplitEnabled,
+                                onClick = onResetCmfWidgets,
+                            )
+                        }
+
+                        SectionCard(title = "NIAGARA Y NOTIFICACIONES") {
+                            ToggleRow("Índice A–Z para zurdos", prefs.leftHandedScroller, onToggleLeftHanded)
+                            ToggleRow("Apps temporales con notificación", prefs.showTempNotificationApps, onToggleTempApps)
+                            ToggleRow("Iconos en lista A–Z", prefs.showDrawerIcons, onToggleDrawerIcons)
+                            ToggleRow("Iconos en blanco y negro", prefs.showMonochromeIcons, onToggleMonochromeIcons)
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = if (notificationsConnected) "Acceso: CONECTADO" else "Acceso: PENDIENTE",
+                                    color = if (notificationsConnected) palette.textPrimary else palette.accentRed,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 11.sp,
+                                )
+                                ChipButton(
+                                    label = "PERMISOS",
+                                    selected = false,
+                                    onClick = {
+                                        context.startActivity(
+                                            Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                        )
+                                    },
+                                )
+                            }
+                        }
+
+                        SectionCard(title = "GESTOS EN EL INICIO") {
+                            GestureRow(
+                                label = "Deslizar abajo",
+                                options = listOf("NOTIFICACIONES", "BUSQUEDA", "GEMINI", "NADA"),
+                                selected = prefs.swipeDownAction,
+                                onSelect = { onUpdateGestures(it, prefs.swipeUpAction, prefs.doubleTapAction) },
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            GestureRow(
+                                label = "Deslizar arriba",
+                                options = listOf("GEMINI", "BUSQUEDA", "AJUSTES", "NADA"),
+                                selected = prefs.swipeUpAction,
+                                onSelect = { onUpdateGestures(prefs.swipeDownAction, it, prefs.doubleTapAction) },
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            GestureRow(
+                                label = "Doble toque",
+                                options = listOf("AJUSTES", "GEMINI", "BUSQUEDA", "NADA"),
+                                selected = prefs.doubleTapAction,
+                                onSelect = { onUpdateGestures(prefs.swipeDownAction, prefs.swipeUpAction, it) },
+                            )
+                        }
+                    }
+
+                    SettingsTab.IA_DATOS -> {
+                        SectionCard(title = "GEMINI IA DIRECTO") {
+                            Text(
+                                text = if (hasGeminiKey) {
+                                    "Clave guardada (cifrada) · Chat integrado activo"
+                                } else {
+                                    "Sin clave: al tocar Gemini se abre la app oficial gratis. Pega una clave gratuita de AI Studio para chat integrado."
+                                },
+                                color = palette.textSecondary,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 11.sp,
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(palette.background)
+                                        .border(1.dp, palette.border, RoundedCornerShape(10.dp))
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                ) {
+                                    if (apiKeyInput.isEmpty()) {
+                                        Text(
+                                            text = "Pega tu clave de API de Gemini...",
+                                            color = palette.textSecondary,
+                                            fontFamily = FontFamily.Monospace,
+                                            fontSize = 12.sp,
+                                        )
+                                    }
+                                    BasicTextField(
+                                        value = apiKeyInput,
+                                        onValueChange = { apiKeyInput = it },
+                                        singleLine = true,
+                                        textStyle = TextStyle(
+                                            color = palette.textPrimary,
+                                            fontFamily = FontFamily.Monospace,
+                                            fontSize = 12.sp,
+                                        ),
+                                        cursorBrush = SolidColor(palette.accentRed),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                                ChipButton(
+                                    label = "GUARDAR",
+                                    selected = apiKeyInput.isNotBlank(),
+                                    onClick = {
+                                        if (apiKeyInput.isNotBlank()) {
+                                            onSaveGeminiKey(apiKeyInput)
+                                            apiKeyInput = ""
+                                        }
+                                    },
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf("gemini-2.5-flash", "gemini-2.5-pro").forEach { m ->
+                                    ChipButton(
+                                        label = m,
+                                        selected = prefs.geminiModel == m,
+                                        onClick = { onSelectGeminiModel(m) },
+                                    )
+                                }
+                            }
+                        }
+
+                        SectionCard(title = "RESPALDO JSON") {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                ChipButton(
+                                    label = "COPIAR RESPALDO",
+                                    selected = false,
+                                    onClick = {
+                                        val json = onExportBackup()
+                                        if (json.isNotBlank()) {
+                                            clipboard.setText(AnnotatedString(json))
+                                            backupStatus = "Respaldo JSON copiado al portapapeles."
+                                        } else {
+                                            backupStatus = "No hay datos para exportar."
+                                        }
+                                    },
+                                )
+                                ChipButton(
+                                    label = "IMPORTAR DEL PORTAPAPELES",
+                                    selected = false,
+                                    onClick = {
+                                        val text = clipboard.getText()?.text?.trim().orEmpty()
+                                        if (text.isNotBlank()) {
+                                            onImportBackup(text)
+                                            backupStatus = "Respaldo enviado para importar."
+                                        } else {
+                                            backupStatus = "Portapapeles vacío."
+                                        }
+                                    },
+                                )
+                            }
+                            backupStatus?.let { status ->
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = status,
+                                    color = palette.textSecondary,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 11.sp,
+                                )
+                            }
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun LiveLauncherPreviewCard(
+    prefs: LauncherPreferences,
+    motionConfig: MotionConfig,
+    activeTab: SettingsTab,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalNothingPalette.current
+    val bodyFont = LocalBodyFontFamily.current
+    val fontPackLabel = remember(prefs.fontPackName) {
+        LauncherFontPack.entries.firstOrNull { it.name == prefs.fontPackName }?.label ?: "Nothing OS"
+    }
+    val density = LocalDensity.current
+
+    val infiniteTransition = rememberInfiniteTransition(label = "settingsWavePreview")
+    val waveProgress by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 2f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = (2600 / motionConfig.speedScale.coerceIn(0.5f, 2f)).toInt(),
+                easing = LinearEasing,
+            ),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "wavePos",
+    )
+
+    val demoApps = remember { listOf("Cámara", "Mensajes", "WhatsApp") }
+    val metroAccent = Color(0xFF00A8E8)
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(palette.background)
+            .border(1.dp, palette.border, RoundedCornerShape(20.dp))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(palette.accentRed),
+                )
+                Text(
+                    text = "VISTA PREVIA EN VIVO",
+                    color = palette.textSecondary,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 9.sp,
+                    letterSpacing = 1.2.sp,
+                )
+            }
+            Text(
+                text = if (activeTab == SettingsTab.MOTION) {
+                    motionConfig.waveStyle.label.uppercase()
+                } else {
+                    "${prefs.skinName} · $fontPackLabel"
+                },
+                color = palette.accentRed,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 9.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // Left: mini clock + animated demo app list
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                DotMatrixText(text = "14:40", dotSize = 2.0.dp, dotGap = 1.0.dp, charGap = 3.dp)
+                Spacer(modifier = Modifier.height(2.dp))
+                demoApps.forEachIndexed { idx, name ->
+                    val dist = (idx - waveProgress)
+                    val falloff = if (motionConfig.isOff) 0f else exp(-(dist * dist) / 0.55f)
+                    val isFocused = falloff > 0.72f
+                    val shiftPx = with(density) {
+                        when (motionConfig.waveStyle) {
+                            WaveAnimationStyle.NIAGARA_SILK -> 18.dp.toPx() * falloff
+                            WaveAnimationStyle.NOTHING_DOT_MATRIX -> 14.dp.toPx() * falloff
+                            WaveAnimationStyle.WINDOWS_METRO -> 15.dp.toPx() * falloff
+                            WaveAnimationStyle.MINIMAL_HORIZON -> 0f
+                            WaveAnimationStyle.GLYPH_SNAP -> if (isFocused) 14.dp.toPx() else 0f
+                            WaveAnimationStyle.KINETIC_LENS_3D -> 18.dp.toPx() * falloff
+                            WaveAnimationStyle.PULSE_RIBBON -> 8.dp.toPx() * falloff
+                        }
+                    } * motionConfig.waveIntensity.coerceIn(0f, 1.4f)
+
+                    val rowBorder = when {
+                        isFocused && motionConfig.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent
+                        isFocused && (motionConfig.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX ||
+                            motionConfig.waveStyle == WaveAnimationStyle.GLYPH_SNAP ||
+                            motionConfig.waveStyle == WaveAnimationStyle.PULSE_RIBBON) -> palette.accentRed
+                        else -> Color.Transparent
+                    }
+                    val rowBg = when {
+                        isFocused && motionConfig.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent.copy(alpha = 0.14f)
+                        isFocused && motionConfig.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX -> palette.accentRed.copy(alpha = 0.12f)
+                        isFocused && motionConfig.waveStyle == WaveAnimationStyle.GLYPH_SNAP -> palette.surfaceElevated
+                        else -> Color.Transparent
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .graphicsLayer {
+                                transformOrigin = TransformOrigin(0f, 0.5f)
+                                translationX = shiftPx
+                                val s = when (motionConfig.waveStyle) {
+                                    WaveAnimationStyle.MINIMAL_HORIZON -> 0.94f + 0.20f * falloff
+                                    WaveAnimationStyle.KINETIC_LENS_3D -> 0.92f + 0.22f * falloff
+                                    else -> 0.96f + 0.14f * falloff
+                                }
+                                scaleX = s
+                                scaleY = s
+                                if (motionConfig.waveStyle == WaveAnimationStyle.WINDOWS_METRO) {
+                                    cameraDistance = 12f * density.density
+                                    rotationY = -12f * (1f - falloff)
+                                } else if (motionConfig.waveStyle == WaveAnimationStyle.KINETIC_LENS_3D) {
+                                    cameraDistance = 12f * density.density
+                                    rotationX = (-dist * 10f).coerceIn(-16f, 16f)
+                                }
+                                alpha = if (motionConfig.isOff) 1f else (0.45f + 0.55f * falloff)
+                            }
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(rowBg)
+                            .border(1.dp, rowBorder, RoundedCornerShape(8.dp))
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(5.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (isFocused && motionConfig.waveStyle == WaveAnimationStyle.WINDOWS_METRO) metroAccent
+                                    else if (isFocused) palette.accentRed
+                                    else palette.textSecondary,
+                                ),
+                        )
+                        Text(
+                            text = name,
+                            color = palette.textPrimary,
+                            fontFamily = bodyFont,
+                            fontSize = 13.sp,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            // Right: mini A-Z rail indicator
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                listOf("A", "C", "M", "W", "Z").forEachIndexed { idx, letter ->
+                    val active = idx == (waveProgress.toInt() + 1).coerceIn(0, 4)
+                    Text(
+                        text = letter,
+                        color = if (active) palette.accentRed else palette.textSecondary,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 9.sp,
+                        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun GestureRow(
+    label: String,
+    options: List<String>,
+    selected: String,
+    onSelect: (String) -> Unit,
+) {
+    val palette = LocalNothingPalette.current
+    Column {
+        Text(
+            text = label,
+            color = palette.textPrimary,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 11.sp,
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            options.forEach { opt ->
+                ChipButton(
+                    label = opt,
+                    selected = selected == opt,
+                    onClick = { onSelect(opt) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionCard(
+    title: String,
+    content: @Composable () -> Unit,
+) {
+    val palette = LocalNothingPalette.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(palette.surface)
+            .border(1.dp, palette.border, RoundedCornerShape(16.dp))
+            .padding(16.dp),
+    ) {
+        Text(
+            text = title,
+            color = palette.textSecondary,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 10.sp,
+            letterSpacing = 1.2.sp,
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        content()
+    }
+}
+
+@Composable
+private fun ChipButton(label: String, selected: Boolean, onClick: () -> Unit) {
+    val palette = LocalNothingPalette.current
+    Text(
+        text = label,
+        color = if (selected) palette.background else palette.textPrimary,
+        fontFamily = FontFamily.Monospace,
+        fontSize = 11.sp,
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(if (selected) palette.textPrimary else palette.background)
+            .border(1.dp, if (selected) palette.textPrimary else palette.border, RoundedCornerShape(999.dp))
+            .clickable { onClick() }
+            .padding(horizontal = 12.dp, vertical = 7.dp),
+    )
+}
+
+@Composable
+private fun SliderRow(
+    label: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    onValueChange: (Float) -> Unit,
+) {
+    val palette = LocalNothingPalette.current
+    Column {
+        Text(
+            text = label,
+            color = palette.textPrimary,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 11.sp,
+        )
+        Slider(
+            value = value,
+            onValueChange = onValueChange,
+            valueRange = range,
+            colors = SliderDefaults.colors(
+                thumbColor = palette.accentRed,
+                activeTrackColor = palette.accentRed,
+                inactiveTrackColor = palette.border,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun ToggleRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val palette = LocalNothingPalette.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = label, color = palette.textPrimary, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = palette.background,
+                checkedTrackColor = palette.accentRed,
+            ),
+        )
+    }
+}

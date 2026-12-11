@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de 5 Animaciones Nothing OS — Barra A–Z y Baldosas</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root { --accent: #D71921; --bg: #000000; --s1: #111111; --s2: #1A1A1A; --line: #262626; --t1: #FFFFFF; --t2: #8A8A8A; }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: #09090B; color: #E5E5E5; font-family: ui-sans-serif, system-ui, sans-serif; }
+    .mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .dot-grid { background-image: radial-gradient(rgba(255,255,255,.13) 1px, transparent 1.4px); background-size: 16px 16px; }
+    .phone { width: 370px; height: 780px; border-radius: 48px; background: var(--bg); border: 5px solid #262629; position: relative; overflow: hidden; box-shadow: 0 28px 70px rgba(0,0,0,.75); }
+    .app-pill {
+      position: relative; overflow: hidden; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 14px; border-radius: 16px;
+      border: 1px solid transparent;
+      transition: background-color 110ms ease, border-color 110ms ease, color 90ms ease;
+      will-change: transform, opacity;
+    }
+    .app-pill:hover { border-color: rgba(255,255,255,.1); }
+    .az-rail {
+      position: absolute; right: 6px; top: 132px; bottom: 84px; width: 36px;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      touch-action: none; cursor: ns-resize; z-index: 30;
+    }
+    .az-ch { font-family: ui-monospace, Menlo, monospace; font-size: 9px; color: var(--t2); pointer-events: none; will-change: transform; }
+    .az-ch.active { color: var(--accent); font-weight: 700; }
+
+    /* Style-specific tile press animations */
+    @keyframes dotRipple {
+      0% { transform: translate(-50%,-50%) scale(0); opacity: .9; }
+      100% { transform: translate(-50%,-50%) scale(3.2); opacity: 0; }
+    }
+    .ripple-dot {
+      position: absolute; width: 90px; height: 90px; border-radius: 50%; pointer-events: none;
+      background-image: radial-gradient(#D71921 1.5px, transparent 2px);
+      background-size: 8px 8px;
+      animation: dotRipple 340ms cubic-bezier(.16,1,.3,1) forwards;
+    }
+    @keyframes glyphFlash {
+      0% { opacity: 0; transform: scaleX(0.2); }
+      35% { opacity: 1; transform: scaleX(1); }
+      100% { opacity: 0; transform: scaleX(1.05); }
+    }
+    .glyph-beam {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, #FFFFFF 35%, #D71921 70%, transparent);
+      animation: glyphFlash 260ms cubic-bezier(.16,1,.3,1) forwards;
+    }
+    .led-bar {
+      display: flex; gap: 2px; align-items: center; opacity: 0; transition: opacity 100ms ease;
+    }
+    .led-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--t1); }
+    .led-dot.red { background: var(--accent); }
+    .style-btn.active { background: #FFFFFF; color: #000000; border-color: #FFFFFF; }
+  </style>
+</head>
+<body class="p-5 flex flex-col items-center gap-6">
+  <header class="w-full max-w-5xl border-b border-white/10 pb-4">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h1 class="mono text-base tracking-widest uppercase text-white">5 Alternativas de Animación Nothing OS (144 Hz · Respuesta 1:1)</h1>
+      <span class="mono text-[11px] text-red-500">CERO RETARDO AL ARRASTRAR</span>
+    </div>
+    <p class="text-xs text-neutral-400 mt-1">
+      Elige un estilo a la derecha, <strong>arrastra el índice A–Z</strong> en el borde derecho del teléfono y <strong>toca cualquier baldosa/píldora</strong> para comparar la respuesta táctil y visual.
+    </p>
+  </header>
+
+  <main class="w-full max-w-5xl flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8">
+    <!-- PHONE SIMULATOR -->
+    <div class="phone dot-grid" id="phone">
+      <!-- Top header -->
+      <div class="px-6 pt-8 pb-3 flex items-center justify-between border-b border-white/10">
+        <div>
+          <div class="mono text-xs tracking-widest text-white">APPS A–Z</div>
+          <div id="activeModeTag" class="mono text-[10px] text-red-500 mt-0.5">1 · OLED MAGNET WAVE</div>
+        </div>
+        <div id="bigLetter" class="mono text-2xl font-bold text-red-600 opacity-0 transition-opacity duration-100">A</div>
+      </div>
+
+      <!-- Ribbon light indicator for Style 5 -->
+      <div id="ribbonGlow" class="pointer-events-none absolute right-1 top-0 w-1.5 h-24 rounded-full opacity-0 transition-opacity duration-100"
+        style="background: radial-gradient(circle, #D71921 0%, rgba(255,255,255,.8) 45%, transparent 100%); filter: blur(1px); z-index:25"></div>
+
+      <!-- App tiles/pills list -->
+      <div id="appList" class="px-5 pr-12 pt-3 pb-16 h-[660px] overflow-hidden flex flex-col gap-1.5 relative" style="perspective: 700px;"></div>
+
+      <!-- Edge A-Z Rail -->
+      <div id="azRail" class="az-rail"></div>
+
+      <!-- Toast -->
+      <div id="toast" class="mono text-[10px] tracking-wider uppercase px-3 py-1.5 rounded-full bg-neutral-900 border border-white/15 text-white absolute bottom-5 left-1/2 -translate-x-1/2 opacity-0 transition-opacity duration-150 pointer-events-none z-40"></div>
+    </div>
+
+    <!-- 5 STYLE CARDS -->
+    <aside class="w-full max-w-md flex flex-col gap-3">
+      <div class="mono text-[11px] tracking-widest text-neutral-400 uppercase">Selecciona y prueba en vivo:</div>
+
+      <button data-style="1" class="style-btn active text-left p-4 rounded-2xl border border-white/15 bg-neutral-950 transition-all">
+        <div class="flex justify-between items-center">
+          <span class="mono text-xs font-bold tracking-wider">1 · OLED MAGNET WAVE</span>
+          <span class="mono text-[10px] text-red-500">1:1 NIAGARA</span>
+        </div>
+        <p class="text-xs opacity-75 mt-1">Arrastre 1:1 sin lag: curva magnética directa en el dedo, pico escalado 1.24× y compresión táctil rápida con borde LED al tocar la píldora.</p>
+      </button>
+
+      <button data-style="2" class="style-btn text-left p-4 rounded-2xl border border-white/15 bg-neutral-950 transition-all">
+        <div class="flex justify-between items-center">
+          <span class="mono text-xs font-bold tracking-wider">2 · DOT-MATRIX CASCADE</span>
+          <span class="mono text-[10px] text-red-500">LED MATRIX</span>
+        </div>
+        <p class="text-xs opacity-75 mt-1">Cada fila cercana enciende una tira de puntos LED progresivos (blancos + rojo) y al tocar la baldosa se ilumina como cápsula punteada Nothing.</p>
+      </button>
+
+      <button data-style="3" class="style-btn text-left p-4 rounded-2xl border border-white/15 bg-neutral-950 transition-all">
+        <div class="flex justify-between items-center">
+          <span class="mono text-xs font-bold tracking-wider">3 · GLYPH SNAP</span>
+          <span class="mono text-[10px] text-red-500">ULTRA RÁPIDO</span>
+        </div>
+        <p class="text-xs opacity-75 mt-1">Chasquido mecánico seco (90 ms, cero rebote lento). Dispara un haz de luz Glyph bajo la app enfocada e invierte el contraste (blanco/negro) al pulsar.</p>
+      </button>
+
+      <button data-style="4" class="style-btn text-left p-4 rounded-2xl border border-white/15 bg-neutral-950 transition-all">
+        <div class="flex justify-between items-center">
+          <span class="mono text-xs font-bold tracking-wider">4 · KINETIC LENS 3D</span>
+          <span class="mono text-[10px] text-red-500">PROFUNDIDAD</span>
+        </div>
+        <p class="text-xs opacity-75 mt-1">Efecto tambor/lente 3D: las apps alrededor del dedo se inclinan y acercan en perspectiva, mientras los extremos retroceden en profundidad.</p>
+      </button>
+
+      <button data-style="5" class="style-btn text-left p-4 rounded-2xl border border-white/15 bg-neutral-950 transition-all">
+        <div class="flex justify-between items-center">
+          <span class="mono text-xs font-bold tracking-wider">5 · PULSE RIBBON</span>
+          <span class="mono text-[10px] text-red-500">DOT RIPPLE</span>
+        </div>
+        <p class="text-xs opacity-75 mt-1">Cinta de luz roja/blanca siguiendo el pulgar, apertura de espacio vertical alrededor de la app activa y onda circular de puntos (dot ripple) desde tu toque.</p>
+      </button>
+    </aside>
+  </main>
+
+  <script>
+    const APPS = [
+      {n:'Authenticator', s:'2FA'}, {n:'Browser', s:'Web'}, {n:'Calendar', s:'14:00 Reunión'},
+      {n:'Camera', s:'Pro 50MP'}, {n:'Clock', s:'07:00 Alarma'}, {n:'Files', s:'Local'},
+      {n:'Gemini', s:'IA Directa', red:true}, {n:'GitHub', s:'PR #42', red:true}, {n:'Gmail', s:'2 nuevos', red:true},
+      {n:'Instagram', s:'Mensajes'}, {n:'Maps', s:'Casa 14 min'}, {n:'Notes', s:'Lista'},
+      {n:'Spotify', s:'Midnight Dot', red:true}, {n:'WhatsApp', s:'Laura: ¿Listo?', red:true}
+    ];
+    const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const NAMES = {1:'1 · OLED MAGNET WAVE', 2:'2 · DOT-MATRIX CASCADE', 3:'3 · GLYPH SNAP', 4:'4 · KINETIC LENS 3D', 5:'5 · PULSE RIBBON'};
+
+    let currentStyle = 1;
+    let dragging = false;
+    const listEl = document.getElementById('appList');
+    const railEl = document.getElementById('azRail');
+    const bigLetter = document.getElementById('bigLetter');
+    const ribbonGlow = document.getElementById('ribbonGlow');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(txt) {
+      toastEl.textContent = txt;
+      toastEl.style.opacity = '1';
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.style.opacity = '0', 1100);
+    }
+
+    function renderApps() {
+      listEl.innerHTML = '';
+      APPS.forEach((a, i) => {
+        const el = document.createElement('div');
+        el.className = 'app-pill';
+        el.dataset.idx = i;
+        el.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-1.5 h-1.5 rounded-full ${a.red ? 'bg-red-600' : 'bg-neutral-700'} shrink-0"></span>
+            <div class="min-w-0">
+              <div class="text-[19px] leading-tight text-white truncate">${a.n}</div>
+              <div class="mono text-[10px] text-neutral-500 truncate">${a.s}</div>
+            </div>
+          </div>
+          <div class="led-bar">
+            <span class="led-dot"></span><span class="led-dot"></span><span class="led-dot red"></span>
+          </div>`;
+
+        el.addEventListener('pointerdown', (e) => {
+          const rect = el.getBoundingClientRect();
+          if (currentStyle === 1) {
+            el.style.transition = 'transform 80ms cubic-bezier(.2,1,.3,1), border-color 90ms';
+            el.style.transform = 'scale(0.95)';
+            el.style.borderColor = '#FFFFFF';
+            setTimeout(() => { el.style.transform = ''; el.style.borderColor = 'transparent'; }, 140);
+          } else if (currentStyle === 2) {
+            el.style.background = '#151517';
+            el.style.borderColor = '#D71921';
+            el.querySelector('.led-bar').style.opacity = '1';
+            setTimeout(() => { el.style.background = ''; el.style.borderColor = 'transparent'; el.querySelector('.led-bar').style.opacity = '0'; }, 240);
+          } else if (currentStyle === 3) {
+            el.style.background = '#FFFFFF';
+            el.querySelector('.text-white').style.color = '#000000';
+            const beam = document.createElement('div'); beam.className = 'glyph-beam'; el.appendChild(beam);
+            setTimeout(() => { el.style.background = ''; el.querySelector('.text-white').style.color = '#FFFFFF'; beam.remove(); }, 180);
+          } else if (currentStyle === 4) {
+            el.style.transition = 'transform 110ms cubic-bezier(.16,1,.3,1)';
+            el.style.transform = 'scale(1.04) translateZ(18px)';
+            el.style.background = '#17171A';
+            el.style.borderColor = '#D71921';
+            setTimeout(() => { el.style.transform = ''; el.style.background = ''; el.style.borderColor = 'transparent'; }, 200);
+          } else if (currentStyle === 5) {
+            const rip = document.createElement('div');
+            rip.className = 'ripple-dot';
+            rip.style.left = (e.clientX - rect.left) + 'px';
+            rip.style.top = (e.clientY - rect.top) + 'px';
+            el.appendChild(rip);
+            setTimeout(() => rip.remove(), 360);
+          }
+          showToast('Abrir · ' + a.n);
+        });
+        listEl.appendChild(el);
+      });
+    }
+
+    LETTERS.forEach(L => {
+      const d = document.createElement('div');
+      d.className = 'az-ch'; d.textContent = L;
+      railEl.appendChild(d);
+    });
+
+    function applyWave(clientY, active) {
+      const rRect = railEl.getBoundingClientRect();
+      const lRect = listEl.getBoundingClientRect();
+      const relY = Math.max(0, Math.min(rRect.height, clientY - rRect.top));
+      const idx = Math.min(LETTERS.length - 1, Math.floor((relY / rRect.height) * LETTERS.length));
+      bigLetter.textContent = LETTERS[idx];
+      bigLetter.style.opacity = active ? '1' : '0';
+
+      ribbonGlow.style.opacity = (active && currentStyle === 5) ? '1' : '0';
+      ribbonGlow.style.top = (rRect.top - document.getElementById('phone').getBoundingClientRect().top + relY - 48) + 'px';
+
+      // Rail letters (1:1 immediate tracking while dragging)
+      const chars = railEl.querySelectorAll('.az-ch');
+      chars.forEach((c, i) => {
+        c.style.transition = active ? 'none' : 'transform 180ms cubic-bezier(.16,1,.3,1)';
+        if (!active) { c.style.transform = ''; c.classList.remove('active'); return; }
+        const cy = (i + 0.5) / LETTERS.length * rRect.height;
+        const dy = cy - relY;
+        const g = Math.exp(-(dy * dy) / (2 * 44 * 44));
+        const shift = (currentStyle === 3 ? 26 : 42) * g;
+        c.style.transform = `translateX(${-shift.toFixed(1)}px) scale(${(1 + 0.9 * g).toFixed(2)})`;
+        c.classList.toggle('active', i === idx);
+      });
+
+      // App pills (1:1 immediate tracking while dragging, crisp snap-back on release)
+      const pills = listEl.querySelectorAll('.app-pill');
+      const fingerInListY = clientY - lRect.top;
+      pills.forEach((p, i) => {
+        p.style.transition = active ? 'none' : 'transform 190ms cubic-bezier(.16,1,.3,1), opacity 160ms ease, background-color 120ms, border-color 120ms';
+        const led = p.querySelector('.led-bar');
+        if (!active) {
+          p.style.transform = ''; p.style.opacity = '1'; p.style.background = ''; p.style.borderColor = 'transparent';
+          if (led) led.style.opacity = '0';
+          return;
+        }
+        const py = p.offsetTop + p.offsetHeight / 2;
+        const dy = py - fingerInListY;
+        const g = Math.exp(-(dy * dy) / (2 * 82 * 82));
+
+        if (currentStyle === 1) {
+          p.style.transform = `translateX(${(46 * g).toFixed(1)}px) scale(${(1 + 0.22 * g).toFixed(3)})`;
+          p.style.opacity = (0.4 + 0.6 * g).toFixed(2);
+          p.style.borderColor = g > 0.72 ? 'rgba(215,25,33,.7)' : 'transparent';
+        } else if (currentStyle === 2) {
+          p.style.transform = `translateX(${(32 * g).toFixed(1)}px) scale(${(1 + 0.14 * g).toFixed(3)})`;
+          p.style.background = g > 0.65 ? '#141416' : 'transparent';
+          p.style.borderColor = g > 0.65 ? '#2B2B2E' : 'transparent';
+          if (led) led.style.opacity = g > 0.45 ? g.toFixed(2) : '0';
+        } else if (currentStyle === 3) {
+          const snap = g > 0.78 ? 1 : 0;
+          p.style.transform = `translateX(${snap ? 24 : 0}px) scale(${snap ? 1.12 : 0.96})`;
+          p.style.opacity = snap ? '1' : '0.45';
+          p.style.background = snap ? '#1A1A1D' : 'transparent';
+          p.style.borderColor = snap ? '#D71921' : 'transparent';
+        } else if (currentStyle === 4) {
+          const tilt = Math.max(-22, Math.min(22, dy * 0.11));
+          p.style.transform = `translateX(${(36 * g).toFixed(1)}px) perspective(600px) rotateX(${(-tilt).toFixed(1)}deg) scale(${(0.9 + 0.34 * g).toFixed(3)})`;
+          p.style.opacity = (0.32 + 0.68 * g).toFixed(2);
+        } else if (currentStyle === 5) {
+          const pushY = dy === 0 ? 0 : Math.sign(dy) * 14 * (1 - g) * Math.exp(-(dy * dy) / (2 * 180 * 180));
+          p.style.transform = `translateY(${pushY.toFixed(1)}px) scale(${(1 + 0.16 * g).toFixed(3)})`;
+          p.style.opacity = (0.48 + 0.52 * g).toFixed(2);
+          p.style.background = g > 0.72 ? 'rgba(215,25,33,.14)' : 'transparent';
+          p.style.borderColor = g > 0.72 ? '#D71921' : 'transparent';
+        }
+      });
+    }
+
+    railEl.addEventListener('pointerdown', (e) => { dragging = true; railEl.setPointerCapture(e.pointerId); applyWave(e.clientY, true); });
+    railEl.addEventListener('pointermove', (e) => { if (dragging) applyWave(e.clientY, true); });
+    const stop = () => { if (!dragging) return; dragging = false; applyWave(0, false); };
+    railEl.addEventListener('pointerup', stop);
+    railEl.addEventListener('pointercancel', stop);
+
+    document.querySelectorAll('.style-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentStyle = Number(btn.dataset.style);
+        document.getElementById('activeModeTag').textContent = NAMES[currentStyle];
+      };
+    });
+
+    renderApps();
+  </script>
+</body>
+</html>

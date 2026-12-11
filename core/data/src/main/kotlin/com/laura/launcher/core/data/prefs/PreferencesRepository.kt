@@ -1,0 +1,254 @@
+package com.laura.launcher.core.data.prefs
+
+import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.laura.launcher.core.data.model.DEFAULT_WIDGET_LAYOUT_JSON
+import com.laura.launcher.core.data.model.LauncherPreferences
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import javax.inject.Inject
+import javax.inject.Singleton
+
+private val Context.dataStore by preferencesDataStore(name = "nothing_niagara_prefs")
+
+@Singleton
+class PreferencesRepository @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+        prettyPrint = true
+    }
+
+    private object Keys {
+        val THEME_MODE = stringPreferencesKey("theme_mode")
+        val SKIN = stringPreferencesKey("skin")
+        val FONT_PACK = stringPreferencesKey("font_pack")
+        val MOTION_PRESET = stringPreferencesKey("motion_preset")
+        val SPEED_SCALE = floatPreferencesKey("speed_scale")
+        val STIFFNESS = floatPreferencesKey("stiffness")
+        val DAMPING = floatPreferencesKey("damping")
+        val WAVE_INTENSITY = floatPreferencesKey("wave_intensity")
+        val WAVE_STYLE = stringPreferencesKey("wave_style")
+        val STAGGER_MS = intPreferencesKey("stagger_ms")
+        val APP_OPEN_STYLE = stringPreferencesKey("app_open_style")
+        val HAPTICS = booleanPreferencesKey("haptics")
+        val LOCK_144HZ = booleanPreferencesKey("lock_144hz")
+        val GLYPH_EDGES = booleanPreferencesKey("glyph_edges")
+        val LEFT_HANDED = booleanPreferencesKey("left_handed")
+        val TEMP_NOTIF_APPS = booleanPreferencesKey("temp_notif_apps")
+        val DRAWER_ICONS = booleanPreferencesKey("drawer_icons")
+        val MONO_ICONS = booleanPreferencesKey("mono_icons")
+        val SWIPE_DOWN = stringPreferencesKey("swipe_down")
+        val SWIPE_UP = stringPreferencesKey("swipe_up")
+        val DOUBLE_TAP = stringPreferencesKey("double_tap")
+        val FAVORITES = stringPreferencesKey("favorites_csv")
+        val HIDDEN = stringPreferencesKey("hidden_csv")
+        val GEMINI_MODEL = stringPreferencesKey("gemini_model")
+        val APP_ALIASES = stringPreferencesKey("app_aliases_json")
+        val FOLDERS_JSON = stringPreferencesKey("folders_json")
+        val WIDGET_LAYOUT_JSON = stringPreferencesKey("widget_layout_json")
+    }
+
+    val preferences: Flow<LauncherPreferences> = context.dataStore.data.map { p ->
+        LauncherPreferences(
+            themeModeName = p[Keys.THEME_MODE] ?: "AUTO_SYSTEM",
+            skinName = p[Keys.SKIN] ?: "AUTO_DINAMICO",
+            fontPackName = p[Keys.FONT_PACK] ?: "NOTHING_OS",
+            motionPresetName = p[Keys.MOTION_PRESET] ?: "NOTHING",
+            speedScale = p[Keys.SPEED_SCALE] ?: 1.0f,
+            stiffness = p[Keys.STIFFNESS] ?: 420f,
+            dampingRatio = p[Keys.DAMPING] ?: 0.78f,
+            waveIntensity = p[Keys.WAVE_INTENSITY] ?: 1.0f,
+            waveStyleName = p[Keys.WAVE_STYLE] ?: "KINETIC_LENS_3D",
+            staggerMs = p[Keys.STAGGER_MS] ?: 22,
+            appOpenStyleName = p[Keys.APP_OPEN_STYLE] ?: "SCALE_FROM_ITEM",
+            hapticsEnabled = p[Keys.HAPTICS] ?: true,
+            lock144Hz = p[Keys.LOCK_144HZ] ?: true,
+            glyphEdgesEnabled = p[Keys.GLYPH_EDGES] ?: true,
+            leftHandedScroller = p[Keys.LEFT_HANDED] ?: false,
+            showTempNotificationApps = p[Keys.TEMP_NOTIF_APPS] ?: false,
+            showDrawerIcons = p[Keys.DRAWER_ICONS] ?: true,
+            showMonochromeIcons = p[Keys.MONO_ICONS] ?: false,
+            swipeDownAction = p[Keys.SWIPE_DOWN] ?: "NOTIFICACIONES",
+            swipeUpAction = p[Keys.SWIPE_UP] ?: "GEMINI",
+            doubleTapAction = p[Keys.DOUBLE_TAP] ?: "AJUSTES",
+            favoritePackages = p[Keys.FAVORITES]?.split(",")?.filter { it.isNotBlank() }.orEmpty(),
+            hiddenPackages = p[Keys.HIDDEN]?.split(",")?.filter { it.isNotBlank() }?.toSet().orEmpty(),
+            geminiModel = p[Keys.GEMINI_MODEL] ?: "gemini-2.5-flash",
+            appAliases = decodeAliases(p[Keys.APP_ALIASES]),
+            foldersJson = p[Keys.FOLDERS_JSON]?.takeIf { it.isNotBlank() } ?: "[]",
+            widgetLayoutJson = p[Keys.WIDGET_LAYOUT_JSON]?.takeIf { it.isNotBlank() }
+                ?: DEFAULT_WIDGET_LAYOUT_JSON,
+        )
+    }
+
+    private fun decodeAliases(raw: String?): Map<String, String> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return runCatching { json.decodeFromString<Map<String, String>>(raw) }.getOrDefault(emptyMap())
+    }
+
+    suspend fun updateThemeMode(modeName: String) {
+        context.dataStore.edit { it[Keys.THEME_MODE] = modeName }
+    }
+
+    suspend fun updateSkin(skinName: String) {
+        context.dataStore.edit { it[Keys.SKIN] = skinName }
+    }
+
+    suspend fun updateFontPack(fontPackName: String) {
+        context.dataStore.edit { it[Keys.FONT_PACK] = fontPackName }
+    }
+
+    suspend fun updateMotion(
+        presetName: String,
+        speedScale: Float,
+        stiffness: Float,
+        dampingRatio: Float,
+        waveIntensity: Float,
+        staggerMs: Int,
+        appOpenStyleName: String,
+        hapticsEnabled: Boolean,
+        lock144Hz: Boolean,
+    ) {
+        context.dataStore.edit {
+            it[Keys.MOTION_PRESET] = presetName
+            it[Keys.SPEED_SCALE] = speedScale
+            it[Keys.STIFFNESS] = stiffness
+            it[Keys.DAMPING] = dampingRatio
+            it[Keys.WAVE_INTENSITY] = waveIntensity
+            it[Keys.STAGGER_MS] = staggerMs
+            it[Keys.APP_OPEN_STYLE] = appOpenStyleName
+            it[Keys.HAPTICS] = hapticsEnabled
+            it[Keys.LOCK_144HZ] = lock144Hz
+        }
+    }
+
+    suspend fun setWaveStyle(styleName: String) {
+        context.dataStore.edit { it[Keys.WAVE_STYLE] = styleName }
+    }
+
+    suspend fun toggleFavorite(packageName: String) {
+        context.dataStore.edit { prefs ->
+            val current = prefs[Keys.FAVORITES]?.split(",")?.filter { it.isNotBlank() }?.toMutableList()
+                ?: mutableListOf()
+            if (current.contains(packageName)) {
+                current.remove(packageName)
+            } else {
+                current.add(packageName)
+            }
+            prefs[Keys.FAVORITES] = current.joinToString(",")
+        }
+    }
+
+    suspend fun toggleHidden(packageName: String) {
+        context.dataStore.edit { prefs ->
+            val current = prefs[Keys.HIDDEN]?.split(",")?.filter { it.isNotBlank() }?.toMutableSet()
+                ?: mutableSetOf()
+            if (!current.add(packageName)) current.remove(packageName)
+            prefs[Keys.HIDDEN] = current.joinToString(",")
+        }
+    }
+
+    suspend fun setLeftHandedScroller(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.LEFT_HANDED] = enabled }
+    }
+
+    suspend fun setGlyphEdgesEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.GLYPH_EDGES] = enabled }
+    }
+
+    suspend fun setShowTempNotificationApps(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.TEMP_NOTIF_APPS] = enabled }
+    }
+
+    suspend fun setShowDrawerIcons(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.DRAWER_ICONS] = enabled }
+    }
+
+    suspend fun setShowMonochromeIcons(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.MONO_ICONS] = enabled }
+    }
+
+    suspend fun setGestures(swipeDown: String, swipeUp: String, doubleTap: String) {
+        context.dataStore.edit {
+            it[Keys.SWIPE_DOWN] = swipeDown
+            it[Keys.SWIPE_UP] = swipeUp
+            it[Keys.DOUBLE_TAP] = doubleTap
+        }
+    }
+
+    suspend fun setGeminiModel(model: String) {
+        context.dataStore.edit { it[Keys.GEMINI_MODEL] = model }
+    }
+
+    suspend fun setAppAlias(packageName: String, alias: String) {
+        context.dataStore.edit { prefs ->
+            val current = decodeAliases(prefs[Keys.APP_ALIASES]).toMutableMap()
+            val trimmed = alias.trim()
+            if (trimmed.isEmpty()) {
+                current.remove(packageName)
+            } else {
+                current[packageName] = trimmed
+            }
+            prefs[Keys.APP_ALIASES] = json.encodeToString(current)
+        }
+    }
+
+    suspend fun saveFoldersJson(json: String) {
+        context.dataStore.edit { it[Keys.FOLDERS_JSON] = json.ifBlank { "[]" } }
+    }
+
+    suspend fun saveWidgetLayoutJson(json: String) {
+        context.dataStore.edit {
+            it[Keys.WIDGET_LAYOUT_JSON] = json.ifBlank { DEFAULT_WIDGET_LAYOUT_JSON }
+        }
+    }
+
+    fun exportConfigJson(prefs: LauncherPreferences): String = json.encodeToString(prefs)
+
+    suspend fun importConfigJson(raw: String): Boolean {
+        val imported = runCatching { json.decodeFromString<LauncherPreferences>(raw) }.getOrNull()
+            ?: return false
+        context.dataStore.edit { prefs ->
+            prefs[Keys.THEME_MODE] = imported.themeModeName
+            prefs[Keys.SKIN] = imported.skinName
+            prefs[Keys.FONT_PACK] = imported.fontPackName
+            prefs[Keys.MOTION_PRESET] = imported.motionPresetName
+            prefs[Keys.SPEED_SCALE] = imported.speedScale
+            prefs[Keys.STIFFNESS] = imported.stiffness
+            prefs[Keys.DAMPING] = imported.dampingRatio
+            prefs[Keys.WAVE_INTENSITY] = imported.waveIntensity
+            prefs[Keys.WAVE_STYLE] = imported.waveStyleName
+            prefs[Keys.STAGGER_MS] = imported.staggerMs
+            prefs[Keys.APP_OPEN_STYLE] = imported.appOpenStyleName
+            prefs[Keys.HAPTICS] = imported.hapticsEnabled
+            prefs[Keys.LOCK_144HZ] = imported.lock144Hz
+            prefs[Keys.GLYPH_EDGES] = imported.glyphEdgesEnabled
+            prefs[Keys.LEFT_HANDED] = imported.leftHandedScroller
+            prefs[Keys.TEMP_NOTIF_APPS] = imported.showTempNotificationApps
+            prefs[Keys.DRAWER_ICONS] = imported.showDrawerIcons
+            prefs[Keys.MONO_ICONS] = imported.showMonochromeIcons
+            prefs[Keys.SWIPE_DOWN] = imported.swipeDownAction
+            prefs[Keys.SWIPE_UP] = imported.swipeUpAction
+            prefs[Keys.DOUBLE_TAP] = imported.doubleTapAction
+            prefs[Keys.FAVORITES] = imported.favoritePackages.joinToString(",")
+            prefs[Keys.HIDDEN] = imported.hiddenPackages.joinToString(",")
+            prefs[Keys.GEMINI_MODEL] = imported.geminiModel
+            prefs[Keys.APP_ALIASES] = json.encodeToString(imported.appAliases)
+            prefs[Keys.FOLDERS_JSON] = imported.foldersJson.ifBlank { "[]" }
+            prefs[Keys.WIDGET_LAYOUT_JSON] =
+                imported.widgetLayoutJson.ifBlank { DEFAULT_WIDGET_LAYOUT_JSON }
+        }
+        return true
+    }
+}

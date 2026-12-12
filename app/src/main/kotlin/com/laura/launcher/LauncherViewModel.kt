@@ -169,8 +169,8 @@ class LauncherViewModel @Inject constructor(
         val updated = current.map { spec ->
             if (spec.id == id) {
                 spec.copy(
-                    heightDp = heightDp.coerceIn(120, 280),
-                    widthFraction = widthFraction.coerceIn(0.65f, 1.0f),
+                    heightDp = heightDp.coerceIn(96, 280),
+                    widthFraction = widthFraction.coerceIn(0.60f, 1.0f),
                 )
             } else {
                 spec

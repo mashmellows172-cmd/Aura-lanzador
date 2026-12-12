@@ -745,16 +745,19 @@ fun PixelResizableWidgetContainer(
     val density = LocalDensity.current
 
     var liveHeightDp by remember(spec.id, spec.heightDp) {
-        mutableIntStateOf(spec.heightDp.coerceIn(120, 280))
+        mutableIntStateOf(spec.heightDp.coerceIn(96, 280))
     }
     var liveWidthFraction by remember(spec.id, spec.widthFraction) {
-        mutableFloatStateOf(spec.widthFraction.coerceIn(0.65f, 1.0f))
+        mutableFloatStateOf(spec.widthFraction.coerceIn(0.60f, 1.0f))
     }
+    var dragReorderY by remember(spec.id) { mutableFloatStateOf(0f) }
+    var isDraggingReorder by remember(spec.id) { mutableStateOf(false) }
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val maxContainerWidthPx = with(density) { maxWidth.toPx().coerceAtLeast(1f) }
-        val activeHeightDp = if (editing) liveHeightDp else spec.heightDp.coerceIn(120, 280)
-        val activeWidthFraction = if (editing) liveWidthFraction else spec.widthFraction.coerceIn(0.65f, 1.0f)
+        val activeHeightDp = if (editing) liveHeightDp else spec.heightDp.coerceIn(96, 280)
+        val activeWidthFraction = if (editing) liveWidthFraction else spec.widthFraction.coerceIn(0.60f, 1.0f)
+        val reorderThresholdPx = with(density) { 64.dp.toPx() }
 
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -825,13 +828,48 @@ fun PixelResizableWidgetContainer(
                 }
             }
 
-            // Resizable Widget Box
+            // Resizable & Nova-style Draggable Widget Box
             Box(
                 modifier = Modifier
                     .fillMaxWidth(activeWidthFraction)
                     .height(activeHeightDp.dp)
-                    .pointerInput(editing) {
-                        if (!editing) {
+                    .graphicsLayer {
+                        translationY = dragReorderY
+                        val s = if (isDraggingReorder) 1.02f else 1f
+                        scaleX = s
+                        scaleY = s
+                    }
+                    .pointerInput(editing, canMoveUp, canMoveDown) {
+                        if (editing) {
+                            detectDragGestures(
+                                onDragStart = {
+                                    isDraggingReorder = true
+                                    dragReorderY = 0f
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                },
+                                onDrag = { change, dragAmount ->
+                                    change.consume()
+                                    dragReorderY += dragAmount.y
+                                    if (dragReorderY < -reorderThresholdPx && canMoveUp) {
+                                        onMoveUp()
+                                        dragReorderY = 0f
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    } else if (dragReorderY > reorderThresholdPx && canMoveDown) {
+                                        onMoveDown()
+                                        dragReorderY = 0f
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    }
+                                },
+                                onDragEnd = {
+                                    isDraggingReorder = false
+                                    dragReorderY = 0f
+                                },
+                                onDragCancel = {
+                                    isDraggingReorder = false
+                                    dragReorderY = 0f
+                                },
+                            )
+                        } else {
                             awaitEachGesture {
                                 val down = awaitFirstDown(pass = PointerEventPass.Initial)
                                 val touchSlop = viewConfiguration.touchSlop

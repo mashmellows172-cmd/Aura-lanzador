@@ -775,210 +775,13 @@ fun HomeScreen(
                 }
             }
 
-            // Bottom Centered Smart Capsule: Tap = Gemini Escribir/Dictar | Swipe Left = Búsqueda | Swipe Right = Accesos Rápidos
-            Column(
+            // Bottom Triple Pill Dock (Idea 01): Official AI Shortcut + Dynamic Torch Intensity + Nothing Calculator
+            BottomAiToolsDock(
+                onOpenSearchCalculator = { azOpen = true },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                var pillDragX by remember { mutableFloatStateOf(0f) }
-                Column(
-                    modifier = Modifier
-                        .widthIn(max = 340.dp)
-                        .fillMaxWidth()
-                        .animateContentSize(motion.springSpec())
-                        .clip(RoundedCornerShape(if (geminiExpanded || geminiQuickActions) 24.dp else 999.dp))
-                        .background(palette.surface)
-                        .border(
-                            1.dp,
-                            if (geminiExpanded || geminiQuickActions) palette.accentRed else palette.border,
-                            RoundedCornerShape(if (geminiExpanded || geminiQuickActions) 24.dp else 999.dp),
-                        )
-                        .pointerInput(Unit) {
-                            detectHorizontalDragGestures(
-                                onDragStart = { pillDragX = 0f },
-                                onHorizontalDrag = { _, dragAmount -> pillDragX += dragAmount },
-                                onDragEnd = {
-                                    if (pillDragX < -55f) {
-                                        // Swipe Left -> Universal Search / Calculator
-                                        geminiExpanded = false
-                                        geminiQuickActions = false
-                                        azOpen = true
-                                        if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    } else if (pillDragX > 55f) {
-                                        // Swipe Right -> Quick Actions
-                                        geminiExpanded = false
-                                        geminiQuickActions = !geminiQuickActions
-                                        if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    }
-                                },
-                            )
-                        }
-                        .combinedClickable(
-                            onClick = {
-                                geminiQuickActions = false
-                                geminiExpanded = !geminiExpanded
-                            },
-                            onLongClick = onOpenOfficialGemini,
-                        )
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Row(
-                            modifier = Modifier.weight(1f),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            OrbitalDotReactorIcon(active = geminiExpanded || geminiQuickActions)
-                            Text(
-                                text = "Preguntar a Gemini",
-                                color = palette.textPrimary,
-                                fontFamily = bodyFont,
-                                fontSize = 14.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            if (geminiExpanded) {
-                                Text(
-                                    text = "CERRAR",
-                                    color = palette.accentRed,
-                                    fontFamily = monoFont,
-                                    fontSize = 9.sp,
-                                    letterSpacing = 1.sp,
-                                )
-                            }
-                            Box(
-                                modifier = Modifier
-                                    .size(28.dp)
-                                    .clip(CircleShape)
-                                    .clickable {
-                                        geminiExpanded = false
-                                        onOpenGeminiVoice()
-                                    },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                MicGlyphIcon(color = palette.accentRed)
-                            }
-                        }
-                    }
-
-                    AnimatedVisibility(
-                        visible = geminiExpanded,
-                        enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(160)),
-                        exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(999.dp))
-                                    .background(palette.surfaceElevated)
-                                    .border(1.dp, palette.border, RoundedCornerShape(999.dp))
-                                    .clickable {
-                                        geminiExpanded = false
-                                        onOpenGemini()
-                                    }
-                                    .padding(vertical = 9.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    text = "ESCRIBIR",
-                                    color = palette.textPrimary,
-                                    fontFamily = monoFont,
-                                    fontSize = 11.sp,
-                                    letterSpacing = 1.sp,
-                                )
-                            }
-                            Row(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(999.dp))
-                                    .background(palette.accentRed)
-                                    .clickable {
-                                        geminiExpanded = false
-                                        onOpenGeminiVoice()
-                                    }
-                                    .padding(vertical = 9.dp),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                MicGlyphIcon(color = Color.White)
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = "DICTAR",
-                                    color = Color.White,
-                                    fontFamily = monoFont,
-                                    fontSize = 11.sp,
-                                    letterSpacing = 1.sp,
-                                )
-                            }
-                        }
-                    }
-
-                    AnimatedVisibility(
-                        visible = geminiQuickActions,
-                        enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(160)),
-                        exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            listOf(
-                                "BUSCAR" to {
-                                    geminiQuickActions = false
-                                    azOpen = true
-                                },
-                                "CLIMA/BT" to {
-                                    geminiQuickActions = false
-                                    onRefreshWeather()
-                                    onRefreshBattery()
-                                },
-                                "AJUSTES" to {
-                                    geminiQuickActions = false
-                                    onOpenSettings()
-                                },
-                            ).forEach { (label, action) ->
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(999.dp))
-                                        .background(palette.surfaceElevated)
-                                        .border(1.dp, palette.border, RoundedCornerShape(999.dp))
-                                        .clickable { action() }
-                                        .padding(vertical = 8.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(
-                                        text = label,
-                                        color = palette.textPrimary,
-                                        fontFamily = monoFont,
-                                        fontSize = 10.sp,
-                                        letterSpacing = 0.8.sp,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            )
         }
 
         // === SCREEN 2: LIVE NIAGARA A-Z DRAWER OVERLAY ===
@@ -2958,5 +2761,422 @@ private fun OrbitalDotReactorIcon(
                 }
             }
         }
+    }
+}
+
+private data class OfficialAiOption(
+    val name: String,
+    val packageNames: List<String>,
+    val webUrl: String,
+)
+
+private val OFFICIAL_AI_OPTIONS = listOf(
+    OfficialAiOption("DeepSeek", listOf("com.deepseek.chat"), "https://chat.deepseek.com"),
+    OfficialAiOption("Gemini", listOf("com.google.android.apps.bard", "com.google.android.googlequicksearchbox"), "https://gemini.google.com"),
+    OfficialAiOption("ChatGPT", listOf("com.openai.chatgpt"), "https://chatgpt.com"),
+    OfficialAiOption("Perplexity", listOf("ai.perplexity.app.android"), "https://www.perplexity.ai"),
+)
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun BottomAiToolsDock(
+    onOpenSearchCalculator: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalNothingPalette.current
+    val motion = LocalMotionConfig.current
+    val bodyFont = LocalBodyFontFamily.current
+    val monoFont = LocalMonoFontFamily.current
+    val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
+
+    var selectedAiIdx by remember { mutableIntStateOf(0) } // Default: DeepSeek
+    var aiPickerOpen by remember { mutableStateOf(false) }
+    var torchPanelOpen by remember { mutableStateOf(false) }
+    var torchLevelPct by remember { mutableIntStateOf(0) } // 0 = OFF, 25, 50, 75, 100
+
+    val selectedAi = OFFICIAL_AI_OPTIONS[selectedAiIdx]
+
+    fun launchOfficialAi(option: OfficialAiOption) {
+        val pm = context.packageManager
+        val intent = option.packageNames.firstNotNullOfOrNull { pkg ->
+            pm.getLaunchIntentForPackage(pkg)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        if (intent != null) {
+            runCatching { context.startActivity(intent) }
+        } else {
+            runCatching {
+                context.startActivity(
+                    Intent(Intent.ACTION_VIEW, android.net.Uri.parse(option.webUrl))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }
+        }
+    }
+
+    fun applyTorchIntensity(pct: Int) {
+        torchLevelPct = pct
+        runCatching {
+            val cm = context.getSystemService(Context.CAMERA_SERVICE) as android.hardware.camera2.CameraManager
+            val camId = cm.cameraIdList.firstOrNull { id ->
+                cm.getCameraCharacteristics(id)
+                    .get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            } ?: return@runCatching
+
+            if (pct <= 0) {
+                cm.setTorchMode(camId, false)
+            } else {
+                val maxLevel = cm.getCameraCharacteristics(camId)
+                    .get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1
+                if (maxLevel > 1) {
+                    val targetLevel = ((pct / 100f) * maxLevel).roundToInt().coerceIn(1, maxLevel)
+                    cm.turnOnTorchWithStrengthLevel(camId, targetLevel)
+                } else {
+                    cm.setTorchMode(camId, true)
+                }
+            }
+        }
+    }
+
+    fun launchCalculator() {
+        val pm = context.packageManager
+        val selectorIntent = runCatching {
+            Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALCULATOR)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }.getOrNull()
+        val launchedSelector = selectorIntent != null && runCatching {
+            context.startActivity(selectorIntent)
+            true
+        }.getOrDefault(false)
+        if (launchedSelector) return
+
+        val pkgIntent = listOf(
+            "com.google.android.calculator",
+            "com.motorola.calculator",
+            "com.android.calculator2",
+        ).firstNotNullOfOrNull { pkg ->
+            pm.getLaunchIntentForPackage(pkg)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        if (pkgIntent != null) {
+            runCatching { context.startActivity(pkgIntent) }
+        } else {
+            onOpenSearchCalculator()
+        }
+    }
+
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        // Dynamic Flashlight Intensity Panel (expands with spring animation)
+        AnimatedVisibility(
+            visible = torchPanelOpen,
+            enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(160)),
+            exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
+        ) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 350.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(palette.surface)
+                    .border(
+                        1.dp,
+                        if (torchLevelPct > 0) palette.accentRed else palette.border,
+                        RoundedCornerShape(20.dp),
+                    )
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = if (torchLevelPct > 0) "LINTERNA LED · $torchLevelPct%" else "LINTERNA LED · APAGADA",
+                        color = if (torchLevelPct > 0) palette.accentRed else palette.textSecondary,
+                        fontFamily = monoFont,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp,
+                    )
+                    Text(
+                        text = "CERRAR",
+                        color = palette.textSecondary,
+                        fontFamily = monoFont,
+                        fontSize = 9.sp,
+                        modifier = Modifier
+                            .clickable { torchPanelOpen = false }
+                            .padding(horizontal = 4.dp, vertical = 2.dp),
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    listOf(
+                        0 to "OFF",
+                        25 to "25%",
+                        50 to "50%",
+                        75 to "75%",
+                        100 to "MÁX",
+                    ).forEach { (pct, label) ->
+                        val active = torchLevelPct == pct
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(
+                                    when {
+                                        active && pct > 0 -> palette.accentRed
+                                        active -> palette.textPrimary
+                                        else -> palette.surfaceElevated
+                                    },
+                                )
+                                .border(
+                                    1.dp,
+                                    if (active) Color.Transparent else palette.border,
+                                    RoundedCornerShape(999.dp),
+                                )
+                                .clickable {
+                                    if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    applyTorchIntensity(pct)
+                                    if (pct == 0) torchPanelOpen = false
+                                }
+                                .padding(vertical = 8.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = label,
+                                color = when {
+                                    active && pct > 0 -> Color.White
+                                    active -> palette.background
+                                    else -> palette.textPrimary
+                                },
+                                fontFamily = monoFont,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Quick Official AI App Switcher (toggled by ⇄ or long-press)
+        AnimatedVisibility(
+            visible = aiPickerOpen,
+            enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(160)),
+            exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
+        ) {
+            Row(
+                modifier = Modifier
+                    .widthIn(max = 350.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(palette.surface)
+                    .border(1.dp, palette.border, RoundedCornerShape(20.dp))
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                OFFICIAL_AI_OPTIONS.forEachIndexed { idx, opt ->
+                    val selected = idx == selectedAiIdx
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(if (selected) palette.accentRed else palette.surfaceElevated)
+                            .clickable {
+                                selectedAiIdx = idx
+                                aiPickerOpen = false
+                                launchOfficialAi(opt)
+                            }
+                            .padding(vertical = 8.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = opt.name.uppercase(),
+                            color = if (selected) Color.White else palette.textPrimary,
+                            fontFamily = monoFont,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+
+        // Idea 01 Main Row: Official AI Pill + Torch Circle + Calculator Circle
+        Row(
+            modifier = Modifier
+                .widthIn(max = 350.dp)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            // Direct Official AI App Pill
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(46.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(palette.surface)
+                    .border(
+                        1.dp,
+                        if (aiPickerOpen) palette.accentRed else palette.border,
+                        RoundedCornerShape(999.dp),
+                    )
+                    .combinedClickable(
+                        onClick = {
+                            torchPanelOpen = false
+                            aiPickerOpen = false
+                            launchOfficialAi(selectedAi)
+                        },
+                        onLongClick = {
+                            if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            torchPanelOpen = false
+                            aiPickerOpen = !aiPickerOpen
+                        },
+                    )
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    OrbitalDotReactorIcon(active = aiPickerOpen)
+                    Text(
+                        text = "Abrir ${selectedAi.name}",
+                        color = palette.textPrimary,
+                        fontFamily = bodyFont,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Text(
+                    text = "⇄",
+                    color = palette.accentRed,
+                    fontFamily = monoFont,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .clickable {
+                            torchPanelOpen = false
+                            aiPickerOpen = !aiPickerOpen
+                        }
+                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                )
+            }
+
+            // Nothing Dot-Matrix Flashlight Button (expands intensity selector)
+            Box(
+                modifier = Modifier
+                    .size(46.dp)
+                    .clip(CircleShape)
+                    .background(if (torchLevelPct > 0) palette.accentRed.copy(alpha = 0.16f) else palette.surface)
+                    .border(
+                        1.dp,
+                        if (torchLevelPct > 0 || torchPanelOpen) palette.accentRed else palette.border,
+                        CircleShape,
+                    )
+                    .clickable {
+                        if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        aiPickerOpen = false
+                        if (!torchPanelOpen && torchLevelPct == 0) {
+                            applyTorchIntensity(50)
+                        }
+                        torchPanelOpen = !torchPanelOpen
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                NothingTorchGlyphIcon(
+                    on = torchLevelPct > 0,
+                    color = if (torchLevelPct > 0) palette.accentRed else palette.textPrimary,
+                    accentColor = palette.accentRed,
+                )
+            }
+
+            // Nothing Dot-Matrix Calculator Button
+            Box(
+                modifier = Modifier
+                    .size(46.dp)
+                    .clip(CircleShape)
+                    .background(palette.surface)
+                    .border(1.dp, palette.border, CircleShape)
+                    .clickable {
+                        if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        torchPanelOpen = false
+                        aiPickerOpen = false
+                        launchCalculator()
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                NothingCalcGlyphIcon(
+                    color = palette.textPrimary,
+                    accentColor = palette.accentRed,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NothingTorchGlyphIcon(
+    on: Boolean,
+    color: Color,
+    accentColor: Color,
+) {
+    Canvas(modifier = Modifier.size(20.dp)) {
+        val beamColor = if (on) accentColor else color.copy(alpha = 0.55f)
+        // 3 dot-matrix light rays
+        drawCircle(color = beamColor, radius = 1.4.dp.toPx(), center = Offset(size.width * 0.30f, size.height * 0.18f))
+        drawCircle(color = accentColor, radius = 1.5.dp.toPx(), center = Offset(size.width * 0.50f, size.height * 0.12f))
+        drawCircle(color = beamColor, radius = 1.4.dp.toPx(), center = Offset(size.width * 0.70f, size.height * 0.18f))
+        // Torch head
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(size.width * 0.28f, size.height * 0.34f),
+            size = Size(size.width * 0.44f, size.height * 0.18f),
+            cornerRadius = CornerRadius(1.5.dp.toPx(), 1.5.dp.toPx()),
+        )
+        // Torch handle
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(size.width * 0.38f, size.height * 0.55f),
+            size = Size(size.width * 0.24f, size.height * 0.36f),
+            cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
+        )
+    }
+}
+
+@Composable
+private fun NothingCalcGlyphIcon(
+    color: Color,
+    accentColor: Color,
+) {
+    Canvas(modifier = Modifier.size(20.dp)) {
+        val pad = 2.dp.toPx()
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(pad, pad),
+            size = Size(size.width - pad * 2, size.height - pad * 2),
+            cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
+            style = Stroke(width = 1.5.dp.toPx()),
+        )
+        val dotR = 1.4.dp.toPx()
+        drawCircle(color = color, radius = dotR, center = Offset(size.width * 0.36f, size.height * 0.38f))
+        drawCircle(color = accentColor, radius = dotR, center = Offset(size.width * 0.64f, size.height * 0.38f))
+        drawCircle(color = color, radius = dotR, center = Offset(size.width * 0.36f, size.height * 0.64f))
+        drawCircle(color = color, radius = dotR, center = Offset(size.width * 0.64f, size.height * 0.64f))
     }
 }

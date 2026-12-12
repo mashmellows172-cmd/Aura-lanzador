@@ -1954,10 +1954,13 @@ private fun InlineMediaRow(
         0f
     }
 
-    val invertedSecondary = palette.invertedOnSurface.copy(alpha = 0.65f)
-    val invertedControlBg = palette.invertedOnSurface.copy(alpha = 0.12f)
-    val invertedControlBorder = palette.invertedOnSurface.copy(alpha = 0.18f)
-    val cardShape = RoundedCornerShape(20.dp)
+    val invertedSecondary = palette.invertedOnSurface.copy(alpha = 0.68f)
+    val cornerRadius by androidx.compose.animation.core.animateDpAsState(
+        targetValue = if (expanded) 22.dp else 999.dp,
+        animationSpec = motion.springSpec(),
+        label = "media_corner",
+    )
+    val cardShape = RoundedCornerShape(cornerRadius)
 
     Column(
         modifier = Modifier
@@ -1965,188 +1968,190 @@ private fun InlineMediaRow(
             .padding(bottom = 8.dp)
             .clip(cardShape)
             .background(palette.invertedSurface)
-            .border(1.dp, palette.border, cardShape)
+            .border(1.dp, if (expanded) palette.accentRed.copy(alpha = 0.6f) else palette.border, cardShape)
             .animateContentSize(motion.springSpec())
             .clickable { expanded = !expanded }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = if (expanded) 14.dp else 10.dp),
     ) {
+        // Minimized 1-line Editorial Capsule header (morphs smoothly when expanded)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                val colsCount = if (expanded) 14 else 7
+                val rowsCount = if (expanded) 5 else 4
+                Canvas(
+                    modifier = Modifier.size(
+                        width = if (expanded) 78.dp else 40.dp,
+                        height = if (expanded) 20.dp else 16.dp,
+                    ),
                 ) {
-                    Text(
-                        text = media.title,
-                        color = palette.invertedOnSurface,
-                        fontFamily = bodyFont,
-                        fontSize = if (expanded) 20.sp else 18.sp,
-                        letterSpacing = (-0.3).sp,
-                        maxLines = if (expanded) 2 else 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    Text(
-                        text = if (isPlaying) "PLAY" else "PAUSA",
-                        color = palette.accentRed,
-                        fontFamily = monoFont,
-                        fontSize = 10.sp,
-                        letterSpacing = 1.2.sp,
-                    )
-                }
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    val colsCount = if (expanded) 16 else 11
-                    val rowsCount = 5
-                    Canvas(modifier = Modifier.size(width = if (expanded) 104.dp else 68.dp, height = if (expanded) 22.dp else 18.dp)) {
-                        val stepX = size.width / colsCount
-                        val stepY = size.height / rowsCount
-                        val dotR = (minOf(stepX, stepY) * 0.34f)
-                        for (c in 0 until colsCount) {
-                            val norm = if (isPlaying) {
-                                0.22f + 0.78f * abs(sin(phase + c * 0.75f))
-                            } else {
-                                0.25f + 0.2f * (c % 3)
+                    val stepX = size.width / colsCount
+                    val stepY = size.height / rowsCount
+                    val dotR = (minOf(stepX, stepY) * 0.34f)
+                    for (c in 0 until colsCount) {
+                        val norm = if (isPlaying) {
+                            0.22f + 0.78f * abs(sin(phase + c * 0.75f))
+                        } else {
+                            0.25f + 0.2f * (c % 3)
+                        }
+                        val litRows = (norm * rowsCount).roundToInt().coerceIn(1, rowsCount)
+                        val isAccentCol = c % 4 == 0
+                        for (r in 0 until rowsCount) {
+                            val rowFromBottom = rowsCount - 1 - r
+                            val isLit = rowFromBottom < litRows
+                            val dotColor = when {
+                                isLit && isAccentCol -> palette.accentRed
+                                isLit -> palette.invertedOnSurface.copy(alpha = 0.92f)
+                                else -> palette.invertedOnSurface.copy(alpha = 0.16f)
                             }
-                            val litRows = (norm * rowsCount).roundToInt().coerceIn(1, rowsCount)
-                            val isAccentCol = c % 4 == 0
-                            for (r in 0 until rowsCount) {
-                                val rowFromBottom = rowsCount - 1 - r
-                                val isLit = rowFromBottom < litRows
-                                val dotColor = when {
-                                    isLit && isAccentCol -> palette.accentRed
-                                    isLit -> palette.invertedOnSurface.copy(alpha = 0.90f)
-                                    else -> palette.invertedOnSurface.copy(alpha = 0.14f)
-                                }
-                                drawCircle(
-                                    color = dotColor,
-                                    radius = if (isLit) dotR else dotR * 0.72f,
-                                    center = Offset((c + 0.5f) * stepX, (r + 0.5f) * stepY),
-                                )
-                            }
+                            drawCircle(
+                                color = dotColor,
+                                radius = if (isLit) dotR else dotR * 0.72f,
+                                center = Offset((c + 0.5f) * stepX, (r + 0.5f) * stepY),
+                            )
                         }
                     }
-                    Text(
-                        text = media.artist.ifBlank { "En reproducción" },
-                        color = invertedSecondary,
-                        fontFamily = monoFont,
-                        fontSize = 11.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
                 }
+                Text(
+                    text = media.title,
+                    color = palette.invertedOnSurface,
+                    fontFamily = bodyFont,
+                    fontSize = if (expanded) 18.sp else 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = (-0.2).sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
             }
 
-            if (!expanded) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(start = 10.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(CircleShape)
-                            .background(palette.accentRed)
-                            .clickable { onPlayPause() },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = if (isPlaying) "❚❚" else "▶",
-                            color = Color.White,
-                            fontFamily = monoFont,
-                            fontSize = 11.sp,
-                            modifier = if (isPlaying) Modifier else Modifier.offset(x = 1.dp),
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(CircleShape)
-                            .background(invertedControlBg)
-                            .border(1.dp, invertedControlBorder, CircleShape)
-                            .clickable { onNext() },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = "⏭",
-                            color = palette.invertedOnSurface,
-                            fontFamily = monoFont,
-                            fontSize = 11.sp,
-                        )
-                    }
-                }
-            }
+            Text(
+                text = if (isPlaying) "PLAY" else "PAUSA",
+                color = palette.accentRed,
+                fontFamily = monoFont,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.2.sp,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(999.dp))
+                    .clickable { onPlayPause() }
+                    .padding(horizontal = 6.dp, vertical = 4.dp),
+            )
         }
 
+        // Expanded Editorial Card details + LED progress + tactile controls
         AnimatedVisibility(
             visible = expanded,
-            enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(160)),
+            enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(180)),
             exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
         ) {
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .padding(top = 10.dp),
             ) {
                 Box(
                     modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(invertedControlBg)
-                        .border(1.dp, invertedControlBorder, CircleShape)
-                        .clickable { onPrev() },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(text = "⏮", color = palette.invertedOnSurface, fontFamily = monoFont, fontSize = 11.sp)
-                }
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(palette.accentRed)
-                        .clickable { onPlayPause() },
-                    contentAlignment = Alignment.Center,
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(palette.invertedOnSurface.copy(alpha = 0.16f)),
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = if (isPlaying) "❚❚" else "▶",
-                        color = Color.White,
+                        text = media.artist.ifBlank { "En reproducción" }.uppercase(),
+                        color = invertedSecondary,
                         fontFamily = monoFont,
-                        fontSize = 11.sp,
-                        modifier = if (isPlaying) Modifier else Modifier.offset(x = 1.dp),
+                        fontSize = 10.sp,
+                        letterSpacing = 1.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = "ABRIR APP",
+                        color = palette.invertedOnSurface,
+                        fontFamily = monoFont,
+                        fontSize = 9.sp,
+                        letterSpacing = 1.sp,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .border(1.dp, palette.invertedOnSurface.copy(alpha = 0.25f), RoundedCornerShape(999.dp))
+                            .clickable { onOpenMediaApp() }
+                            .padding(horizontal = 8.dp, vertical = 3.dp),
                     )
                 }
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(invertedControlBg)
-                        .border(1.dp, invertedControlBorder, CircleShape)
-                        .clickable { onNext() },
-                    contentAlignment = Alignment.Center,
+
+                Spacer(modifier = Modifier.height(10.dp))
+                // Segmented LED Progress Strip (animated sweep when playing)
+                val litSegments = if (isPlaying) 7 else 4
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text(text = "⏭", color = palette.invertedOnSurface, fontFamily = monoFont, fontSize = 11.sp)
+                    repeat(11) { idx ->
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(4.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(
+                                    if (idx < litSegments) palette.accentRed
+                                    else palette.invertedOnSurface.copy(alpha = 0.22f),
+                                ),
+                        )
+                    }
                 }
-                Spacer(modifier = Modifier.weight(1f))
-                Text(
-                    text = "ABRIR APP",
-                    color = invertedSecondary,
-                    fontFamily = monoFont,
-                    fontSize = 10.sp,
-                    letterSpacing = 1.sp,
-                    modifier = Modifier
-                        .clickable { onOpenMediaApp() }
-                        .padding(horizontal = 6.dp, vertical = 6.dp),
-                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "◀◀ ANTERIOR",
+                        color = invertedSecondary,
+                        fontFamily = monoFont,
+                        fontSize = 10.sp,
+                        letterSpacing = 0.8.sp,
+                        modifier = Modifier
+                            .clickable { onPrev() }
+                            .padding(vertical = 4.dp),
+                    )
+                    Text(
+                        text = if (isPlaying) "PAUSAR" else "REPRODUCIR",
+                        color = palette.accentRed,
+                        fontFamily = monoFont,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp,
+                        modifier = Modifier
+                            .clickable { onPlayPause() }
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                    Text(
+                        text = "SIGUIENTE ▶▶",
+                        color = invertedSecondary,
+                        fontFamily = monoFont,
+                        fontSize = 10.sp,
+                        letterSpacing = 0.8.sp,
+                        modifier = Modifier
+                            .clickable { onNext() }
+                            .padding(vertical = 4.dp),
+                    )
+                }
             }
         }
     }

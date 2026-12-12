@@ -77,7 +77,7 @@ fun GeminiChatScreen(
         if (clean.isEmpty() || loading) return
         val key = apiKeyProvider()
         if (key.isNullOrBlank()) {
-            messages.add(ChatMessage(false, "Pega tu clave de API de Gemini abajo para responder aquí directo, o toca 'APP OFICIAL'."))
+            messages.add(ChatMessage(false, "Pega tu clave de API de Gemini o DeepSeek (sk-...) abajo para responder aquí directo, o toca 'APP OFICIAL'."))
             return
         }
         messages.add(ChatMessage(true, clean))

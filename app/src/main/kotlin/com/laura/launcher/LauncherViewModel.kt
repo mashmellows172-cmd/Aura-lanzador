@@ -393,12 +393,23 @@ class LauncherViewModel @Inject constructor(
     fun notificationSummary(): String = notificationRepository.summaryTextForPrompt()
 
     fun openOfficialGemini() {
-        val opened = appsRepository.launchPackage("com.google.android.apps.bard")
+        val opened = appsRepository.launchPackage("com.google.android.apps.bard") ||
+            appsRepository.launchPackage("com.deepseek.chat") ||
+            appsRepository.launchPackage("com.google.android.googlequicksearchbox")
         if (!opened) {
-            runCatching {
+            val assistOk = runCatching {
                 context.startActivity(
                     Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 )
+                true
+            }.getOrDefault(false)
+            if (!assistOk) {
+                runCatching {
+                    context.startActivity(
+                        Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://gemini.google.com"))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }
             }
         }
     }
@@ -407,6 +418,12 @@ class LauncherViewModel @Inject constructor(
         val voiceOk = runCatching {
             context.startActivity(
                 Intent(Intent.ACTION_VOICE_COMMAND).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            true
+        }.getOrDefault(false) || runCatching {
+            context.startActivity(
+                Intent(android.speech.RecognizerIntent.ACTION_WEB_SEARCH)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
             true
         }.getOrDefault(false)

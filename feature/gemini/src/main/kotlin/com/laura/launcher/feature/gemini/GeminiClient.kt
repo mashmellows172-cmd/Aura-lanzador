@@ -27,6 +27,28 @@ private data class GeminiResponse(val candidates: List<GeminiCandidate> = emptyL
 @Serializable
 private data class GeminiCandidate(val content: GeminiContent? = null)
 
+@Serializable
+private data class DeepSeekRequest(
+    val model: String,
+    val messages: List<DeepSeekMessage>,
+)
+
+@Serializable
+private data class DeepSeekMessage(
+    val role: String,
+    val content: String,
+)
+
+@Serializable
+private data class DeepSeekResponse(
+    val choices: List<DeepSeekChoice> = emptyList(),
+)
+
+@Serializable
+private data class DeepSeekChoice(
+    val message: DeepSeekMessage? = null,
+)
+
 @Singleton
 class GeminiClient @Inject constructor() {
     private val http = OkHttpClient()
@@ -38,22 +60,46 @@ class GeminiClient @Inject constructor() {
         prompt: String,
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
-            val url = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey"
-            val payload = GeminiRequest(
-                contents = listOf(GeminiContent(parts = listOf(GeminiPart(prompt)))),
-            )
-            val body = json.encodeToString(payload)
-                .toRequestBody("application/json; charset=utf-8".toMediaType())
-            val req = Request.Builder().url(url).post(body).build()
-            http.newCall(req).execute().use { resp ->
-                val raw = resp.body?.string().orEmpty()
-                if (!resp.isSuccessful) {
-                    error("HTTP ${resp.code}: ${raw.take(240)}")
+            val useDeepSeek = model.startsWith("deepseek", ignoreCase = true) || apiKey.startsWith("sk-")
+            if (useDeepSeek) {
+                val dsModel = if (model.startsWith("deepseek", ignoreCase = true)) model else "deepseek-chat"
+                val payload = DeepSeekRequest(
+                    model = dsModel,
+                    messages = listOf(DeepSeekMessage(role = "user", content = prompt)),
+                )
+                val body = json.encodeToString(payload)
+                    .toRequestBody("application/json; charset=utf-8".toMediaType())
+                val req = Request.Builder()
+                    .url("https://api.deepseek.com/chat/completions")
+                    .header("Authorization", "Bearer $apiKey")
+                    .post(body)
+                    .build()
+                http.newCall(req).execute().use { resp ->
+                    val raw = resp.body?.string().orEmpty()
+                    if (!resp.isSuccessful) {
+                        error("DeepSeek HTTP ${resp.code}: ${raw.take(240)}")
+                    }
+                    val parsed = json.decodeFromString<DeepSeekResponse>(raw)
+                    parsed.choices.firstOrNull()?.message?.content?.ifBlank { null } ?: "Sin respuesta."
                 }
-                val parsed = json.decodeFromString<GeminiResponse>(raw)
-                parsed.candidates.firstOrNull()?.content?.parts?.joinToString("\n") { it.text }
-                    ?.ifBlank { null }
-                    ?: "Sin respuesta."
+            } else {
+                val url = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey"
+                val payload = GeminiRequest(
+                    contents = listOf(GeminiContent(parts = listOf(GeminiPart(prompt)))),
+                )
+                val body = json.encodeToString(payload)
+                    .toRequestBody("application/json; charset=utf-8".toMediaType())
+                val req = Request.Builder().url(url).post(body).build()
+                http.newCall(req).execute().use { resp ->
+                    val raw = resp.body?.string().orEmpty()
+                    if (!resp.isSuccessful) {
+                        error("Gemini HTTP ${resp.code}: ${raw.take(240)}")
+                    }
+                    val parsed = json.decodeFromString<GeminiResponse>(raw)
+                    parsed.candidates.firstOrNull()?.content?.parts?.joinToString("\n") { it.text }
+                        ?.ifBlank { null }
+                        ?: "Sin respuesta."
+                }
             }
         }
     }

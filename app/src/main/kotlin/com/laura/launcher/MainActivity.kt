@@ -133,22 +133,14 @@ class MainActivity : ComponentActivity() {
                                     onMediaNext = vm::mediaNext,
                                     onLaunchApp = vm::launchApp,
                                     onOpenGemini = {
-                                        if (state.hasGeminiKey) {
-                                            geminiVoice = false
-                                            geminiPrompt = null
-                                            geminiOpen = true
-                                        } else {
-                                            vm.openOfficialGemini()
-                                        }
+                                        geminiVoice = false
+                                        geminiPrompt = null
+                                        geminiOpen = true
                                     },
                                     onOpenGeminiWithPrompt = { prompt ->
-                                        if (state.hasGeminiKey) {
-                                            geminiVoice = false
-                                            geminiPrompt = prompt
-                                            geminiOpen = true
-                                        } else {
-                                            vm.openOfficialGemini()
-                                        }
+                                        geminiVoice = false
+                                        geminiPrompt = prompt
+                                        geminiOpen = true
                                     },
                                     onOpenGeminiVoice = {
                                         if (state.hasGeminiKey) {

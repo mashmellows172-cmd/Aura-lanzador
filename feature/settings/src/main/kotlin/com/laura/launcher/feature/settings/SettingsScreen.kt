@@ -444,8 +444,16 @@ fun SettingsScreen(
                                 )
                             }
                             Spacer(modifier = Modifier.height(10.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                listOf("gemini-2.5-flash", "gemini-2.5-pro").forEach { m ->
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                listOf(
+                                    "gemini-2.5-flash",
+                                    "gemini-2.5-pro",
+                                    "deepseek-chat",
+                                    "deepseek-reasoner",
+                                ).forEach { m ->
                                     ChipButton(
                                         label = m,
                                         selected = prefs.geminiModel == m,

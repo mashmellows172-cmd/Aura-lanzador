@@ -279,9 +279,22 @@ fun SettingsScreen(
                                     )
                                 }
                             }
+                            Spacer(modifier = Modifier.height(14.dp))
+                            SliderRow(
+                                label = "Rapidez de animación (${String.format("%.1fx", motionConfig.speedScale)})",
+                                value = motionConfig.speedScale,
+                                range = 0.5f..2.0f,
+                                onValueChange = { onUpdateMotion(motionConfig.copy(speedScale = it)) },
+                            )
+                            SliderRow(
+                                label = "Intensidad de onda A–Z (${String.format("%.1fx", motionConfig.waveIntensity)})",
+                                value = motionConfig.waveIntensity,
+                                range = 0f..1.6f,
+                                onValueChange = { onUpdateMotion(motionConfig.copy(waveIntensity = it)) },
+                            )
                         }
 
-                        SectionCard(title = "PERFIL DE FÍSICA Y VELOCIDAD") {
+                        SectionCard(title = "PERFIL DE FÍSICA Y HARDWARE") {
                             FlowRow(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -295,20 +308,7 @@ fun SettingsScreen(
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(12.dp))
-                            SliderRow(
-                                label = "Velocidad (${String.format("%.1fx", motionConfig.speedScale)})",
-                                value = motionConfig.speedScale,
-                                range = 0.5f..2.0f,
-                                onValueChange = { onUpdateMotion(motionConfig.copy(speedScale = it)) },
-                            )
-                            SliderRow(
-                                label = "Intensidad onda A–Z (${String.format("%.1fx", motionConfig.waveIntensity)})",
-                                value = motionConfig.waveIntensity,
-                                range = 0f..1.6f,
-                                onValueChange = { onUpdateMotion(motionConfig.copy(waveIntensity = it)) },
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(10.dp))
                             ToggleRow("Vibración háptica", motionConfig.hapticsEnabled) {
                                 onUpdateMotion(motionConfig.copy(hapticsEnabled = it))
                             }
@@ -577,7 +577,7 @@ private fun LiveLauncherPreviewCard(
             }
             Text(
                 text = if (activeTab == SettingsTab.MOTION) {
-                    motionConfig.waveStyle.label.uppercase()
+                    "${motionConfig.waveStyle.label.uppercase()} · ${String.format("%.1fx", motionConfig.speedScale)} · ${String.format("%.1fx", motionConfig.waveIntensity)}"
                 } else {
                     "${prefs.skinName} · $fontPackLabel"
                 },
@@ -609,6 +609,10 @@ private fun LiveLauncherPreviewCard(
                     val isFocused = falloff > 0.72f
                     val shiftPx = with(density) {
                         when (motionConfig.waveStyle) {
+                            WaveAnimationStyle.TYPEWRITER_SNAP -> if (isFocused) 12.dp.toPx() else 0f
+                            WaveAnimationStyle.GLYPH_INVERSION -> if (isFocused) 8.dp.toPx() else 0f
+                            WaveAnimationStyle.OSCILLOSCOPE_WAVE -> 18.dp.toPx() * falloff
+                            WaveAnimationStyle.HARDWARE_BRACKETS -> 0f
                             WaveAnimationStyle.NIAGARA_SILK -> 18.dp.toPx() * falloff
                             WaveAnimationStyle.NOTHING_DOT_MATRIX -> 14.dp.toPx() * falloff
                             WaveAnimationStyle.WINDOWS_METRO -> 15.dp.toPx() * falloff
@@ -617,16 +621,18 @@ private fun LiveLauncherPreviewCard(
                             WaveAnimationStyle.KINETIC_LENS_3D -> 18.dp.toPx() * falloff
                             WaveAnimationStyle.PULSE_RIBBON -> 8.dp.toPx() * falloff
                         }
-                    } * motionConfig.waveIntensity.coerceIn(0f, 1.4f)
+                    } * motionConfig.waveIntensity.coerceIn(0f, 1.6f)
 
                     val rowBorder = when {
                         isFocused && motionConfig.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent
                         isFocused && (motionConfig.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX ||
                             motionConfig.waveStyle == WaveAnimationStyle.GLYPH_SNAP ||
+                            motionConfig.waveStyle == WaveAnimationStyle.GLYPH_INVERSION ||
                             motionConfig.waveStyle == WaveAnimationStyle.PULSE_RIBBON) -> palette.accentRed
                         else -> Color.Transparent
                     }
                     val rowBg = when {
+                        isFocused && motionConfig.waveStyle == WaveAnimationStyle.GLYPH_INVERSION -> palette.invertedSurface
                         isFocused && motionConfig.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent.copy(alpha = 0.14f)
                         isFocused && motionConfig.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX -> palette.accentRed.copy(alpha = 0.12f)
                         isFocused && motionConfig.waveStyle == WaveAnimationStyle.GLYPH_SNAP -> palette.surfaceElevated
@@ -641,6 +647,7 @@ private fun LiveLauncherPreviewCard(
                                 val s = when (motionConfig.waveStyle) {
                                     WaveAnimationStyle.MINIMAL_HORIZON -> 0.94f + 0.20f * falloff
                                     WaveAnimationStyle.KINETIC_LENS_3D -> 0.92f + 0.22f * falloff
+                                    WaveAnimationStyle.HARDWARE_BRACKETS -> 0.95f + 0.14f * falloff
                                     else -> 0.96f + 0.14f * falloff
                                 }
                                 scaleX = s
@@ -651,6 +658,8 @@ private fun LiveLauncherPreviewCard(
                                 } else if (motionConfig.waveStyle == WaveAnimationStyle.KINETIC_LENS_3D) {
                                     cameraDistance = 12f * density.density
                                     rotationX = (-dist * 10f).coerceIn(-16f, 16f)
+                                } else if (motionConfig.waveStyle == WaveAnimationStyle.OSCILLOSCOPE_WAVE) {
+                                    rotationZ = (-dist * 3.5f).coerceIn(-5f, 5f) * motionConfig.waveIntensity.coerceIn(0f, 1.4f)
                                 }
                                 alpha = if (motionConfig.isOff) 1f else (0.45f + 0.55f * falloff)
                             }
@@ -671,9 +680,18 @@ private fun LiveLauncherPreviewCard(
                                     else palette.textSecondary,
                                 ),
                         )
+                        val displayName = when {
+                            isFocused && motionConfig.waveStyle == WaveAnimationStyle.TYPEWRITER_SNAP -> "${name}_"
+                            isFocused && motionConfig.waveStyle == WaveAnimationStyle.HARDWARE_BRACKETS -> "[ $name ]"
+                            else -> name
+                        }
                         Text(
-                            text = name,
-                            color = palette.textPrimary,
+                            text = displayName,
+                            color = if (isFocused && motionConfig.waveStyle == WaveAnimationStyle.GLYPH_INVERSION) {
+                                palette.invertedOnSurface
+                            } else {
+                                palette.textPrimary
+                            },
                             fontFamily = bodyFont,
                             fontSize = 13.sp,
                             maxLines = 1,

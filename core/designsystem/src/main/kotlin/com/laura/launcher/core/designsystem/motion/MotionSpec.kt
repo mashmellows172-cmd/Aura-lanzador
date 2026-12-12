@@ -24,6 +24,10 @@ enum class AppOpenStyle(val label: String) {
 }
 
 enum class WaveAnimationStyle(val label: String) {
+    TYPEWRITER_SNAP("Typewriter Snap"),
+    GLYPH_INVERSION("Glyph Inversion"),
+    OSCILLOSCOPE_WAVE("Oscilloscope Wave"),
+    HARDWARE_BRACKETS("Hardware Brackets"),
     NIAGARA_SILK("Niagara Silk"),
     NOTHING_DOT_MATRIX("Nothing Dot-Matrix"),
     WINDOWS_METRO("Windows Metro"),

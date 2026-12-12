@@ -968,6 +968,10 @@ fun HomeScreen(
 
                     val maxRowShiftPx = with(density) {
                         when (motion.waveStyle) {
+                            WaveAnimationStyle.TYPEWRITER_SNAP -> 14.dp.toPx()
+                            WaveAnimationStyle.GLYPH_INVERSION -> 10.dp.toPx()
+                            WaveAnimationStyle.OSCILLOSCOPE_WAVE -> 22.dp.toPx()
+                            WaveAnimationStyle.HARDWARE_BRACKETS -> 0.dp.toPx()
                             WaveAnimationStyle.NIAGARA_SILK -> 18.dp.toPx()
                             WaveAnimationStyle.NOTHING_DOT_MATRIX -> 14.dp.toPx()
                             WaveAnimationStyle.WINDOWS_METRO -> 16.dp.toPx()
@@ -1005,12 +1009,13 @@ fun HomeScreen(
 
                             val metroAccent = Color(0xFF00A8E8)
                             val pillBg = when {
-                                isPressed && motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP -> palette.textPrimary
+                                isPressed && (motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP || motion.waveStyle == WaveAnimationStyle.GLYPH_INVERSION) -> palette.invertedSurface
                                 isPressed && motion.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX -> palette.accentRed.copy(alpha = 0.22f)
                                 isPressed && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent.copy(alpha = 0.22f)
                                 isPressed && motion.waveStyle == WaveAnimationStyle.KINETIC_LENS_3D -> palette.surfaceElevated
                                 isPressed && motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON -> palette.accentRed.copy(alpha = 0.18f)
                                 isPressed -> palette.surfaceElevated
+                                isLetterActive && motion.waveStyle == WaveAnimationStyle.GLYPH_INVERSION -> palette.invertedSurface
                                 isLetterActive && motion.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX -> palette.accentRed.copy(alpha = 0.12f)
                                 isLetterActive && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent.copy(alpha = 0.14f)
                                 isLetterActive && motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP -> palette.surfaceElevated
@@ -1022,6 +1027,7 @@ fun HomeScreen(
                                 isPressed -> palette.accentRed
                                 isLetterActive && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent
                                 isLetterActive && (motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP ||
+                                    motion.waveStyle == WaveAnimationStyle.GLYPH_INVERSION ||
                                     motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON ||
                                     motion.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX) -> palette.accentRed
                                 else -> Color.Transparent
@@ -1039,6 +1045,37 @@ fun HomeScreen(
                                             val dyPx = rowCenterWindowYState.floatValue - (railTopWindowY + dragY)
                                             val yFalloff = exp(-(dyPx * dyPx) / (2f * rowWaveSigmaPx * rowWaveSigmaPx))
                                             when (motion.waveStyle) {
+                                                WaveAnimationStyle.TYPEWRITER_SNAP -> {
+                                                    val snap = if (yFalloff > 0.72f) 1f else 0f
+                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * snap * waveActive
+                                                    val s = if (snap > 0f) 1.06f else 0.97f
+                                                    scaleX = 1f + (s - 1f) * waveActive
+                                                    scaleY = 1f + (s - 1f) * waveActive
+                                                    alpha = if (snap > 0f) 1f else (1f - 0.56f * waveActive)
+                                                }
+                                                WaveAnimationStyle.GLYPH_INVERSION -> {
+                                                    val snap = if (yFalloff > 0.72f) 1f else 0f
+                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * snap * waveActive
+                                                    val s = if (snap > 0f) 1.05f else 0.98f
+                                                    scaleX = 1f + (s - 1f) * waveActive
+                                                    scaleY = 1f + (s - 1f) * waveActive
+                                                    alpha = if (snap > 0f) 1f else (1f - 0.50f * waveActive)
+                                                }
+                                                WaveAnimationStyle.OSCILLOSCOPE_WAVE -> {
+                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
+                                                    rotationZ = (-(dyPx * 0.015f)).coerceIn(-5f, 5f) * (1f - yFalloff * 0.45f) * motion.waveIntensity * waveActive
+                                                    val s = 0.95f + 0.12f * yFalloff
+                                                    scaleX = 1f + (s - 1f) * waveActive
+                                                    scaleY = 1f + (s - 1f) * waveActive
+                                                    alpha = 1f - (0.56f * (1f - yFalloff) * waveActive)
+                                                }
+                                                WaveAnimationStyle.HARDWARE_BRACKETS -> {
+                                                    translationX = 0f
+                                                    val s = 0.96f + 0.10f * motion.waveIntensity * yFalloff
+                                                    scaleX = 1f + (s - 1f) * waveActive
+                                                    scaleY = 1f + (s - 1f) * waveActive
+                                                    alpha = 1f - (0.62f * (1f - yFalloff) * waveActive)
+                                                }
                                                 WaveAnimationStyle.NIAGARA_SILK -> {
                                                     translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
                                                     val s = 1f + 0.08f * yFalloff
@@ -1099,6 +1136,10 @@ fun HomeScreen(
                                         }
                                         if (isPressed && !motion.isOff) {
                                             val ps = when (motion.waveStyle) {
+                                                WaveAnimationStyle.TYPEWRITER_SNAP -> 0.98f
+                                                WaveAnimationStyle.GLYPH_INVERSION -> 0.97f
+                                                WaveAnimationStyle.OSCILLOSCOPE_WAVE -> 1.03f
+                                                WaveAnimationStyle.HARDWARE_BRACKETS -> 1.02f
                                                 WaveAnimationStyle.NIAGARA_SILK -> 1.02f
                                                 WaveAnimationStyle.NOTHING_DOT_MATRIX -> 0.98f
                                                 WaveAnimationStyle.WINDOWS_METRO -> 0.96f
@@ -1229,21 +1270,49 @@ fun HomeScreen(
                                                 }
                                             }
                                         }
+                                        val showBrackets = isLetterActive && azDragging && motion.waveStyle == WaveAnimationStyle.HARDWARE_BRACKETS
+                                        val showCursor = isLetterActive && azDragging && motion.waveStyle == WaveAnimationStyle.TYPEWRITER_SNAP
+                                        val invertedText = (isPressed && motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP) ||
+                                            ((isPressed || isLetterActive) && motion.waveStyle == WaveAnimationStyle.GLYPH_INVERSION)
+                                        if (showBrackets) {
+                                            Text(
+                                                text = "[",
+                                                color = palette.accentRed,
+                                                fontFamily = monoFont,
+                                                fontSize = 22.sp,
+                                                fontWeight = FontWeight.Bold,
+                                            )
+                                        }
                                         Text(
                                             text = app.label,
-                                            color = if (isPressed && motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP) {
-                                                palette.background
-                                            } else {
-                                                palette.textPrimary
-                                            },
+                                            color = if (invertedText) palette.invertedOnSurface else palette.textPrimary,
                                             fontFamily = bodyFont,
                                             fontSize = 25.sp,
                                             lineHeight = 29.sp,
                                             letterSpacing = (-0.3).sp,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f),
+                                            modifier = if (showBrackets || showCursor) Modifier else Modifier.weight(1f),
                                         )
+                                        if (showCursor) {
+                                            Text(
+                                                text = "_",
+                                                color = palette.accentRed,
+                                                fontFamily = monoFont,
+                                                fontSize = 24.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.weight(1f),
+                                            )
+                                        } else if (showBrackets) {
+                                            Text(
+                                                text = "]",
+                                                color = palette.accentRed,
+                                                fontFamily = monoFont,
+                                                fontSize = 22.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.weight(1f),
+                                            )
+                                        }
                                         if (isFav) {
                                             Box(
                                                 modifier = Modifier

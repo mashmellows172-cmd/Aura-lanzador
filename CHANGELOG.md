@@ -70,8 +70,19 @@
   - Gesto crudo sin *touch slop* (`awaitEachGesture` + `awaitFirstDown`) y scroll continuo sub-píxel (`scrollToItem(scrollIdx, scrollOffsetPx)`).
 
 ### 7. Menú de Ajustes Optimizado con Vista Previa en Vivo
-- Rediseño de `SettingsScreen.kt` con **tarjeta fija "VISTA PREVIA EN VIVO"** que muestra en tiempo real el reloj dot-matrix, la piel/tema, la tipografía y una mini lista A–Z animada con el estilo elegido.
+- Rediseño de `SettingsScreen.kt` con **tarjeta fija "VISTA PREVIA EN VIVO"** que muestra en tiempo real el reloj dot-matrix, la piel/tema, la tipografía y una mini lista A–Z animada con los **11 estilos** y deslizadores de rapidez (`0.5x–2.0x`) e intensidad (`0.0x–1.6x`).
 - Organizado en **4 pestañas**: `APARIENCIA`, `MOTION`, `INICIO`, `IA & DATOS` (incluye respaldo/restauración JSON por portapapeles).
+
+### 8. Estética Avanzada, Reproductor Vinyl 3D, Triple Pill Dock y 144 Hz Puros
+- **Iconos Unificados "Nothing Matrix" + Retícula Suiza**: marcos circulares mate (`1dp` borde) en Favoritos y lista A–Z, capitulares de sección (`26sp`) con regla punteada y etiqueta `AURA // 144HZ`.
+- **Reproductor *Vinyl Bluetooth Capsule* (`MediaMonitor.kt` + `HomeScreen.kt`)**:
+  - Cápsula invertida minimalista con disco giratorio, **anillo circular rojo de progreso en vivo** y chip Bluetooth (`EAR (A) 92%`).
+  - Al maximizar, deslizar sobre el disco lo gira 180° en 3D (`rotationY`) para revelar la **carátula real** junto a un ecualizador LED `5×15` y barra segmentada.
+- **Reloj *Particle Dissolve Morph* (`DotMatrixText.kt`)**: dispersión y convergencia *spring* con destello rojo al cambiar de minuto + dos puntos `:` LED pulsantes.
+- **Triple Pill Dock Inferior**: acceso directo a la app oficial de IA elegida (**DeepSeek / Gemini / ChatGPT / Perplexity**), **Linterna Nothing** con selector dinámico de intensidades reales (`OFF`, `25%`, `50%`, `75%`, `MÁX`) y **Calculadora Nothing**.
+- **Widgets Estilo Nova + Info Profunda**: arrastre vertical directo para reordenar widgets, Clima Opción 3 (recomendación contextual + `LLUVIA`, `VIENTO`, `HUMEDAD`) y Batería Opción 1 (autonomía estimada, temperatura real `°C` y periféricos BT).
+- **Depth Blur + Scroll 144 Hz Cero-Asignaciones**: desenfoque por hardware (`12dp`) al abrir A–Z, `preferredRefreshRate` bloqueado en `MainActivity.kt`, `contentPadding` constante y cero asignaciones de `Rect` en `onGloballyPositioned`.
+- **4 Nuevos Estilos A–Z Nothing OS (`MotionSpec.kt`)**: `Typewriter Snap`, `Glyph Inversion`, `Oscilloscope Wave` y `Hardware Brackets`.
 
 ---
 
@@ -85,3 +96,16 @@
 - `az_6_styles_lab.html`
 - `az_and_dynamic_widgets_5.html`
 - `proposal3_nothing_dots_v2.html`
+- `media_center_nothing_3.html`
+- `media_player_5_proposals.html`
+- `media_4_5_fusion.html`
+- `bold_proposals_3_4_5.html`
+- `aesthetic_proposals_5_v3.html`
+- `clock_4_dynamic_proposals.html`
+- `kinetic_widgets_5_proposals.html`
+- `weather_adaptive_3_options.html`
+- `bottom_ai_dock_3_ideas.html`
+- `widgets_expand_3_options.html`
+- `aesthetic_5_next_gen.html`
+- `aesthetic_5_more.html`
+- `az_5_nothing_styles.html`

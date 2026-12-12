@@ -25,14 +25,41 @@ Launcher Android personal minimalista 100% en español, diseñado para el **Moto
 
 ---
 
-## Documentación Técnica
-- Registro detallado de cambios: [`CHANGELOG.md`](CHANGELOG.md)
-- Guía para agentes (**OpenCode**, **Codex** y **Antigravity**): [`AGENTS.md`](AGENTS.md)
-- Prototipos interactivos HTML: [`design/mockups/`](design/mockups/)
+## Estructura de Módulos y Flujo de Trabajo
+El proyecto sigue una arquitectura modular limpia en Kotlin + Jetpack Compose + Hilt + DataStore (`StateFlow` unidireccional):
+- `:app` — `MainActivity` (144 Hz lock), `LauncherApplication` y `LauncherViewModel`.
+- `:core:designsystem` — 13 pieles, 5 packs de fuentes, `MotionSpec.kt` (11 estilos A–Z) y componentes Dot-Matrix / Glyph.
+- `:core:data` — `AppsRepository`, `PreferencesRepository`, `WeatherRepository`, `DeviceBatteryMonitor`, `SecureApiKeyStore`.
+- `:feature:home` — `HomeScreen.kt`, `NothingKineticAccordionWidget.kt`, `CmfWidgets.kt`, `WaveCurve.kt`, `MathEvaluator.kt`.
+- `:feature:drawer`, `:feature:notifications`, `:feature:gemini`, `:feature:settings` — cajón A–Z, listener de notificaciones con respuesta rápida, cliente/hoja de IA y menú de ajustes.
+- `design/mockups/` — 22 prototipos HTML interactivos usados como referencia visual antes de implementar en Compose.
 
 ---
 
-## Compilación y Despliegue Rápido
+## Cómo Continuar en Otro Ordenador
+
+### Requisitos
+- **JDK 17** (`JAVA_HOME`)
+- **Android SDK** (`compileSdk = 36`, `minSdk = 34`, `targetSdk = 36`) + `platform-tools` (`adb`)
+- **Gradle 8.13** (incluido vía wrapper `gradlew.bat` / `./gradlew`)
+
+### Puesta en marcha tras clonar
 ```powershell
-.\gradlew.bat :core:designsystem:testDebugUnitTest :core:data:testDebugUnitTest :feature:home:testDebugUnitTest assembleDebug --no-daemon
+git clone https://github.com/mashmellows172-cmd/Aura-lanzador.git
+cd Aura-lanzador
 ```
+1. Crea `local.properties` en la raíz del proyecto (está ignorado en `.gitignore`) apuntando a tu Android SDK local:
+   ```properties
+   sdk.dir=C\:\\Users\\<TU_USUARIO>\\AppData\\Local\\Android\\Sdk
+   ```
+2. Ejecuta pruebas unitarias y compila el APK Debug:
+   ```powershell
+   .\gradlew.bat :core:designsystem:testDebugUnitTest :core:data:testDebugUnitTest :feature:home:testDebugUnitTest assembleDebug --no-daemon
+   ```
+
+---
+
+## Documentación Técnica
+- Guía completa para agentes y flujo de trabajo (**OpenCode**, **Codex** y **Antigravity**): [`AGENTS.md`](AGENTS.md)
+- Registro cronológico de cambios: [`CHANGELOG.md`](CHANGELOG.md)
+- Prototipos interactivos HTML: [`design/mockups/`](design/mockups/)

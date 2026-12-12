@@ -83,23 +83,37 @@ class GeminiClient @Inject constructor() {
                     parsed.choices.firstOrNull()?.message?.content?.ifBlank { null } ?: "Sin respuesta."
                 }
             } else {
-                val url = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey"
                 val payload = GeminiRequest(
                     contents = listOf(GeminiContent(parts = listOf(GeminiPart(prompt)))),
                 )
-                val body = json.encodeToString(payload)
-                    .toRequestBody("application/json; charset=utf-8".toMediaType())
-                val req = Request.Builder().url(url).post(body).build()
-                http.newCall(req).execute().use { resp ->
-                    val raw = resp.body?.string().orEmpty()
-                    if (!resp.isSuccessful) {
-                        error("Gemini HTTP ${resp.code}: ${raw.take(240)}")
+                val bodyJson = json.encodeToString(payload)
+                val candidates = listOf(
+                    model,
+                    "gemini-3.8-flash",
+                    "gemini-2.5-flash",
+                ).distinct()
+
+                var lastError: String? = null
+                var answer: String? = null
+                for (candidateModel in candidates) {
+                    val url = "https://generativelanguage.googleapis.com/v1beta/models/$candidateModel:generateContent?key=$apiKey"
+                    val body = bodyJson.toRequestBody("application/json; charset=utf-8".toMediaType())
+                    val req = Request.Builder().url(url).post(body).build()
+                    val (code, raw) = http.newCall(req).execute().use { resp ->
+                        resp.code to resp.body?.string().orEmpty()
                     }
-                    val parsed = json.decodeFromString<GeminiResponse>(raw)
-                    parsed.candidates.firstOrNull()?.content?.parts?.joinToString("\n") { it.text }
-                        ?.ifBlank { null }
-                        ?: "Sin respuesta."
+                    if (code in 200..299) {
+                        val parsed = json.decodeFromString<GeminiResponse>(raw)
+                        answer = parsed.candidates.firstOrNull()?.content?.parts?.joinToString("\n") { it.text }
+                            ?.ifBlank { null }
+                            ?: "Sin respuesta."
+                        break
+                    } else {
+                        lastError = "Gemini HTTP $code: ${raw.take(240)}"
+                        if (code != 404) break
+                    }
                 }
+                answer ?: error(lastError ?: "Error desconocido de Gemini")
             }
         }
     }

@@ -84,7 +84,7 @@ class PreferencesRepository @Inject constructor(
             doubleTapAction = p[Keys.DOUBLE_TAP] ?: "AJUSTES",
             favoritePackages = p[Keys.FAVORITES]?.split(",")?.filter { it.isNotBlank() }.orEmpty(),
             hiddenPackages = p[Keys.HIDDEN]?.split(",")?.filter { it.isNotBlank() }?.toSet().orEmpty(),
-            geminiModel = p[Keys.GEMINI_MODEL] ?: "gemini-2.5-flash",
+            geminiModel = p[Keys.GEMINI_MODEL] ?: "gemini-3.8-flash",
             appAliases = decodeAliases(p[Keys.APP_ALIASES]),
             foldersJson = p[Keys.FOLDERS_JSON]?.takeIf { it.isNotBlank() } ?: "[]",
             widgetLayoutJson = p[Keys.WIDGET_LAYOUT_JSON]?.takeIf { it.isNotBlank() }

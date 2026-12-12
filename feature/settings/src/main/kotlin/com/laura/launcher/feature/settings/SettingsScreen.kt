@@ -449,8 +449,8 @@ fun SettingsScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 listOf(
+                                    "gemini-3.8-flash",
                                     "gemini-2.5-flash",
-                                    "gemini-2.5-pro",
                                     "deepseek-chat",
                                     "deepseek-reasoner",
                                 ).forEach { m ->

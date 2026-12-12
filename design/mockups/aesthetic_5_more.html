@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5 Alternativas Estéticas Más · Edición 06–10 (Aura Lanzador)</title>
+  <style>
+    :root {
+      --bg: #050506;
+      --surface: #111114;
+      --surface-2: #18181f;
+      --border: #26262f;
+      --text: #f5f5f7;
+      --muted: #848492;
+      --dot-off: rgba(255, 255, 255, 0.11);
+      --red: #d71921;
+      --font-sans: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    body.light {
+      --bg: #efefef;
+      --surface: #ffffff;
+      --surface-2: #f4f4f7;
+      --border: #dadAE2;
+      --text: #111114;
+      --muted: #6c6c78;
+      --dot-off: rgba(17, 17, 20, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle, var(--dot-off) 1px, transparent 1px),
+        var(--bg);
+      background-size: 18px 18px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      padding: 26px 18px 64px;
+      transition: background 240ms ease, color 240ms ease;
+    }
+
+    .wrap { max-width: 1260px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--red);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 740px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .btn.red {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .prop-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--red);
+    }
+    .card h2 {
+      margin: 4px 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .stage {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 6. OTP / Alert Island */
+    .otp-island {
+      background: var(--surface);
+      border: 1px solid var(--red);
+      border-radius: 999px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 0 22px rgba(215, 25, 33, 0.22);
+    }
+
+    /* 7. E-Ink Swiss Editorial */
+    .eink {
+      background: #f6f4ef;
+      color: #0e0e0f;
+      border: 1.5px solid #0e0e0f;
+      border-radius: 16px;
+      padding: 16px;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    .eink-line {
+      border-top: 1px solid #0e0e0f;
+      margin: 10px 0;
+    }
+
+    /* 8. Blur Drawer */
+    .blur-bg {
+      filter: blur(0px);
+      transition: filter 260ms ease, opacity 260ms ease;
+    }
+    .blur-stage.active .blur-bg {
+      filter: blur(8px);
+      opacity: 0.35;
+    }
+    .blur-front {
+      position: relative;
+      z-index: 2;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    /* 10. Phosphor CRT Scanlines */
+    .crt {
+      background: #040504;
+      color: #f5f5f7;
+      border: 1px solid #26262f;
+      border-radius: 18px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .crt::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.04) 0px,
+        rgba(255, 255, 255, 0.04) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">AURA LANZADOR · 5 ALTERNATIVAS MÁS (06–10)</div>
+        <h1>Más Propuestas Estéticas &amp; Micro-Interacciones</h1>
+        <p class="sub">Nuevas ideas de isla inteligente OTP, modo E-Ink suizo, desenfoque progresivo A–Z, brújula dot-matrix y textura CRT pOLED.</p>
+      </div>
+      <button class="btn" id="themeBtn">MODO CLARO / OSCURO</button>
+    </header>
+
+    <div class="grid">
+      <!-- 6 -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">ALTERNATIVA 06 · ISLA OTP &amp; ALERTAS</div>
+          <h2>Smart Pill para Códigos y Alertas</h2>
+          <p>Detecta códigos bancarios de un solo uso o viajes (Uber/Pedidos) en tus notificaciones y ofrece copiar el código en 1 toque.</p>
+        </div>
+        <div class="stage">
+          <div style="font-family:var(--font-mono); font-size:10px; color:var(--muted);">DETECCIÓN AUTOMÁTICA</div>
+          <div class="otp-island">
+            <div>
+              <div style="font-family:var(--font-mono); font-size:9px; color:var(--red);">BANCO · CÓDIGO OTP</div>
+              <div style="font-family:var(--font-mono); font-size:18px; font-weight:700; letter-spacing:0.16em;">492 018</div>
+            </div>
+            <button class="btn red" id="copyOtp" onclick="this.textContent='¡COPIADO!'">COPIAR</button>
+          </div>
+          <span style="font-family:var(--font-mono); font-size:9px; color:var(--muted); text-align:center;">DESAPARECE AUTOMÁTICAMENTE TRAS USARSE</span>
+        </div>
+      </article>
+
+      <!-- 7 -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">ALTERNATIVA 07 · E-INK SWISS EDITORIAL</div>
+          <h2>Piel Papel Digital E-Ink</h2>
+          <p>Contraste absoluto tipo Kindle/reMarkable con líneas finas de tinta negra, cero sombras y tipografía editorial.</p>
+        </div>
+        <div class="stage">
+          <div class="eink">
+            <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px;">
+              <span>EDICIÓN PAPER</span>
+              <span>11 DIC</span>
+            </div>
+            <div style="font-size:34px; font-weight:700; margin-top:6px;">23:36</div>
+            <div class="eink-line"></div>
+            <div style="font-size:16px;">WhatsApp · Gmail · Notas</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 8 -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">ALTERNATIVA 08 · DESENFOQUE PROGRESIVO A–Z</div>
+          <h2>Depth Blur al Buscar Apps</h2>
+          <p>Al tocar la barra A–Z, el Inicio se desenfoca suavemente detrás dejando las filas de aplicaciones flotando con nitidez cristalina.</p>
+        </div>
+        <div class="stage blur-stage active" id="blurStage">
+          <div class="blur-bg" style="font-family:var(--font-mono); font-size:12px; color:var(--muted);">
+            23:36 · 17° LLUVIA · 65% BATERÍA
+          </div>
+          <div class="blur-front">
+            <div style="color:var(--red); font-family:var(--font-mono); font-size:11px;">// SECCIÓN C</div>
+            <div>Cámara · Calendario</div>
+          </div>
+          <button class="btn" onclick="document.getElementById('blurStage').classList.toggle('active')">ALTERNAR BLUR</button>
+        </div>
+      </article>
+
+      <!-- 9 -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">ALTERNATIVA 09 · BRÚJULA DOT-MATRIX</div>
+          <h2>Micro-Brújula Industrial</h2>
+          <p>Instrumento circular estilo campo Nothing/CMF con aguja LED roja y lectura en grados en tiempo real.</p>
+        </div>
+        <div class="stage" style="align-items:center;">
+          <canvas id="compassCv" width="180" height="160"></canvas>
+          <span style="font-family:var(--font-mono); font-size:11px; color:var(--red); font-weight:700;" id="degTxt">N 014°</span>
+        </div>
+      </article>
+
+      <!-- 10 -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">ALTERNATIVA 10 · PHOSPHOR CRT TEXTURE</div>
+          <h2>Scanlines Sutiles pOLED</h2>
+          <p>Textura opcional de líneas horizontales ultra-tenues (3%) estilo osciloscopio retro sobre el panel negro puro.</p>
+        </div>
+        <div class="stage">
+          <div class="crt">
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--red);">OSC // 144HZ PHOSPHOR</div>
+            <div style="font-family:var(--font-mono); font-size:34px; font-weight:700; margin:10px 0;">23:36</div>
+            <div style="font-family:var(--font-mono); font-size:11px; opacity:0.7;">SISTEMA ACTIVO · SIN RUIDO</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('themeBtn').addEventListener('click', () => document.body.classList.toggle('light'));
+
+    const cv = document.getElementById('compassCv');
+    const ctx = cv.getContext('2d');
+    const degTxt = document.getElementById('degTxt');
+    function drawCompass(now) {
+      const st = getComputedStyle(document.body);
+      const red = st.getPropertyValue('--red').trim();
+      const text = st.getPropertyValue('--text').trim();
+      const off = st.getPropertyValue('--dot-off').trim();
+      const ang = Math.sin(now * 0.0012) * 0.55 - Math.PI / 2;
+      const deg = Math.round(((ang + Math.PI / 2) * 180 / Math.PI + 360) % 360);
+      degTxt.textContent = `N ${String(deg).padStart(3, '0')}°`;
+
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      const cx = 90, cy = 80, r = 58;
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, i % 6 === 0 ? 3 : 1.7, 0, Math.PI * 2);
+        ctx.fillStyle = i === 18 ? red : (i % 6 === 0 ? text : off);
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(ang) * (r - 14), cy + Math.sin(ang) * (r - 14), 5, 0, Math.PI * 2);
+      ctx.fillStyle = red;
+      ctx.fill();
+      requestAnimationFrame(drawCompass);
+    }
+    requestAnimationFrame(drawCompass);
+  </script>
+</body>
+</html>

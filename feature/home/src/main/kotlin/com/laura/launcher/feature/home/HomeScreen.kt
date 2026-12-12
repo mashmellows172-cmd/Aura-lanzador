@@ -81,6 +81,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -365,13 +366,19 @@ fun HomeScreen(
             label = "home_scale",
         )
         val homeAlpha by animateFloatAsState(
-            targetValue = if (azOpen) 0f else 1f,
-            animationSpec = motion.tweenSpec(180),
+            targetValue = if (azOpen) 0.28f else 1f,
+            animationSpec = motion.tweenSpec(200),
             label = "home_alpha",
+        )
+        val homeBlur by androidx.compose.animation.core.animateDpAsState(
+            targetValue = if (azOpen && !motion.isOff) 18.dp else 0.dp,
+            animationSpec = motion.tweenSpec(220),
+            label = "home_blur",
         )
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .then(if (homeBlur > 0.5.dp) Modifier.blur(homeBlur) else Modifier)
                 .graphicsLayer {
                     scaleX = homeScale
                     scaleY = homeScale
@@ -796,7 +803,7 @@ fun HomeScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(palette.background.copy(alpha = 0.96f)),
+                    .background(palette.background.copy(alpha = 0.70f)),
             ) {
                 val drawerStartPad = if (leftHanded) 48.dp else 24.dp
                 val drawerEndPad = if (leftHanded) 24.dp else 48.dp

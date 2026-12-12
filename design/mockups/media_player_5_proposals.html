@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5 Propuestas · Evolución del Reproductor Nothing OS (Aura Lanzador)</title>
+  <style>
+    :root {
+      --bg: #050506;
+      --surface: #111114;
+      --surface-2: #19191f;
+      --inverted: #f4f4f6;
+      --on-inverted: #0c0c0f;
+      --border: #26262f;
+      --text: #f5f5f7;
+      --muted: #868694;
+      --dot-off: rgba(255, 255, 255, 0.11);
+      --red: #d71921;
+      --orange: #ff4d00;
+      --font-sans: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    body.light {
+      --bg: #efefef;
+      --surface: #ffffff;
+      --surface-2: #f4f4f7;
+      --inverted: #141417;
+      --on-inverted: #f5f5f7;
+      --border: #dadAE2;
+      --text: #111114;
+      --muted: #6c6c78;
+      --dot-off: rgba(17, 17, 20, 0.13);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle, var(--dot-off) 1px, transparent 1px),
+        var(--bg);
+      background-size: 18px 18px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      padding: 26px 18px 64px;
+      transition: background 240ms ease, color 240ms ease;
+    }
+
+    .wrap { max-width: 1260px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--red);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 720px;
+    }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 180ms ease;
+    }
+    .btn:hover { border-color: var(--muted); }
+    .btn.red {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .prop-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--red);
+    }
+    .card h2 {
+      margin: 4px 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .stage {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hint {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-align: center;
+    }
+
+    /* Shared Capsule Style (Propuesta 3 base) */
+    .capsule {
+      background: var(--inverted);
+      color: var(--on-inverted);
+      border-radius: 999px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: all 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      border: 1px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+    .capsule.expanded {
+      border-radius: 22px;
+      padding: 14px 16px;
+      border-color: var(--red);
+    }
+    .cap-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cap-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .cap-title {
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cap-play {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--red);
+      letter-spacing: 0.1em;
+      flex-shrink: 0;
+    }
+    .cap-body {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: all 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .capsule.expanded .cap-body {
+      max-height: 220px;
+      opacity: 1;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(128, 128, 140, 0.28);
+    }
+
+    /* Artwork SVG */
+    .art-thumb {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(215, 25, 33, 0.45);
+      overflow: hidden;
+      transition: all 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .capsule.expanded .art-thumb.grow {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      box-shadow: 0 0 0 4px rgba(215, 25, 33, 0.16);
+    }
+
+    /* Interactive Scrub LED Bar */
+    .scrub-bar {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      padding: 6px 0;
+      cursor: ew-resize;
+    }
+    .scrub-seg {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(128, 128, 140, 0.25);
+      transition: background 120ms ease, transform 120ms ease;
+    }
+    .scrub-seg.on { background: var(--red); }
+    .scrub-seg:hover { transform: scaleY(1.5); }
+
+    /* Proposal 3 Swipe Track */
+    .swipe-track {
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    }
+    .swipe-track.out-left { transform: translateX(-34px); opacity: 0; }
+    .swipe-track.out-right { transform: translateX(34px); opacity: 0; }
+
+    /* Proposal 4 BT Chip */
+    .bt-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(215, 25, 33, 0.12);
+      border: 1px solid rgba(215, 25, 33, 0.4);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--red);
+      letter-spacing: 0.08em;
+    }
+    .bt-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(215, 25, 33, 0.65); }
+      70% { box-shadow: 0 0 0 7px rgba(215, 25, 33, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(215, 25, 33, 0); }
+    }
+
+    /* Proposal 5 Vinyl + Lyrics */
+    .vinyl-disc {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, var(--red) 0 4px, #111 5px 8px, #2b2b33 9px, #0f0f13 15px, #292930 16px, #101015 24px);
+      animation: spin 4.5s linear infinite;
+      flex-shrink: 0;
+    }
+    body.paused .vinyl-disc { animation-play-state: paused; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .lyric-line {
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0.85;
+      transition: opacity 250ms ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">AURA LANZADOR · EVOLUCIÓN PROPUESTA 3</div>
+        <h1>5 Mejoras Estéticas y Funcionales para el Reproductor</h1>
+        <p class="sub">Todas parten de tu cápsula actual (<strong>Editorial Pure Capsule</strong>) con portadas visuales, animaciones en vivo y control interactivo. Toca cada cápsula para maximizarla o minimizarla.</p>
+      </div>
+      <div class="toolbar">
+        <button class="btn red" id="playBtn">PAUSAR / PLAY</button>
+        <button class="btn" id="themeBtn">MODO CLARO / OSCURO</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Propuesta 1 -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">MEJORA 01 · CARÁTULA VIVA</div>
+          <h2>Carátula Real + Halo Dot-Matrix</h2>
+          <p>En reposo muestra la portada en miniatura circular; al maximizar crece con bordes redondeados y un halo LED rojo que late con la música.</p>
+        </div>
+        <div class="stage">
+          <div class="capsule expanded" onclick="this.classList.toggle('expanded')">
+            <div class="cap-top">
+              <div class="cap-left">
+                <div class="art-thumb grow">
+                  <svg viewBox="0 0 64 64" width="100%" height="100%">
+                    <defs>
+                      <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#17171c"/>
+                        <stop offset="100%" stop-color="#d71921"/>
+                      </linearGradient>
+                    </defs>
+                    <rect width="64" height="64" fill="url(#g1)"/>
+                    <circle cx="32" cy="32" r="16" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 4"/>
+                    <circle cx="32" cy="32" r="5" fill="#fff"/>
+                  </svg>
+                </div>
+                <div style="min-width:0;">
+                  <div class="cap-title">Midnight Dot</div>
+                  <div style="font-family:var(--font-mono); font-size:9px; opacity:0.65;">NOTHING AUDIO</div>
+                </div>
+              </div>
+              <span class="cap-play" onclick="event.stopPropagation(); togglePlay()">PLAY</span>
+            </div>
+            <div class="cap-body">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <canvas id="eq1" width="140" height="22"></canvas>
+                <span style="font-family:var(--font-mono); font-size:10px; opacity:0.7;">02:14 / 03:45</span>
+              </div>
+            </div>
+          </div>
+          <div class="hint">TOCA PARA VER CÓMO LA CARÁTULA SE ENCOGE A PÍLDORA</div>
+        </div>
+      </article>
+
+      <!-- Propuesta 2 -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">MEJORA 02 · SCRUBBING TÁCTIL</div>
+          <h2>Barra de Progreso LED Arrastrable</h2>
+          <p>Haz clic o desliza sobre los 18 segmentos LED al maximizar para adelantar o retroceder la canción directamente desde el Inicio.</p>
+        </div>
+        <div class="stage">
+          <div class="capsule expanded" onclick="this.classList.toggle('expanded')">
+            <div class="cap-top">
+              <div class="cap-left">
+                <canvas id="eq2" width="42" height="16"></canvas>
+                <div class="cap-title">Starlight (144Hz Mix)</div>
+              </div>
+              <span class="cap-play" onclick="event.stopPropagation(); togglePlay()">PLAY</span>
+            </div>
+            <div class="cap-body" onclick="event.stopPropagation()">
+              <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; opacity:0.75;">
+                <span>SOLARIS</span>
+                <span id="scrubTime">02:18 / 03:45</span>
+              </div>
+              <div class="scrub-bar" id="scrubBar"></div>
+              <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; margin-top:6px;">
+                <span>◀◀ ANTERIOR</span>
+                <span style="color:var(--red); font-weight:700;" onclick="togglePlay()">PAUSAR</span>
+                <span>SIGUIENTE ▶▶</span>
+              </div>
+            </div>
+          </div>
+          <div class="hint">TOCA CUALQUIER SEGMENTO ROJO/GRIS PARA ADELANTAR</div>
+        </div>
+      </article>
+
+      <!-- Propuesta 3 -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">MEJORA 03 · GESTO SWIPE-TO-SKIP</div>
+          <h2>Deslizar Cápsula para Cambiar Pista</h2>
+          <p>Sin abrir botones extra: desliza la cápsula a la izquierda o derecha para saltar de canción con animación *spring* de entrada/salida.</p>
+        </div>
+        <div class="stage">
+          <div class="capsule" id="swipeCap">
+            <div class="swipe-track" id="swipeTrack">
+              <div class="cap-top">
+                <div class="cap-left">
+                  <div class="art-thumb" id="swipeArt">
+                    <svg viewBox="0 0 64 64" width="100%" height="100%">
+                      <rect width="64" height="64" fill="#18181f"/>
+                      <circle cx="32" cy="32" r="18" fill="#d71921"/>
+                      <circle cx="32" cy="32" r="6" fill="#fff"/>
+                    </svg>
+                  </div>
+                  <div style="min-width:0;">
+                    <div class="cap-title" id="swipeTitle">Midnight Dot</div>
+                    <div style="font-family:var(--font-mono); font-size:9px; opacity:0.65;" id="swipeArtist">NOTHING AUDIO</div>
+                  </div>
+                </div>
+                <span class="cap-play">SWIPE ⇄</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:center; gap:8px;">
+            <button class="btn" onclick="skipTrack(-1)">◀ SIMULAR SWIPE IZQ</button>
+            <button class="btn" onclick="skipTrack(1)">SIMULAR SWIPE DER ▶</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Propuesta 4 -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">MEJORA 04 · AUDIO BLUETOOTH</div>
+          <h2>Chip de Salida Audio + Batería Buds</h2>
+          <p>Muestra en tiempo real dónde suena la música (ej. <code>EAR (A) · 92%</code>) con latido rojo Bluetooth al conectarse tus audífonos.</p>
+        </div>
+        <div class="stage">
+          <div class="capsule expanded" onclick="this.classList.toggle('expanded')">
+            <div class="cap-top">
+              <div class="cap-left">
+                <canvas id="eq4" width="42" height="16"></canvas>
+                <div class="cap-title">Glyph Echoes</div>
+              </div>
+              <span class="bt-chip"><i class="bt-dot"></i> EAR (A) 92%</span>
+            </div>
+            <div class="cap-body">
+              <div style="display:flex; justify-content:space-between; align-items:center; font-family:var(--font-mono); font-size:10px;">
+                <span style="opacity:0.7;">CÓDEC LDAC · 144HZ SYNC</span>
+                <span style="color:var(--red); font-weight:700;">SALIDA ACTIVA</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-top:12px; font-family:var(--font-mono); font-size:10px;" onclick="event.stopPropagation()">
+                <span>◀◀ ANT</span>
+                <span style="color:var(--red); font-weight:700;" onclick="togglePlay()">PAUSAR</span>
+                <span>SIG ▶▶</span>
+              </div>
+            </div>
+          </div>
+          <div class="hint">CHIP BLUETOOTH VIVO INTEGRADO EN LA CÁPSULA</div>
+        </div>
+      </article>
+
+      <!-- Propuesta 5 -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">MEJORA 05 · VINYL &amp; LYRICS PULSE</div>
+          <h2>Disco Giratorio + Vista Letra en Vivo</h2>
+          <p>Al maximizar, combina un disco de vinilo Nothing girando a la izquierda con el estado o línea actual de reproducción y onda LED.</p>
+        </div>
+        <div class="stage">
+          <div class="capsule expanded" onclick="this.classList.toggle('expanded')">
+            <div class="cap-top">
+              <div class="cap-left">
+                <div class="vinyl-disc"></div>
+                <div style="min-width:0;">
+                  <div class="cap-title">Pure Minimalism</div>
+                  <div class="lyric-line" id="lyricText">“Dots in motion at 144 Hz…”</div>
+                </div>
+              </div>
+              <span class="cap-play" onclick="event.stopPropagation(); togglePlay()">PLAY</span>
+            </div>
+            <div class="cap-body">
+              <div style="display:flex; justify-content:space-between; align-items:center;" onclick="event.stopPropagation()">
+                <canvas id="eq5" width="130" height="20"></canvas>
+                <span style="font-family:var(--font-mono); font-size:10px; color:var(--red); font-weight:700;" onclick="togglePlay()">PAUSAR</span>
+              </div>
+            </div>
+          </div>
+          <div class="hint">TOCA PARA MINIMIZAR AL DISCO COMPACTO</div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <script>
+    let playing = true;
+    document.getElementById('playBtn').addEventListener('click', togglePlay);
+    document.getElementById('themeBtn').addEventListener('click', () => document.body.classList.toggle('light'));
+
+    function togglePlay() {
+      playing = !playing;
+      document.body.classList.toggle('paused', !playing);
+    }
+
+    // Proposal 2: Interactive 18-dot Scrub Bar
+    const scrubBar = document.getElementById('scrubBar');
+    const scrubTime = document.getElementById('scrubTime');
+    let scrubIndex = 11;
+    function renderScrub() {
+      scrubBar.innerHTML = '';
+      for (let i = 0; i < 18; i++) {
+        const seg = document.createElement('i');
+        seg.className = 'scrub-seg' + (i <= scrubIndex ? ' on' : '');
+        seg.addEventListener('click', () => {
+          scrubIndex = i;
+          const totalSec = 225;
+          const cur = Math.round(((i + 1) / 18) * totalSec);
+          const m = String(Math.floor(cur / 60)).padStart(2, '0');
+          const s = String(cur % 60).padStart(2, '0');
+          scrubTime.textContent = `${m}:${s} / 03:45`;
+          renderScrub();
+        });
+        scrubBar.appendChild(seg);
+      }
+    }
+    renderScrub();
+
+    // Proposal 3: Swipe-to-Skip Simulator
+    const tracks = [
+      { title: 'Midnight Dot', artist: 'NOTHING AUDIO', color: '#d71921' },
+      { title: 'Ceramic White', artist: 'CMF SESSIONS', color: '#ff4d00' },
+      { title: '144Hz Horizon', artist: 'AURA LABS', color: '#00a8e8' },
+    ];
+    let trackIdx = 0;
+    const swipeTrack = document.getElementById('swipeTrack');
+    const swipeTitle = document.getElementById('swipeTitle');
+    const swipeArtist = document.getElementById('swipeArtist');
+    const swipeArt = document.getElementById('swipeArt');
+
+    function skipTrack(dir) {
+      swipeTrack.classList.add(dir > 0 ? 'out-left' : 'out-right');
+      setTimeout(() => {
+        trackIdx = (trackIdx + dir + tracks.length) % tracks.length;
+        const t = tracks[trackIdx];
+        swipeTitle.textContent = t.title;
+        swipeArtist.textContent = t.artist;
+        swipeArt.innerHTML = `<svg viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" fill="#18181f"/><circle cx="32" cy="32" r="18" fill="${t.color}"/><circle cx="32" cy="32" r="6" fill="#fff"/></svg>`;
+        swipeTrack.classList.remove('out-left', 'out-right');
+      }, 220);
+    }
+
+    // Proposal 5: Cycling Lyric Pulse
+    const lyrics = [
+      '“Dots in motion at 144 Hz…”',
+      '“Minimalist pulse on pure OLED…”',
+      '“Nothing × Niagara synergy…”',
+    ];
+    let lIdx = 0;
+    setInterval(() => {
+      if (!playing) return;
+      lIdx = (lIdx + 1) % lyrics.length;
+      document.getElementById('lyricText').textContent = lyrics[lIdx];
+    }, 2600);
+
+    // LED Dot Equalizer Renderer
+    function drawEq(id, cols, rows) {
+      const c = document.getElementById(id);
+      const ctx = c.getContext('2d');
+      const st = getComputedStyle(document.body);
+      const red = st.getPropertyValue('--red').trim();
+      const on = st.getPropertyValue('--on-inverted').trim();
+      const off = 'rgba(128,128,140,0.22)';
+      const t = performance.now() * 0.0055;
+      ctx.clearRect(0, 0, c.width, c.height);
+      const sx = c.width / cols;
+      const sy = c.height / rows;
+      const r = Math.min(sx, sy) * 0.34;
+      for (let col = 0; col < cols; col++) {
+        const norm = playing ? (0.2 + 0.8 * Math.abs(Math.sin(t + col * 0.72))) : 0.3;
+        const lit = Math.max(1, Math.round(norm * rows));
+        for (let row = 0; row < rows; row++) {
+          const isLit = (rows - 1 - row) < lit;
+          ctx.beginPath();
+          ctx.arc((col + 0.5) * sx, (row + 0.5) * sy, isLit ? r : r * 0.7, 0, Math.PI * 2);
+          ctx.fillStyle = isLit ? (col % 4 === 0 ? red : on) : off;
+          ctx.fill();
+        }
+      }
+    }
+
+    function loop() {
+      drawEq('eq1', 16, 5);
+      drawEq('eq2', 7, 4);
+      drawEq('eq4', 7, 4);
+      drawEq('eq5', 15, 5);
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>

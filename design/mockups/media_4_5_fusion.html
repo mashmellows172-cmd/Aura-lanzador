@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fusión 4 + 5 · Vinyl Bluetooth Capsule (Nothing OS)</title>
+  <style>
+    :root {
+      --bg: #050506;
+      --surface: #111114;
+      --inverted: #f4f4f6;
+      --on-inverted: #0c0c0f;
+      --border: #26262f;
+      --text: #f5f5f7;
+      --muted: #868694;
+      --dot-off: rgba(255, 255, 255, 0.11);
+      --red: #d71921;
+      --font-sans: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    body.light {
+      --bg: #efefef;
+      --surface: #ffffff;
+      --inverted: #141417;
+      --on-inverted: #f5f5f7;
+      --border: #dadAE2;
+      --text: #111114;
+      --muted: #6c6c78;
+      --dot-off: rgba(17, 17, 20, 0.13);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle, var(--dot-off) 1px, transparent 1px),
+        var(--bg);
+      background-size: 18px 18px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 26px 18px 56px;
+      transition: background 240ms ease, color 240ms ease;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--red);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 600;
+    }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .btn.red {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .layout {
+      width: 100%;
+      max-width: 920px;
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 26px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .phone {
+      width: 370px;
+      max-width: 100%;
+      margin: 0 auto;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 40px;
+      padding: 24px 20px 26px;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.42);
+    }
+
+    .status {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+    }
+
+    .clock {
+      font-family: var(--font-mono);
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+    }
+
+    /* === FUSION 4 + 5 CAPSULE === */
+    .fusion-cap {
+      background: var(--inverted);
+      color: var(--on-inverted);
+      border-radius: 999px;
+      padding: 10px 14px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 340ms cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+    .fusion-cap.expanded {
+      border-radius: 24px;
+      padding: 15px 16px;
+      border-color: var(--red);
+    }
+
+    .cap-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cap-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    /* Spinning Nothing Vinyl Disc */
+    .vinyl {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, var(--red) 0 3.5px, #111 4.5px 7px, #2b2b34 8px, #0e0e12 12px, #282830 13px, #101014 20px);
+      animation: spin 4.5s linear infinite;
+      flex-shrink: 0;
+      border: 1px solid rgba(215, 25, 33, 0.4);
+      transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1), height 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fusion-cap.expanded .vinyl {
+      width: 48px;
+      height: 48px;
+    }
+    body.paused .vinyl { animation-play-state: paused; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .track-title {
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fusion-cap.expanded .track-title {
+      font-size: 17px;
+    }
+
+    .lyric-sub {
+      display: none;
+      font-size: 12px;
+      opacity: 0.72;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fusion-cap.expanded .lyric-sub {
+      display: block;
+    }
+
+    /* Bluetooth Chip (Proposal 4) */
+    .bt-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(215, 25, 33, 0.13);
+      border: 1px solid rgba(215, 25, 33, 0.42);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--red);
+      flex-shrink: 0;
+    }
+    .bt-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(215, 25, 33, 0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(215, 25, 33, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(215, 25, 33, 0); }
+    }
+
+    .cap-body {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: all 340ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fusion-cap.expanded .cap-body {
+      max-height: 200px;
+      opacity: 1;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(128, 128, 140, 0.25);
+    }
+
+    .led-bar {
+      display: flex;
+      gap: 4px;
+      margin: 10px 0 12px;
+    }
+    .led-bar i {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(128, 128, 140, 0.24);
+    }
+    .led-bar i.on { background: var(--red); }
+
+    .apps {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 18px;
+    }
+    .app-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .spec {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .spec h2 {
+      margin: 0;
+      font-size: 14px;
+      font-family: var(--font-mono);
+      letter-spacing: 0.1em;
+      color: var(--red);
+    }
+    .spec-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .spec-box b { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <div class="eyebrow">FUSIÓN PROPUESTA 4 + 5 · VINYL BLUETOOTH CAPSULE</div>
+      <h1>Vista Previa: Disco Giratorio + Chip Bluetooth + Letra en Vivo</h1>
+    </div>
+    <div class="toolbar">
+      <button class="btn red" id="toggleSizeBtn">MAXIMIZAR / MINIMIZAR</button>
+      <button class="btn" id="playBtn">PAUSAR / PLAY</button>
+      <button class="btn" id="themeBtn">CLARO / OSCURO</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="phone">
+      <div class="status">
+        <span>5G · 144HZ</span>
+        <span>AURA // 144HZ</span>
+      </div>
+      <div class="clock">21:44</div>
+
+      <!-- Fusion 4 + 5 Capsule -->
+      <div class="fusion-cap expanded" id="fusionCap">
+        <div class="cap-head">
+          <div class="cap-left">
+            <div class="vinyl"></div>
+            <div style="min-width:0;">
+              <div class="track-title">Midnight Dot</div>
+              <div class="lyric-sub" id="lyricText">“Dots in motion at 144 Hz…”</div>
+            </div>
+          </div>
+          <span class="bt-chip" id="btChip"><i class="bt-dot"></i> EAR (A) 92%</span>
+        </div>
+
+        <div class="cap-body" onclick="event.stopPropagation()">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <canvas id="eq" width="136" height="20"></canvas>
+            <span style="font-family:var(--font-mono); font-size:9px; opacity:0.75;">NOTHING AUDIO · LDAC</span>
+          </div>
+
+          <div class="led-bar">
+            <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+            <i class="on"></i><i class="on"></i><i class="on"></i>
+            <i></i><i></i><i></i><i></i>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; font-family:var(--font-mono); font-size:10px;">
+            <span>◀◀ ANTERIOR</span>
+            <span style="color:var(--red); font-weight:700;" onclick="togglePlay()">PAUSAR / PLAY</span>
+            <span>SIGUIENTE ▶▶</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="apps">
+        <div class="app-row"><span class="dot"></span> WhatsApp</div>
+        <div class="app-row"><span class="dot"></span> Gmail</div>
+        <div class="app-row">Cámara</div>
+        <div class="app-row">Instagram</div>
+      </div>
+    </div>
+
+    <div class="spec">
+      <h2>QUÉ COMBINA ESTA FUSIÓN (4 + 5)</h2>
+      <div class="spec-box">
+        <b>1. Disco de Vinilo Nothing (Propuesta 5):</b> gira suavemente mientras hay música y se detiene al pausar; se encoge a <code>30dp</code> en modo cápsula y crece a <code>48dp</code> al maximizar.
+      </div>
+      <div class="spec-box">
+        <b>2. Chip de Salida Bluetooth en Vivo (Propuesta 4):</b> muestra tus audífonos o reloj conectados (ej. <code>EAR (A) 92%</code>) con punto rojo pulsante Nothing directamente en la cápsula.
+      </div>
+      <div class="spec-box">
+        <b>3. Estado / Letra + Ecualizador LED:</b> al expandir aparece la línea/estado de reproducción, ecualizador Dot-Matrix de 5×15 puntos, barra LED segmentada y controles táctiles.
+      </div>
+      <div class="spec-box">
+        <b>4. Cero espacio muerto:</b> si cierras o pausas la música, toda la cápsula desaparece automáticamente del Inicio.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const cap = document.getElementById('fusionCap');
+    const toggleSizeBtn = document.getElementById('toggleSizeBtn');
+    const playBtn = document.getElementById('playBtn');
+    const themeBtn = document.getElementById('themeBtn');
+    let playing = true;
+
+    cap.addEventListener('click', () => cap.classList.toggle('expanded'));
+    toggleSizeBtn.addEventListener('click', () => cap.classList.toggle('expanded'));
+    themeBtn.addEventListener('click', () => document.body.classList.toggle('light'));
+
+    function togglePlay() {
+      playing = !playing;
+      document.body.classList.toggle('paused', !playing);
+    }
+    playBtn.addEventListener('click', togglePlay);
+
+    const lyrics = [
+      '“Dots in motion at 144 Hz…”',
+      '“Minimalist pulse on pure OLED…”',
+      '“Nothing × Niagara synergy…”',
+    ];
+    let lIdx = 0;
+    setInterval(() => {
+      if (!playing) return;
+      lIdx = (lIdx + 1) % lyrics.length;
+      document.getElementById('lyricText').textContent = lyrics[lIdx];
+    }, 2600);
+
+    const eq = document.getElementById('eq');
+    const ctx = eq.getContext('2d');
+    function draw() {
+      const st = getComputedStyle(document.body);
+      const red = st.getPropertyValue('--red').trim();
+      const on = st.getPropertyValue('--on-inverted').trim();
+      const off = 'rgba(128,128,140,0.22)';
+      const cols = 15, rows = 5;
+      const sx = eq.width / cols, sy = eq.height / rows;
+      const r = Math.min(sx, sy) * 0.34;
+      const t = performance.now() * 0.0055;
+      ctx.clearRect(0, 0, eq.width, eq.height);
+      for (let c = 0; c < cols; c++) {
+        const norm = playing ? (0.2 + 0.8 * Math.abs(Math.sin(t + c * 0.72))) : 0.3;
+        const lit = Math.max(1, Math.round(norm * rows));
+        for (let row = 0; row < rows; row++) {
+          const isLit = (rows - 1 - row) < lit;
+          ctx.beginPath();
+          ctx.arc((c + 0.5) * sx, (row + 0.5) * sy, isLit ? r : r * 0.7, 0, Math.PI * 2);
+          ctx.fillStyle = isLit ? (c % 4 === 0 ? red : on) : off;
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+  </script>
+</body>
+</html>

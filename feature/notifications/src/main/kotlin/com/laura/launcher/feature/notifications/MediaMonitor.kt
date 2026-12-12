@@ -2,6 +2,7 @@ package com.laura.launcher.feature.notifications
 
 import android.content.ComponentName
 import android.content.Context
+import android.graphics.Bitmap
 import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.MediaController
@@ -21,7 +22,13 @@ data class ActiveMediaState(
     val artist: String,
     val packageName: String,
     val isPlaying: Boolean,
-)
+    val artwork: Bitmap? = null,
+    val positionMs: Long = 0L,
+    val durationMs: Long = 0L,
+) {
+    val progressFraction: Float
+        get() = if (durationMs > 0L) (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f) else 0f
+}
 
 @Singleton
 class MediaMonitor @Inject constructor(
@@ -54,12 +61,33 @@ class MediaMonitor @Inject constructor(
             return
         }
         val artist = meta?.getString(MediaMetadata.METADATA_KEY_ARTIST).orEmpty()
-        val isPlaying = chosen.playbackState?.state == PlaybackState.STATE_PLAYING
+        val playbackState = chosen.playbackState
+        val isPlaying = playbackState?.state == PlaybackState.STATE_PLAYING
+        val durationMs = meta?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.coerceAtLeast(0L) ?: 0L
+        val basePos = playbackState?.position?.coerceAtLeast(0L) ?: 0L
+        val positionMs = if (isPlaying && playbackState != null && playbackState.lastPositionUpdateTime > 0L) {
+            val elapsed = (SystemClock.elapsedRealtime() - playbackState.lastPositionUpdateTime).coerceAtLeast(0L)
+            (basePos + (elapsed * playbackState.playbackSpeed).toLong()).coerceIn(0L, durationMs.takeIf { it > 0L } ?: Long.MAX_VALUE)
+        } else {
+            basePos
+        }
+        val rawArt = meta?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+            ?: meta?.getBitmap(MediaMetadata.METADATA_KEY_ART)
+        val artwork = rawArt?.let { bmp ->
+            if (bmp.width > 192 || bmp.height > 192) {
+                runCatching { Bitmap.createScaledBitmap(bmp, 192, 192, true) }.getOrNull() ?: bmp
+            } else {
+                bmp
+            }
+        }
         _media.value = ActiveMediaState(
             title = title,
             artist = artist,
             packageName = chosen.packageName,
             isPlaying = isPlaying,
+            artwork = artwork,
+            positionMs = positionMs,
+            durationMs = durationMs,
         )
     }
 

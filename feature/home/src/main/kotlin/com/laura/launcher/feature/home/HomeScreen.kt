@@ -610,6 +610,7 @@ fun HomeScreen(
                     item(key = "media_inline") {
                         InlineMediaRow(
                             media = playingMedia,
+                            batteryFleet = batteryFleet,
                             onPlayPause = onMediaPlayPause,
                             onPrev = onMediaPrev,
                             onNext = onMediaNext,
@@ -1926,6 +1927,7 @@ fun HomeScreen(
 @Composable
 private fun InlineMediaRow(
     media: ActiveMediaState,
+    batteryFleet: BatteryFleetState,
     onPlayPause: () -> Unit,
     onPrev: () -> Unit,
     onNext: () -> Unit,
@@ -1935,8 +1937,32 @@ private fun InlineMediaRow(
     val motion = LocalMotionConfig.current
     val bodyFont = LocalBodyFontFamily.current
     val monoFont = LocalMonoFontFamily.current
+    val density = LocalDensity.current
     val isPlaying = media.isPlaying
     var expanded by remember { mutableStateOf(false) }
+    var showArtwork by remember(media.title) { mutableStateOf(false) }
+    var elapsedExtraMs by remember(media.title, media.positionMs) { mutableStateOf(0L) }
+
+    LaunchedEffect(isPlaying, media.title, media.positionMs) {
+        elapsedExtraMs = 0L
+        while (isPlaying) {
+            delay(1_000L)
+            elapsedExtraMs += 1_000L
+        }
+    }
+
+    val liveProgress = remember(media.positionMs, media.durationMs, elapsedExtraMs) {
+        if (media.durationMs > 0L) {
+            ((media.positionMs + elapsedExtraMs).toFloat() / media.durationMs.toFloat()).coerceIn(0.03f, 1f)
+        } else {
+            0.35f
+        }
+    }
+
+    val btAudioDevice = remember(batteryFleet.devices) {
+        batteryFleet.devices.firstOrNull { it.kind == "BUDS" } ?: batteryFleet.devices.firstOrNull()
+    }
+    val artworkBmp = remember(media.artwork) { media.artwork?.asImageBitmap() }
 
     val phase = if (isPlaying && !motion.isOff) {
         val inf = rememberInfiniteTransition(label = "media_wave")
@@ -1954,9 +1980,37 @@ private fun InlineMediaRow(
         0f
     }
 
+    val vinylAngle = if (isPlaying && !motion.isOff) {
+        val inf = rememberInfiniteTransition(label = "vinyl_spin")
+        val a by inf.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 4800, easing = androidx.compose.animation.core.LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "vinyl_deg",
+        )
+        a
+    } else {
+        0f
+    }
+
+    val flipRotationY by animateFloatAsState(
+        targetValue = if (expanded && showArtwork) 180f else 0f,
+        animationSpec = motion.springSpec(),
+        label = "disc_flip",
+    )
+
+    val discSize by androidx.compose.animation.core.animateDpAsState(
+        targetValue = if (expanded) 52.dp else 32.dp,
+        animationSpec = motion.springSpec(),
+        label = "disc_size",
+    )
+
     val invertedSecondary = palette.invertedOnSurface.copy(alpha = 0.68f)
     val cornerRadius by androidx.compose.animation.core.animateDpAsState(
-        targetValue = if (expanded) 22.dp else 999.dp,
+        targetValue = if (expanded) 24.dp else 999.dp,
         animationSpec = motion.springSpec(),
         label = "media_corner",
     )
@@ -1968,12 +2022,12 @@ private fun InlineMediaRow(
             .padding(bottom = 8.dp)
             .clip(cardShape)
             .background(palette.invertedSurface)
-            .border(1.dp, if (expanded) palette.accentRed.copy(alpha = 0.6f) else palette.border, cardShape)
+            .border(1.dp, if (expanded) palette.accentRed.copy(alpha = 0.65f) else palette.border, cardShape)
             .animateContentSize(motion.springSpec())
             .clickable { expanded = !expanded }
-            .padding(horizontal = 16.dp, vertical = if (expanded) 14.dp else 10.dp),
+            .padding(horizontal = 14.dp, vertical = if (expanded) 14.dp else 9.dp),
     ) {
-        // Minimized 1-line Editorial Capsule header (morphs smoothly when expanded)
+        // Minimized 1-line Vinyl + Progress Ring + Bluetooth Chip (morphs smoothly when expanded)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -1984,69 +2038,182 @@ private fun InlineMediaRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                val colsCount = if (expanded) 14 else 7
-                val rowsCount = if (expanded) 5 else 4
-                Canvas(
-                    modifier = Modifier.size(
-                        width = if (expanded) 78.dp else 40.dp,
-                        height = if (expanded) 20.dp else 16.dp,
-                    ),
-                ) {
-                    val stepX = size.width / colsCount
-                    val stepY = size.height / rowsCount
-                    val dotR = (minOf(stepX, stepY) * 0.34f)
-                    for (c in 0 until colsCount) {
-                        val norm = if (isPlaying) {
-                            0.22f + 0.78f * abs(sin(phase + c * 0.75f))
-                        } else {
-                            0.25f + 0.2f * (c % 3)
-                        }
-                        val litRows = (norm * rowsCount).roundToInt().coerceIn(1, rowsCount)
-                        val isAccentCol = c % 4 == 0
-                        for (r in 0 until rowsCount) {
-                            val rowFromBottom = rowsCount - 1 - r
-                            val isLit = rowFromBottom < litRows
-                            val dotColor = when {
-                                isLit && isAccentCol -> palette.accentRed
-                                isLit -> palette.invertedOnSurface.copy(alpha = 0.92f)
-                                else -> palette.invertedOnSurface.copy(alpha = 0.16f)
+                // Vinyl Disc + Circular Progress Ring + 3D Swipe Flip to Artwork when expanded
+                Box(
+                    modifier = Modifier
+                        .size(discSize)
+                        .pointerInput(expanded) {
+                            if (expanded) {
+                                var dragTotal = 0f
+                                detectHorizontalDragGestures(
+                                    onDragStart = { dragTotal = 0f },
+                                    onHorizontalDrag = { _, delta -> dragTotal += delta },
+                                    onDragEnd = {
+                                        if (kotlin.math.abs(dragTotal) > 22f) {
+                                            showArtwork = !showArtwork
+                                        }
+                                    },
+                                )
                             }
+                        }
+                        .graphicsLayer {
+                            cameraDistance = 12f * density.density
+                            rotationY = flipRotationY
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    // Progress Ring around the disc (visible in both minimized & maximized)
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val strokeW = if (expanded) 2.6.dp.toPx() else 2.dp.toPx()
+                        drawArc(
+                            color = palette.invertedOnSurface.copy(alpha = 0.18f),
+                            startAngle = -90f,
+                            sweepAngle = 360f,
+                            useCenter = false,
+                            style = Stroke(width = strokeW, cap = StrokeCap.Round),
+                        )
+                        drawArc(
+                            color = palette.accentRed,
+                            startAngle = -90f,
+                            sweepAngle = 360f * liveProgress,
+                            useCenter = false,
+                            style = Stroke(width = strokeW, cap = StrokeCap.Round),
+                        )
+                    }
+
+                    if (flipRotationY <= 90f) {
+                        // Front: Spinning Nothing Vinyl Disc
+                        Canvas(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(if (expanded) 4.dp else 3.dp)
+                                .graphicsLayer { rotationZ = vinylAngle },
+                        ) {
+                            val r = size.minDimension / 2f
+                            drawCircle(color = Color(0xFF141418), radius = r)
                             drawCircle(
-                                color = dotColor,
-                                radius = if (isLit) dotR else dotR * 0.72f,
-                                center = Offset((c + 0.5f) * stepX, (r + 0.5f) * stepY),
+                                color = Color(0xFF2B2B33),
+                                radius = r * 0.72f,
+                                style = Stroke(width = 1.dp.toPx()),
                             )
+                            drawCircle(
+                                color = Color(0xFF2B2B33),
+                                radius = r * 0.48f,
+                                style = Stroke(width = 1.dp.toPx()),
+                            )
+                            drawCircle(color = palette.accentRed, radius = r * 0.24f)
+                            drawCircle(color = Color.White, radius = r * 0.08f)
+                            // Subtle rotation marker notch
+                            drawCircle(
+                                color = Color.White.copy(alpha = 0.65f),
+                                radius = 1.2.dp.toPx(),
+                                center = Offset(center.x + r * 0.6f, center.y),
+                            )
+                        }
+                    } else {
+                        // Back (after 180 deg swipe): Real Album Artwork
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(4.dp)
+                                .graphicsLayer { rotationY = 180f }
+                                .clip(CircleShape)
+                                .background(palette.surfaceElevated)
+                                .border(1.dp, palette.accentRed, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (artworkBmp != null) {
+                                Image(
+                                    bitmap = artworkBmp,
+                                    contentDescription = media.title,
+                                    modifier = Modifier.fillMaxSize().clip(CircleShape),
+                                )
+                            } else {
+                                Text(
+                                    text = media.title.take(2).uppercase(),
+                                    color = palette.accentRed,
+                                    fontFamily = monoFont,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
                         }
                     }
                 }
-                Text(
-                    text = media.title,
-                    color = palette.invertedOnSurface,
-                    fontFamily = bodyFont,
-                    fontSize = if (expanded) 18.sp else 15.sp,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = (-0.2).sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = media.title,
+                        color = palette.invertedOnSurface,
+                        fontFamily = bodyFont,
+                        fontSize = if (expanded) 17.sp else 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = (-0.2).sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (expanded) {
+                        Text(
+                            text = if (showArtwork) {
+                                "${media.artist.ifBlank { "En reproducción" }} · CARÁTULA"
+                            } else {
+                                "${media.artist.ifBlank { "En reproducción" }} · DESLIZA DISCO ⇄"
+                            },
+                            color = invertedSecondary,
+                            fontFamily = monoFont,
+                            fontSize = 9.sp,
+                            letterSpacing = 0.8.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
 
-            Text(
-                text = if (isPlaying) "PLAY" else "PAUSA",
-                color = palette.accentRed,
-                fontFamily = monoFont,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.2.sp,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(999.dp))
-                    .clickable { onPlayPause() }
-                    .padding(horizontal = 6.dp, vertical = 4.dp),
-            )
+            // Right: Bluetooth Audio Output Chip (Propuesta 4) or PLAY/PAUSA
+            if (btAudioDevice != null) {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(palette.accentRed.copy(alpha = 0.14f))
+                        .border(1.dp, palette.accentRed.copy(alpha = 0.45f), RoundedCornerShape(999.dp))
+                        .clickable { onPlayPause() }
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(5.5.dp)
+                            .clip(CircleShape)
+                            .background(palette.accentRed),
+                    )
+                    Text(
+                        text = "${btAudioDevice.name.take(7).uppercase()} ${btAudioDevice.batteryPct}%",
+                        color = palette.accentRed,
+                        fontFamily = monoFont,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                }
+            } else {
+                Text(
+                    text = if (isPlaying) "PLAY" else "PAUSA",
+                    color = palette.accentRed,
+                    fontFamily = monoFont,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.2.sp,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .clickable { onPlayPause() }
+                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                )
+            }
         }
 
-        // Expanded Editorial Card details + LED progress + tactile controls
+        // Expanded Card: 5x15 LED Dot-Matrix Waveform + Segmented Progress + Controls
         AnimatedVisibility(
             visible = expanded,
             enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(180)),
@@ -2069,16 +2236,37 @@ private fun InlineMediaRow(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = media.artist.ifBlank { "En reproducción" }.uppercase(),
-                        color = invertedSecondary,
-                        fontFamily = monoFont,
-                        fontSize = 10.sp,
-                        letterSpacing = 1.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
+                    val colsCount = 15
+                    val rowsCount = 5
+                    Canvas(modifier = Modifier.size(width = 110.dp, height = 20.dp)) {
+                        val stepX = size.width / colsCount
+                        val stepY = size.height / rowsCount
+                        val dotR = (minOf(stepX, stepY) * 0.34f)
+                        for (c in 0 until colsCount) {
+                            val norm = if (isPlaying) {
+                                0.22f + 0.78f * abs(sin(phase + c * 0.75f))
+                            } else {
+                                0.25f + 0.2f * (c % 3)
+                            }
+                            val litRows = (norm * rowsCount).roundToInt().coerceIn(1, rowsCount)
+                            val isAccentCol = c % 4 == 0
+                            for (r in 0 until rowsCount) {
+                                val rowFromBottom = rowsCount - 1 - r
+                                val isLit = rowFromBottom < litRows
+                                val dotColor = when {
+                                    isLit && isAccentCol -> palette.accentRed
+                                    isLit -> palette.invertedOnSurface.copy(alpha = 0.92f)
+                                    else -> palette.invertedOnSurface.copy(alpha = 0.16f)
+                                }
+                                drawCircle(
+                                    color = dotColor,
+                                    radius = if (isLit) dotR else dotR * 0.72f,
+                                    center = Offset((c + 0.5f) * stepX, (r + 0.5f) * stepY),
+                                )
+                            }
+                        }
+                    }
+
                     Text(
                         text = "ABRIR APP",
                         color = palette.invertedOnSurface,
@@ -2094,8 +2282,7 @@ private fun InlineMediaRow(
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
-                // Segmented LED Progress Strip (animated sweep when playing)
-                val litSegments = if (isPlaying) 7 else 4
+                val litSegments = (liveProgress * 11f).roundToInt().coerceIn(1, 11)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),

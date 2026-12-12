@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3 Opciones · Widget de Clima Adaptativo por Tamaño (Nothing OS)</title>
+  <style>
+    :root {
+      --bg: #050506;
+      --surface: #111114;
+      --surface-2: #18181e;
+      --border: #26262f;
+      --text: #f5f5f7;
+      --muted: #848492;
+      --dot-off: rgba(255, 255, 255, 0.11);
+      --red: #d71921;
+      --orange: #ff4d00;
+      --font-sans: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    body.light {
+      --bg: #efefef;
+      --surface: #ffffff;
+      --surface-2: #f4f4f7;
+      --border: #dadAE2;
+      --text: #111114;
+      --muted: #6c6c78;
+      --dot-off: rgba(17, 17, 20, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle, var(--dot-off) 1px, transparent 1px),
+        var(--bg);
+      background-size: 18px 18px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      padding: 26px 18px 64px;
+      transition: background 240ms ease, color 240ms ease;
+    }
+
+    .wrap { max-width: 1260px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--red);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 740px;
+    }
+
+    .controls {
+      position: sticky;
+      top: 12px;
+      z-index: 30;
+      background: rgba(17, 17, 20, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    body.light .controls { background: rgba(255, 255, 255, 0.92); }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 160ms ease;
+    }
+    .btn.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      font-weight: 700;
+    }
+    .btn.active.red {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 22px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .prop-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--red);
+    }
+    .card h2 {
+      margin: 4px 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Adaptive Weather Widget Container */
+    .w-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .w-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .w-temp {
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .w-meta {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin-top: 3px;
+    }
+
+    .tier-m, .tier-l {
+      display: none;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+      animation: fadeUp 260ms ease;
+    }
+    body.size-m .tier-m { display: block; }
+    body.size-l .tier-m, body.size-l .tier-l { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .metric-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .m-lbl {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+    .m-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* Hourly row */
+    .hourly {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .hr-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+
+    /* Thermal bar */
+    .thermal-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      position: relative;
+      margin: 6px 0;
+    }
+    .thermal-fill {
+      position: absolute;
+      left: 18%;
+      right: 22%;
+      top: 0;
+      bottom: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #848492, var(--orange), var(--red));
+    }
+    .thermal-dot {
+      position: absolute;
+      left: 62%;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--red);
+    }
+
+    canvas { display: block; flex-shrink: 0; }
+  </style>
+</head>
+<body class="size-l">
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">AURA LANZADOR · WIDGET DE CLIMA ADAPTATIVO</div>
+        <h1>3 Opciones Visuales que Escalan su Información según el Tamaño</h1>
+        <p class="sub">Usa los botones de tamaño (<strong>S · M · L</strong>) para ver cómo cada widget muestra datos clave al expandirse sin desperdiciar espacio en modo compacto.</p>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="btn-group">
+        <span style="font-family:var(--font-mono); font-size:10px; color:var(--muted);">TAMAÑO:</span>
+        <button class="btn" data-size="s">S · COMPACTO (96dp)</button>
+        <button class="btn" data-size="m">M · MEDIO (160dp)</button>
+        <button class="btn active red" data-size="l">L · GRANDE (240dp)</button>
+      </div>
+      <div class="btn-group">
+        <button class="btn" id="condBtn">CLIMA: SOLEADO / LLUVIA</button>
+        <button class="btn" id="themeBtn">CLARO / OSCURO</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Opción 1 -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">OPCIÓN 01 · ATMOSPHERIC HORIZON</div>
+          <h2>Clima por Niveles (S → M → L)</h2>
+          <p>En <b>S</b> muestra matriz + temp + lluvia; en <b>M</b> suma sensación, viento y humedad; en <b>L</b> despliega pronóstico de las próximas 4 horas e índice UV.</p>
+        </div>
+        <div class="w-box">
+          <div class="w-head">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <canvas id="wcv1" width="44" height="34"></canvas>
+              <div>
+                <div class="w-temp" id="t1">22°</div>
+                <div class="w-meta" id="c1">DESPEJADO · MÍN 14° MÁX 25°</div>
+              </div>
+            </div>
+            <span style="font-family:var(--font-mono); font-size:10px; color:var(--red); font-weight:700;" id="r1">10% LLUVIA</span>
+          </div>
+
+          <div class="tier-m">
+            <div class="metrics-grid">
+              <div class="metric-pill"><div class="m-lbl">SENSACIÓN</div><div class="m-val">23°C</div></div>
+              <div class="m-pill"><div class="m-lbl">VIENTO</div><div class="m-val">14 km/h</div></div>
+              <div class="metric-pill"><div class="m-lbl">HUMEDAD</div><div class="m-val">48%</div></div>
+            </div>
+          </div>
+
+          <div class="tier-l">
+            <div style="font-family:var(--font-mono); font-size:9px; color:var(--muted); margin-bottom:6px; letter-spacing:0.1em;">PRÓXIMAS 4 HORAS · UV 6 (ALTO)</div>
+            <div class="hourly">
+              <div class="hr-item"><div style="color:var(--muted)">00:00</div><div style="font-size:13px; font-weight:700; margin-top:2px;">19°</div><div style="color:var(--red)">10%</div></div>
+              <div class="hr-item"><div style="color:var(--muted)">01:00</div><div style="font-size:13px; font-weight:700; margin-top:2px;">18°</div><div style="color:var(--red)">15%</div></div>
+              <div class="hr-item"><div style="color:var(--muted)">02:00</div><div style="font-size:13px; font-weight:700; margin-top:2px;">17°</div><div style="color:var(--red)">45%</div></div>
+              <div class="hr-item"><div style="color:var(--muted)">03:00</div><div style="font-size:13px; font-weight:700; margin-top:2px;">16°</div><div style="color:var(--red)">70%</div></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Opción 2 -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">OPCIÓN 02 · RAIN-RADAR &amp; THERMAL BAR</div>
+          <h2>Barra Térmica + Radar de Lluvia</h2>
+          <p>En <b>M</b> añade la barra de rango térmico del día y calidad del aire (AQI); en <b>L</b> activa un radar LED de precipitación para los próximos 60 min.</p>
+        </div>
+        <div class="w-box">
+          <div class="w-head">
+            <div>
+              <div class="w-temp" id="t2">22° <span style="font-size:13px; color:var(--muted); font-weight:500;">DESPEJADO</span></div>
+              <div class="w-meta">ATARD. 19:52 · AQI 28 (BUENA)</div>
+            </div>
+            <canvas id="wcv2" width="42" height="32"></canvas>
+          </div>
+
+          <div class="tier-m">
+            <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px;">
+              <span style="color:var(--muted);">14° MÍN</span>
+              <span style="color:var(--red); font-weight:700;">HOY 22°</span>
+              <span style="color:var(--muted);">25° MÁX</span>
+            </div>
+            <div class="thermal-track">
+              <div class="thermal-fill"></div>
+              <div class="thermal-dot"></div>
+            </div>
+          </div>
+
+          <div class="tier-l">
+            <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:9px; color:var(--muted); margin-bottom:6px;">
+              <span>RADAR PRECIPITACIÓN (60 MIN)</span>
+              <span style="color:var(--red);">EN VIVO</span>
+            </div>
+            <canvas id="radarCv" width="290" height="44" style="width:100%;"></canvas>
+          </div>
+        </div>
+      </article>
+
+      <!-- Opción 3 -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">OPCIÓN 03 · SUN ARC &amp; 3-DAY MATRIX</div>
+          <h2>Arco Solar + Pronóstico 3 Días</h2>
+          <p>En <b>M</b> dibuja el arco solar en vivo (amanecer a puesta de sol); en <b>L</b> despliega la tendencia limpia de los próximos 3 días.</p>
+        </div>
+        <div class="w-box">
+          <div class="w-head">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <canvas id="wcv3" width="42" height="32"></canvas>
+              <div class="w-temp" id="t3">22°</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-family:var(--font-mono); font-size:11px; font-weight:700;">UV 6 · 48%</div>
+              <div class="w-meta">VIENTO 14 KM/H</div>
+            </div>
+          </div>
+
+          <div class="tier-m">
+            <canvas id="sunArcCv" width="290" height="58" style="width:100%;"></canvas>
+            <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:9px; color:var(--muted);">
+              <span>☀ AMANECER 06:18</span>
+              <span>OCASO 19:52 ☾</span>
+            </div>
+          </div>
+
+          <div class="tier-l">
+            <div class="metrics-grid">
+              <div class="metric-pill"><div class="m-lbl">SÁB</div><div class="m-val">24° / 15°</div><div style="font-family:var(--font-mono); font-size:9px; color:var(--muted);">SOL</div></div>
+              <div class="metric-pill"><div class="m-lbl">DOM</div><div class="m-val">19° / 13°</div><div style="font-family:var(--font-mono); font-size:9px; color:var(--red);">LLUVIA 75%</div></div>
+              <div class="metric-pill"><div class="m-lbl">LUN</div><div class="m-val">21° / 14°</div><div style="font-family:var(--font-mono); font-size:9px; color:var(--muted);">NUBES</div></div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <script>
+    const sizeBtns = document.querySelectorAll('[data-size]');
+    sizeBtns.forEach(btn => btn.addEventListener('click', () => {
+      sizeBtns.forEach(b => b.classList.remove('active', 'red'));
+      btn.classList.add('active', 'red');
+      document.body.classList.remove('size-s', 'size-m', 'size-l');
+      document.body.classList.add('size-' + btn.dataset.size);
+    }));
+
+    document.getElementById('themeBtn').addEventListener('click', () => document.body.classList.toggle('light'));
+
+    let rainy = false;
+    document.getElementById('condBtn').addEventListener('click', () => {
+      rainy = !rainy;
+      document.getElementById('t1').textContent = rainy ? '17°' : '22°';
+      document.getElementById('c1').textContent = rainy ? 'LLUVIA MODERADA · 14° / 19°' : 'DESPEJADO · MÍN 14° MÁX 25°';
+      document.getElementById('r1').textContent = rainy ? '85% LLUVIA' : '10% LLUVIA';
+      document.getElementById('t2').innerHTML = rainy ? '17° <span style="font-size:13px; color:var(--red); font-weight:500;">LLUVIA</span>' : '22° <span style="font-size:13px; color:var(--muted); font-weight:500;">DESPEJADO</span>';
+      document.getElementById('t3').textContent = rainy ? '17°' : '22°';
+    });
+
+    function getColors() {
+      const st = getComputedStyle(document.body);
+      return {
+        text: st.getPropertyValue('--text').trim(),
+        red: st.getPropertyValue('--red').trim(),
+        off: st.getPropertyValue('--dot-off').trim(),
+        muted: st.getPropertyValue('--muted').trim(),
+      };
+    }
+
+    function drawWeatherIcon(id, tick, c) {
+      const cv = document.getElementById(id);
+      const ctx = cv.getContext('2d');
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      const cols = 9, rows = 7;
+      const sx = cv.width / cols, sy = cv.height / rows;
+      for (let r = 0; r < rows; r++) {
+        for (let col = 0; col < cols; col++) {
+          let state = 0;
+          if (rainy) {
+            if (r === 1 && col >= 2 && col <= 6) state = 1;
+            else if (r === 2 && col >= 1 && col <= 7) state = 1;
+            else if (r >= 3 && (col === 2 || col === 4 || col === 6) && r === (3 + ((tick + col) % 4))) state = 2;
+          } else {
+            const dx = col - 4, dy = r - 3, d = Math.hypot(dx, dy);
+            if (d <= 1.5) state = 2;
+            else if ((tick % 2 === 0 ? (dx === 0 || dy === 0) : Math.abs(dx) === Math.abs(dy)) && d <= 3.1) state = 1;
+          }
+          ctx.beginPath();
+          ctx.arc((col + 0.5) * sx, (r + 0.5) * sy, state > 0 ? 1.8 : 1.2, 0, Math.PI * 2);
+          ctx.fillStyle = state === 2 ? c.red : (state === 1 ? c.text : c.off);
+          ctx.fill();
+        }
+      }
+    }
+
+    function drawRadar(c, now) {
+      const cv = document.getElementById('radarCv');
+      const ctx = cv.getContext('2d');
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      const cols = 24, rows = 4;
+      const sx = cv.width / cols, sy = cv.height / rows;
+      const t = now * 0.004;
+      for (let col = 0; col < cols; col++) {
+        const amp = rainy ? (0.3 + 0.7 * Math.abs(Math.sin(t + col * 0.4))) : (col > 14 ? 0.45 * Math.abs(Math.sin(col * 0.6)) : 0.1);
+        const lit = Math.round(amp * rows);
+        for (let r = 0; r < rows; r++) {
+          const on = (rows - 1 - r) < lit;
+          ctx.beginPath();
+          ctx.arc((col + 0.5) * sx, (r + 0.5) * sy, on ? 2.4 : 1.4, 0, Math.PI * 2);
+          ctx.fillStyle = on ? (col > 12 || rainy ? c.red : c.text) : c.off;
+          ctx.fill();
+        }
+      }
+    }
+
+    function drawSunArc(c, now) {
+      const cv = document.getElementById('sunArcCv');
+      const ctx = cv.getContext('2d');
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      const cx = cv.width / 2, cy = cv.height - 6, r = 100;
+      for (let i = 0; i <= 24; i++) {
+        const ang = Math.PI + (i / 24) * Math.PI;
+        const px = cx + Math.cos(ang) * r;
+        const py = cy + Math.sin(ang) * 44;
+        const past = i <= 17;
+        ctx.beginPath();
+        ctx.arc(px, py, i === 17 ? 5 : 2, 0, Math.PI * 2);
+        ctx.fillStyle = i === 17 ? c.red : (past ? c.text : c.off);
+        ctx.fill();
+      }
+    }
+
+    function loop(now) {
+      const c = getColors();
+      const tick = Math.floor(now / 260);
+      drawWeatherIcon('wcv1', tick, c);
+      drawWeatherIcon('wcv2', tick, c);
+      drawWeatherIcon('wcv3', tick, c);
+      drawRadar(c, now);
+      drawSunArc(c, now);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

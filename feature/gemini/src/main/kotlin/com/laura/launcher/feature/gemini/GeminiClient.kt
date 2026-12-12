@@ -60,9 +60,8 @@ class GeminiClient @Inject constructor() {
         prompt: String,
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
-            val isDeepSeekKey = apiKey.startsWith("sk-")
-            val isGeminiKey = apiKey.startsWith("AIza")
-            val useDeepSeek = (model.startsWith("deepseek", ignoreCase = true) && !isGeminiKey) || isDeepSeekKey
+            val cleanKey = apiKey.trim()
+            val useDeepSeek = cleanKey.startsWith("sk-")
             if (useDeepSeek) {
                 val dsModel = if (model.startsWith("deepseek", ignoreCase = true)) model else "deepseek-chat"
                 val payload = DeepSeekRequest(
@@ -73,11 +72,14 @@ class GeminiClient @Inject constructor() {
                     .toRequestBody("application/json; charset=utf-8".toMediaType())
                 val req = Request.Builder()
                     .url("https://api.deepseek.com/chat/completions")
-                    .header("Authorization", "Bearer $apiKey")
+                    .header("Authorization", "Bearer $cleanKey")
                     .post(body)
                     .build()
                 http.newCall(req).execute().use { resp ->
                     val raw = resp.body?.string().orEmpty()
+                    if (resp.code == 401) {
+                        error("Clave de DeepSeek inválida (401). Verifica tu clave sk-... en Ajustes o toca 'APP OFICIAL'.")
+                    }
                     if (!resp.isSuccessful) {
                         error("DeepSeek HTTP ${resp.code}: ${raw.take(240)}")
                     }
@@ -101,7 +103,7 @@ class GeminiClient @Inject constructor() {
                 var lastError: String? = null
                 var answer: String? = null
                 for (candidateModel in candidates) {
-                    val url = "https://generativelanguage.googleapis.com/v1beta/models/$candidateModel:generateContent?key=$apiKey"
+                    val url = "https://generativelanguage.googleapis.com/v1beta/models/$candidateModel:generateContent?key=$cleanKey"
                     val body = bodyJson.toRequestBody("application/json; charset=utf-8".toMediaType())
                     val req = Request.Builder().url(url).post(body).build()
                     val (code, raw) = http.newCall(req).execute().use { resp ->
@@ -114,7 +116,11 @@ class GeminiClient @Inject constructor() {
                             ?: "Sin respuesta."
                         break
                     } else {
-                        lastError = "Gemini HTTP $code ($candidateModel): ${raw.take(200)}"
+                        lastError = if (code == 401 || code == 403) {
+                            "Clave de Gemini inválida ($code). Pega una clave válida de AI Studio o DeepSeek (sk-...) en Ajustes, o toca 'APP OFICIAL'."
+                        } else {
+                            "Gemini HTTP $code ($candidateModel): ${raw.take(200)}"
+                        }
                         if (code !in listOf(404, 429, 500, 503)) break
                     }
                 }

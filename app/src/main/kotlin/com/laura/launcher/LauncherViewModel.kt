@@ -393,21 +393,28 @@ class LauncherViewModel @Inject constructor(
     fun notificationSummary(): String = notificationRepository.summaryTextForPrompt()
 
     fun openOfficialGemini() {
-        val opened = appsRepository.launchPackage("com.google.android.apps.bard") ||
+        val model = uiState.value.prefs.geminiModel
+        val preferDeepSeek = model.startsWith("deepseek", ignoreCase = true)
+        val opened = if (preferDeepSeek) {
             appsRepository.launchPackage("com.deepseek.chat") ||
-            appsRepository.launchPackage("com.google.android.googlequicksearchbox")
+                appsRepository.launchPackage("com.google.android.apps.bard")
+        } else {
+            appsRepository.launchPackage("com.google.android.apps.bard") ||
+                appsRepository.launchPackage("com.deepseek.chat")
+        }
         if (!opened) {
-            val assistOk = runCatching {
+            val webUrl = if (preferDeepSeek) "https://chat.deepseek.com" else "https://gemini.google.com"
+            val webOk = runCatching {
                 context.startActivity(
-                    Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    Intent(Intent.ACTION_VIEW, android.net.Uri.parse(webUrl))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 )
                 true
             }.getOrDefault(false)
-            if (!assistOk) {
+            if (!webOk) {
                 runCatching {
                     context.startActivity(
-                        Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://gemini.google.com"))
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                        Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 }
             }

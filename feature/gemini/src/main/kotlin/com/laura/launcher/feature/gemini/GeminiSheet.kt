@@ -159,9 +159,15 @@ fun GeminiChatScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                val isDeepSeek = model.startsWith("deepseek", ignoreCase = true)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     DotMatrixSparkle()
-                    DotMatrixText(text = "GEMINI", dotSize = 2.2.dp, dotGap = 1.1.dp, charGap = 3.5.dp)
+                    DotMatrixText(
+                        text = if (isDeepSeek) "DEEPSEEK" else "GEMINI",
+                        dotSize = 2.2.dp,
+                        dotGap = 1.1.dp,
+                        charGap = 3.5.dp,
+                    )
                     Text(
                         text = "· DIRECTO",
                         color = palette.textSecondary,

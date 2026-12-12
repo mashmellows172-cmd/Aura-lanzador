@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -829,10 +830,17 @@ fun PixelResizableWidgetContainer(
             }
 
             // Resizable & Nova-style Draggable Widget Box
-            Box(
-                modifier = Modifier
+            val sizeModifier = if (spec.id == WIDGET_ID_KINETIC_ACCORDION && !editing) {
+                Modifier
+                    .fillMaxWidth(activeWidthFraction)
+                    .heightIn(min = activeHeightDp.dp)
+            } else {
+                Modifier
                     .fillMaxWidth(activeWidthFraction)
                     .height(activeHeightDp.dp)
+            }
+            Box(
+                modifier = sizeModifier
                     .graphicsLayer {
                         translationY = dragReorderY
                         val s = if (isDraggingReorder) 1.02f else 1f

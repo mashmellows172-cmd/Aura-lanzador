@@ -233,19 +233,43 @@ fun NothingKineticAccordionWidget(
                             .height(1.dp)
                             .background(palette.border),
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    LedDotBarRow(
-                        label = "LLUVIA",
-                        percent = weather.rainProbPct,
-                        valueText = "${weather.rainProbPct}%",
-                        alert = isRainy,
+                    val weatherAdvice = when {
+                        isRainy -> "☔ Lluvia (${weather.rainProbPct}%) · Lleva paraguas"
+                        weather.tempC >= 30 -> "☀ Calor (${weather.tempC}°C) · Hidrátate"
+                        weather.tempC <= 10 -> "❄ Frío (${weather.tempC}°C) · Lleva abrigo"
+                        else -> "☀ Clima estable · Buen momento para salir"
+                    }
+                    Text(
+                        text = weatherAdvice,
+                        color = if (isRainy) palette.accentRed else palette.textPrimary,
+                        fontFamily = monoFont,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
                     )
-                    LedDotBarRow(
-                        label = "VIENTO",
-                        percent = ((weather.windKmh.coerceIn(0, 60) / 60f) * 100f).roundToInt(),
-                        valueText = "${weather.windKmh}k",
-                        alert = false,
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        WeatherMetricBox(
+                            label = "LLUVIA",
+                            value = "${weather.rainProbPct}%",
+                            alert = isRainy,
+                            modifier = Modifier.weight(1f),
+                        )
+                        WeatherMetricBox(
+                            label = "VIENTO",
+                            value = "${weather.windKmh}k",
+                            alert = weather.windKmh >= 35,
+                            modifier = Modifier.weight(1f),
+                        )
+                        WeatherMetricBox(
+                            label = "HUMEDAD",
+                            value = "${weather.humidityPct}%",
+                            alert = false,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
             }
         }
@@ -335,32 +359,90 @@ fun NothingKineticAccordionWidget(
                             .height(1.dp)
                             .background(palette.border),
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = batteryFleet.estimatedHoursText.uppercase(),
+                            color = if (isLowBattery) palette.accentRed else palette.textPrimary,
+                            fontFamily = monoFont,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = "${batteryFleet.tempC.roundToInt()}°C BAT",
+                            color = palette.textSecondary,
+                            fontFamily = monoFont,
+                            fontSize = 9.sp,
+                        )
+                    }
                     LedDotBarRow(
                         label = "EDGE 50",
                         percent = batteryFleet.phonePct,
                         valueText = "${batteryFleet.phonePct}%",
                         alert = isLowBattery,
                     )
-                    budsDevice?.let { buds ->
-                        LedDotBarRow(
-                            label = "BUDS",
-                            percent = buds.batteryPct,
-                            valueText = "${buds.batteryPct}%",
-                            alert = buds.batteryPct <= 20,
-                        )
-                    }
-                    watchDevice?.let { watch ->
-                        LedDotBarRow(
-                            label = "WATCH",
-                            percent = watch.batteryPct,
-                            valueText = "${watch.batteryPct}%",
-                            alert = watch.batteryPct <= 20,
+                    if (batteryFleet.devices.isNotEmpty()) {
+                        batteryFleet.devices.take(3).forEach { dev ->
+                            LedDotBarRow(
+                                label = dev.name.take(7).uppercase(),
+                                percent = dev.batteryPct,
+                                valueText = "${dev.batteryPct}%",
+                                alert = dev.batteryPct <= 20,
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = "BT: SIN PERIFÉRICOS CONECTADOS",
+                            color = palette.textSecondary,
+                            fontFamily = monoFont,
+                            fontSize = 9.sp,
                         )
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun WeatherMetricBox(
+    label: String,
+    value: String,
+    alert: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalNothingPalette.current
+    val monoFont = LocalMonoFontFamily.current
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(palette.background)
+            .border(
+                1.dp,
+                if (alert) palette.accentRed.copy(alpha = 0.6f) else palette.border,
+                RoundedCornerShape(10.dp),
+            )
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+    ) {
+        Text(
+            text = label,
+            color = palette.textSecondary,
+            fontFamily = monoFont,
+            fontSize = 8.sp,
+            letterSpacing = 0.8.sp,
+            maxLines = 1,
+        )
+        Text(
+            text = value,
+            color = if (alert) palette.accentRed else palette.textPrimary,
+            fontFamily = monoFont,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+        )
     }
 }
 

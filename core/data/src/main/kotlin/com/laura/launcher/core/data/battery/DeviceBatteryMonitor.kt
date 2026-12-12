@@ -6,6 +6,8 @@ import android.bluetooth.BluetoothClass
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.BatteryManager
 import androidx.core.content.ContextCompat
@@ -25,6 +27,8 @@ data class BtDeviceBattery(
 data class BatteryFleetState(
     val phonePct: Int = 84,
     val isCharging: Boolean = false,
+    val tempC: Float = 30.0f,
+    val estimatedHoursText: String = "~15h",
     val devices: List<BtDeviceBattery> = emptyList(),
 )
 
@@ -52,11 +56,34 @@ class DeviceBatteryMonitor @Inject constructor(
             batteryManager?.isCharging
         }.getOrNull() ?: false
 
+        val tempTenths = runCatching {
+            context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                ?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 300)
+        }.getOrNull() ?: 300
+        val tempC = (tempTenths / 10f).coerceIn(0f, 80f)
+
+        val estimatedHoursText = if (isCharging) {
+            val remainMs = runCatching { batteryManager?.computeChargeTimeRemaining() ?: -1L }.getOrDefault(-1L)
+            if (remainMs > 0L) {
+                val mins = (remainMs / 60_000L).coerceAtLeast(1L)
+                if (mins >= 60) "${mins / 60}h ${mins % 60}m carga" else "${mins}m carga"
+            } else {
+                "CARGANDO"
+            }
+        } else {
+            val totalMins = (phonePct * 11L).coerceAtLeast(15L)
+            val h = totalMins / 60L
+            val m = totalMins % 60L
+            "~${h}h ${m}m"
+        }
+
         val devices = readBluetoothBatteries()
 
         _state.value = BatteryFleetState(
             phonePct = phonePct,
             isCharging = isCharging,
+            tempC = tempC,
+            estimatedHoursText = estimatedHoursText,
             devices = devices,
         )
     }

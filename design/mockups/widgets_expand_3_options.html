@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3 Opciones · Información Expandida en Widgets Actuales (Nothing OS)</title>
+  <style>
+    :root {
+      --bg: #050506;
+      --surface: #111114;
+      --surface-2: #18181f;
+      --border: #26262f;
+      --text: #f5f5f7;
+      --muted: #848492;
+      --dot-off: rgba(255, 255, 255, 0.11);
+      --red: #d71921;
+      --orange: #ff4d00;
+      --font-sans: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    body.light {
+      --bg: #efefef;
+      --surface: #ffffff;
+      --surface-2: #f4f4f7;
+      --border: #dadAE2;
+      --text: #111114;
+      --muted: #6c6c78;
+      --dot-off: rgba(17, 17, 20, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle, var(--dot-off) 1px, transparent 1px),
+        var(--bg);
+      background-size: 18px 18px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      padding: 26px 18px 64px;
+      transition: background 240ms ease, color 240ms ease;
+    }
+
+    .wrap { max-width: 1260px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--red);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 760px;
+    }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .btn.red {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 22px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .prop-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--red);
+    }
+    .card h2 {
+      margin: 4px 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .dock {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+    .cap {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+    .cap.expanded {
+      flex: 3.3;
+      border-color: var(--red);
+    }
+    .cap.collapsed {
+      flex: 0.75;
+      opacity: 0.7;
+      padding: 12px 8px;
+      display: grid;
+      place-items: center;
+    }
+    .cap.collapsed .cap-text,
+    .cap.collapsed .cap-extra { display: none; }
+
+    .cap-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .cap-val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .cap-sub {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .cap-extra {
+      display: none;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .cap.expanded .cap-extra { display: block; }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .mini-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-family: var(--font-mono);
+    }
+    .mini-box span { display: block; font-size: 8px; color: var(--muted); }
+    .mini-box b { font-size: 11px; }
+
+    .bt-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(128, 128, 140, 0.14);
+    }
+    .bt-row:last-child { border-bottom: none; }
+
+    .chip-action {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      margin-right: 4px;
+    }
+    .chip-action.red {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    canvas { display: block; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">AURA LANZADOR · WIDGETS CON INFORMACIÓN PROFUNDA</div>
+        <h1>3 Opciones para Enriquecer tus Widgets al Crecer</h1>
+        <p class="sub">Toca cualquier cápsula (<strong>Clima</strong> o <strong>Batería/BT</strong>) dentro de cada opción para alternar entre su tamaño compacto y la nueva vista expandida con datos reales útiles.</p>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <button class="btn red" onclick="expandAll('weather')">EXPANDIR CLIMA EN LAS 3</button>
+      <button class="btn red" onclick="expandAll('battery')">EXPANDIR ENERGÍA EN LAS 3</button>
+      <button class="btn" onclick="expandAll(null)">VER EN REPOSO (50/50)</button>
+      <button class="btn" id="themeBtn">CLARO / OSCURO</button>
+    </div>
+
+    <div class="grid">
+      <!-- Opción 1 -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">OPCIÓN 01 · PRONÓSTICO HORARIO + AUTONOMÍA</div>
+          <h2>Datos Prácticos del Día</h2>
+          <p><b>Clima:</b> sensación térmica, Mín/Máx, viento, UV y próximas 3 horas. <b>Energía:</b> horas restantes, temperatura de batería y dispositivos BT.</p>
+        </div>
+        <div class="dock" data-dock="1">
+          <div class="cap expanded" onclick="toggleCap(1, 'weather')">
+            <div class="cap-head">
+              <canvas class="wicon" width="34" height="26"></canvas>
+              <div class="cap-text">
+                <div class="cap-val">17°</div>
+                <div class="cap-sub">LLUVIA · 14°/19°</div>
+              </div>
+            </div>
+            <div class="cap-extra">
+              <div class="mini-grid">
+                <div class="mini-box"><span>SENSACIÓN</span><b>16°C</b></div>
+                <div class="mini-box"><span>VIENTO</span><b>18 km/h</b></div>
+                <div class="mini-box"><span>UV</span><b>2 BAJO</b></div>
+              </div>
+              <div class="mini-grid">
+                <div class="mini-box"><span>00:00</span><b>16° · 80%</b></div>
+                <div class="mini-box"><span>01:00</span><b>15° · 65%</b></div>
+                <div class="mini-box"><span>02:00</span><b>15° · 30%</b></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cap collapsed" onclick="toggleCap(1, 'battery')">
+            <div class="cap-head">
+              <canvas class="bicon" width="34" height="26"></canvas>
+              <div class="cap-text">
+                <div class="cap-val">65%</div>
+                <div class="cap-sub">~11H 40M · BT (2)</div>
+              </div>
+            </div>
+            <div class="cap-extra">
+              <div class="bt-row"><span>EDGE 50 ULTRA</span><b>65% · ~11h 40m · 31°C</b></div>
+              <div class="bt-row"><span>🎧 EAR (A)</span><b style="color:var(--red)">92% · LDAC</b></div>
+              <div class="bt-row"><span>⌚ WATCH PRO</span><b>76% · CONECTADO</b></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Opción 2 -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">OPCIÓN 02 · RADAR LLUVIA + WATTS &amp; BUDS L/R</div>
+          <h2>Telemetría Visual Hardware</h2>
+          <p><b>Clima:</b> radar LED de lluvia 60 min + humedad y puesta de sol. <b>Energía:</b> consumo/carga en Watts y desglose de batería L/R/Estuche.</p>
+        </div>
+        <div class="dock" data-dock="2">
+          <div class="cap collapsed" onclick="toggleCap(2, 'weather')">
+            <div class="cap-head">
+              <canvas class="wicon" width="34" height="26"></canvas>
+              <div class="cap-text">
+                <div class="cap-val">17°</div>
+                <div class="cap-sub">HUM 78% · OCASO 19:52</div>
+              </div>
+            </div>
+            <div class="cap-extra">
+              <div style="font-family:var(--font-mono); font-size:9px; color:var(--muted); margin-bottom:6px;">RADAR PRECIPITACIÓN (PRÓX. 60 MIN)</div>
+              <canvas id="radarMini" width="210" height="32" style="width:100%;"></canvas>
+              <div class="mini-grid">
+                <div class="mini-box"><span>HUMEDAD</span><b>78%</b></div>
+                <div class="mini-box"><span>PRESIÓN</span><b>1012 hPa</b></div>
+                <div class="mini-box"><span>OCASO</span><b>19:52</b></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cap expanded" onclick="toggleCap(2, 'battery')">
+            <div class="cap-head">
+              <canvas class="bicon" width="34" height="26"></canvas>
+              <div class="cap-text">
+                <div class="cap-val">65%</div>
+                <div class="cap-sub">-3.8W · DESCARGA</div>
+              </div>
+            </div>
+            <div class="cap-extra">
+              <div class="mini-grid">
+                <div class="mini-box"><span>FLUJO</span><b style="color:var(--red)">-3.8 W</b></div>
+                <div class="mini-box"><span>TEMP</span><b>31.4°C</b></div>
+                <div class="mini-box"><span>SALUD</span><b>98%</b></div>
+              </div>
+              <div class="mini-grid">
+                <div class="mini-box"><span>BUDS IZQ</span><b>92%</b></div>
+                <div class="mini-box"><span>BUDS DER</span><b>90%</b></div>
+                <div class="mini-box"><span>ESTUCHE</span><b>85%</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Opción 3 -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">OPCIÓN 03 · ALERTAS CONTEXTUALES + ACCIONES</div>
+          <h2>Resumen + Controles Rápidos</h2>
+          <p><b>Clima:</b> consejo accionable + métricas clave. <b>Energía:</b> botones directos en la tarjeta para activar Ahorro, No Molestar o Bluetooth.</p>
+        </div>
+        <div class="dock" data-dock="3">
+          <div class="cap expanded" onclick="toggleCap(3, 'weather')">
+            <div class="cap-head">
+              <canvas class="wicon" width="34" height="26"></canvas>
+              <div class="cap-text">
+                <div class="cap-val">17°</div>
+                <div class="cap-sub">LLUVIA ACTIVA</div>
+              </div>
+            </div>
+            <div class="cap-extra">
+              <div style="font-size:12px; font-weight:600; color:var(--red);">☔ Lluvia hasta las 01:30 · Lleva impermeable</div>
+              <div class="mini-grid">
+                <div class="mini-box"><span>LLUVIA</span><b>85%</b></div>
+                <div class="mini-box"><span>VIENTO</span><b>18k</b></div>
+                <div class="mini-box"><span>MÁX/MÍN</span><b>19°/14°</b></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cap collapsed" onclick="toggleCap(3, 'battery')">
+            <div class="cap-head">
+              <canvas class="bicon" width="34" height="26"></canvas>
+              <div class="cap-text">
+                <div class="cap-val">65%</div>
+                <div class="cap-sub">CONTROL RÁPIDO</div>
+              </div>
+            </div>
+            <div class="cap-extra">
+              <div style="font-family:var(--font-mono); font-size:10px; margin-bottom:8px;">EDGE 50: 65% · EAR (A): 92%</div>
+              <div>
+                <span class="chip-action red">AHORRO</span>
+                <span class="chip-action">NO MOLESTAR</span>
+                <span class="chip-action">BLUETOOTH</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('themeBtn').addEventListener('click', () => document.body.classList.toggle('light'));
+
+    function toggleCap(dockId, which) {
+      const dock = document.querySelector(`[data-dock="${dockId}"]`);
+      const caps = dock.querySelectorAll('.cap');
+      const wCap = caps[0], bCap = caps[1];
+      const target = which === 'weather' ? wCap : bCap;
+      const other = which === 'weather' ? bCap : wCap;
+      const already = target.classList.contains('expanded');
+      wCap.classList.remove('expanded', 'collapsed');
+      bCap.classList.remove('expanded', 'collapsed');
+      if (!already) {
+        target.classList.add('expanded');
+        other.classList.add('collapsed');
+      }
+    }
+
+    function expandAll(which) {
+      [1, 2, 3].forEach(id => {
+        const dock = document.querySelector(`[data-dock="${id}"]`);
+        const caps = dock.querySelectorAll('.cap');
+        caps[0].classList.remove('expanded', 'collapsed');
+        caps[1].classList.remove('expanded', 'collapsed');
+        if (which === 'weather') {
+          caps[0].classList.add('expanded');
+          caps[1].classList.add('collapsed');
+        } else if (which === 'battery') {
+          caps[1].classList.add('expanded');
+          caps[0].classList.add('collapsed');
+        }
+      });
+    }
+
+    function loop(now) {
+      const st = getComputedStyle(document.body);
+      const text = st.getPropertyValue('--text').trim();
+      const red = st.getPropertyValue('--red').trim();
+      const off = st.getPropertyValue('--dot-off').trim();
+      const tick = Math.floor(now / 260);
+
+      document.querySelectorAll('.wicon').forEach(cv => {
+        const ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        const cols = 9, rows = 7, sx = cv.width / cols, sy = cv.height / rows;
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+          let s = 0;
+          if (r === 1 && c >= 2 && c <= 6) s = 1;
+          else if (r === 2 && c >= 1 && c <= 7) s = 1;
+          else if (r >= 3 && (c === 2 || c === 4 || c === 6) && r === (3 + ((tick + c) % 4))) s = 2;
+          ctx.beginPath();
+          ctx.arc((c + 0.5) * sx, (r + 0.5) * sy, s > 0 ? 1.5 : 1.05, 0, Math.PI * 2);
+          ctx.fillStyle = s === 2 ? red : (s === 1 ? text : off);
+          ctx.fill();
+        }
+      });
+
+      document.querySelectorAll('.bicon').forEach(cv => {
+        const ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        const cols = 9, rows = 7, sx = cv.width / cols, sy = cv.height / rows;
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+          const shell = ((r === 1 || r === 5) && c >= 1 && c <= 6) || ((c === 1 || c === 6) && r >= 1 && r <= 5) || (c === 7 && r >= 2 && r <= 4);
+          const fill = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+          const s = shell ? 1 : (fill ? (c === 4 ? 2 : 1) : 0);
+          ctx.beginPath();
+          ctx.arc((c + 0.5) * sx, (r + 0.5) * sy, s > 0 ? 1.5 : 1.05, 0, Math.PI * 2);
+          ctx.fillStyle = s === 2 ? red : (s === 1 ? text : off);
+          ctx.fill();
+        }
+      });
+
+      const rCv = document.getElementById('radarMini');
+      if (rCv) {
+        const ctx = rCv.getContext('2d');
+        ctx.clearRect(0, 0, rCv.width, rCv.height);
+        const cols = 20, rows = 4, sx = rCv.width / cols, sy = rCv.height / rows;
+        for (let c = 0; c < cols; c++) {
+          const lit = Math.round((0.35 + 0.65 * Math.abs(Math.sin(now * 0.004 + c * 0.4))) * rows);
+          for (let r = 0; r < rows; r++) {
+            const on = (rows - 1 - r) < lit;
+            ctx.beginPath();
+            ctx.arc((c + 0.5) * sx, (r + 0.5) * sy, on ? 2.1 : 1.2, 0, Math.PI * 2);
+            ctx.fillStyle = on ? (c % 3 === 0 ? red : text) : off;
+            ctx.fill();
+          }
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

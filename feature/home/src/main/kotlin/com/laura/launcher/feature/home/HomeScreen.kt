@@ -478,6 +478,8 @@ fun HomeScreen(
                                     charGap = 8.dp,
                                     color = palette.textPrimary,
                                     inactiveDotColor = palette.textPrimary.copy(alpha = 0.08f),
+                                    morphOnChange = true,
+                                    accentColor = palette.accentRed,
                                 )
                             }
                         }

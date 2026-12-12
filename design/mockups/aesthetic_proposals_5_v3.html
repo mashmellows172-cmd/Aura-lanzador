@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5 Nuevas Propuestas Visuales · Animaciones y Transiciones (Aura Lanzador)</title>
+  <style>
+    :root {
+      --bg: #050506;
+      --surface: #111114;
+      --surface-2: #19191f;
+      --border: #26262f;
+      --text: #f5f5f7;
+      --muted: #848492;
+      --dot-off: rgba(255, 255, 255, 0.10);
+      --red: #d71921;
+      --orange: #ff4d00;
+      --font-sans: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    body.light {
+      --bg: #f3efe6;
+      --surface: #ffffff;
+      --surface-2: #ece7dc;
+      --border: #d5cfc2;
+      --text: #161618;
+      --muted: #6c685f;
+      --dot-off: rgba(22, 22, 24, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle, var(--dot-off) 1px, transparent 1px),
+        var(--bg);
+      background-size: 18px 18px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      padding: 26px 18px 64px;
+      transition: background 280ms ease, color 280ms ease;
+    }
+
+    .wrap { max-width: 1260px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--red);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 720px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .btn.red {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .prop-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--red);
+    }
+    .card h2 {
+      margin: 4px 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .stage {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hint {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* === 1. IRIS DOT-BURST APP LAUNCH === */
+    .app-row-demo {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 150ms ease, border-color 150ms ease;
+    }
+    .app-row-demo:hover { border-color: var(--red); transform: translateX(4px); }
+
+    .iris-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle, var(--red) 1.5px, transparent 1.5px);
+      background-size: 14px 14px;
+      clip-path: circle(0% at 50% 50%);
+      opacity: 0;
+      transition: clip-path 480ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
+      z-index: 5;
+    }
+    .iris-overlay.active {
+      clip-path: circle(130% at 50% 50%);
+      opacity: 1;
+    }
+
+    /* === 2. HARDWARE CONTEXT SHEET === */
+    .hw-sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--red);
+      border-radius: 20px;
+      padding: 14px;
+      position: relative;
+      transform: translateY(18px) scale(0.96);
+      opacity: 0.65;
+      transition: all 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hw-sheet.open {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    .screw {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .screw.tl { top: 8px; left: 8px; }
+    .screw.tr { top: 8px; right: 8px; }
+    .hw-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .hw-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .hw-btn:hover { border-color: var(--red); color: var(--red); }
+
+    /* === 3. SEGMENTED FLIP-CLOCK === */
+    .flip-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .flip-card {
+      width: 58px;
+      height: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 38px;
+      font-weight: 700;
+      position: relative;
+      overflow: hidden;
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flip-card::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: var(--bg);
+    }
+    .flip-card.tick { transform: rotateX(-28deg); }
+    .flip-colon {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      color: var(--red);
+      animation: blink 1s infinite;
+    }
+    @keyframes blink { 50% { opacity: 0.25; } }
+
+    /* === 4. GLYPH PULSE BORDER === */
+    .glyph-phone {
+      position: relative;
+      border-radius: 26px;
+      border: 1.5px solid var(--border);
+      padding: 18px;
+      background: var(--surface);
+      transition: box-shadow 260ms ease, border-color 260ms ease;
+    }
+    .glyph-phone.pulse {
+      border-color: var(--red);
+      box-shadow: 0 0 0 2px rgba(215, 25, 33, 0.35), inset 0 0 24px rgba(215, 25, 33, 0.24);
+    }
+
+    /* === 5. BRAUN / TE CERAMIC + CIRCULAR REVEAL === */
+    .braun-stage {
+      background: #f3efe6;
+      color: #161618;
+      border-radius: 18px;
+      padding: 16px;
+      border: 1px solid #d5cfc2;
+      position: relative;
+      overflow: hidden;
+      transition: background 360ms ease, color 360ms ease;
+    }
+    .braun-stage.dark {
+      background: #0b0b0d;
+      color: #f4f4f6;
+      border-color: #26262f;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">AURA LANZADOR · 5 NUEVAS PROPUESTAS ESTÉTICAS</div>
+        <h1>Animaciones, Transiciones y Estética de Siguiente Nivel</h1>
+        <p class="sub">Haz clic en cada maqueta para probar la animación: apertura Iris Dot-Burst, hoja hardware, reloj Flip mecánico, pulso Glyph pOLED y piel Braun Ceramic.</p>
+      </div>
+      <button class="btn" id="themeBtn">MODO CLARO / OSCURO</button>
+    </header>
+
+    <div class="grid">
+      <!-- 1. Iris Dot-Burst -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">PROPUESTA 01 · TRANSICIÓN DE APERTURA</div>
+          <h2>Iris Dot-Burst al Abrir Apps</h2>
+          <p>Al tocar una app, una onda circular de puntos LED se expande desde tu dedo antes de lanzar la app a 144 Hz.</p>
+        </div>
+        <div class="stage" id="irisStage">
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div class="app-row-demo" onclick="triggerIris('Cámara')"><span>Cámara</span><span style="font-family:var(--font-mono); font-size:10px; color:var(--red);">ABRIR</span></div>
+            <div class="app-row-demo" onclick="triggerIris('WhatsApp')"><span>WhatsApp</span><span style="font-family:var(--font-mono); font-size:10px; color:var(--red);">ABRIR</span></div>
+            <div class="app-row-demo" onclick="triggerIris('Spotify')"><span>Spotify</span><span style="font-family:var(--font-mono); font-size:10px; color:var(--red);">ABRIR</span></div>
+          </div>
+          <div class="iris-overlay" id="irisOverlay">
+            <span style="background:var(--bg); padding:8px 14px; border-radius:999px; font-family:var(--font-mono); font-size:12px; border:1px solid var(--red);" id="irisAppName">ABRIENDO…</span>
+          </div>
+          <div class="hint">TOCA CUALQUIER APP PARA VER EL REVELADO DOT-BURST</div>
+        </div>
+      </article>
+
+      <!-- 2. Hardware Context Sheet -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">PROPUESTA 02 · MENÚ CONTEXTUAL</div>
+          <h2>Nothing Hardware Context Sheet</h2>
+          <p>Al mantener pulsada una app, emerge una hoja física con micro-tornillos, borde superior rojo y botones táctiles.</p>
+        </div>
+        <div class="stage">
+          <div class="hw-sheet open" id="hwSheet">
+            <span class="screw tl"></span><span class="screw tr"></span>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:0 12px;">
+              <span style="font-weight:600; font-size:15px;">WhatsApp</span>
+              <span style="font-family:var(--font-mono); font-size:9px; color:var(--red);">OPCIONES</span>
+            </div>
+            <div class="hw-grid">
+              <div class="hw-btn">★ FAVORITO</div>
+              <div class="hw-btn">▦ CARPETA</div>
+              <div class="hw-btn">✎ RENOMBRAR</div>
+              <div class="hw-btn">ⓘ INFO APP</div>
+            </div>
+          </div>
+          <button class="btn red" onclick="document.getElementById('hwSheet').classList.toggle('open')">PROBAR ENTRADA / SALIDA</button>
+        </div>
+      </article>
+
+      <!-- 3. Segmented Flip-Clock -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">PROPUESTA 03 · 5.ª CARA DE RELOJ</div>
+          <h2>Reloj Mecánico Flip-Clock</h2>
+          <p>Nuevo estilo opcional al mantener pulsado el reloj: tarjetas divididas que caen con física mecánica y dos puntos LED rojos.</p>
+        </div>
+        <div class="stage">
+          <div style="font-family:var(--font-mono); font-size:10px; color:var(--muted);">ESTILO MECÁNICO · SPLIT-FLAP</div>
+          <div class="flip-row">
+            <div class="flip-card">2</div>
+            <div class="flip-card">1</div>
+            <div class="flip-colon">:</div>
+            <div class="flip-card" id="flipTen">5</div>
+            <div class="flip-card" id="flipOne">9</div>
+          </div>
+          <button class="btn" onclick="tickFlipClock()">SIMULAR CAMBIO DE MINUTO</button>
+        </div>
+      </article>
+
+      <!-- 4. Glyph Pulse Border -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">PROPUESTA 04 · BORDE pOLED REACTIVO</div>
+          <h2>Glyph Pulse Border en Tiempo Real</h2>
+          <p>Destello luminoso perimetral sobre el borde pOLED cuando entra una notificación urgente o conectas el cargador.</p>
+        </div>
+        <div class="stage">
+          <div class="glyph-phone" id="glyphPhone">
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--muted);">GLYPH EDGE · EDGE 50 ULTRA</div>
+            <div style="font-size:16px; font-weight:600; margin-top:8px;">Carga TurboPower 125W</div>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">Borde rojo pulsante al instante</div>
+          </div>
+          <button class="btn red" onclick="pulseGlyph()">DISPARAR PULSO GLYPH</button>
+        </div>
+      </article>
+
+      <!-- 5. Braun / Teenage Engineering Ceramic -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">PROPUESTA 05 · PIEL DE AUTOR + TRANSICIÓN</div>
+          <h2>Braun Ceramic &amp; Switch Circular</h2>
+          <p>Nueva piel marfil cálido + naranja internacional (<code>#FF4D00</code>) inspirada en Dieter Rams, con cambio de tema fluido.</p>
+        </div>
+        <div class="stage">
+          <div class="braun-stage" id="braunStage">
+            <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; opacity:0.65;">
+              <span>BRAUN CERAMIC</span>
+              <span style="color:var(--orange); font-weight:700;">● 144HZ</span>
+            </div>
+            <div style="font-size:32px; font-weight:700; margin:12px 0 4px;">22:04</div>
+            <div style="font-size:13px; opacity:0.75;">WhatsApp · Cámara · Spotify</div>
+          </div>
+          <button class="btn" onclick="document.getElementById('braunStage').classList.toggle('dark')">ALTERNAR CERAMIC / DARK</button>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('themeBtn').addEventListener('click', () => document.body.classList.toggle('light'));
+
+    function triggerIris(name) {
+      const ov = document.getElementById('irisOverlay');
+      document.getElementById('irisAppName').textContent = 'ABRIENDO ' + name.toUpperCase() + '…';
+      ov.classList.add('active');
+      setTimeout(() => ov.classList.remove('active'), 900);
+    }
+
+    let flipNum = 59;
+    function tickFlipClock() {
+      flipNum = (flipNum + 1) % 60;
+      const str = String(flipNum).padStart(2, '0');
+      const t = document.getElementById('flipTen');
+      const o = document.getElementById('flipOne');
+      o.classList.add('tick');
+      setTimeout(() => {
+        t.textContent = str[0];
+        o.textContent = str[1];
+        o.classList.remove('tick');
+      }, 150);
+    }
+
+    function pulseGlyph() {
+      const gp = document.getElementById('glyphPhone');
+      gp.classList.add('pulse');
+      setTimeout(() => gp.classList.remove('pulse'), 1100);
+    }
+  </script>
+</body>
+</html>

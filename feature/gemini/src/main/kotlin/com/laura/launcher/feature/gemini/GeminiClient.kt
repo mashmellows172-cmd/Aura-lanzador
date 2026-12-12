@@ -60,7 +60,9 @@ class GeminiClient @Inject constructor() {
         prompt: String,
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
-            val useDeepSeek = model.startsWith("deepseek", ignoreCase = true) || apiKey.startsWith("sk-")
+            val isDeepSeekKey = apiKey.startsWith("sk-")
+            val isGeminiKey = apiKey.startsWith("AIza")
+            val useDeepSeek = (model.startsWith("deepseek", ignoreCase = true) && !isGeminiKey) || isDeepSeekKey
             if (useDeepSeek) {
                 val dsModel = if (model.startsWith("deepseek", ignoreCase = true)) model else "deepseek-chat"
                 val payload = DeepSeekRequest(
@@ -87,10 +89,13 @@ class GeminiClient @Inject constructor() {
                     contents = listOf(GeminiContent(parts = listOf(GeminiPart(prompt)))),
                 )
                 val bodyJson = json.encodeToString(payload)
+                val primary = if (model.startsWith("gemini", ignoreCase = true)) model else "gemini-2.5-flash"
                 val candidates = listOf(
-                    model,
-                    "gemini-3.8-flash",
+                    primary,
                     "gemini-2.5-flash",
+                    "gemini-2.5-flash-lite",
+                    "gemini-3.8-flash",
+                    "gemini-2.0-flash",
                 ).distinct()
 
                 var lastError: String? = null
@@ -109,8 +114,8 @@ class GeminiClient @Inject constructor() {
                             ?: "Sin respuesta."
                         break
                     } else {
-                        lastError = "Gemini HTTP $code: ${raw.take(240)}"
-                        if (code != 404) break
+                        lastError = "Gemini HTTP $code ($candidateModel): ${raw.take(200)}"
+                        if (code !in listOf(404, 429, 500, 503)) break
                     }
                 }
                 answer ?: error(lastError ?: "Error desconocido de Gemini")

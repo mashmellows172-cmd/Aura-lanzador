@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Propuestas Audaces 3, 4 y 5 · Aura Lanzador (Nothing OS)</title>
+  <style>
+    :root {
+      --bg: #050506;
+      --surface: #111114;
+      --surface-2: #18181d;
+      --border: #26262f;
+      --text: #f5f5f7;
+      --muted: #848492;
+      --dot-off: rgba(255, 255, 255, 0.10);
+      --red: #d71921;
+      --font-sans: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    body.light {
+      --bg: #efefef;
+      --surface: #ffffff;
+      --surface-2: #f4f4f7;
+      --border: #dadAE2;
+      --text: #111114;
+      --muted: #6c6c78;
+      --dot-off: rgba(17, 17, 20, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle, var(--dot-off) 1px, transparent 1px),
+        var(--bg);
+      background-size: 18px 18px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      padding: 26px 18px 64px;
+      transition: background 240ms ease, color 240ms ease;
+    }
+
+    .wrap { max-width: 1240px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--red);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .btn.red {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .prop-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--red);
+    }
+    .card h2 {
+      margin: 4px 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .stage {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hint {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* === PROPUESTA 4: BRUTALIST RED-SLASH CLOCK & LED SCANNER === */
+    .slash-clock {
+      position: relative;
+      display: inline-block;
+      padding: 4px 8px 4px 0;
+    }
+    .slash-digits {
+      font-family: var(--font-mono);
+      font-size: 54px;
+      font-weight: 700;
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+    }
+    .slash-digits span.thin {
+      font-weight: 300;
+      opacity: 0.55;
+    }
+    .red-slash {
+      position: absolute;
+      left: -6px;
+      right: -8px;
+      top: 52%;
+      height: 2px;
+      background: var(--red);
+      transform: rotate(-11deg);
+      box-shadow: 0 0 12px rgba(215, 25, 33, 0.7);
+      pointer-events: none;
+    }
+
+    .notif-scanner-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .scanner-beam {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 44px;
+      height: 2.5px;
+      background: linear-gradient(90deg, transparent, var(--red), #fff, var(--red), transparent);
+      animation: scan 2.1s ease-in-out infinite alternate;
+    }
+    @keyframes scan {
+      from { transform: translateX(0); }
+      to { transform: translateX(250px); }
+    }
+
+    /* === PROPUESTA 3: GEMINI ORBITAL DOT-REACTOR === */
+    .reactor-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reactor-pill.voice {
+      border-color: var(--red);
+      border-radius: 24px;
+      padding: 12px 14px;
+      box-shadow: 0 0 28px rgba(215, 25, 33, 0.22);
+    }
+
+    /* === PROPUESTA 5: CAMERA-LENS TILT SCROLL === */
+    .tilt-viewport {
+      height: 250px;
+      overflow: hidden;
+      position: relative;
+      perspective: 700px;
+      cursor: ns-resize;
+      user-select: none;
+      touch-action: none;
+    }
+    .tilt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 80ms linear;
+    }
+    .tilt-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 500;
+      transform-style: preserve-3d;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">AURA LANZADOR · PROPUESTAS AUDACES 3, 4 Y 5</div>
+        <h1>Laboratorio Visual Ultra Estético (144 Hz pOLED)</h1>
+        <p class="sub">Prueba cada prototipo interactivo abajo: activa el modo dictado en el Reactor Gemini, observa el reloj Brutalist + Scanner LED, y arrastra verticalmente la lista para sentir el Tilt 3D.</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="themeBtn">MODO CLARO / OSCURO</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Propuesta 3 -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">PROPUESTA 03 · GEMINI ORBITAL DOT-REACTOR</div>
+          <h2>Reactor de Puntos Orbitales</h2>
+          <p>En reposo, un núcleo de puntos LED orbita suavemente; al tocar o activar <code>DICTAR</code>, los puntos se disparan formando un espectro rojo vivo.</p>
+        </div>
+        <div class="stage">
+          <div style="font-family:var(--font-mono); font-size:10px; color:var(--muted);">NÚCLEO IA · PULSO EN VIVO</div>
+          <div style="display:grid; place-items:center; padding:12px 0;">
+            <canvas id="reactorCanvas" width="180" height="140"></canvas>
+          </div>
+          <div class="reactor-pill" id="reactorPill">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="width:8px; height:8px; border-radius:50%; background:var(--red);"></span>
+              <span id="reactorLabel" style="font-size:14px; font-weight:500;">Preguntar a Gemini</span>
+            </div>
+            <span style="font-family:var(--font-mono); font-size:10px; color:var(--red); font-weight:700;" id="reactorBtnText">ACTIVAR VOZ</span>
+          </div>
+          <div class="hint">TOCA LA CÁPSULA PARA CAMBIAR ENTRE ÓRBITA Y ESPECTRO</div>
+        </div>
+      </article>
+
+      <!-- Propuesta 4 -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">PROPUESTA 04 · BRUTALIST RED-SLASH + LED SCANNER</div>
+          <h2>Reloj Brutalista + Escáner LED</h2>
+          <p>Hora asimétrica cortada por una diagonal roja láser, y notificaciones con un haz de 3 píxeles LED recorriendo la base de la app.</p>
+        </div>
+        <div class="stage">
+          <div>
+            <div class="slash-clock">
+              <div class="slash-digits">21<span class="thin">55</span></div>
+              <div class="red-slash"></div>
+            </div>
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--muted); letter-spacing:0.12em; margin-top:4px;">
+              VIE 11 DIC · 2 NOTIF · AURA // 144HZ
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">
+            <div class="notif-scanner-row">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:600;">WhatsApp</span>
+                <span style="font-family:var(--font-mono); font-size:9px; color:var(--red);">● 2 NUEVOS</span>
+              </div>
+              <div style="font-size:12px; color:var(--muted); margin-top:3px;">Carlos: ¿Probamos el nuevo diseño hoy?</div>
+              <div class="scanner-beam"></div>
+            </div>
+            <div class="notif-scanner-row">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:600;">Gmail</span>
+                <span style="font-family:var(--font-mono); font-size:9px; color:var(--red);">● URGENTE</span>
+              </div>
+              <div style="font-size:12px; color:var(--muted); margin-top:3px;">Build #48 completado en GitHub</div>
+              <div class="scanner-beam" style="animation-delay:-0.9s;"></div>
+            </div>
+          </div>
+          <div class="hint">ESCÁNER LED EN TIEMPO REAL SOBRE APPS CON MENSAJES</div>
+        </div>
+      </article>
+
+      <!-- Propuesta 5 -->
+      <article class="card">
+        <div>
+          <div class="prop-tag">PROPUESTA 05 · CAMERA-LENS TILT SCROLL</div>
+          <h2>Física Magnética 3D al Deslizar</h2>
+          <p>Arrastra arriba y abajo dentro del cuadro: las filas responden con inclinación 3D (<code>rotateX</code>) y escala proporcional a la velocidad del pulgar.</p>
+        </div>
+        <div class="stage">
+          <div class="tilt-viewport" id="tiltViewport">
+            <div class="tilt-list" id="tiltList">
+              <div class="tilt-row"><span>WhatsApp</span><span style="font-family:var(--font-mono); font-size:10px; color:var(--red);">FAV</span></div>
+              <div class="tilt-row"><span>Cámara</span><span style="font-family:var(--font-mono); font-size:10px; color:var(--muted);">50MP</span></div>
+              <div class="tilt-row"><span>Spotify</span><span style="font-family:var(--font-mono); font-size:10px; color:var(--red);">PLAY</span></div>
+              <div class="tilt-row"><span>Gmail</span><span style="font-family:var(--font-mono); font-size:10px; color:var(--muted);">INBOX</span></div>
+              <div class="tilt-row"><span>Maps</span><span style="font-family:var(--font-mono); font-size:10px; color:var(--muted);">NAV</span></div>
+              <div class="tilt-row"><span>Instagram</span><span style="font-family:var(--font-mono); font-size:10px; color:var(--muted);">SOCIAL</span></div>
+              <div class="tilt-row"><span>Ajustes</span><span style="font-family:var(--font-mono); font-size:10px; color:var(--muted);">SYS</span></div>
+            </div>
+          </div>
+          <div class="hint">ARRASTRA ARRIBA / ABAJO PARA SENTIR LA INCLINACIÓN 3D</div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('themeBtn').addEventListener('click', () => document.body.classList.toggle('light'));
+
+    // === Propuesta 3: Orbital Dot-Reactor Canvas ===
+    const rCanvas = document.getElementById('reactorCanvas');
+    const rCtx = rCanvas.getContext('2d');
+    const rPill = document.getElementById('reactorPill');
+    const rLabel = document.getElementById('reactorLabel');
+    const rBtnText = document.getElementById('reactorBtnText');
+    let voiceMode = false;
+
+    rPill.addEventListener('click', () => {
+      voiceMode = !voiceMode;
+      rPill.classList.toggle('voice', voiceMode);
+      rLabel.textContent = voiceMode ? 'Escuchando… Habla ahora' : 'Preguntar a Gemini';
+      rBtnText.textContent = voiceMode ? 'DETENER' : 'ACTIVAR VOZ';
+    });
+
+    function drawReactor() {
+      const st = getComputedStyle(document.body);
+      const red = st.getPropertyValue('--red').trim();
+      const text = st.getPropertyValue('--text').trim();
+      const t = performance.now() * 0.0025;
+      const cx = rCanvas.width / 2;
+      const cy = rCanvas.height / 2;
+      rCtx.clearRect(0, 0, rCanvas.width, rCanvas.height);
+
+      if (!voiceMode) {
+        // Orbital rings of dots
+        const rings = [18, 34, 50];
+        rings.forEach((rad, rIdx) => {
+          const count = 8 + rIdx * 6;
+          for (let i = 0; i < count; i++) {
+            const ang = (i / count) * Math.PI * 2 + t * (rIdx % 2 === 0 ? 1 : -0.7);
+            const x = cx + Math.cos(ang) * rad;
+            const y = cy + Math.sin(ang) * rad * 0.68;
+            const depth = 0.5 + 0.5 * Math.sin(ang);
+            rCtx.beginPath();
+            rCtx.arc(x, y, 1.8 + depth * 1.4, 0, Math.PI * 2);
+            rCtx.fillStyle = (i % 5 === 0) ? red : text;
+            rCtx.globalAlpha = 0.25 + depth * 0.75;
+            rCtx.fill();
+          }
+        });
+        rCtx.globalAlpha = 1;
+      } else {
+        // Kinetic red voice spectrum
+        const cols = 15;
+        const step = rCanvas.width / cols;
+        for (let c = 0; c < cols; c++) {
+          const amp = 0.25 + 0.75 * Math.abs(Math.sin(t * 2.4 + c * 0.65));
+          const dots = Math.round(amp * 9);
+          for (let d = -dots; d <= dots; d++) {
+            rCtx.beginPath();
+            rCtx.arc(c * step + step / 2, cy + d * 6.5, 2.2, 0, Math.PI * 2);
+            rCtx.fillStyle = Math.abs(d) <= 2 ? red : text;
+            rCtx.globalAlpha = Math.max(0.18, 1 - Math.abs(d) * 0.1);
+            rCtx.fill();
+          }
+        }
+        rCtx.globalAlpha = 1;
+      }
+      requestAnimationFrame(drawReactor);
+    }
+    drawReactor();
+
+    // === Propuesta 5: Camera-Lens Tilt Scroll ===
+    const tv = document.getElementById('tiltViewport');
+    const tl = document.getElementById('tiltList');
+    const rows = Array.from(tl.querySelectorAll('.tilt-row'));
+    let dragging = false, startY = 0, scrollY = 0, vel = 0;
+
+    tv.addEventListener('pointerdown', e => {
+      dragging = true;
+      startY = e.clientY;
+      tv.setPointerCapture(e.pointerId);
+    });
+    tv.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dy = e.clientY - startY;
+      startY = e.clientY;
+      vel = Math.max(-22, Math.min(22, dy * 1.4));
+      scrollY = Math.max(-130, Math.min(0, scrollY + dy));
+      tl.style.transform = `translateY(${scrollY}px)`;
+      rows.forEach((row, i) => {
+        const tilt = vel * (0.9 + i * 0.06);
+        row.style.transform = `rotateX(${tilt}deg) scale(${1 - Math.abs(vel) * 0.002})`;
+      });
+    });
+    function releaseTilt() {
+      dragging = false;
+      rows.forEach(row => { row.style.transform = 'rotateX(0deg) scale(1)'; });
+    }
+    tv.addEventListener('pointerup', releaseTilt);
+    tv.addEventListener('pointercancel', releaseTilt);
+  </script>
+</body>
+</html>

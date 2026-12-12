@@ -95,6 +95,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -599,10 +600,34 @@ fun HomeScreen(
 
             // Niagara Favorites + Dynamic Media Player (only occupies space when actively playing)
             val playingMedia = activeMedia?.takeIf { it.isPlaying }
+            val homeScrollTilt = remember { Animatable(0f) }
+            val tiltNestedScroll = remember(motion.isOff) {
+                object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+                    override fun onPreScroll(
+                        available: androidx.compose.ui.geometry.Offset,
+                        source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
+                    ): androidx.compose.ui.geometry.Offset {
+                        if (!motion.isOff && kotlin.math.abs(available.y) > 0.5f) {
+                            val target = (available.y * 0.22f).coerceIn(-11f, 11f)
+                            scope.launch { homeScrollTilt.snapTo(target) }
+                        }
+                        return androidx.compose.ui.geometry.Offset.Zero
+                    }
+
+                    override suspend fun onPostFling(
+                        consumed: androidx.compose.ui.unit.Velocity,
+                        available: androidx.compose.ui.unit.Velocity,
+                    ): androidx.compose.ui.unit.Velocity {
+                        homeScrollTilt.animateTo(0f, spring(dampingRatio = 0.72f, stiffness = 420f))
+                        return androidx.compose.ui.unit.Velocity.Zero
+                    }
+                }
+            }
             LazyColumn(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .nestedScroll(tiltNestedScroll),
                 contentPadding = PaddingValues(top = 6.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Top),
             ) {
@@ -664,6 +689,7 @@ fun HomeScreen(
                         dimmed = expandedPackage != null && expandedPackage != app.packageName,
                         showMonochromeIcons = showMonochromeIcons,
                         getIcon = getIcon,
+                        scrollTiltState = homeScrollTilt.asState(),
                         modifier = Modifier.animateItem(),
                         onLongClick = {
                             contextMenuTarget = app to favoritePackages.contains(app.packageName)
@@ -691,6 +717,7 @@ fun HomeScreen(
                         dimmed = expandedPackage != null && expandedPackage != app.packageName,
                         showMonochromeIcons = showMonochromeIcons,
                         getIcon = getIcon,
+                        scrollTiltState = homeScrollTilt.asState(),
                         modifier = Modifier.animateItem(),
                         onLongClick = {
                             contextMenuTarget = app to true
@@ -808,7 +835,7 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            DotMatrixSparkle()
+                            OrbitalDotReactorIcon(active = geminiExpanded || geminiQuickActions)
                             Text(
                                 text = "Preguntar a Gemini",
                                 color = palette.textPrimary,
@@ -2356,6 +2383,7 @@ private fun NiagaraAppRow(
     dimmed: Boolean = false,
     showMonochromeIcons: Boolean,
     getIcon: (String) -> Drawable?,
+    scrollTiltState: androidx.compose.runtime.State<Float>? = null,
     modifier: Modifier = Modifier,
     onLongClick: () -> Unit,
     onToggleExpand: () -> Unit,
@@ -2407,6 +2435,14 @@ private fun NiagaraAppRow(
                 alpha = enterProgress.value * focusAlpha
                 translationY = (1f - enterProgress.value) * 16f
                 translationX = animRowSwipeX
+                val tilt = scrollTiltState?.value ?: 0f
+                if (kotlin.math.abs(tilt) > 0.05f) {
+                    cameraDistance = 14f * density
+                    rotationX = tilt
+                    val s = 1f - kotlin.math.abs(tilt) * 0.002f
+                    scaleX = s
+                    scaleY = s
+                }
             }
             .pointerInput(app.packageName, notifications.size) {
                 if (notifications.isNotEmpty()) {
@@ -2860,3 +2896,68 @@ private fun androidx.compose.ui.geometry.Rect.toAndroidIntRect(): android.graphi
         right.roundToInt(),
         bottom.roundToInt(),
     )
+
+@Composable
+private fun OrbitalDotReactorIcon(
+    active: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalNothingPalette.current
+    val motion = LocalMotionConfig.current
+    val phase = if (!motion.isOff) {
+        val inf = rememberInfiniteTransition(label = "orbital_reactor")
+        val p by inf.animateFloat(
+            initialValue = 0f,
+            targetValue = (2.0 * kotlin.math.PI).toFloat(),
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = if (active) 1400 else 3600, easing = androidx.compose.animation.core.LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "reactor_phase",
+        )
+        p
+    } else {
+        0f
+    }
+
+    Canvas(modifier = modifier.size(28.dp)) {
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        if (!active) {
+            // 2 concentric orbital dot rings
+            val radii = listOf(size.minDimension * 0.22f, size.minDimension * 0.42f)
+            val counts = listOf(6, 10)
+            radii.forEachIndexed { rIdx, rad ->
+                val count = counts[rIdx]
+                val dir = if (rIdx % 2 == 0) 1f else -0.7f
+                for (i in 0 until count) {
+                    val ang = (i.toFloat() / count) * (2f * kotlin.math.PI.toFloat()) + phase * dir
+                    val x = cx + kotlin.math.cos(ang) * rad
+                    val y = cy + kotlin.math.sin(ang) * rad * 0.78f
+                    val depth = 0.5f + 0.5f * kotlin.math.sin(ang)
+                    drawCircle(
+                        color = (if (i % 4 == 0) palette.accentRed else palette.textPrimary)
+                            .copy(alpha = 0.30f + depth * 0.70f),
+                        radius = (1.0.dp + (depth * 0.7f).dp).toPx(),
+                        center = Offset(x, y),
+                    )
+                }
+            }
+        } else {
+            // Kinetic red spectrum when Gemini capsule is expanded
+            val cols = 5
+            val stepX = size.width / cols
+            for (c in 0 until cols) {
+                val amp = 0.3f + 0.7f * abs(sin(phase * 2f + c * 0.9f))
+                val halfDots = (amp * 2.2f).roundToInt().coerceIn(1, 2)
+                for (d in -halfDots..halfDots) {
+                    drawCircle(
+                        color = if (abs(d) <= 1) palette.accentRed else palette.textPrimary,
+                        radius = 1.6.dp.toPx(),
+                        center = Offset((c + 0.5f) * stepX, cy + d * 4.dp.toPx()),
+                    )
+                }
+            }
+        }
+    }
+}

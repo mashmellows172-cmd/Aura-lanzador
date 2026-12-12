@@ -371,8 +371,8 @@ fun HomeScreen(
             label = "home_alpha",
         )
         val homeBlur by androidx.compose.animation.core.animateDpAsState(
-            targetValue = if (azOpen && !motion.isOff) 18.dp else 0.dp,
-            animationSpec = motion.tweenSpec(220),
+            targetValue = if (azOpen && !motion.isOff) 12.dp else 0.dp,
+            animationSpec = motion.tweenSpec(160),
             label = "home_blur",
         )
         Column(
@@ -984,21 +984,26 @@ fun HomeScreen(
                     val rowWaveSigmaPx = with(density) { 78.dp.toPx() }
                     val ribbonGapSigmaPx = with(density) { 160.dp.toPx() }
                     val ribbonPushPx = with(density) { 8.dp.toPx() }
-                    val dynamicEndPad = if (azDragging) 108.dp else drawerEndPad
 
                     LazyColumn(
                         state = azListState,
                         contentPadding = PaddingValues(
-                            start = if (leftHanded && azDragging) 108.dp else drawerStartPad,
-                            end = if (leftHanded) drawerEndPad else dynamicEndPad,
+                            start = if (leftHanded) 88.dp else drawerStartPad,
+                            end = if (leftHanded) drawerEndPad else 88.dp,
                             top = 8.dp,
                             bottom = 24.dp,
                         ),
                         modifier = Modifier.fillMaxSize(),
                     ) {
-                        itemsIndexed(azFiltered, key = { _, app -> "${app.packageName}:${app.activityName}" }) { idx, app ->
+                        itemsIndexed(
+                            items = azFiltered,
+                            key = { _, app -> "${app.packageName}:${app.activityName}" },
+                            contentType = { idx, app ->
+                                if (idx == 0 || azFiltered[idx - 1].sortKey != app.sortKey) 1 else 0
+                            },
+                        ) { idx, app ->
                             val showSectionHeader = idx == 0 || azFiltered[idx - 1].sortKey != app.sortKey
-                            var rowBounds by remember { mutableStateOf<android.graphics.Rect?>(null) }
+                            var rowCoords by remember { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
                             val rowCenterWindowYState = remember { mutableFloatStateOf(0f) }
                             val isFav = favoritePackages.contains(app.packageName)
                             val hasNotif = notificationsByPackage[app.packageName].orEmpty().isNotEmpty()
@@ -1156,17 +1161,18 @@ fun HomeScreen(
                                     .background(pillBg)
                                     .border(1.dp, pillBorder, RoundedCornerShape(14.dp))
                                     .onGloballyPositioned { coords ->
+                                        rowCoords = coords
                                         rowCenterWindowYState.floatValue = coords.positionInWindow().y + coords.size.height / 2f
-                                        rowBounds = coords.boundsInWindow().toAndroidIntRect()
                                     }
                                     .combinedClickable(
                                         interactionSource = interactionSource,
                                         indication = null,
                                         onClick = {
+                                            val launchRect = rowCoords?.takeIf { it.isAttached }?.boundsInWindow()?.toAndroidIntRect()
                                             azOpen = false
                                             azDragging = false
                                             azQuery = ""
-                                            onLaunchApp(app, rowBounds)
+                                            onLaunchApp(app, launchRect)
                                         },
                                         onLongClick = {
                                             contextMenuTarget = app to isFav

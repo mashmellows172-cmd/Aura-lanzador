@@ -61,6 +61,9 @@ class MainActivity : ComponentActivity() {
                 }
                 val lp = window.attributes
                 lp.preferredDisplayModeId = bestMode?.modeId ?: 0
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                    lp.preferredRefreshRate = bestMode?.refreshRate ?: 0f
+                }
                 window.attributes = lp
             }
 

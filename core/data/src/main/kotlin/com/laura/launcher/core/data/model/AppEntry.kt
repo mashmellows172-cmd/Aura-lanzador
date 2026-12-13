@@ -57,6 +57,7 @@ data class LauncherPreferences(
     val swipeDownAction: String = "NOTIFICACIONES",
     val swipeUpAction: String = "GEMINI",
     val doubleTapAction: String = "AJUSTES",
+    val torchHoldOnly: Boolean = false,
     val favoritePackages: List<String> = emptyList(),
     val hiddenPackages: Set<String> = emptySet(),
     val geminiModel: String = "gemini-2.5-flash",

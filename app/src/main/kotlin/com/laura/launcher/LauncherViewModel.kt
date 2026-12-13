@@ -331,6 +331,14 @@ class LauncherViewModel @Inject constructor(
         viewModelScope.launch { prefsRepository.setWaveStyle(style.name) }
     }
 
+    fun moveFavorite(packageName: String, direction: Int) {
+        viewModelScope.launch { prefsRepository.moveFavorite(packageName, direction) }
+    }
+
+    fun setTorchHoldOnly(enabled: Boolean) {
+        viewModelScope.launch { prefsRepository.setTorchHoldOnly(enabled) }
+    }
+
     fun setLeftHanded(enabled: Boolean) {
         viewModelScope.launch { prefsRepository.setLeftHandedScroller(enabled) }
     }

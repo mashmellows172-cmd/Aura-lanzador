@@ -103,6 +103,7 @@ fun SettingsScreen(
     onToggleCmfSplit: (Boolean) -> Unit = {},
     onResetCmfWidgets: () -> Unit = {},
     onUpdateGestures: (swipeDown: String, swipeUp: String, doubleTap: String) -> Unit,
+    onToggleTorchHoldOnly: (Boolean) -> Unit = {},
     onSaveGeminiKey: (String) -> Unit,
     onSelectGeminiModel: (String) -> Unit,
     onExportBackup: () -> String = { "" },
@@ -388,6 +389,12 @@ fun SettingsScreen(
                                 selected = prefs.doubleTapAction,
                                 onSelect = { onUpdateGestures(prefs.swipeDownAction, prefs.swipeUpAction, it) },
                             )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            ToggleRow(
+                                "Linterna solo al mantener pulsado",
+                                prefs.torchHoldOnly,
+                                onToggleTorchHoldOnly,
+                            )
                         }
                     }
 
@@ -626,6 +633,11 @@ private fun LiveLauncherPreviewCard(
                             WaveAnimationStyle.GLYPH_SNAP -> if (isFocused) 14.dp.toPx() else 0f
                             WaveAnimationStyle.KINETIC_LENS_3D -> 18.dp.toPx() * falloff
                             WaveAnimationStyle.PULSE_RIBBON -> 8.dp.toPx() * falloff
+                            WaveAnimationStyle.LASER_TETHER -> 12.dp.toPx() * falloff
+                            WaveAnimationStyle.ACCORDION_PUSH -> if (isFocused) 6.dp.toPx() else 0f
+                            WaveAnimationStyle.DIAL_ARC -> 20.dp.toPx() * falloff
+                            WaveAnimationStyle.LED_SPOTLIGHT -> 10.dp.toPx() * falloff
+                            WaveAnimationStyle.INERTIA_TILT_3D -> 14.dp.toPx() * falloff
                         }
                     } * motionConfig.waveIntensity.coerceIn(0f, 1.6f)
 
@@ -634,14 +646,23 @@ private fun LiveLauncherPreviewCard(
                         isFocused && (motionConfig.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX ||
                             motionConfig.waveStyle == WaveAnimationStyle.GLYPH_SNAP ||
                             motionConfig.waveStyle == WaveAnimationStyle.GLYPH_INVERSION ||
-                            motionConfig.waveStyle == WaveAnimationStyle.PULSE_RIBBON) -> palette.accentRed
+                            motionConfig.waveStyle == WaveAnimationStyle.PULSE_RIBBON ||
+                            motionConfig.waveStyle == WaveAnimationStyle.LASER_TETHER ||
+                            motionConfig.waveStyle == WaveAnimationStyle.ACCORDION_PUSH ||
+                            motionConfig.waveStyle == WaveAnimationStyle.DIAL_ARC ||
+                            motionConfig.waveStyle == WaveAnimationStyle.LED_SPOTLIGHT ||
+                            motionConfig.waveStyle == WaveAnimationStyle.INERTIA_TILT_3D) -> palette.accentRed
                         else -> Color.Transparent
                     }
                     val rowBg = when {
                         isFocused && motionConfig.waveStyle == WaveAnimationStyle.GLYPH_INVERSION -> palette.invertedSurface
                         isFocused && motionConfig.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent.copy(alpha = 0.14f)
-                        isFocused && motionConfig.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX -> palette.accentRed.copy(alpha = 0.12f)
-                        isFocused && motionConfig.waveStyle == WaveAnimationStyle.GLYPH_SNAP -> palette.surfaceElevated
+                        isFocused && (motionConfig.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX ||
+                            motionConfig.waveStyle == WaveAnimationStyle.LASER_TETHER ||
+                            motionConfig.waveStyle == WaveAnimationStyle.INERTIA_TILT_3D) -> palette.accentRed.copy(alpha = 0.12f)
+                        isFocused && (motionConfig.waveStyle == WaveAnimationStyle.GLYPH_SNAP ||
+                            motionConfig.waveStyle == WaveAnimationStyle.ACCORDION_PUSH ||
+                            motionConfig.waveStyle == WaveAnimationStyle.LED_SPOTLIGHT) -> palette.surfaceElevated
                         else -> Color.Transparent
                     }
 
@@ -650,10 +671,16 @@ private fun LiveLauncherPreviewCard(
                             .graphicsLayer {
                                 transformOrigin = TransformOrigin(0f, 0.5f)
                                 translationX = shiftPx
+                                if (motionConfig.waveStyle == WaveAnimationStyle.ACCORDION_PUSH) {
+                                    translationY = with(density) {
+                                        (if (dist < 0f) -4.dp.toPx() else if (dist > 0f) 4.dp.toPx() else 0f) * (1f - falloff)
+                                    } * motionConfig.waveIntensity.coerceIn(0f, 1.6f)
+                                }
                                 val s = when (motionConfig.waveStyle) {
                                     WaveAnimationStyle.MINIMAL_HORIZON -> 0.94f + 0.20f * falloff
                                     WaveAnimationStyle.KINETIC_LENS_3D -> 0.92f + 0.22f * falloff
                                     WaveAnimationStyle.HARDWARE_BRACKETS -> 0.95f + 0.14f * falloff
+                                    WaveAnimationStyle.LED_SPOTLIGHT -> 0.94f + 0.16f * falloff
                                     else -> 0.96f + 0.14f * falloff
                                 }
                                 scaleX = s
@@ -664,10 +691,20 @@ private fun LiveLauncherPreviewCard(
                                 } else if (motionConfig.waveStyle == WaveAnimationStyle.KINETIC_LENS_3D) {
                                     cameraDistance = 12f * density.density
                                     rotationX = (-dist * 10f).coerceIn(-16f, 16f)
+                                } else if (motionConfig.waveStyle == WaveAnimationStyle.INERTIA_TILT_3D) {
+                                    cameraDistance = 12f * density.density
+                                    rotationX = (-dist * 8f).coerceIn(-14f, 14f)
+                                    rotationY = if (isFocused) -8f else 0f
                                 } else if (motionConfig.waveStyle == WaveAnimationStyle.OSCILLOSCOPE_WAVE) {
                                     rotationZ = (-dist * 3.5f).coerceIn(-5f, 5f) * motionConfig.waveIntensity.coerceIn(0f, 1.4f)
                                 }
-                                alpha = if (motionConfig.isOff) 1f else (0.45f + 0.55f * falloff)
+                                alpha = if (motionConfig.isOff) {
+                                    1f
+                                } else if (motionConfig.waveStyle == WaveAnimationStyle.LED_SPOTLIGHT) {
+                                    0.28f + 0.72f * falloff
+                                } else {
+                                    0.45f + 0.55f * falloff
+                                }
                             }
                             .clip(RoundedCornerShape(8.dp))
                             .background(rowBg)
@@ -689,6 +726,8 @@ private fun LiveLauncherPreviewCard(
                         val displayName = when {
                             isFocused && motionConfig.waveStyle == WaveAnimationStyle.TYPEWRITER_SNAP -> "${name}_"
                             isFocused && motionConfig.waveStyle == WaveAnimationStyle.HARDWARE_BRACKETS -> "[ $name ]"
+                            isFocused && motionConfig.waveStyle == WaveAnimationStyle.ACCORDION_PUSH -> "$name · ABRIR →"
+                            isFocused && motionConfig.waveStyle == WaveAnimationStyle.LASER_TETHER -> "── $name"
                             else -> name
                         }
                         Text(

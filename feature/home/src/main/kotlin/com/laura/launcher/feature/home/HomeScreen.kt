@@ -38,6 +38,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -165,10 +166,12 @@ fun HomeScreen(
     swipeDownAction: String,
     swipeUpAction: String,
     doubleTapAction: String,
+    torchHoldOnly: Boolean = false,
     getIcon: (String) -> Drawable?,
     getShortcuts: (AppEntry) -> List<ShortcutInfo>,
     onLaunchShortcut: (ShortcutInfo) -> Unit,
     onToggleFavorite: (AppEntry) -> Unit,
+    onMoveFavorite: (String, Int) -> Unit = { _, _ -> },
     onHideApp: (AppEntry) -> Unit,
     onRenameApp: (AppEntry, String) -> Unit = { _, _ -> },
     onAddToFolder: (String, String) -> Unit = { _, _ -> },
@@ -226,6 +229,7 @@ fun HomeScreen(
     var newFolderName by remember { mutableStateOf("") }
     var contextMenuTarget by remember { mutableStateOf<Pair<AppEntry, Boolean>?>(null) }
     var editingWidgetId by remember { mutableStateOf<String?>(null) }
+    var reorderingFavorites by remember { mutableStateOf(false) }
 
     // Continuous 1-finger Niagara A-Z overlay state (exact match to m1_niagara_pure.html)
     var azOpen by remember { mutableStateOf(false) }
@@ -717,32 +721,158 @@ fun HomeScreen(
                     )
                 }
 
+                if (reorderingFavorites && favoriteApps.isNotEmpty()) {
+                    item(key = "fav_reorder_banner") {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(palette.accentRed.copy(alpha = 0.14f))
+                                .border(1.dp, palette.accentRed.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                                .padding(horizontal = 12.dp, vertical = 7.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "ARRASTRA O USA ↑↓ PARA ORDENAR",
+                                color = palette.accentRed,
+                                fontFamily = monoFont,
+                                fontSize = 9.sp,
+                                letterSpacing = 0.8.sp,
+                            )
+                            Text(
+                                text = "LISTO",
+                                color = palette.background,
+                                fontFamily = monoFont,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(palette.accentRed)
+                                    .clickable { reorderingFavorites = false }
+                                    .padding(horizontal = 10.dp, vertical = 3.dp),
+                            )
+                        }
+                    }
+                }
+
                 itemsIndexed(favoriteApps, key = { _, it -> "fav:${it.packageName}" }) { idx, app ->
                     val notifs = notificationsByPackage[app.packageName].orEmpty()
-                    NiagaraAppRow(
-                        index = tempNotificationApps.size + idx,
-                        app = app,
-                        notifications = notifs,
-                        rotationTick = rotationTick,
-                        isTemp = false,
-                        expanded = expandedPackage == app.packageName,
-                        dimmed = expandedPackage != null && expandedPackage != app.packageName,
-                        showMonochromeIcons = showMonochromeIcons,
-                        getIcon = getIcon,
-                        scrollTiltState = homeScrollTilt.asState(),
-                        modifier = Modifier.animateItem(),
-                        onLongClick = {
-                            contextMenuTarget = app to true
-                        },
-                        onToggleExpand = {
-                            expandedPackage = if (expandedPackage == app.packageName) null else app.packageName
-                        },
-                        onLaunch = { rect -> onLaunchApp(app, rect) },
-                        onOpenNotification = onOpenNotification,
-                        onDismissNotification = onDismissNotification,
-                        onDismissAll = { onDismissAllForPackage(app.packageName) },
-                        onNotificationQuickAction = onNotificationQuickAction,
-                    )
+                    if (reorderingFavorites) {
+                        var dragAccumPx by remember(app.packageName) { mutableFloatStateOf(0f) }
+                        val swapThresholdPx = with(density) { 44.dp.toPx() }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .animateItem()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(palette.surface)
+                                .border(1.dp, palette.border, RoundedCornerShape(14.dp))
+                                .pointerInput(app.packageName, reorderingFavorites) {
+                                    detectVerticalDragGestures(
+                                        onDragStart = { dragAccumPx = 0f },
+                                        onVerticalDrag = { _, dragAmount ->
+                                            dragAccumPx += dragAmount
+                                            if (dragAccumPx > swapThresholdPx) {
+                                                dragAccumPx = 0f
+                                                onMoveFavorite(app.packageName, 1)
+                                                if (motion.hapticsEnabled) {
+                                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                }
+                                            } else if (dragAccumPx < -swapThresholdPx) {
+                                                dragAccumPx = 0f
+                                                onMoveFavorite(app.packageName, -1)
+                                                if (motion.hapticsEnabled) {
+                                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                }
+                                            }
+                                        },
+                                    )
+                                }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(
+                                    text = "≡",
+                                    color = palette.accentRed,
+                                    fontFamily = monoFont,
+                                    fontSize = 14.sp,
+                                )
+                                Text(
+                                    text = app.label,
+                                    color = palette.textPrimary,
+                                    fontFamily = bodyFont,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(
+                                    text = "↑",
+                                    color = if (idx > 0) palette.textPrimary else palette.textSecondary.copy(alpha = 0.4f),
+                                    fontFamily = monoFont,
+                                    fontSize = 12.sp,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(palette.surfaceElevated)
+                                        .border(1.dp, palette.border, RoundedCornerShape(8.dp))
+                                        .clickable(enabled = idx > 0) {
+                                            onMoveFavorite(app.packageName, -1)
+                                            if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        }
+                                        .padding(horizontal = 9.dp, vertical = 4.dp),
+                                )
+                                Text(
+                                    text = "↓",
+                                    color = if (idx < favoriteApps.lastIndex) palette.textPrimary else palette.textSecondary.copy(alpha = 0.4f),
+                                    fontFamily = monoFont,
+                                    fontSize = 12.sp,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(palette.surfaceElevated)
+                                        .border(1.dp, palette.border, RoundedCornerShape(8.dp))
+                                        .clickable(enabled = idx < favoriteApps.lastIndex) {
+                                            onMoveFavorite(app.packageName, 1)
+                                            if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        }
+                                        .padding(horizontal = 9.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
+                    } else {
+                        NiagaraAppRow(
+                            index = tempNotificationApps.size + idx,
+                            app = app,
+                            notifications = notifs,
+                            rotationTick = rotationTick,
+                            isTemp = false,
+                            expanded = expandedPackage == app.packageName,
+                            dimmed = expandedPackage != null && expandedPackage != app.packageName,
+                            showMonochromeIcons = showMonochromeIcons,
+                            getIcon = getIcon,
+                            scrollTiltState = homeScrollTilt.asState(),
+                            modifier = Modifier.animateItem(),
+                            onLongClick = {
+                                contextMenuTarget = app to true
+                            },
+                            onToggleExpand = {
+                                expandedPackage = if (expandedPackage == app.packageName) null else app.packageName
+                            },
+                            onLaunch = { rect -> onLaunchApp(app, rect) },
+                            onOpenNotification = onOpenNotification,
+                            onDismissNotification = onDismissNotification,
+                            onDismissAll = { onDismissAllForPackage(app.packageName) },
+                            onNotificationQuickAction = onNotificationQuickAction,
+                        )
+                    }
                 }
 
                 itemsIndexed(folders, key = { _, it -> "fld:${it.id}" }) { _, folder ->
@@ -790,6 +920,7 @@ fun HomeScreen(
 
             // Bottom Triple Pill Dock (Idea 01): Official AI Shortcut + Dynamic Torch Intensity + Nothing Calculator
             BottomAiToolsDock(
+                torchHoldOnly = torchHoldOnly,
                 onOpenSearchCalculator = { azOpen = true },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -985,6 +1116,11 @@ fun HomeScreen(
                             WaveAnimationStyle.GLYPH_SNAP -> 14.dp.toPx()
                             WaveAnimationStyle.KINETIC_LENS_3D -> 18.dp.toPx()
                             WaveAnimationStyle.PULSE_RIBBON -> 10.dp.toPx()
+                            WaveAnimationStyle.LASER_TETHER -> 14.dp.toPx()
+                            WaveAnimationStyle.ACCORDION_PUSH -> 10.dp.toPx()
+                            WaveAnimationStyle.DIAL_ARC -> 22.dp.toPx()
+                            WaveAnimationStyle.LED_SPOTLIGHT -> 12.dp.toPx()
+                            WaveAnimationStyle.INERTIA_TILT_3D -> 16.dp.toPx()
                         }
                     }
                     val rowWaveSigmaPx = with(density) { 78.dp.toPx() }
@@ -1025,12 +1161,20 @@ fun HomeScreen(
                                 isPressed && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent.copy(alpha = 0.22f)
                                 isPressed && motion.waveStyle == WaveAnimationStyle.KINETIC_LENS_3D -> palette.surfaceElevated
                                 isPressed && motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON -> palette.accentRed.copy(alpha = 0.18f)
+                                isPressed && (motion.waveStyle == WaveAnimationStyle.LASER_TETHER ||
+                                    motion.waveStyle == WaveAnimationStyle.LED_SPOTLIGHT ||
+                                    motion.waveStyle == WaveAnimationStyle.INERTIA_TILT_3D) -> palette.accentRed.copy(alpha = 0.18f)
                                 isPressed -> palette.surfaceElevated
                                 isLetterActive && motion.waveStyle == WaveAnimationStyle.GLYPH_INVERSION -> palette.invertedSurface
                                 isLetterActive && motion.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX -> palette.accentRed.copy(alpha = 0.12f)
                                 isLetterActive && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent.copy(alpha = 0.14f)
                                 isLetterActive && motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP -> palette.surfaceElevated
                                 isLetterActive && motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON -> palette.accentRed.copy(alpha = 0.14f)
+                                isLetterActive && (motion.waveStyle == WaveAnimationStyle.LASER_TETHER ||
+                                    motion.waveStyle == WaveAnimationStyle.LED_SPOTLIGHT ||
+                                    motion.waveStyle == WaveAnimationStyle.INERTIA_TILT_3D) -> palette.accentRed.copy(alpha = 0.12f)
+                                isLetterActive && (motion.waveStyle == WaveAnimationStyle.ACCORDION_PUSH ||
+                                    motion.waveStyle == WaveAnimationStyle.DIAL_ARC) -> palette.surfaceElevated
                                 else -> Color.Transparent
                             }
                             val pillBorder = when {
@@ -1040,7 +1184,12 @@ fun HomeScreen(
                                 isLetterActive && (motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP ||
                                     motion.waveStyle == WaveAnimationStyle.GLYPH_INVERSION ||
                                     motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON ||
-                                    motion.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX) -> palette.accentRed
+                                    motion.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX ||
+                                    motion.waveStyle == WaveAnimationStyle.LASER_TETHER ||
+                                    motion.waveStyle == WaveAnimationStyle.ACCORDION_PUSH ||
+                                    motion.waveStyle == WaveAnimationStyle.DIAL_ARC ||
+                                    motion.waveStyle == WaveAnimationStyle.LED_SPOTLIGHT ||
+                                    motion.waveStyle == WaveAnimationStyle.INERTIA_TILT_3D) -> palette.accentRed
                                 else -> Color.Transparent
                             }
 
@@ -1143,6 +1292,47 @@ fun HomeScreen(
                                                     scaleY = 1f + (s - 1f) * waveActive
                                                     alpha = 1f - (0.48f * (1f - yFalloff) * waveActive)
                                                 }
+                                                WaveAnimationStyle.LASER_TETHER -> {
+                                                    val snap = if (yFalloff > 0.65f) 1f else yFalloff * 0.45f
+                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * snap * waveActive
+                                                    val s = 0.97f + 0.09f * yFalloff
+                                                    scaleX = 1f + (s - 1f) * waveActive
+                                                    scaleY = 1f + (s - 1f) * waveActive
+                                                    alpha = 1f - (0.45f * (1f - yFalloff) * waveActive)
+                                                }
+                                                WaveAnimationStyle.ACCORDION_PUSH -> {
+                                                    val dir = if (dyPx > 0f) 1f else if (dyPx < 0f) -1f else 0f
+                                                    translationY = dir * ribbonPushPx * (1f - yFalloff) * motion.waveIntensity * waveActive
+                                                    translationX = sign * maxRowShiftPx * 0.5f * yFalloff * waveActive
+                                                    val s = 0.96f + 0.11f * yFalloff
+                                                    scaleX = 1f + (s - 1f) * waveActive
+                                                    scaleY = 1f + (s - 1f) * waveActive
+                                                    alpha = 1f - (0.46f * (1f - yFalloff) * waveActive)
+                                                }
+                                                WaveAnimationStyle.DIAL_ARC -> {
+                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
+                                                    val s = 0.96f + 0.12f * yFalloff
+                                                    scaleX = 1f + (s - 1f) * waveActive
+                                                    scaleY = 1f + (s - 1f) * waveActive
+                                                    alpha = 1f - (0.50f * (1f - yFalloff) * waveActive)
+                                                }
+                                                WaveAnimationStyle.LED_SPOTLIGHT -> {
+                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
+                                                    val s = 0.94f + 0.14f * yFalloff
+                                                    scaleX = 1f + (s - 1f) * waveActive
+                                                    scaleY = 1f + (s - 1f) * waveActive
+                                                    alpha = 1f - (0.72f * (1f - yFalloff) * waveActive)
+                                                }
+                                                WaveAnimationStyle.INERTIA_TILT_3D -> {
+                                                    cameraDistance = 14f * density.density
+                                                    rotationX = (-(dyPx * 0.045f)).coerceIn(-14f, 14f) * waveActive
+                                                    rotationY = (sign * -8f * yFalloff) * waveActive
+                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
+                                                    val s = 0.96f + 0.10f * yFalloff
+                                                    scaleX = 1f + (s - 1f) * waveActive
+                                                    scaleY = 1f + (s - 1f) * waveActive
+                                                    alpha = 1f - (0.48f * (1f - yFalloff) * waveActive)
+                                                }
                                             }
                                         }
                                         if (isPressed && !motion.isOff) {
@@ -1156,6 +1346,11 @@ fun HomeScreen(
                                                 WaveAnimationStyle.WINDOWS_METRO -> 0.96f
                                                 WaveAnimationStyle.MINIMAL_HORIZON -> 1.03f
                                                 WaveAnimationStyle.KINETIC_LENS_3D -> 1.04f
+                                                WaveAnimationStyle.LASER_TETHER,
+                                                WaveAnimationStyle.ACCORDION_PUSH,
+                                                WaveAnimationStyle.DIAL_ARC,
+                                                WaveAnimationStyle.LED_SPOTLIGHT,
+                                                WaveAnimationStyle.INERTIA_TILT_3D -> 1.03f
                                                 WaveAnimationStyle.PULSE_RIBBON -> 0.96f
                                                 WaveAnimationStyle.GLYPH_SNAP -> 0.98f
                                             }
@@ -1482,7 +1677,25 @@ fun HomeScreen(
 
         contextMenuTarget?.let { (target, isFav) ->
             val shortcuts = remember(target.packageName) { getShortcuts(target) }
-            val actions = listOf(
+            val favReorderActions = if (isFav) {
+                listOf(
+                    "Mover / Ordenar favoritos" to {
+                        contextMenuTarget = null
+                        reorderingFavorites = true
+                    },
+                    "Subir favorito ↑" to {
+                        contextMenuTarget = null
+                        onMoveFavorite(target.packageName, -1)
+                    },
+                    "Bajar favorito ↓" to {
+                        contextMenuTarget = null
+                        onMoveFavorite(target.packageName, 1)
+                    },
+                )
+            } else {
+                emptyList()
+            }
+            val actions = favReorderActions + listOf(
                 (if (isFav) "Quitar de favoritos" else "Añadir a favoritos") to {
                     contextMenuTarget = null
                     onToggleFavorite(target)
@@ -2969,6 +3182,7 @@ private val OFFICIAL_AI_OPTIONS = listOf(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun BottomAiToolsDock(
+    torchHoldOnly: Boolean = false,
     onOpenSearchCalculator: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -3267,7 +3481,7 @@ private fun BottomAiToolsDock(
                 )
             }
 
-            // Nothing Dot-Matrix Flashlight Button (expands intensity selector)
+            // Nothing Dot-Matrix Flashlight Button (supports momentary hold-to-light OR tap intensity panel)
             Box(
                 modifier = Modifier
                     .size(46.dp)
@@ -3278,14 +3492,30 @@ private fun BottomAiToolsDock(
                         if (torchLevelPct > 0 || torchPanelOpen) palette.accentRed else palette.border,
                         CircleShape,
                     )
-                    .clickable {
-                        if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        aiPickerOpen = false
-                        if (!torchPanelOpen && torchLevelPct == 0) {
-                            applyTorchIntensity(50)
-                        }
-                        torchPanelOpen = !torchPanelOpen
-                    },
+                    .then(
+                        if (torchHoldOnly) {
+                            Modifier.pointerInput(torchHoldOnly) {
+                                awaitEachGesture {
+                                    awaitFirstDown()
+                                    if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    aiPickerOpen = false
+                                    torchPanelOpen = false
+                                    applyTorchIntensity(75)
+                                    waitForUpOrCancellation()
+                                    applyTorchIntensity(0)
+                                }
+                            }
+                        } else {
+                            Modifier.clickable {
+                                if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                aiPickerOpen = false
+                                if (!torchPanelOpen && torchLevelPct == 0) {
+                                    applyTorchIntensity(50)
+                                }
+                                torchPanelOpen = !torchPanelOpen
+                            }
+                        },
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 NothingTorchGlyphIcon(

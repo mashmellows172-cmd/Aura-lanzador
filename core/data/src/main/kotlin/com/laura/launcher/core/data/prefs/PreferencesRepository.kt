@@ -53,6 +53,7 @@ class PreferencesRepository @Inject constructor(
         val SWIPE_DOWN = stringPreferencesKey("swipe_down")
         val SWIPE_UP = stringPreferencesKey("swipe_up")
         val DOUBLE_TAP = stringPreferencesKey("double_tap")
+        val TORCH_HOLD_ONLY = booleanPreferencesKey("torch_hold_only")
         val FAVORITES = stringPreferencesKey("favorites_csv")
         val HIDDEN = stringPreferencesKey("hidden_csv")
         val GEMINI_MODEL = stringPreferencesKey("gemini_model")
@@ -86,6 +87,7 @@ class PreferencesRepository @Inject constructor(
             swipeDownAction = p[Keys.SWIPE_DOWN] ?: "BUSQUEDA",
             swipeUpAction = p[Keys.SWIPE_UP] ?: "GEMINI",
             doubleTapAction = p[Keys.DOUBLE_TAP] ?: "AJUSTES",
+            torchHoldOnly = p[Keys.TORCH_HOLD_ONLY] ?: false,
             favoritePackages = p[Keys.FAVORITES]?.split(",")?.filter { it.isNotBlank() }.orEmpty(),
             hiddenPackages = p[Keys.HIDDEN]?.split(",")?.filter { it.isNotBlank() }?.toSet().orEmpty(),
             geminiModel = p[Keys.GEMINI_MODEL] ?: "deepseek-chat",
@@ -156,6 +158,24 @@ class PreferencesRepository @Inject constructor(
             }
             prefs[Keys.FAVORITES] = current.joinToString(",")
         }
+    }
+
+    suspend fun moveFavorite(packageName: String, direction: Int) {
+        context.dataStore.edit { prefs ->
+            val current = prefs[Keys.FAVORITES]?.split(",")?.filter { it.isNotBlank() }?.toMutableList()
+                ?: return@edit
+            val idx = current.indexOf(packageName)
+            if (idx < 0) return@edit
+            val targetIdx = (idx + direction).coerceIn(0, current.lastIndex)
+            if (targetIdx == idx) return@edit
+            val item = current.removeAt(idx)
+            current.add(targetIdx, item)
+            prefs[Keys.FAVORITES] = current.joinToString(",")
+        }
+    }
+
+    suspend fun setTorchHoldOnly(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.TORCH_HOLD_ONLY] = enabled }
     }
 
     suspend fun toggleHidden(packageName: String) {

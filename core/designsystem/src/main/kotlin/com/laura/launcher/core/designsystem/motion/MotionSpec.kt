@@ -35,6 +35,11 @@ enum class WaveAnimationStyle(val label: String) {
     GLYPH_SNAP("Glyph Snap"),
     KINETIC_LENS_3D("Kinetic Lens 3D"),
     PULSE_RIBBON("Pulse Ribbon"),
+    LASER_TETHER("Hilo Láser Rojo"),
+    ACCORDION_PUSH("Acordeón Magnético"),
+    DIAL_ARC("Arco Orbital"),
+    LED_SPOTLIGHT("Foco Dot-Matrix"),
+    INERTIA_TILT_3D("Inclinación 3D"),
 }
 
 @Immutable

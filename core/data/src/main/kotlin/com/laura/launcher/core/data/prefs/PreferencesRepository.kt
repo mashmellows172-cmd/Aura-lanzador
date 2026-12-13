@@ -54,6 +54,8 @@ class PreferencesRepository @Inject constructor(
         val SWIPE_UP = stringPreferencesKey("swipe_up")
         val DOUBLE_TAP = stringPreferencesKey("double_tap")
         val TORCH_HOLD_ONLY = booleanPreferencesKey("torch_hold_only")
+        val OLED_NIGHT_GUARD = booleanPreferencesKey("oled_night_guard")
+        val APP_USAGE_JSON = stringPreferencesKey("app_usage_json")
         val FAVORITES = stringPreferencesKey("favorites_csv")
         val HIDDEN = stringPreferencesKey("hidden_csv")
         val GEMINI_MODEL = stringPreferencesKey("gemini_model")
@@ -88,6 +90,8 @@ class PreferencesRepository @Inject constructor(
             swipeUpAction = p[Keys.SWIPE_UP] ?: "GEMINI",
             doubleTapAction = p[Keys.DOUBLE_TAP] ?: "AJUSTES",
             torchHoldOnly = p[Keys.TORCH_HOLD_ONLY] ?: false,
+            oledNightGuardEnabled = p[Keys.OLED_NIGHT_GUARD] ?: true,
+            appUsageCounts = decodeUsageCounts(p[Keys.APP_USAGE_JSON]),
             favoritePackages = p[Keys.FAVORITES]?.split(",")?.filter { it.isNotBlank() }.orEmpty(),
             hiddenPackages = p[Keys.HIDDEN]?.split(",")?.filter { it.isNotBlank() }?.toSet().orEmpty(),
             geminiModel = p[Keys.GEMINI_MODEL] ?: "deepseek-chat",
@@ -101,6 +105,11 @@ class PreferencesRepository @Inject constructor(
     private fun decodeAliases(raw: String?): Map<String, String> {
         if (raw.isNullOrBlank()) return emptyMap()
         return runCatching { json.decodeFromString<Map<String, String>>(raw) }.getOrDefault(emptyMap())
+    }
+
+    private fun decodeUsageCounts(raw: String?): Map<String, Int> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return runCatching { json.decodeFromString<Map<String, Int>>(raw) }.getOrDefault(emptyMap())
     }
 
     suspend fun updateThemeMode(modeName: String) {
@@ -176,6 +185,18 @@ class PreferencesRepository @Inject constructor(
 
     suspend fun setTorchHoldOnly(enabled: Boolean) {
         context.dataStore.edit { it[Keys.TORCH_HOLD_ONLY] = enabled }
+    }
+
+    suspend fun setOledNightGuard(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.OLED_NIGHT_GUARD] = enabled }
+    }
+
+    suspend fun recordAppLaunch(packageName: String) {
+        context.dataStore.edit { prefs ->
+            val current = decodeUsageCounts(prefs[Keys.APP_USAGE_JSON]).toMutableMap()
+            current[packageName] = (current[packageName] ?: 0) + 1
+            prefs[Keys.APP_USAGE_JSON] = json.encodeToString(current)
+        }
     }
 
     suspend fun toggleHidden(packageName: String) {

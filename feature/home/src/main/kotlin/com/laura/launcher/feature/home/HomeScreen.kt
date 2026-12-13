@@ -167,6 +167,8 @@ fun HomeScreen(
     swipeUpAction: String,
     doubleTapAction: String,
     torchHoldOnly: Boolean = false,
+    oledNightGuardEnabled: Boolean = true,
+    appUsageCounts: Map<String, Int> = emptyMap(),
     getIcon: (String) -> Drawable?,
     getShortcuts: (AppEntry) -> List<ShortcutInfo>,
     onLaunchShortcut: (ShortcutInfo) -> Unit,
@@ -404,12 +406,20 @@ fun HomeScreen(
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             // Interactive 4-Face Nothing OS Clock (long-press to switch face, tap for alarms)
+            val isNightOledGuardActive = oledNightGuardEnabled && (now.hour >= 22 || now.hour < 7)
+            val oledShiftX = if (isNightOledGuardActive) ((rotationTick % 3) - 1) * 1.5f else 0f
+            val oledShiftY = if (isNightOledGuardActive) (((rotationTick / 3) % 3) - 1) * 1.5f else 0f
             val hourStr = remember(now) { now.format(DateTimeFormatter.ofPattern("HH")) }
             val minStr = remember(now) { now.format(DateTimeFormatter.ofPattern("mm")) }
             val secStr = remember(now) { now.format(DateTimeFormatter.ofPattern("ss")) }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .graphicsLayer {
+                        translationX = oledShiftX
+                        translationY = oledShiftY
+                        alpha = if (isNightOledGuardActive) 0.86f else 1f
+                    }
                     .padding(top = 6.dp, bottom = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top,
@@ -854,6 +864,7 @@ fun HomeScreen(
                             notifications = notifs,
                             rotationTick = rotationTick,
                             isTemp = false,
+                            launchCount = appUsageCounts[app.packageName] ?: 0,
                             expanded = expandedPackage == app.packageName,
                             dimmed = expandedPackage != null && expandedPackage != app.packageName,
                             showMonochromeIcons = showMonochromeIcons,
@@ -2583,6 +2594,7 @@ private fun NiagaraAppRow(
     notifications: List<LauncherNotification>,
     rotationTick: Int,
     isTemp: Boolean,
+    launchCount: Int = 0,
     expanded: Boolean,
     dimmed: Boolean = false,
     showMonochromeIcons: Boolean,
@@ -2773,6 +2785,35 @@ private fun NiagaraAppRow(
                                 fontSize = 9.sp,
                                 modifier = Modifier.clickable { onToggleExpand() },
                             )
+                        }
+                        if (!isTemp && launchCount > 0 && !expanded) {
+                            val heatLevel = when {
+                                launchCount >= 26 -> 4
+                                launchCount >= 11 -> 3
+                                launchCount >= 4 -> 2
+                                else -> 1
+                            }
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                repeat(4) { dotIdx ->
+                                    val lit = dotIdx < heatLevel
+                                    val isHot = lit && heatLevel == 4 && dotIdx == 3
+                                    Box(
+                                        modifier = Modifier
+                                            .size(4.dp)
+                                            .clip(CircleShape)
+                                            .background(
+                                                when {
+                                                    isHot -> palette.accentRed
+                                                    lit -> palette.textSecondary.copy(alpha = 0.8f)
+                                                    else -> palette.dotGrid
+                                                },
+                                            ),
+                                    )
+                                }
+                            }
                         }
                     }
 

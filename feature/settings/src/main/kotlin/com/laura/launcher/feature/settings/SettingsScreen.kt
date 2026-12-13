@@ -104,6 +104,7 @@ fun SettingsScreen(
     onResetCmfWidgets: () -> Unit = {},
     onUpdateGestures: (swipeDown: String, swipeUp: String, doubleTap: String) -> Unit,
     onToggleTorchHoldOnly: (Boolean) -> Unit = {},
+    onToggleOledNightGuard: (Boolean) -> Unit = {},
     onSaveGeminiKey: (String) -> Unit,
     onSelectGeminiModel: (String) -> Unit,
     onExportBackup: () -> String = { "" },
@@ -394,6 +395,11 @@ fun SettingsScreen(
                                 "Linterna solo al mantener pulsado",
                                 prefs.torchHoldOnly,
                                 onToggleTorchHoldOnly,
+                            )
+                            ToggleRow(
+                                "Protección pOLED nocturna (22h–07h)",
+                                prefs.oledNightGuardEnabled,
+                                onToggleOledNightGuard,
                             )
                         }
                     }

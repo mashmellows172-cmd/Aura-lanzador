@@ -220,6 +220,7 @@ class LauncherViewModel @Inject constructor(
 
     fun launchApp(entry: AppEntry, sourceBounds: Rect? = null) {
         appsRepository.launchApp(entry, sourceBounds)
+        viewModelScope.launch { prefsRepository.recordAppLaunch(entry.packageName) }
     }
 
     fun getAppIcon(packageName: String): Drawable? = appsRepository.getAppIcon(packageName)
@@ -337,6 +338,10 @@ class LauncherViewModel @Inject constructor(
 
     fun setTorchHoldOnly(enabled: Boolean) {
         viewModelScope.launch { prefsRepository.setTorchHoldOnly(enabled) }
+    }
+
+    fun setOledNightGuard(enabled: Boolean) {
+        viewModelScope.launch { prefsRepository.setOledNightGuard(enabled) }
     }
 
     fun setLeftHanded(enabled: Boolean) {

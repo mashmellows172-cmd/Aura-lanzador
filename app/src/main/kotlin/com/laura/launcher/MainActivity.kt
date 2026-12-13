@@ -117,6 +117,8 @@ class MainActivity : ComponentActivity() {
                                     swipeUpAction = state.prefs.swipeUpAction,
                                     doubleTapAction = state.prefs.doubleTapAction,
                                     torchHoldOnly = state.prefs.torchHoldOnly,
+                                    oledNightGuardEnabled = state.prefs.oledNightGuardEnabled,
+                                    appUsageCounts = state.prefs.appUsageCounts,
                                     getIcon = vm::getAppIcon,
                                     getShortcuts = vm::getShortcuts,
                                     onLaunchShortcut = vm::launchShortcut,
@@ -185,6 +187,7 @@ class MainActivity : ComponentActivity() {
                                     onResetCmfWidgets = vm::resetWidgets,
                                     onUpdateGestures = vm::setGestures,
                                     onToggleTorchHoldOnly = vm::setTorchHoldOnly,
+                                    onToggleOledNightGuard = vm::setOledNightGuard,
                                     onSaveGeminiKey = vm::saveGeminiKey,
                                     onSelectGeminiModel = vm::setGeminiModel,
                                     onExportBackup = vm::exportBackup,
@@ -219,6 +222,8 @@ class MainActivity : ComponentActivity() {
                             activeNotifCount = state.notificationsByPackage.values.sumOf { it.size },
                             isMediaPlaying = state.activeMedia?.isPlaying == true,
                             glyphEdgesEnabled = state.prefs.glyphEdgesEnabled,
+                            isCharging = state.batteryFleet.isCharging,
+                            batteryPct = state.batteryFleet.phonePct,
                         )
                     }
                 }

@@ -2,11 +2,16 @@ package com.laura.launcher.core.designsystem.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlin.math.sin
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -41,6 +46,8 @@ fun GlyphEdgeOverlay(
     activeNotifCount: Int,
     isMediaPlaying: Boolean,
     glyphEdgesEnabled: Boolean,
+    isCharging: Boolean = false,
+    batteryPct: Int = 100,
     modifier: Modifier = Modifier,
 ) {
     if (!glyphEdgesEnabled) return
@@ -59,32 +66,55 @@ fun GlyphEdgeOverlay(
         previousNotifCount = activeNotifCount
     }
 
-    val mediaBreathAlpha = if (isMediaPlaying) {
+    val mediaPhase = if (isMediaPlaying) {
         if (motion.isOff) {
-            0.16f
+            0.5f
         } else {
-            val transition = rememberInfiniteTransition(label = "glyph_media_breath")
-            val breath by transition.animateFloat(
-                initialValue = 0.08f,
-                targetValue = 0.26f,
+            val transition = rememberInfiniteTransition(label = "glyph_media_eq")
+            val phase by transition.animateFloat(
+                initialValue = 0f,
+                targetValue = (2.0 * PI).toFloat(),
                 animationSpec = infiniteRepeatable(
                     animation = tween(
-                        durationMillis = motion.scaledMs(1800).coerceAtLeast(600),
-                        easing = FastOutSlowInEasing,
+                        durationMillis = motion.scaledMs(1400).coerceAtLeast(500),
+                        easing = LinearEasing,
                     ),
-                    repeatMode = RepeatMode.Reverse,
+                    repeatMode = RepeatMode.Restart,
                 ),
-                label = "glyph_media_alpha",
+                label = "glyph_media_phase",
             )
-            breath
+            phase
         }
     } else {
-        0f
+        -1f
+    }
+
+    val chargeSweep = if (isCharging) {
+        if (motion.isOff) {
+            0.5f
+        } else {
+            val transition = rememberInfiniteTransition(label = "glyph_charge_sweep")
+            val sweep by transition.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(
+                        durationMillis = motion.scaledMs(1600).coerceAtLeast(600),
+                        easing = LinearEasing,
+                    ),
+                    repeatMode = RepeatMode.Restart,
+                ),
+                label = "glyph_charge_alpha",
+            )
+            sweep
+        }
+    } else {
+        -1f
     }
 
     Canvas(modifier = modifier.fillMaxSize()) {
         val pulse = notifPulse.value.coerceIn(0f, 1f)
-        if (pulse <= 0.005f && mediaBreathAlpha <= 0.005f) return@Canvas
+        if (pulse <= 0.005f && mediaPhase < 0f && chargeSweep < 0f) return@Canvas
 
         val edgeInset = 5.dp.toPx()
         val strokeWidth = 2.dp.toPx()
@@ -149,55 +179,57 @@ fun GlyphEdgeOverlay(
             )
         }
 
-        // Media playing: subtle low-alpha breathing white/red micro-segments along lower side edges
-        if (mediaBreathAlpha > 0.005f) {
-            val whiteBreath = Color.White.copy(alpha = mediaBreathAlpha)
-            val redBreath = NothingRed.copy(alpha = (mediaBreathAlpha * 1.15f).coerceIn(0f, 0.35f))
+        // Media playing: Audio-reactive 10-segment equalizer strips on both curved pOLED edges
+        if (mediaPhase >= 0f) {
             val leftX = edgeInset
             val rightX = w - edgeInset
-            val lowerBaseY = h * 0.72f
-            val segLen = 18.dp.toPx()
-            val gap = 7.dp.toPx()
+            val totalSegs = 10
+            val segHeight = 9.dp.toPx()
+            val gap = 5.dp.toPx()
+            val baseBottomY = h * 0.78f
+            val level = (3 + 7 * abs(sin(mediaPhase.toDouble()))).roundToInt().coerceIn(2, totalSegs)
 
-            // Lower-left micro-segments (white, red, white)
-            drawLine(
-                color = whiteBreath,
-                start = Offset(leftX, lowerBaseY),
-                end = Offset(leftX, lowerBaseY + segLen),
-                strokeWidth = thinStroke,
-                cap = StrokeCap.Round,
-            )
-            drawLine(
-                color = redBreath,
-                start = Offset(leftX, lowerBaseY + segLen + gap),
-                end = Offset(leftX, lowerBaseY + segLen + gap + 8.dp.toPx()),
-                strokeWidth = thinStroke,
-                cap = StrokeCap.Round,
-            )
-            drawLine(
-                color = whiteBreath,
-                start = Offset(leftX, lowerBaseY + segLen + gap + 8.dp.toPx() + gap),
-                end = Offset(leftX, lowerBaseY + segLen * 2f + gap * 2f + 8.dp.toPx()),
-                strokeWidth = thinStroke,
-                cap = StrokeCap.Round,
-            )
+            for (i in 0 until totalSegs) {
+                val yBottom = baseBottomY - i * (segHeight + gap)
+                val yTop = yBottom - segHeight
+                val isLit = i < level
+                val isPeak = isLit && i >= level - 2
+                val segColor = when {
+                    isPeak -> NothingRed.copy(alpha = 0.55f)
+                    isLit -> Color.White.copy(alpha = 0.34f)
+                    else -> Color.White.copy(alpha = 0.06f)
+                }
+                val stroke = if (isPeak) strokeWidth else thinStroke
+                drawLine(segColor, Offset(leftX, yTop), Offset(leftX, yBottom), strokeWidth = stroke, cap = StrokeCap.Round)
+                drawLine(segColor, Offset(rightX, yTop), Offset(rightX, yBottom), strokeWidth = stroke, cap = StrokeCap.Round)
+            }
+        }
 
-            // Lower-right micro-segments (red, white)
-            val rightBaseY = h * 0.75f
-            drawLine(
-                color = redBreath,
-                start = Offset(rightX, rightBaseY),
-                end = Offset(rightX, rightBaseY + 10.dp.toPx()),
-                strokeWidth = thinStroke,
-                cap = StrokeCap.Round,
-            )
-            drawLine(
-                color = whiteBreath,
-                start = Offset(rightX, rightBaseY + 10.dp.toPx() + gap),
-                end = Offset(rightX, rightBaseY + 10.dp.toPx() + gap + segLen),
-                strokeWidth = thinStroke,
-                cap = StrokeCap.Round,
-            )
+        // Charging: Progressive vertical liquid-charge LED strip on edges
+        if (chargeSweep >= 0f) {
+            val leftX = edgeInset
+            val rightX = w - edgeInset
+            val totalSegs = 10
+            val segHeight = 8.dp.toPx()
+            val gap = 4.dp.toPx()
+            val baseBottomY = h * 0.56f
+            val litCount = ((batteryPct.coerceIn(0, 100) / 100f) * totalSegs).roundToInt().coerceIn(1, totalSegs)
+            val sweepSeg = (chargeSweep * litCount).toInt().coerceIn(0, litCount - 1)
+
+            for (i in 0 until totalSegs) {
+                val yBottom = baseBottomY - i * (segHeight + gap)
+                val yTop = yBottom - segHeight
+                val isLit = i < litCount
+                val isSweep = isLit && i == sweepSeg
+                val segColor = when {
+                    isSweep -> NothingRed.copy(alpha = 0.72f)
+                    isLit -> Color.White.copy(alpha = 0.32f)
+                    else -> Color.White.copy(alpha = 0.06f)
+                }
+                val stroke = if (isSweep) strokeWidth else thinStroke
+                drawLine(segColor, Offset(leftX, yTop), Offset(leftX, yBottom), strokeWidth = stroke, cap = StrokeCap.Round)
+                drawLine(segColor, Offset(rightX, yTop), Offset(rightX, yBottom), strokeWidth = stroke, cap = StrokeCap.Round)
+            }
         }
     }
 }

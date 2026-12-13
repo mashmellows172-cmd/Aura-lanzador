@@ -60,6 +60,7 @@ data class LauncherUiState(
     val widgetSpecs: List<HomeWidgetSpec> = defaultHomeWidgetSpecs(),
     val notificationsConnected: Boolean = false,
     val hasGeminiKey: Boolean = false,
+    val activeProfileLabel: String = "CASA",
 )
 
 @HiltViewModel
@@ -152,8 +153,41 @@ class LauncherViewModel @Inject constructor(
         weatherRepository.weather,
         batteryMonitor.state,
     ) { state, media, weather, batteryFleet ->
-        state.copy(activeMedia = media, weather = weather, batteryFleet = batteryFleet)
+        val activeProfile = resolveActiveProfile(state.prefs.profileMode, batteryFleet)
+        state.copy(
+            activeMedia = media,
+            weather = weather,
+            batteryFleet = batteryFleet,
+            activeProfileLabel = activeProfile,
+            favoriteApps = prioritizeFavorites(state.favoriteApps, activeProfile),
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LauncherUiState())
+
+    private fun resolveActiveProfile(mode: String, batteryFleet: BatteryFleetState): String {
+        if (mode != "AUTO") return mode
+        if (batteryFleet.devices.isNotEmpty()) return "MOVILIDAD"
+        val now = java.time.LocalDateTime.now()
+        return if (now.dayOfWeek.value in 1..5 && now.hour in 9..18) "TRABAJO" else "CASA"
+    }
+
+    private fun prioritizeFavorites(favorites: List<AppEntry>, profile: String): List<AppEntry> {
+        val keywords = when (profile) {
+            "MOVILIDAD" -> listOf("music", "música", "spotify", "ytmusic", "maps", "mapa", "waze", "phone", "teléfono", "dialer", "camera", "cámara")
+            "TRABAJO" -> listOf("mail", "gmail", "outlook", "slack", "teams", "calendar", "calendario", "note", "nota", "keep", "docs", "drive", "meet")
+            else -> return favorites
+        }
+        return favorites.sortedBy { app ->
+            val haystack = "${app.displayLabel} ${app.packageName}".lowercase()
+            if (keywords.any { haystack.contains(it) }) 0 else 1
+        }
+    }
+
+    fun cycleProfileMode() {
+        val order = listOf("AUTO", "TRABAJO", "CASA", "MOVILIDAD")
+        val current = uiState.value.prefs.profileMode
+        val next = order[(order.indexOf(current) + 1) % order.size]
+        viewModelScope.launch { prefsRepository.setProfileMode(next) }
+    }
 
     init {
         reloadApps()

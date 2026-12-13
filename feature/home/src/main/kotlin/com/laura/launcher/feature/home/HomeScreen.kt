@@ -90,6 +90,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
@@ -171,6 +172,8 @@ fun HomeScreen(
     appUsageCounts: Map<String, Int> = emptyMap(),
     azRailHeightFraction: Float = 0.62f,
     azRailBottomOffsetDp: Int = 92,
+    activeProfileLabel: String = "AUTO",
+    onCycleProfile: () -> Unit = {},
     getIcon: (String) -> Drawable?,
     getShortcuts: (AppEntry) -> List<ShortcutInfo>,
     onLaunchShortcut: (ShortcutInfo) -> Unit,
@@ -563,6 +566,25 @@ fun HomeScreen(
                             fontSize = 9.sp,
                             letterSpacing = 1.4.sp,
                         )
+                        Text(
+                            text = activeProfileLabel,
+                            color = palette.textPrimary,
+                            fontFamily = monoFont,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.sp,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(palette.surface)
+                                .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+                                .clickable {
+                                    if (motion.hapticsEnabled) {
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    }
+                                    onCycleProfile()
+                                }
+                                .padding(horizontal = 7.dp, vertical = 2.dp),
+                        )
                     }
                 }
 
@@ -720,6 +742,7 @@ fun HomeScreen(
                         expanded = expandedPackage == app.packageName,
                         dimmed = expandedPackage != null && expandedPackage != app.packageName,
                         showMonochromeIcons = showMonochromeIcons,
+                        cachedIcon = iconCache[app.packageName],
                         getIcon = getIcon,
                         scrollTiltState = homeScrollTilt.asState(),
                         modifier = Modifier.animateItem(),
@@ -874,6 +897,7 @@ fun HomeScreen(
                             expanded = expandedPackage == app.packageName,
                             dimmed = expandedPackage != null && expandedPackage != app.packageName,
                             showMonochromeIcons = showMonochromeIcons,
+                            cachedIcon = iconCache[app.packageName],
                             getIcon = getIcon,
                             scrollTiltState = homeScrollTilt.asState(),
                             modifier = Modifier.animateItem(),
@@ -2604,6 +2628,7 @@ private fun NiagaraAppRow(
     expanded: Boolean,
     dimmed: Boolean = false,
     showMonochromeIcons: Boolean,
+    cachedIcon: ImageBitmap? = null,
     getIcon: (String) -> Drawable?,
     scrollTiltState: androidx.compose.runtime.State<Float>? = null,
     modifier: Modifier = Modifier,
@@ -2624,7 +2649,7 @@ private fun NiagaraAppRow(
     val grayscaleFilter = remember {
         ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
     }
-    val iconBmp = remember(app.packageName) {
+    val iconBmp = cachedIcon ?: remember(app.packageName) {
         getIcon(app.packageName)?.toBitmap(96, 96)?.asImageBitmap()
     }
     var rowSwipeX by remember { mutableFloatStateOf(0f) }

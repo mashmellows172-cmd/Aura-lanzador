@@ -64,6 +64,7 @@ class PreferencesRepository @Inject constructor(
         val APP_ALIASES = stringPreferencesKey("app_aliases_json")
         val FOLDERS_JSON = stringPreferencesKey("folders_json")
         val WIDGET_LAYOUT_JSON = stringPreferencesKey("widget_layout_json")
+        val PROFILE_MODE = stringPreferencesKey("profile_mode")
     }
 
     val preferences: Flow<LauncherPreferences> = context.dataStore.data.map { p ->
@@ -103,6 +104,7 @@ class PreferencesRepository @Inject constructor(
             foldersJson = p[Keys.FOLDERS_JSON]?.takeIf { it.isNotBlank() } ?: "[]",
             widgetLayoutJson = p[Keys.WIDGET_LAYOUT_JSON]?.takeIf { it.isNotBlank() }
                 ?: DEFAULT_WIDGET_LAYOUT_JSON,
+            profileMode = p[Keys.PROFILE_MODE] ?: "AUTO",
         )
     }
 
@@ -272,6 +274,10 @@ class PreferencesRepository @Inject constructor(
         context.dataStore.edit {
             it[Keys.WIDGET_LAYOUT_JSON] = json.ifBlank { DEFAULT_WIDGET_LAYOUT_JSON }
         }
+    }
+
+    suspend fun setProfileMode(mode: String) {
+        context.dataStore.edit { it[Keys.PROFILE_MODE] = mode }
     }
 
     fun exportConfigJson(prefs: LauncherPreferences): String = json.encodeToString(prefs)

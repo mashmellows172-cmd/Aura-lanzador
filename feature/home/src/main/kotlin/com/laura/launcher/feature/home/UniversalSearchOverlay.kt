@@ -1,9 +1,16 @@
 package com.laura.launcher.feature.home
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.ContactsContract
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -62,6 +69,13 @@ import com.laura.launcher.core.designsystem.theme.LocalBodyFontFamily
 import com.laura.launcher.core.designsystem.theme.LocalMonoFontFamily
 import com.laura.launcher.core.designsystem.theme.LocalMotionConfig
 import com.laura.launcher.core.designsystem.theme.LocalNothingPalette
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private data class ContactMatch(
+    val name: String,
+    val number: String,
+)
 
 private data class SystemCommandToggle(
     val id: String,
@@ -132,10 +146,31 @@ internal fun UniversalSearchOverlay(
 
     var query by remember { mutableStateOf("") }
     var copiedMath by remember { mutableStateOf(false) }
+    var hasContactsPerm by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) ==
+                PackageManager.PERMISSION_GRANTED,
+        )
+    }
+    var matchedContacts by remember { mutableStateOf<List<ContactMatch>>(emptyList()) }
+    val requestContactsPerm = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        hasContactsPerm = granted
+    }
     val focusRequester = remember { FocusRequester() }
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
+    }
+
+    LaunchedEffect(query, hasContactsPerm) {
+        val trimmed = query.trim()
+        matchedContacts = if (!hasContactsPerm || trimmed.length < 2) {
+            emptyList()
+        } else {
+            withContext(Dispatchers.IO) { queryContacts(context, trimmed) }
+        }
     }
 
     val mathResult = remember(query) { evaluateMathOrNull(query) }
@@ -449,6 +484,97 @@ internal fun UniversalSearchOverlay(
                     }
                 }
 
+                items(matchedContacts, key = { "contact_${it.name}_${it.number}" }) { contact ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(palette.surfaceElevated)
+                            .border(1.dp, palette.border, RoundedCornerShape(14.dp))
+                            .clickable {
+                                if (motion.hapticsEnabled) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                }
+                                onClose()
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(
+                                            Intent.ACTION_DIAL,
+                                            Uri.parse("tel:${Uri.encode(contact.number)}"),
+                                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                    )
+                                }
+                            }
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = contact.name,
+                                color = palette.textPrimary,
+                                fontFamily = bodyFont,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = contact.number,
+                                color = palette.textSecondary,
+                                fontFamily = monoFont,
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "CONTACTO",
+                            color = palette.accentRed,
+                            fontFamily = monoFont,
+                            fontSize = 9.sp,
+                            letterSpacing = 1.sp,
+                        )
+                    }
+                }
+
+                if (!hasContactsPerm && query.trim().length >= 2 && matchedApps.isEmpty()) {
+                    item(key = "perm_contacts") {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(palette.surfaceElevated)
+                                .border(1.dp, palette.border, RoundedCornerShape(14.dp))
+                                .clickable {
+                                    requestContactsPerm.launch(Manifest.permission.READ_CONTACTS)
+                                }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = "Buscar en contactos del teléfono",
+                                color = palette.textSecondary,
+                                fontFamily = bodyFont,
+                                fontSize = 12.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "PERMITIR CONTACTOS",
+                                color = palette.accentRed,
+                                fontFamily = monoFont,
+                                fontSize = 9.sp,
+                                letterSpacing = 1.sp,
+                            )
+                        }
+                    }
+                }
+
                 items(matchedToggles, key = { "sys_${it.id}" }) { toggle ->
                     Row(
                         modifier = Modifier
@@ -539,6 +665,37 @@ internal fun UniversalSearchOverlay(
         }
     }
 }
+
+private fun queryContacts(
+    context: Context,
+    query: String,
+): List<ContactMatch> = runCatching {
+    val results = mutableListOf<ContactMatch>()
+    val seenNames = HashSet<String>()
+    val projection = arrayOf(
+        ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+        ContactsContract.CommonDataKinds.Phone.NUMBER,
+    )
+    context.contentResolver.query(
+        ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+        projection,
+        "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} LIKE ?",
+        arrayOf("%$query%"),
+        "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} ASC",
+    )?.use { cursor ->
+        val nameIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
+        val numIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
+        if (nameIdx < 0 || numIdx < 0) return@use
+        while (cursor.moveToNext() && results.size < 3) {
+            val name = cursor.getString(nameIdx)?.trim().orEmpty()
+            val number = cursor.getString(numIdx)?.trim().orEmpty()
+            if (name.isNotEmpty() && number.isNotEmpty() && seenNames.add(name.lowercase())) {
+                results.add(ContactMatch(name = name, number = number))
+            }
+        }
+    }
+    results
+}.getOrDefault(emptyList())
 
 private fun launchSystemPanelOrSettings(
     context: Context,

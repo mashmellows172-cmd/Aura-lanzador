@@ -1,14 +1,7 @@
-# Baseline Profile for Laura Launcher
-# Pre-compiles startup, launcher UI, and Compose hot paths via ART/DexOpt.
-
-# Startup & MainActivity
-Lcom/laura/launcher/MainActivity;
+# ART Baseline Profile - Aura Lanzador (144 Hz / Zero-Jank Startup & Home)
 HSPLcom/laura/launcher/MainActivity;->**(**)**
-
-# Launcher application, ViewModel, home, data, and design system
-Lcom/laura/launcher/**;
-HSPLcom/laura/launcher/**;->**(**)**
-
-# Jetpack Compose runtime, UI, foundation, animation, and Material3 hot paths
-Landroidx/compose/**;
-HSPLandroidx/compose/**;->**(**)**
+HSPLcom/laura/launcher/LauncherViewModel;->**(**)**
+HSPLcom/laura/launcher/feature/home/HomeScreenKt**;->**(**)**
+HSPLcom/laura/launcher/feature/home/NothingKineticAccordionWidgetKt**;->**(**)**
+HSPLcom/laura/launcher/core/designsystem/components/DotMatrixTextKt**;->**(**)**
+HSPLcom/laura/launcher/core/designsystem/components/DotGridBackgroundKt**;->**(**)**

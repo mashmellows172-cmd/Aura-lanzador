@@ -110,6 +110,8 @@ class MainActivity : ComponentActivity() {
                                     weather = state.weather,
                                     batteryFleet = state.batteryFleet,
                                     widgetSpecs = state.widgetSpecs,
+                                    activeProfileLabel = if (state.prefs.profileMode == "AUTO") "AUTO · ${state.activeProfileLabel}" else state.activeProfileLabel,
+                                    onCycleProfile = vm::cycleProfileMode,
                                     leftHanded = state.prefs.leftHandedScroller,
                                     showDrawerIcons = state.prefs.showDrawerIcons,
                                     showMonochromeIcons = state.prefs.showMonochromeIcons,

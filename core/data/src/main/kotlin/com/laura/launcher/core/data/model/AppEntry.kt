@@ -68,4 +68,5 @@ data class LauncherPreferences(
     val appAliases: Map<String, String> = emptyMap(),
     val foldersJson: String = "[]",
     val widgetLayoutJson: String = DEFAULT_WIDGET_LAYOUT_JSON,
+    val profileMode: String = "AUTO",
 )

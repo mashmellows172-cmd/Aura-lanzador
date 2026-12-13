@@ -56,6 +56,8 @@ class PreferencesRepository @Inject constructor(
         val TORCH_HOLD_ONLY = booleanPreferencesKey("torch_hold_only")
         val OLED_NIGHT_GUARD = booleanPreferencesKey("oled_night_guard")
         val APP_USAGE_JSON = stringPreferencesKey("app_usage_json")
+        val AZ_RAIL_HEIGHT = floatPreferencesKey("az_rail_height")
+        val AZ_RAIL_BOTTOM = intPreferencesKey("az_rail_bottom")
         val FAVORITES = stringPreferencesKey("favorites_csv")
         val HIDDEN = stringPreferencesKey("hidden_csv")
         val GEMINI_MODEL = stringPreferencesKey("gemini_model")
@@ -92,6 +94,8 @@ class PreferencesRepository @Inject constructor(
             torchHoldOnly = p[Keys.TORCH_HOLD_ONLY] ?: false,
             oledNightGuardEnabled = p[Keys.OLED_NIGHT_GUARD] ?: true,
             appUsageCounts = decodeUsageCounts(p[Keys.APP_USAGE_JSON]),
+            azRailHeightFraction = (p[Keys.AZ_RAIL_HEIGHT] ?: 0.62f).coerceIn(0.38f, 0.84f),
+            azRailBottomOffsetDp = (p[Keys.AZ_RAIL_BOTTOM] ?: 92).coerceIn(64, 220),
             favoritePackages = p[Keys.FAVORITES]?.split(",")?.filter { it.isNotBlank() }.orEmpty(),
             hiddenPackages = p[Keys.HIDDEN]?.split(",")?.filter { it.isNotBlank() }?.toSet().orEmpty(),
             geminiModel = p[Keys.GEMINI_MODEL] ?: "deepseek-chat",
@@ -189,6 +193,13 @@ class PreferencesRepository @Inject constructor(
 
     suspend fun setOledNightGuard(enabled: Boolean) {
         context.dataStore.edit { it[Keys.OLED_NIGHT_GUARD] = enabled }
+    }
+
+    suspend fun setAzRailPosture(heightFraction: Float, bottomOffsetDp: Int) {
+        context.dataStore.edit {
+            it[Keys.AZ_RAIL_HEIGHT] = heightFraction.coerceIn(0.38f, 0.84f)
+            it[Keys.AZ_RAIL_BOTTOM] = bottomOffsetDp.coerceIn(64, 220)
+        }
     }
 
     suspend fun recordAppLaunch(packageName: String) {

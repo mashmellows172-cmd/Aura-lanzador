@@ -60,6 +60,8 @@ data class LauncherPreferences(
     val torchHoldOnly: Boolean = false,
     val oledNightGuardEnabled: Boolean = true,
     val appUsageCounts: Map<String, Int> = emptyMap(),
+    val azRailHeightFraction: Float = 0.62f,
+    val azRailBottomOffsetDp: Int = 92,
     val favoritePackages: List<String> = emptyList(),
     val hiddenPackages: Set<String> = emptySet(),
     val geminiModel: String = "gemini-2.5-flash",

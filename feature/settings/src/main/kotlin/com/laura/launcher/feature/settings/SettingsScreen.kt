@@ -105,6 +105,7 @@ fun SettingsScreen(
     onUpdateGestures: (swipeDown: String, swipeUp: String, doubleTap: String) -> Unit,
     onToggleTorchHoldOnly: (Boolean) -> Unit = {},
     onToggleOledNightGuard: (Boolean) -> Unit = {},
+    onUpdateAzRailPosture: (Float, Int) -> Unit = { _, _ -> },
     onSaveGeminiKey: (String) -> Unit,
     onSelectGeminiModel: (String) -> Unit,
     onExportBackup: () -> String = { "" },
@@ -341,6 +342,14 @@ fun SettingsScreen(
 
                         SectionCard(title = "NIAGARA Y NOTIFICACIONES") {
                             ToggleRow("Índice A–Z para zurdos", prefs.leftHandedScroller, onToggleLeftHanded)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            AzRailPostureVisualEditor(
+                                heightFraction = prefs.azRailHeightFraction,
+                                bottomOffsetDp = prefs.azRailBottomOffsetDp,
+                                leftHanded = prefs.leftHandedScroller,
+                                onUpdate = onUpdateAzRailPosture,
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
                             ToggleRow("Apps temporales con notificación", prefs.showTempNotificationApps, onToggleTempApps)
                             ToggleRow("Iconos en lista A–Z", prefs.showDrawerIcons, onToggleDrawerIcons)
                             ToggleRow("Iconos en blanco y negro", prefs.showMonochromeIcons, onToggleMonochromeIcons)
@@ -529,6 +538,170 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(16.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun AzRailPostureVisualEditor(
+    heightFraction: Float,
+    bottomOffsetDp: Int,
+    leftHanded: Boolean,
+    onUpdate: (Float, Int) -> Unit,
+) {
+    val palette = LocalNothingPalette.current
+    val previewHeight = 164.dp
+    val railBarHeight = (previewHeight * heightFraction.coerceIn(0.38f, 0.84f))
+    val bottomPad = (bottomOffsetDp / 750f * 164f).dp.coerceIn(10.dp, 56.dp)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(palette.background)
+            .border(1.dp, palette.border, RoundedCornerShape(14.dp))
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "POSTURA VISUAL DEL RIEL A–Z",
+                color = palette.textPrimary,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 10.sp,
+                letterSpacing = 1.sp,
+            )
+            Text(
+                text = "${(heightFraction * 100).toInt()}% · ${bottomOffsetDp}dp",
+                color = palette.accentRed,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 10.sp,
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(96.dp)
+                    .height(previewHeight)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(palette.surface)
+                    .border(1.dp, palette.border, RoundedCornerShape(18.dp))
+                    .padding(6.dp),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(34.dp)
+                            .height(10.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(palette.textPrimary.copy(alpha = 0.7f)),
+                    )
+                    repeat(3) {
+                        Box(
+                            modifier = Modifier
+                                .width(46.dp)
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(99.dp))
+                                .background(palette.textSecondary.copy(alpha = 0.25f)),
+                        )
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(8.dp)
+                        .clip(RoundedCornerShape(99.dp))
+                        .background(palette.surfaceElevated),
+                )
+                Column(
+                    modifier = Modifier
+                        .align(if (leftHanded) Alignment.BottomStart else Alignment.BottomEnd)
+                        .padding(bottom = bottomPad)
+                        .width(12.dp)
+                        .height(railBarHeight.coerceAtMost(previewHeight - bottomPad - 10.dp))
+                        .clip(RoundedCornerShape(99.dp))
+                        .background(palette.accentRed.copy(alpha = 0.22f))
+                        .border(1.dp, palette.accentRed, RoundedCornerShape(99.dp))
+                        .padding(vertical = 3.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    listOf("A", "G", "M", "S", "Z").forEach { ltr ->
+                        Text(
+                            text = ltr,
+                            color = palette.textPrimary,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 6.sp,
+                            lineHeight = 6.sp,
+                        )
+                    }
+                }
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    text = "PRESETS RÁPIDOS",
+                    color = palette.textSecondary,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 9.sp,
+                    letterSpacing = 0.8.sp,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ChipButton(
+                        label = "CORTO",
+                        selected = heightFraction <= 0.48f,
+                        onClick = { onUpdate(0.44f, 92) },
+                    )
+                    ChipButton(
+                        label = "MEDIO",
+                        selected = heightFraction in 0.49f..0.68f && bottomOffsetDp < 130,
+                        onClick = { onUpdate(0.62f, 92) },
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ChipButton(
+                        label = "LARGO",
+                        selected = heightFraction >= 0.72f,
+                        onClick = { onUpdate(0.78f, 84) },
+                    )
+                    ChipButton(
+                        label = "ALTO",
+                        selected = bottomOffsetDp >= 140,
+                        onClick = { onUpdate(0.54f, 155) },
+                    )
+                }
+            }
+        }
+
+        SliderRow(
+            label = "Altura del riel (${(heightFraction * 100).toInt()}%)",
+            value = heightFraction,
+            range = 0.38f..0.84f,
+            onValueChange = { onUpdate(it, bottomOffsetDp) },
+        )
+        SliderRow(
+            label = "Altura desde abajo (${bottomOffsetDp} dp)",
+            value = bottomOffsetDp.toFloat(),
+            range = 64f..220f,
+            onValueChange = { onUpdate(heightFraction, it.toInt()) },
+        )
     }
 }
 

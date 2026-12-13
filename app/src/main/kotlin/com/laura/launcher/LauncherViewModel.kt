@@ -344,6 +344,10 @@ class LauncherViewModel @Inject constructor(
         viewModelScope.launch { prefsRepository.setOledNightGuard(enabled) }
     }
 
+    fun setAzRailPosture(heightFraction: Float, bottomOffsetDp: Int) {
+        viewModelScope.launch { prefsRepository.setAzRailPosture(heightFraction, bottomOffsetDp) }
+    }
+
     fun setLeftHanded(enabled: Boolean) {
         viewModelScope.launch { prefsRepository.setLeftHandedScroller(enabled) }
     }

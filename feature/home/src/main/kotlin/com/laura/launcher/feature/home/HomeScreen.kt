@@ -169,6 +169,8 @@ fun HomeScreen(
     torchHoldOnly: Boolean = false,
     oledNightGuardEnabled: Boolean = true,
     appUsageCounts: Map<String, Int> = emptyMap(),
+    azRailHeightFraction: Float = 0.62f,
+    azRailBottomOffsetDp: Int = 92,
     getIcon: (String) -> Drawable?,
     getShortcuts: (AppEntry) -> List<ShortcutInfo>,
     onLaunchShortcut: (ShortcutInfo) -> Unit,
@@ -1552,14 +1554,13 @@ fun HomeScreen(
             }
         }
 
-        // === COMPACT THUMB-ZONE A-Z WAVE SCROLLER (OPCIÓN 5: ONLY ACTIVE LETTERS) ===
-        val railTargetHeightDp = (activeAlphabet.size * 17).coerceIn(200, 390).dp
+        // === CUSTOMIZABLE THUMB-POSTURE A-Z WAVE SCROLLER (ONLY ACTIVE LETTERS) ===
         Column(
             modifier = Modifier
                 .align(if (leftHanded) Alignment.BottomStart else Alignment.BottomEnd)
                 .navigationBarsPadding()
-                .padding(bottom = 92.dp, start = 2.dp, end = 4.dp)
-                .height(railTargetHeightDp)
+                .padding(bottom = azRailBottomOffsetDp.coerceIn(64, 220).dp, start = 2.dp, end = 4.dp)
+                .fillMaxHeight(azRailHeightFraction.coerceIn(0.38f, 0.84f))
                 .width(40.dp)
                 .onGloballyPositioned { railTopWindowY = it.positionInWindow().y }
                 .onSizeChanged { railHeightPx = it.height }

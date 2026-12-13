@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Lanzador — 5 Opciones Pro de Interfaz (Nothing OS × Niagara)</title>
+  <style>
+    :root {
+      --bg-page: #050507;
+      --bg-card: #0e0e12;
+      --bg-oled: #000000;
+      --s1: #141419;
+      --s2: #1d1d24;
+      --ceramic: #f2f2f5;
+      --b1: rgba(255, 255, 255, 0.10);
+      --b2: rgba(255, 255, 255, 0.20);
+      --t1: #f5f5f7;
+      --t2: #8e8e98;
+      --red: #d71921;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 32px 20px 72px;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(215, 25, 33, 0.10), transparent 36%),
+        radial-gradient(circle at 90% 90%, rgba(255, 255, 255, 0.04), transparent 40%),
+        var(--bg-page);
+      color: var(--t1);
+      font-family: var(--sans);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header {
+      max-width: 1420px;
+      margin: 0 auto 32px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--b1);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--b1);
+      background: var(--s1);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--t2);
+      margin-bottom: 10px;
+    }
+
+    .eyebrow .led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red);
+    }
+
+    h1 { margin: 0; font-size: clamp(24px, 3vw, 34px); font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { margin: 6px 0 0; font-size: 14px; color: var(--t2); max-width: 760px; line-height: 1.5; }
+
+    .grid {
+      max-width: 1420px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(345px, 1fr));
+      gap: 26px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--b1);
+      border-radius: 28px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-head { display: flex; justify-content: space-between; align-items: center; }
+    .num { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--red); text-transform: uppercase; }
+    .tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--b1);
+      background: var(--s1);
+      color: var(--t2);
+    }
+
+    .card h2 { margin: 0; font-size: 18px; font-weight: 650; }
+    .card p { margin: 0; font-size: 13px; color: var(--t2); line-height: 1.48; min-height: 54px; }
+
+    /* Edge 50 Ultra Chassis */
+    .phone {
+      width: 100%;
+      max-width: 332px;
+      height: 610px;
+      margin: 0 auto;
+      border-radius: 40px;
+      padding: 11px;
+      background: linear-gradient(160deg, #272730 0%, #0d0d11 100%);
+      border: 1px solid var(--b2);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 29px;
+      background-color: var(--bg-oled);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 14px 14px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .sb {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--t2);
+      margin-bottom: 12px;
+      letter-spacing: 0.08em;
+    }
+
+    .cam {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #0a0a0d;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--b1);
+      background: var(--s1);
+      color: var(--t2);
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    @media (hover: hover) {
+      .chip:hover { border-color: var(--b2); color: var(--t1); }
+    }
+
+    .chip.on {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    /* ============ 1. SWISS GRID PRECISION ============ */
+    .swiss-box {
+      border: 1px solid var(--b1);
+      border-radius: 18px;
+      overflow: hidden;
+      background: rgba(14, 14, 18, 0.85);
+    }
+    .swiss-sec {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--b1);
+    }
+    .swiss-sec:last-child { border-bottom: none; }
+    .swiss-lbl {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      color: var(--red);
+      margin-bottom: 4px;
+    }
+    .swiss-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 13.5px;
+    }
+    .swiss-row:first-of-type { border-top: none; }
+
+    /* ============ 2. FLOATING CERAMIC ISLAND ============ */
+    .island {
+      border-radius: 26px; /* 16 + 10 */
+      padding: 10px;
+      background: var(--s1);
+      border: 1px solid var(--b2);
+      cursor: pointer;
+      transition: all 0.38s var(--spring);
+    }
+    .island-inner {
+      border-radius: 16px;
+      padding: 12px;
+      background: #09090c;
+      border: 1px solid var(--b1);
+    }
+    .island-extra {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.38s var(--spring), opacity 0.25s ease, margin-top 0.3s ease;
+    }
+    .island.open .island-extra {
+      max-height: 110px;
+      opacity: 1;
+      margin-top: 8px;
+    }
+
+    /* ============ 3. SPLIT-THUMB ERGONOMIC ARC ============ */
+    .arc-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 7px;
+      padding-bottom: 10px;
+    }
+    .arc-row {
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: var(--s1);
+      border: 1px solid var(--b1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: transform 0.35s var(--spring);
+    }
+
+    /* ============ 4. MONOLITH INVERTED PILL ============ */
+    .mono-row {
+      padding: 11px 14px;
+      border-radius: 18px;
+      background: var(--s1);
+      border: 1px solid var(--b1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.32s var(--spring);
+      margin-bottom: 8px;
+    }
+    .mono-row.inverted {
+      background: var(--ceramic);
+      color: #09090c;
+      border-color: var(--ceramic);
+      transform: scale(1.02);
+    }
+    .mono-row.inverted .sub-m { color: #52525c !important; }
+
+    /* ============ 5. HARDWARE TELEMETRY DASHBOARD ============ */
+    .mech-dock {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 8px;
+      border-radius: 22px;
+      background: var(--s1);
+      border: 1px solid var(--b2);
+    }
+    .mech-btn {
+      padding: 10px 6px;
+      border-radius: 14px;
+      background: #0a0a0d;
+      border: 1px solid var(--b1);
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .mech-btn.pressed {
+      transform: translateY(1px) scale(0.97);
+      border-color: var(--red);
+      background: rgba(215, 25, 33, 0.16);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="eyebrow"><span class="led"></span> BETTER-UI + GENERATIVE UI + FIGMA-IMPLEMENT-MOTION · PRO UI</div>
+    <h1>5 Opciones Nuevas de Interfaz — Nivel Profesional</h1>
+    <p class="subtitle">
+      Arquitecturas visuales distintas para Aura Lanzador sobre Motorola Edge 50 Ultra (144 Hz pOLED), listas para interactuar en cada pantalla.
+    </p>
+  </header>
+
+  <main class="grid">
+
+    <!-- ================= 1. SWISS GRID PRECISION ================= -->
+    <section class="card">
+      <div class="card-head"><span class="num">Opción 01</span><span class="tag">Swiss Editorial</span></div>
+      <h2>Retícula Suiza de Precisión</h2>
+      <p>Cabeceras numeradas con divisores de 1px, filtros de perfil (Trabajo / Ocio) y jerarquía tipográfica limpia sin cajas redundantes.</p>
+      <div class="phone">
+        <div class="screen">
+          <div class="sb"><span>5G · 144HZ</span><span class="cam"></span><span>88%</span></div>
+          <div style="display:flex;gap:6px;margin-bottom:10px;">
+            <button class="chip on" onclick="filterSwiss('all', this)">TODOS</button>
+            <button class="chip" onclick="filterSwiss('work', this)">TRABAJO</button>
+            <button class="chip" onclick="filterSwiss('fun', this)">OCIO</button>
+          </div>
+          <div class="swiss-box">
+            <div class="swiss-sec">
+              <div class="swiss-lbl">01 // TIEMPO & CLIMA</div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <span style="font-family:var(--mono);font-size:32px;font-weight:800">12:02</span>
+                <span style="font-family:var(--mono);font-size:11px;color:var(--t2)">17° · LLUVIA</span>
+              </div>
+            </div>
+            <div class="swiss-sec">
+              <div class="swiss-lbl">02 // FAVORITOS</div>
+              <div id="swiss-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. FLOATING CERAMIC ISLAND ================= -->
+    <section class="card">
+      <div class="card-head"><span class="num">Opción 02</span><span class="tag">CMF Ceramic</span></div>
+      <h2>Isla Cerámica Flotante Unificada</h2>
+      <p>Una única isla superior con radios concéntricos exactos agrupa reloj, clima y batería. Al tocarla se expande con controles rápidos.</p>
+      <div class="phone">
+        <div class="screen">
+          <div class="sb"><span>5G · 144HZ</span><span class="cam"></span><span>88%</span></div>
+          <div class="island open" onclick="this.classList.toggle('open')">
+            <div class="island-inner">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-family:var(--mono);font-size:28px;font-weight:800">12:02</span>
+                <div style="text-align:right;font-family:var(--mono);font-size:10px;">
+                  <div style="color:var(--red)">17° LLUVIA</div>
+                  <div style="color:var(--t2)">BAT 88% · BT</div>
+                </div>
+              </div>
+              <div class="island-extra">
+                <div style="padding-top:8px;border-top:1px solid var(--b1);display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--t2)">
+                  <span>EAR (A) · 92%</span>
+                  <span style="color:var(--red)">PARAGUAS · 85%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px;">
+            <div class="swiss-row" style="padding:10px 12px;border-radius:14px;background:var(--s1);border:1px solid var(--b1)"><span>WhatsApp</span><span style="font-family:var(--mono);font-size:10px;color:var(--red)">+2</span></div>
+            <div class="swiss-row" style="padding:10px 12px;border-radius:14px;background:var(--s1);border:1px solid var(--b1)"><span>Spotify</span><span style="font-family:var(--mono);font-size:10px;color:var(--t2)">PLAY</span></div>
+            <div class="swiss-row" style="padding:10px 12px;border-radius:14px;background:var(--s1);border:1px solid var(--b1)"><span>Cámara</span><span style="font-family:var(--mono);font-size:10px;color:var(--t2)">4K</span></div>
+          </div>
+          <div style="margin-top:auto;text-align:center;font-family:var(--mono);font-size:10px;color:var(--t2)">TOCA LA ISLA SUPERIOR</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. SPLIT-THUMB ERGONOMIC ARC ================= -->
+    <section class="card">
+      <div class="card-head"><span class="num">Opción 03</span><span class="tag">One-Hand Arc</span></div>
+      <h2>Arco Ergonómico de Pulgar</h2>
+      <p>Deja la zona superior respirando para el reloj y agrupa tus apps abajo en un arco natural para el pulgar. Cambia Diestro / Zurdo al instante.</p>
+      <div class="phone">
+        <div class="screen">
+          <div class="sb"><span>5G · 144HZ</span><span class="cam"></span><span>88%</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-family:var(--mono);font-size:34px;font-weight:800">12:02</span>
+            <button class="chip on" id="hand-btn" onclick="toggleHand()">MODO DIESTRO</button>
+          </div>
+          <div class="arc-container" id="arc-list">
+            <div class="arc-row" data-off="16"><span>Gmail</span><span style="font-family:var(--mono);font-size:10px;color:var(--t2)">GM</span></div>
+            <div class="arc-row" data-off="26"><span>WhatsApp</span><span style="font-family:var(--mono);font-size:10px;color:var(--red)">●</span></div>
+            <div class="arc-row" data-off="26"><span>Spotify</span><span style="font-family:var(--mono);font-size:10px;color:var(--t2)">SP</span></div>
+            <div class="arc-row" data-off="14"><span>Cámara</span><span style="font-family:var(--mono);font-size:10px;color:var(--t2)">CM</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. MONOLITH INVERTED PILL ================= -->
+    <section class="card">
+      <div class="card-head"><span class="num">Opción 04</span><span class="tag">High Contrast</span></div>
+      <h2>Monolito con Píldora Invertida</h2>
+      <p>Negro OLED absoluto con una única píldora cerámica blanca para la app o notificación prioritaria. Toca cualquier fila para enfocarla.</p>
+      <div class="phone">
+        <div class="screen">
+          <div class="sb"><span>5G · 144HZ</span><span class="cam"></span><span>88%</span></div>
+          <div style="font-family:var(--mono);font-size:36px;font-weight:800;margin-bottom:16px">12<span style="color:var(--red)">:</span>02</div>
+          <div id="mono-list">
+            <div class="mono-row inverted" onclick="focusMono(this)">
+              <div><div style="font-weight:700">WhatsApp</div><div class="sub-m" style="font-size:11px;color:var(--t2)">Laura: ¡Vamos saliendo!</div></div>
+              <span style="font-family:var(--mono);font-size:10px;color:var(--red)">PRIORIDAD</span>
+            </div>
+            <div class="mono-row" onclick="focusMono(this)">
+              <div><div style="font-weight:600">Slack</div><div class="sub-m" style="font-size:11px;color:var(--t2)">#producto · 1 mensaje</div></div>
+              <span style="font-family:var(--mono);font-size:10px;color:var(--t2)">SL</span>
+            </div>
+            <div class="mono-row" onclick="focusMono(this)">
+              <div><div style="font-weight:600">YouTube Music</div><div class="sub-m" style="font-size:11px;color:var(--t2)">En pausa</div></div>
+              <span style="font-family:var(--mono);font-size:10px;color:var(--t2)">YM</span>
+            </div>
+            <div class="mono-row" onclick="focusMono(this)">
+              <div><div style="font-weight:600">DeepSeek</div><div class="sub-m" style="font-size:11px;color:var(--t2)">Asistente listo</div></div>
+              <span style="font-family:var(--mono);font-size:10px;color:var(--t2)">AI</span>
+            </div>
+          </div>
+          <div style="margin-top:auto;text-align:center;font-family:var(--mono);font-size:10px;color:var(--t2)">TOCA UNA APP PARA INVERTIR CONTRASTE</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5. HARDWARE TELEMETRY DASHBOARD ================= -->
+    <section class="card">
+      <div class="card-head"><span class="num">Opción 05</span><span class="tag">Teenage Eng. Style</span></div>
+      <h2>Cabina Modular Hardware</h2>
+      <p>Estética de sintetizador portátil: cinta de reproducción analógica, matriz de señal y dock inferior de 3 interruptores mecánicos.</p>
+      <div class="phone">
+        <div class="screen">
+          <div class="sb"><span>5G · 144HZ</span><span class="cam"></span><span>88%</span></div>
+          <div style="padding:12px;border-radius:18px;background:var(--s1);border:1px solid var(--b2);margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--t2);margin-bottom:6px">
+              <span>CINTA AUDIO // BT</span><span style="color:var(--red)">● REC</span>
+            </div>
+            <div style="font-weight:700;font-size:14px">Midnight Dot — Nothing Audio</div>
+            <input type="range" min="0" max="100" value="62" style="width:100%;margin-top:8px;accent-color:var(--red)" />
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+            <div style="padding:12px;border-radius:16px;background:var(--s1);border:1px solid var(--b1)">
+              <div style="font-family:var(--mono);font-size:9px;color:var(--t2)">CLIMA</div>
+              <div style="font-family:var(--mono);font-size:22px;font-weight:800">17°</div>
+            </div>
+            <div style="padding:12px;border-radius:16px;background:var(--s1);border:1px solid var(--b1)">
+              <div style="font-family:var(--mono);font-size:9px;color:var(--t2)">ENERGÍA</div>
+              <div style="font-family:var(--mono);font-size:22px;font-weight:800;color:var(--red)">88%</div>
+            </div>
+          </div>
+
+          <div class="mech-dock">
+            <div class="mech-btn pressed" onclick="this.classList.toggle('pressed')">✦<br>IA</div>
+            <div class="mech-btn" onclick="this.classList.toggle('pressed')">☀<br>LUZ</div>
+            <div class="mech-btn" onclick="this.classList.toggle('pressed')">#<br>CALC</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // 1. Swiss Grid Filter
+    const swissData = [
+      { name: 'Slack', tag: 'TRABAJO', cat: 'work' },
+      { name: 'GitHub', tag: 'PR #48', cat: 'work' },
+      { name: 'WhatsApp', tag: '+2', cat: 'fun' },
+      { name: 'Spotify', tag: 'PLAY', cat: 'fun' }
+    ];
+    function filterSwiss(cat, btn) {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+      btn.classList.add('on');
+      const box = document.getElementById('swiss-list');
+      box.innerHTML = '';
+      swissData.filter(x => cat === 'all' || x.cat === cat).forEach(x => {
+        box.innerHTML += `<div class="swiss-row"><span>${x.name}</span><span style="font-family:var(--mono);font-size:10px;color:var(--t2)">${x.tag}</span></div>`;
+      });
+    }
+    filterSwiss('all', document.querySelector('.chip'));
+
+    // 3. One-Hand Arc
+    let rightHand = true;
+    function applyArc() {
+      const sign = rightHand ? 1 : -1;
+      document.querySelectorAll('#arc-list .arc-row').forEach(el => {
+        el.style.transform = `translateX(${sign * Number(el.dataset.off)}px)`;
+      });
+    }
+    function toggleHand() {
+      rightHand = !rightHand;
+      document.getElementById('hand-btn').textContent = rightHand ? 'MODO DIESTRO' : 'MODO ZURDO';
+      applyArc();
+    }
+    applyArc();
+
+    // 4. Monolith Focus
+    function focusMono(el) {
+      document.querySelectorAll('#mono-list .mono-row').forEach(r => r.classList.remove('inverted'));
+      el.classList.add('inverted');
+    }
+  </script>
+</body>
+</html>

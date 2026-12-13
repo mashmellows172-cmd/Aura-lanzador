@@ -287,13 +287,17 @@ fun HomeScreen(
         }
     }
 
+    val activeAlphabet = remember(azFiltered) {
+        ALPHABET.filter { ch -> azFiltered.any { it.sortKey == ch } }.ifEmpty { ALPHABET }
+    }
+
     fun selectLetterAt(yPx: Float, animate: Boolean = false) {
         val h = railHeightPx.coerceAtLeast(1).toFloat()
         val clamped = yPx.coerceIn(0f, h)
         azDragYState.floatValue = clamped
-        val exactPos = (clamped / h) * ALPHABET.size
-        val idx = exactPos.toInt().coerceIn(0, ALPHABET.lastIndex)
-        val letter = ALPHABET[idx]
+        val exactPos = (clamped / h) * activeAlphabet.size
+        val idx = exactPos.toInt().coerceIn(0, activeAlphabet.lastIndex)
+        val letter = activeAlphabet[idx]
         val wasClosed = !azOpen
         if (wasClosed) azOpen = true
         val letterChanged = letter != azLetter
@@ -1548,17 +1552,18 @@ fun HomeScreen(
             }
         }
 
-        // === COMPLETE NIAGARA EDGE A-Z WAVE SCROLLER (ALL 26 LETTERS GUARANTEED) ===
+        // === COMPACT THUMB-ZONE A-Z WAVE SCROLLER (OPCIÓN 5: ONLY ACTIVE LETTERS) ===
+        val railTargetHeightDp = (activeAlphabet.size * 17).coerceIn(200, 390).dp
         Column(
             modifier = Modifier
-                .align(if (leftHanded) Alignment.CenterStart else Alignment.CenterEnd)
+                .align(if (leftHanded) Alignment.BottomStart else Alignment.BottomEnd)
                 .navigationBarsPadding()
-                .padding(top = 84.dp, bottom = 88.dp, start = 2.dp, end = 4.dp)
-                .fillMaxHeight(0.72f)
+                .padding(bottom = 92.dp, start = 2.dp, end = 4.dp)
+                .height(railTargetHeightDp)
                 .width(40.dp)
                 .onGloballyPositioned { railTopWindowY = it.positionInWindow().y }
                 .onSizeChanged { railHeightPx = it.height }
-                .pointerInput(azFiltered) {
+                .pointerInput(azFiltered, activeAlphabet) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         down.consume()
@@ -1582,7 +1587,7 @@ fun HomeScreen(
             val sigmaPx = with(density) { 52.dp.toPx() }
             val maxShiftPx = with(density) { 22.dp.toPx() }
 
-            ALPHABET.forEachIndexed { idx, ch ->
+            activeAlphabet.forEachIndexed { idx, ch ->
                 val isSelected = azOpen && azLetter == ch
 
                 Box(
@@ -1601,7 +1606,7 @@ fun HomeScreen(
                         modifier = Modifier.graphicsLayer {
                             val dragY = azDragYState.floatValue
                             val waveActive = waveActiveState.value
-                            val itemY = ((idx + 0.5f) / ALPHABET.size) * railHeightPx.coerceAtLeast(1)
+                            val itemY = ((idx + 0.5f) / activeAlphabet.size) * railHeightPx.coerceAtLeast(1)
                             val gaussian = if (dragY >= 0f && !motion.isOff) {
                                 gaussianRailFalloff(dy = itemY - dragY, sigmaPx = sigmaPx)
                             } else {

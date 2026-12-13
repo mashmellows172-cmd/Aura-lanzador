@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aura × Niagara — 5 mejoras brutales del gesto A–Z</title>
+<style>
+  :root {
+    --bg: #050507; --card: #0e0e12; --s1: #141419; --s2: #1d1d24;
+    --b1: rgba(255,255,255,.10); --b2: rgba(255,255,255,.20);
+    --t1: #f5f5f7; --t2: #8e8e98; --red: #d71921;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 32px 20px 72px; color: var(--t1); font-family: var(--sans);
+    background: radial-gradient(circle at 12% 6%, rgba(215,25,33,.10), transparent 36%), var(--bg);
+    font-variant-numeric: tabular-nums;
+  }
+  header { max-width: 1440px; margin: 0 auto 28px; padding-bottom: 20px; border-bottom: 1px solid var(--b1); }
+  .eyebrow { display: inline-flex; gap: 8px; align-items: center; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--b1); background: var(--s1); font: 11px var(--mono); letter-spacing: .12em; color: var(--t2); margin-bottom: 10px; }
+  .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px var(--red); }
+  h1 { margin: 0; font-size: clamp(24px, 3vw, 34px); letter-spacing: -.02em; }
+  .sub { margin: 6px 0 0; color: var(--t2); font-size: 14px; max-width: 820px; line-height: 1.5; }
+
+  .re { max-width: 1440px; margin: 0 auto 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+  .re div { padding: 12px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--b1); font-size: 12.5px; color: var(--t2); line-height: 1.45; }
+  .re b { display: block; font: 10px var(--mono); letter-spacing: .14em; color: var(--red); margin-bottom: 4px; }
+
+  .grid { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 26px; }
+  .card { background: var(--card); border: 1px solid var(--b1); border-radius: 28px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+  .head { display: flex; justify-content: space-between; align-items: center; }
+  .num { font: 11px var(--mono); letter-spacing: .14em; color: var(--red); }
+  .tag { font: 10px var(--mono); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--b1); background: var(--s1); color: var(--t2); }
+  .card h2 { margin: 0; font-size: 18px; font-weight: 650; }
+  .card p { margin: 0; font-size: 13px; color: var(--t2); line-height: 1.48; min-height: 58px; }
+
+  .phone { width: 100%; max-width: 330px; height: 600px; margin: 0 auto; border-radius: 40px; padding: 11px;
+    background: linear-gradient(160deg, #272730, #0d0d11); border: 1px solid var(--b2);
+    box-shadow: 0 24px 60px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.14); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 29px; overflow: hidden; background: #000;
+    background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 14px 14px;
+    border: 1px solid rgba(255,255,255,.07); user-select: none; touch-action: none; }
+  .sb { position: absolute; top: 12px; left: 16px; right: 16px; display: flex; justify-content: space-between; font: 10px var(--mono); color: var(--t2); z-index: 5; }
+
+  .list { position: absolute; top: 40px; left: 0; right: 0; bottom: 0; overflow: hidden; }
+  .track { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+  .sec { padding: 10px 56px 2px 22px; font: 10px var(--mono); letter-spacing: .16em; color: var(--t2); }
+  .row { height: 46px; display: flex; align-items: center; gap: 12px; padding: 0 56px 0 22px; font-size: 19px; letter-spacing: -.01em;
+    transform-origin: left center; will-change: transform; }
+  .row .ic { width: 28px; height: 28px; border-radius: 50%; background: var(--s2); border: 1px solid var(--b1);
+    display: grid; place-items: center; font: 700 10px var(--mono); color: var(--t2); flex-shrink: 0; }
+  .row.hot { color: #fff; }
+  .row.hot .ic { border-color: var(--red); color: var(--red); }
+  .row.launch { background: rgba(215,25,33,.14); }
+
+  .rail { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 34px; display: flex; flex-direction: column; align-items: center; z-index: 6; }
+  .rail span { font: 600 10px var(--mono); color: var(--t2); height: 15px; line-height: 15px; width: 34px; text-align: center; will-change: transform; transition: color .12s; }
+  .rail span.act { color: var(--red); }
+  .rail span.dim { opacity: .25; }
+
+  .bubble { position: absolute; right: 54px; width: 56px; height: 56px; border-radius: 50%; background: var(--t1); color: #000;
+    display: grid; place-items: center; font: 800 26px var(--mono); opacity: 0; transform: scale(.6); transition: opacity .12s, transform .18s cubic-bezier(.22,1,.36,1); z-index: 7; pointer-events: none; }
+  .bubble.on { opacity: 1; transform: scale(1); }
+  .ghost { position: absolute; left: 50%; top: 48%; transform: translate(-50%,-50%); font: 800 220px var(--mono); color: rgba(255,255,255,.05); pointer-events: none; transition: opacity .2s; z-index: 0; }
+  .hint { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font: 10px var(--mono); color: var(--t2); letter-spacing: .08em; z-index: 5; }
+  .haptic { position: absolute; top: 40px; right: 14px; font: 9px var(--mono); color: var(--red); opacity: 0; transition: opacity .1s; z-index: 7; }
+  .haptic.on { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow"><i></i> INGENIERÍA INVERSA · NIAGARA LAUNCHER · GESTO A–Z</div>
+  <h1>5 mejoras brutales para la barra A–Z, tomando Niagara como referencia</h1>
+  <p class="sub">Arrastra el dedo (o el mouse) por las letras de la derecha en cada teléfono. Todo se dibuja con transformaciones por fotograma, sin recalcular el diseño, que es la misma regla que sigue Aura a 144 Hz.</p>
+</header>
+
+<section class="re">
+  <div><b>OBSERVADO 01 · ONDA</b>Las letras cercanas al dedo salen hacia la izquierda en una curva suave; las lejanas no se mueven. La curva sigue al dedo sin retraso.</div>
+  <div><b>OBSERVADO 02 · SALTO</b>La lista salta a la sección de la letra al instante, y las filas cercanas al dedo crecen un poco.</div>
+  <div><b>OBSERVADO 03 · UN SOLO GESTO</b>Puedes arrastrar desde la barra hacia la lista y soltar sobre una app para abrirla, sin levantar el dedo.</div>
+  <div><b>OBSERVADO 04 · HÁPTICA</b>Un toque corto y suave por cada letra nueva. Nada de vibraciones largas.</div>
+</section>
+
+<main class="grid" id="grid"></main>
+
+<script>
+const APPS = ["Ajustes","Amazon","Asana","Banco","Bitwarden","Calendario","Cámara","Chrome","Clima","DeepSeek","Discord","Drive","Ear (a)","Fotos","Gmail","GitHub","Google","Instagram","Keep","Linear","Maps","Mensajes","Netflix","Notion","Nothing X","Perplexity","Photos","Reloj","Slack","Spotify","Teléfono","Telegram","Uber","WhatsApp","YouTube","YT Music","Zoom"]
+  .sort((a,b)=>a.localeCompare(b,"es"));
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"")[0].toUpperCase();
+const HAS = new Set(APPS.map(norm));
+
+const PROPOSALS = [
+  { id:1, tag:"Onda elástica fiel", title:"Onda elástica con curva gaussiana real",
+    desc:"Las letras salen hacia la izquierda siguiendo una curva de campana (σ ≈ 3 letras) y rebotan como un resorte al soltar. Las filas cercanas al dedo crecen hasta 1.12×, igual que Niagara.",
+    opts:{ wave:46, rowScale:.12, bubble:true } },
+  { id:2, tag:"Un solo gesto", title:"Arrastrar y soltar para abrir",
+    desc:"Desliza desde la barra hacia la lista: la fila bajo tu dedo se marca en rojo y, al soltar, se abre la app. Buscar y abrir en un único movimiento del pulgar.",
+    opts:{ wave:40, rowScale:.08, bubble:true, launch:true } },
+  { id:3, tag:"Letra fantasma + háptica", title:"Letra gigante de fondo y háptica por letra",
+    desc:"En lugar de la burbuja, una letra enorme y casi transparente aparece detrás de la lista. Cada letra nueva marca un pulso háptico corto (se muestra en rojo arriba a la derecha).",
+    opts:{ wave:38, rowScale:.06, ghost:true, haptic:true } },
+  { id:4, tag:"Sección al pulgar", title:"Sección anclada a la altura del pulgar",
+    desc:"La sección de la letra activa se coloca exactamente a la altura de tu dedo, no arriba de la pantalla. Así nunca tienes que estirar el pulgar para alcanzar la app.",
+    opts:{ wave:42, rowScale:.10, bubble:true, anchor:true } },
+  { id:5, tag:"Riel inteligente", title:"Riel compacto solo con letras útiles",
+    desc:"Las letras sin apps se atenúan y el riel ocupa solo la zona cómoda del pulgar. Menos recorrido, más precisión y menos errores al elegir letra.",
+    opts:{ wave:44, rowScale:.10, bubble:true, smart:true } },
+];
+
+function buildPhone(p) {
+  const card = document.createElement("section");
+  card.className = "card";
+  card.innerHTML = `
+    <div class="head"><span class="num">PROPUESTA 0${p.id}</span><span class="tag">${p.tag}</span></div>
+    <h2>${p.title}</h2><p>${p.desc}</p>
+    <div class="phone"><div class="screen">
+      <div class="sb"><span>12:17 · 144HZ</span><span>88%</span></div>
+      <div class="ghost"></div>
+      <div class="list"><div class="track"></div></div>
+      <div class="rail"></div>
+      <div class="bubble"></div>
+      <div class="haptic">● TICK</div>
+      <div class="hint">ARRASTRA SOBRE LAS LETRAS</div>
+    </div></div>`;
+  document.getElementById("grid").appendChild(card);
+
+  const screen = card.querySelector(".screen"), track = card.querySelector(".track"), rail = card.querySelector(".rail");
+  const bubble = card.querySelector(".bubble"), ghost = card.querySelector(".ghost"), hapticEl = card.querySelector(".haptic"), hint = card.querySelector(".hint");
+  const o = p.opts;
+
+  // list
+  const rows = [], secTop = {};
+  let y = 0, last = "";
+  APPS.forEach(name => {
+    const L = norm(name);
+    if (L !== last) { const s = document.createElement("div"); s.className = "sec"; s.textContent = L; track.appendChild(s); secTop[L] = y; y += 26; last = L; }
+    const r = document.createElement("div"); r.className = "row";
+    r.innerHTML = `<span class="ic">${name.slice(0,2).toUpperCase()}</span><span>${name}</span>`;
+    r.dataset.name = name; r._y = y + 23; track.appendChild(r); rows.push(r); y += 46;
+  });
+
+  // rail
+  const letters = o.smart ? LETTERS.filter(l => HAS.has(l)) : LETTERS;
+  const spans = letters.map(l => { const s = document.createElement("span"); s.textContent = l; if (!HAS.has(l)) s.classList.add("dim"); rail.appendChild(s); return s; });
+  if (o.smart) rail.style.top = "62%";
+
+  let offset = 0, target = 0, active = null, dragging = false, fingerY = 0, fingerX = 0, waveAmt = 0, lastLetter = null, launchRow = null;
+
+  function letterAt(clientY) {
+    const r = rail.getBoundingClientRect();
+    const i = Math.max(0, Math.min(letters.length - 1, Math.floor((clientY - r.top) / (r.height / letters.length))));
+    return { i, L: letters[i] };
+  }
+  function nearestWithApps(L) {
+    if (secTop[L] !== undefined) return L;
+    const idx = LETTERS.indexOf(L);
+    for (let k = idx; k < LETTERS.length; k++) if (secTop[LETTERS[k]] !== undefined) return LETTERS[k];
+    for (let k = idx; k >= 0; k--) if (secTop[LETTERS[k]] !== undefined) return LETTERS[k];
+  }
+
+  function onMove(e) {
+    const sr = screen.getBoundingClientRect();
+    fingerY = e.clientY - sr.top; fingerX = e.clientX - sr.left;
+    const railRect = rail.getBoundingClientRect();
+    const onRail = e.clientX > railRect.left - 30;
+    if (onRail || !o.launch) {
+      const { i, L } = letterAt(e.clientY);
+      active = i;
+      const S = nearestWithApps(L);
+      const listH = screen.clientHeight - 40;
+      target = o.anchor ? secTop[S] - (fingerY - 40) + 20 : secTop[S];
+      target = Math.max(0, Math.min(target, y - listH + 60));
+      if (L !== lastLetter) {
+        lastLetter = L;
+        bubble.textContent = L; ghost.textContent = L;
+        if (o.haptic) { hapticEl.classList.add("on"); clearTimeout(hapticEl._t); hapticEl._t = setTimeout(() => hapticEl.classList.remove("on"), 90); }
+        if (navigator.vibrate) navigator.vibrate(6);
+      }
+      bubble.style.top = (fingerY - 28) + "px";
+    }
+    // launch target row
+    if (o.launch) {
+      launchRow = null;
+      if (!onRail) {
+        rows.forEach(r => { const top = r._y - offset + 40; if (Math.abs(top - fingerY) < 23) launchRow = r; });
+      }
+      rows.forEach(r => r.classList.toggle("launch", r === launchRow));
+      hint.textContent = launchRow ? "SUELTA PARA ABRIR " + launchRow.dataset.name.toUpperCase() : "ARRASTRA HACIA LA LISTA";
+    }
+  }
+
+  function start(e) {
+    const railRect = rail.getBoundingClientRect();
+    if (e.clientX < railRect.left - 24) return;
+    dragging = true; screen.setPointerCapture(e.pointerId);
+    bubble.classList.toggle("on", !!o.bubble); ghost.style.opacity = o.ghost ? 1 : 0;
+    onMove(e);
+  }
+  function end() {
+    if (!dragging) return;
+    dragging = false; active = null; lastLetter = null;
+    bubble.classList.remove("on"); ghost.style.opacity = 0;
+    if (o.launch && launchRow) { hint.textContent = "ABRIENDO " + launchRow.dataset.name.toUpperCase() + "…"; const r = launchRow; setTimeout(() => { r.classList.remove("launch"); hint.textContent = "ARRASTRA SOBRE LAS LETRAS"; }, 900); }
+    launchRow = null;
+  }
+  screen.addEventListener("pointerdown", start);
+  screen.addEventListener("pointermove", e => dragging && onMove(e));
+  screen.addEventListener("pointerup", end);
+  screen.addEventListener("pointercancel", end);
+
+  // per-frame render (transform only)
+  let vel = 0;
+  function frame() {
+    // spring for wave release
+    const goal = dragging ? 1 : 0;
+    vel += (goal - waveAmt) * 0.22; vel *= 0.68; waveAmt += vel;
+    offset += (target - offset) * 0.32;
+    track.style.transform = `translate3d(0,${-offset}px,0)`;
+
+    spans.forEach((s, i) => {
+      const d = active === null ? 99 : i - active;
+      const f = Math.exp(-(d * d) / (2 * 3 * 3));
+      s.style.transform = `translate3d(${-o.wave * f * waveAmt}px,0,0) scale(${1 + .55 * f * waveAmt})`;
+      s.classList.toggle("act", d === 0 && dragging);
+    });
+    rows.forEach(r => {
+      const top = r._y - offset + 40;
+      const d = (top - fingerY) / 70;
+      const f = Math.exp(-d * d) * Math.max(0, waveAmt);
+      r.style.transform = `translate3d(${-10 * f}px,0,0) scale(${1 + o.rowScale * f})`;
+      r.style.opacity = dragging ? (0.45 + 0.55 * Math.min(1, f + .15)) : 1;
+      r.classList.toggle("hot", f > .7);
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+PROPOSALS.forEach(buildPhone);
+</script>
+</body>
+</html>

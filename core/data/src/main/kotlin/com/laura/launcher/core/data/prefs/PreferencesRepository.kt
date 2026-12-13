@@ -79,7 +79,7 @@ class PreferencesRepository @Inject constructor(
             showTempNotificationApps = p[Keys.TEMP_NOTIF_APPS] ?: false,
             showDrawerIcons = p[Keys.DRAWER_ICONS] ?: true,
             showMonochromeIcons = p[Keys.MONO_ICONS] ?: false,
-            swipeDownAction = p[Keys.SWIPE_DOWN] ?: "NOTIFICACIONES",
+            swipeDownAction = p[Keys.SWIPE_DOWN] ?: "BUSQUEDA",
             swipeUpAction = p[Keys.SWIPE_UP] ?: "GEMINI",
             doubleTapAction = p[Keys.DOUBLE_TAP] ?: "AJUSTES",
             favoritePackages = p[Keys.FAVORITES]?.split(",")?.filter { it.isNotBlank() }.orEmpty(),

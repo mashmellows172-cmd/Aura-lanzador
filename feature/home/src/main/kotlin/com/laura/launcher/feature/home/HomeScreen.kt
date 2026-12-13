@@ -229,6 +229,7 @@ fun HomeScreen(
 
     // Continuous 1-finger Niagara A-Z overlay state (exact match to m1_niagara_pure.html)
     var azOpen by remember { mutableStateOf(false) }
+    var universalSearchOpen by remember { mutableStateOf(false) }
     var azDragging by remember { mutableStateOf(false) }
     val waveActiveState = animateFloatAsState(
         targetValue = if (azDragging) 1f else 0f,
@@ -331,7 +332,11 @@ fun HomeScreen(
     fun runGestureAction(action: String) {
         when (action) {
             "NOTIFICACIONES" -> expandSystemNotifications(context)
-            "BUSQUEDA" -> azOpen = true
+            "BUSQUEDA" -> {
+                azOpen = false
+                azDragging = false
+                universalSearchOpen = true
+            }
             "GEMINI" -> onOpenGemini()
             "AJUSTES" -> onOpenSettings()
         }
@@ -340,13 +345,13 @@ fun HomeScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .pointerInput(azOpen, doubleTapAction) {
-                if (!azOpen && doubleTapAction != "NADA") {
+            .pointerInput(azOpen, universalSearchOpen, doubleTapAction) {
+                if (!azOpen && !universalSearchOpen && doubleTapAction != "NADA") {
                     detectTapGestures(onDoubleTap = { runGestureAction(doubleTapAction) })
                 }
             }
-            .pointerInput(azOpen, swipeUpAction, swipeDownAction) {
-                if (!azOpen) {
+            .pointerInput(azOpen, universalSearchOpen, swipeUpAction, swipeDownAction) {
+                if (!azOpen && !universalSearchOpen) {
                     var totalDragY = 0f
                     detectVerticalDragGestures(
                         onDragStart = { totalDragY = 0f },
@@ -360,18 +365,19 @@ fun HomeScreen(
             },
     ) {
         // === SCREEN 1: HOME (NIAGARA PURE) ===
+        val overlayActive = azOpen || universalSearchOpen
         val homeScale by animateFloatAsState(
-            targetValue = if (azOpen && !motion.isOff) 0.94f else 1f,
+            targetValue = if (overlayActive && !motion.isOff) 0.94f else 1f,
             animationSpec = motion.springSpec(),
             label = "home_scale",
         )
         val homeAlpha by animateFloatAsState(
-            targetValue = if (azOpen) 0.28f else 1f,
+            targetValue = if (overlayActive) 0.28f else 1f,
             animationSpec = motion.tweenSpec(200),
             label = "home_alpha",
         )
         val homeBlur by androidx.compose.animation.core.animateDpAsState(
-            targetValue = if (azOpen && !motion.isOff) 12.dp else 0.dp,
+            targetValue = if (overlayActive && !motion.isOff) 12.dp else 0.dp,
             animationSpec = motion.tweenSpec(160),
             label = "home_blur",
         )
@@ -1831,6 +1837,23 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+
+        AnimatedVisibility(
+            visible = universalSearchOpen,
+            enter = fadeIn(motion.tweenSpec(160)) + expandVertically(motion.springSpec()),
+            exit = fadeOut(motion.tweenSpec(140)) + shrinkVertically(motion.tweenSpec(140)),
+        ) {
+            UniversalSearchOverlay(
+                allApps = allApps,
+                iconCache = iconCache,
+                showMonochromeIcons = showMonochromeIcons,
+                grayscaleFilter = grayscaleFilter,
+                onLaunchApp = { app -> onLaunchApp(app, null) },
+                onOpenSettings = onOpenSettings,
+                onOpenAiWithPrompt = onOpenGeminiWithPrompt,
+                onClose = { universalSearchOpen = false },
+            )
         }
     }
 }

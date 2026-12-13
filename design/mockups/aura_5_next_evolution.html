@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Lanzador — 5 Propuestas de Evolución (Nothing OS × Niagara)</title>
+  <style>
+    :root {
+      --bg-page: #070709;
+      --bg-card: #101014;
+      --bg-oled: #000000;
+      --surface-1: #141418;
+      --surface-2: #1c1c22;
+      --border-subtle: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-primary: #f5f5f7;
+      --text-secondary: #8e8e98;
+      --nothing-red: #d71921;
+      --nothing-red-glow: rgba(215, 25, 33, 0.35);
+      --accent-green: #2ee58a;
+      --accent-amber: #ffb020;
+      --radius-phone: 40px;
+      --radius-inner: 20px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px 20px 64px;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(215, 25, 33, 0.08), transparent 36%),
+        radial-gradient(circle at 85% 90%, rgba(255, 255, 255, 0.04), transparent 40%),
+        var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+    }
+
+    .header {
+      max-width: 1400px;
+      margin: 0 auto 32px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-1);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--nothing-red);
+      box-shadow: 0 0 10px var(--nothing-red);
+      animation: pulseDot 1.8s infinite ease-in-out;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--text-secondary);
+      font-size: 14px;
+      max-width: 720px;
+      line-height: 1.5;
+    }
+
+    .grid {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 28px;
+    }
+
+    .proposal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .proposal-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .proposal-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--nothing-red);
+      text-transform: uppercase;
+    }
+
+    .proposal-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      background: var(--surface-1);
+    }
+
+    .proposal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .proposal-desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+      min-height: 58px;
+    }
+
+    /* Motorola Edge 50 Ultra Frame */
+    .phone {
+      position: relative;
+      width: 100%;
+      max-width: 330px;
+      height: 620px;
+      margin: 0 auto;
+      border-radius: var(--radius-phone);
+      padding: 12px;
+      background: linear-gradient(160deg, #25252c 0%, #0e0e12 100%);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 28px;
+      background-color: var(--bg-oled);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 14px 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      letter-spacing: 0.08em;
+    }
+
+    .camera-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #0a0a0d;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* Dot-Matrix Clock */
+    .dot-clock {
+      font-family: var(--font-mono);
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+
+    .dot-clock .colon {
+      color: var(--nothing-red);
+      animation: pulseDot 1s infinite steps(2);
+    }
+
+    .sub-date {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    /* Interactive hint bar */
+    .hint-pill {
+      margin-top: auto;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+      text-align: center;
+      letter-spacing: 0.06em;
+    }
+
+    .btn-mini {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-2);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    @media (hover: hover) {
+      .btn-mini:hover {
+        border-color: rgba(255, 255, 255, 0.35);
+        background: #282832;
+      }
+    }
+
+    .btn-mini:active {
+      transform: scale(0.95);
+    }
+
+    .btn-mini.active {
+      background: var(--nothing-red);
+      border-color: var(--nothing-red);
+      color: #fff;
+    }
+
+    /* ============ PROPUESTA 1: GLYPH NOTIFICATION PULSE ============ */
+    .glyph-edge {
+      position: absolute;
+      right: 4px;
+      top: 130px;
+      width: 3px;
+      height: 0;
+      border-radius: 99px;
+      background: var(--nothing-red);
+      box-shadow: 0 0 14px var(--nothing-red);
+      transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      opacity: 0;
+    }
+
+    .glyph-edge.on {
+      height: 110px;
+      opacity: 1;
+      animation: glyphBreathe 1.7s infinite ease-in-out;
+    }
+
+    .app-row-p1 {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+    }
+
+    .app-row-p1.has-notif {
+      border-color: rgba(215, 25, 33, 0.45);
+    }
+
+    .app-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .app-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .matrix-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .led-badge {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--nothing-red);
+      box-shadow: 0 0 8px var(--nothing-red);
+    }
+
+    .inline-reply-box {
+      display: none;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-subtle);
+      animation: fadeSlide 0.24s ease;
+    }
+
+    .app-row-p1.expanded .inline-reply-box {
+      display: flex;
+    }
+
+    .inline-input {
+      flex: 1;
+      background: #0b0b0e;
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 6px 10px;
+      color: var(--text-primary);
+      font-size: 11px;
+      outline: none;
+    }
+
+    /* ============ PROPUESTA 2: APP PEEK & QUICK ACTIONS ============ */
+    .app-row-p2 {
+      position: relative;
+      padding: 11px 12px;
+      border-radius: 16px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .app-row-p2.peek-open {
+      background: #18181f;
+      border-color: rgba(255, 255, 255, 0.26);
+    }
+
+    .peek-capsule {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 12px;
+      background: #0a0a0d;
+      border: 1px solid var(--border-subtle);
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .app-row-p2.peek-open .peek-capsule {
+      display: flex;
+    }
+
+    .action-chip {
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .action-chip.red {
+      border-color: rgba(215, 25, 33, 0.5);
+      color: #ff6b72;
+    }
+
+    /* ============ PROPUESTA 3: FOCUS & POMODORO MATRIX ============ */
+    .focus-card {
+      padding: 14px;
+      border-radius: 20px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 12px;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .focus-card.running {
+      border-color: rgba(215, 25, 33, 0.55);
+      box-shadow: 0 0 24px rgba(215, 25, 33, 0.14);
+    }
+
+    .led-progress-grid {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 4px;
+      margin: 10px 0;
+    }
+
+    .led-cell {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .led-cell.on {
+      background: var(--nothing-red);
+      box-shadow: 0 0 6px var(--nothing-red);
+    }
+
+    .muted-app {
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      transition: opacity 0.3s ease, filter 0.3s ease;
+    }
+
+    .muted-app.silenced {
+      opacity: 0.32;
+      filter: grayscale(1);
+    }
+
+    /* ============ PROPUESTA 4: SWIPE-TO-SEARCH & MATH ============ */
+    .search-overlay {
+      padding: 12px;
+      border-radius: 20px;
+      background: rgba(20, 20, 26, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-strong);
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: #09090c;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 9px 12px;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .search-results {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .result-item {
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .result-type {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--nothing-red);
+      letter-spacing: 0.1em;
+    }
+
+    /* ============ PROPUESTA 5: OLED BURN-IN GUARD & HEAT DOT ============ */
+    .oled-screen {
+      transition: filter 0.35s ease, transform 0.35s ease;
+    }
+
+    .oled-screen.night-dim {
+      filter: brightness(0.72) contrast(1.06);
+    }
+
+    .heat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 15px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+    }
+
+    .heat-bars {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .heat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .heat-dot.hot {
+      background: var(--nothing-red);
+      box-shadow: 0 0 6px var(--nothing-red);
+    }
+
+    .heat-dot.warm {
+      background: var(--accent-amber);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    @keyframes glyphBreathe {
+      0%, 100% { opacity: 0.95; transform: scaleY(1); }
+      50% { opacity: 0.45; transform: scaleY(0.86); }
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div>
+      <div class="badge"><span class="dot"></span> AURA LANZADOR · LABORATORIO INTERACTIVO</div>
+      <h1>5 Propuestas de Evolución — Maquetas Interactivas</h1>
+      <p class="subtitle">
+        Cada teléfono es interactivo: toca las filas, botones, temporizador y buscador para probar las animaciones y flujos pensados para el Motorola Edge 50 Ultra (144 Hz pOLED).
+      </p>
+    </div>
+  </header>
+
+  <main class="grid">
+
+    <!-- ================= PROPUESTA 1 ================= -->
+    <section class="proposal-card">
+      <div class="proposal-meta">
+        <span class="proposal-num">Propuesta 01</span>
+        <span class="proposal-tag">Glyph + Inline Reply</span>
+      </div>
+      <h2 class="proposal-title">Glyph Notification Pulse</h2>
+      <p class="proposal-desc">
+        Cuando una app favorita tiene mensajes urgentes, un borde Glyph lateral respira en rojo y tocar la fila despliega respuesta rápida en 1 línea sin abrir la app.
+      </p>
+
+      <div class="phone">
+        <div class="screen">
+          <div class="glyph-edge on" id="glyphEdge"></div>
+          <div class="status-bar">
+            <span>5G · 144HZ</span>
+            <span class="camera-dot"></span>
+            <span>88%</span>
+          </div>
+          <div class="dot-clock">21<span class="colon">:</span>24</div>
+          <div class="sub-date">SÁB 12 DIC · 2 NOTIF PRIORITARIAS</div>
+
+          <div class="app-row-p1 has-notif expanded" id="p1-wa" onclick="toggleP1('p1-wa')">
+            <div class="app-row-head">
+              <div class="app-left">
+                <div class="matrix-icon">WA</div>
+                <div>
+                  <div style="font-size:13px;font-weight:600">WhatsApp</div>
+                  <div style="font-size:11px;color:var(--text-secondary)" id="p1-wa-msg">Laura: ¿Llegamos a las 22:00?</div>
+                </div>
+              </div>
+              <span class="led-badge" id="p1-wa-dot"></span>
+            </div>
+            <div class="inline-reply-box" onclick="event.stopPropagation()">
+              <input class="inline-input" id="p1-input" type="text" placeholder="Responder rápido..." value="Sí, salgo en 5 min" />
+              <button class="btn-mini active" onclick="sendP1()">ENVIAR</button>
+            </div>
+          </div>
+
+          <div class="app-row-p1 has-notif" id="p1-gm" onclick="toggleP1('p1-gm')">
+            <div class="app-row-head">
+              <div class="app-left">
+                <div class="matrix-icon">GM</div>
+                <div>
+                  <div style="font-size:13px;font-weight:600">Gmail</div>
+                  <div style="font-size:11px;color:var(--text-secondary)">GitHub: Merge #48 en Aura-lanzador</div>
+                </div>
+              </div>
+              <span class="led-badge"></span>
+            </div>
+            <div class="inline-reply-box" onclick="event.stopPropagation()">
+              <button class="btn-mini" onclick="dismissP1('p1-gm')">MARCAR LEÍDO</button>
+              <button class="btn-mini">ARCHIVAR</button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button class="btn-mini" onclick="simulateNotifP1()">SIMULAR NOTIF</button>
+            <button class="btn-mini" onclick="toggleGlyph()">TOGGLE GLYPH</button>
+          </div>
+
+          <div class="hint-pill">TOCA UNA APP PARA RESPONDER INLINE</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROPUESTA 2 ================= -->
+    <section class="proposal-card">
+      <div class="proposal-meta">
+        <span class="proposal-num">Propuesta 02</span>
+        <span class="proposal-tag">App Shortcuts 144 Hz</span>
+      </div>
+      <h2 class="proposal-title">App Peek & Quick Actions</h2>
+      <p class="proposal-desc">
+        Al tocar o deslizar a la izquierda sobre cualquier app del Inicio brota una cápsula hardware con accesos directos internos (Cámara 4K, Nuevo Chat, Modo Coche).
+      </p>
+
+      <div class="phone">
+        <div class="screen">
+          <div class="status-bar">
+            <span>5G · 144HZ</span>
+            <span class="camera-dot"></span>
+            <span>88%</span>
+          </div>
+          <div class="dot-clock">21<span class="colon">:</span>24</div>
+          <div class="sub-date">ACCIONES DIRECTAS · PEK CAPSULE</div>
+
+          <div class="app-row-p2 peek-open" onclick="togglePeek(this)">
+            <div class="app-row-head">
+              <div class="app-left">
+                <div class="matrix-icon">CM</div>
+                <div>
+                  <div style="font-size:13px;font-weight:600">Cámara</div>
+                  <div style="font-size:11px;color:var(--text-secondary)">Toca para contraer/expandir acciones</div>
+                </div>
+              </div>
+              <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-secondary)">⇄</span>
+            </div>
+            <div class="peek-capsule" onclick="event.stopPropagation()">
+              <span class="action-chip red" onclick="flashPeek(this)">● VIDEO 4K60</span>
+              <span class="action-chip" onclick="flashPeek(this)">RETRATO</span>
+              <span class="action-chip" onclick="flashPeek(this)">PRO RAW</span>
+            </div>
+          </div>
+
+          <div class="app-row-p2" onclick="togglePeek(this)">
+            <div class="app-row-head">
+              <div class="app-left">
+                <div class="matrix-icon">SP</div>
+                <div>
+                  <div style="font-size:13px;font-weight:600">Spotify</div>
+                  <div style="font-size:11px;color:var(--text-secondary)">Última sesión: Synthwave Mix</div>
+                </div>
+              </div>
+              <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-secondary)">⇄</span>
+            </div>
+            <div class="peek-capsule" onclick="event.stopPropagation()">
+              <span class="action-chip red" onclick="flashPeek(this)">▶ MIX DIARIO</span>
+              <span class="action-chip" onclick="flashPeek(this)">MODO COCHE</span>
+              <span class="action-chip" onclick="flashPeek(this)">BUSCAR</span>
+            </div>
+          </div>
+
+          <div class="app-row-p2" onclick="togglePeek(this)">
+            <div class="app-row-head">
+              <div class="app-left">
+                <div class="matrix-icon">MP</div>
+                <div>
+                  <div style="font-size:13px;font-weight:600">Google Maps</div>
+                  <div style="font-size:11px;color:var(--text-secondary)">14 min hasta Casa</div>
+                </div>
+              </div>
+              <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-secondary)">⇄</span>
+            </div>
+            <div class="peek-capsule" onclick="event.stopPropagation()">
+              <span class="action-chip red" onclick="flashPeek(this)">IR A CASA</span>
+              <span class="action-chip" onclick="flashPeek(this)">TRABAJO</span>
+            </div>
+          </div>
+
+          <div class="hint-pill" id="p2-status">TOCA CUALQUIER APP PARA VER ACCIONES</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROPUESTA 3 ================= -->
+    <section class="proposal-card">
+      <div class="proposal-meta">
+        <span class="proposal-num">Propuesta 03</span>
+        <span class="proposal-tag">Reloj Activo</span>
+      </div>
+      <h2 class="proposal-title">Focus & Pomodoro Matrix</h2>
+      <p class="proposal-desc">
+        Doble toque en el reloj activa un temporizador LED Pomodoro de 25 min con barra de puntos rojos y atenúa automáticamente las apps de distracción.
+      </p>
+
+      <div class="phone">
+        <div class="screen">
+          <div class="status-bar">
+            <span>FOCUS OS</span>
+            <span class="camera-dot"></span>
+            <span>88%</span>
+          </div>
+
+          <div class="focus-card running" id="focusCard">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-family:var(--font-mono);font-size:10px;letter-spacing:0.12em;color:var(--nothing-red)">SESIÓN ENFOQUE</span>
+              <span style="font-family:var(--font-mono);font-size:20px;font-weight:700" id="p3-timer">24:59</span>
+            </div>
+            <div class="led-progress-grid" id="p3-grid"></div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn-mini active" id="p3-toggle" onclick="toggleFocus()">PAUSAR</button>
+              <button class="btn-mini" onclick="resetFocus()">REINICIAR</button>
+            </div>
+          </div>
+
+          <div class="muted-app" id="p3-app-1">
+            <span>Instagram</span>
+            <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-secondary)">SILENCIADA</span>
+          </div>
+          <div class="muted-app" id="p3-app-2">
+            <span>TikTok</span>
+            <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-secondary)">SILENCIADA</span>
+          </div>
+          <div class="muted-app">
+            <span>Slack · Trabajo</span>
+            <span style="font-family:var(--font-mono);font-size:10px;color:var(--accent-green)">PERMITIDA</span>
+          </div>
+
+          <div class="hint-pill">ACTIVA/PAUSA PARA VER MODO DISTRACCIÓN CERO</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROPUESTA 4 ================= -->
+    <section class="proposal-card">
+      <div class="proposal-meta">
+        <span class="proposal-num">Propuesta 04</span>
+        <span class="proposal-tag">Universal Command</span>
+      </div>
+      <h2 class="proposal-title">Swipe-to-Search + Math + Toggles</h2>
+      <p class="proposal-desc">
+        Deslizar hacia abajo abre una barra Dot-Matrix con Depth Blur que busca apps, evalúa fórmulas matemáticas al instante y ofrece toggles de sistema (Wi-Fi / BT).
+      </p>
+
+      <div class="phone">
+        <div class="screen">
+          <div class="status-bar">
+            <span>5G · 144HZ</span>
+            <span class="camera-dot"></span>
+            <span>88%</span>
+          </div>
+
+          <div class="search-overlay">
+            <input
+              class="search-input"
+              id="p4-search"
+              type="text"
+              value="144*2"
+              placeholder="Busca app, calcula (ej. 1200/3) o toggle..."
+              oninput="updateSearchP4()"
+            />
+            <div class="search-results" id="p4-results"></div>
+          </div>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+            <button class="btn-mini" onclick="setQueryP4('144*2')">144*2</button>
+            <button class="btn-mini" onclick="setQueryP4('what')">"what"</button>
+            <button class="btn-mini" onclick="setQueryP4('wifi')">"wifi"</button>
+          </div>
+
+          <div class="hint-pill">PRUEBA ESCRIBIR UNA APP, FÓRMULA O "WIFI"</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROPUESTA 5 ================= -->
+    <section class="proposal-card">
+      <div class="proposal-meta">
+        <span class="proposal-num">Propuesta 05</span>
+        <span class="proposal-tag">pOLED Protection + Telemetry</span>
+      </div>
+      <h2 class="proposal-title">OLED Burn-In Guard & Heat Dots</h2>
+      <p class="proposal-desc">
+        Protege el panel pOLED de noche con micro-desplazamiento imperceptible de píxeles y dimming adaptativo, además de mostrar intensidad de uso semanal en favoritos.
+      </p>
+
+      <div class="phone">
+        <div class="screen oled-screen" id="p5-screen">
+          <div class="status-bar">
+            <span id="p5-mode-label">MODO DÍA · 144HZ</span>
+            <span class="camera-dot"></span>
+            <span>88%</span>
+          </div>
+          <div class="dot-clock" id="p5-clock">21<span class="colon">:</span>24</div>
+          <div class="sub-date">MICRO-SHIFT: <span id="p5-shift">0px, 0px</span></div>
+
+          <div class="heat-row">
+            <div>
+              <div style="font-size:13px;font-weight:600">WhatsApp</div>
+              <div style="font-size:10px;color:var(--text-secondary)">42 aperturas hoy</div>
+            </div>
+            <div class="heat-bars">
+              <span class="heat-dot hot"></span><span class="heat-dot hot"></span><span class="heat-dot hot"></span><span class="heat-dot hot"></span>
+            </div>
+          </div>
+
+          <div class="heat-row">
+            <div>
+              <div style="font-size:13px;font-weight:600">YouTube Music</div>
+              <div style="font-size:10px;color:var(--text-secondary)">18 aperturas hoy</div>
+            </div>
+            <div class="heat-bars">
+              <span class="heat-dot warm"></span><span class="heat-dot warm"></span><span class="heat-dot warm"></span><span class="heat-dot"></span>
+            </div>
+          </div>
+
+          <div class="heat-row">
+            <div>
+              <div style="font-size:13px;font-weight:600">Notas</div>
+              <div style="font-size:10px;color:var(--text-secondary)">3 aperturas esta semana</div>
+            </div>
+            <div class="heat-bars">
+              <span class="heat-dot"></span><span class="heat-dot"></span><span class="heat-dot"></span><span class="heat-dot"></span>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button class="btn-mini" id="p5-night-btn" onclick="toggleNightOled()">MODO NOCHE OLED</button>
+            <button class="btn-mini" onclick="triggerShift()">MICRO-SHIFT</button>
+          </div>
+
+          <div class="hint-pill">PROTECCIÓN ACTIVA PARA PANEL pOLED</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Propuesta 1
+    function toggleP1(id) {
+      document.getElementById(id).classList.toggle('expanded');
+    }
+    function sendP1() {
+      const inp = document.getElementById('p1-input');
+      document.getElementById('p1-wa-msg').textContent = 'Tú: ' + (inp.value || 'Listo');
+      document.getElementById('p1-wa-dot').style.display = 'none';
+      document.getElementById('p1-wa').classList.remove('has-notif', 'expanded');
+      document.getElementById('glyphEdge').classList.remove('on');
+    }
+    function dismissP1(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('has-notif', 'expanded');
+      el.querySelector('.led-badge').style.display = 'none';
+    }
+    function simulateNotifP1() {
+      document.getElementById('p1-wa-dot').style.display = 'inline-block';
+      document.getElementById('p1-wa-msg').textContent = 'Laura: ¡Nuevo mensaje urgente!';
+      document.getElementById('p1-wa').classList.add('has-notif');
+      document.getElementById('glyphEdge').classList.add('on');
+    }
+    function toggleGlyph() {
+      document.getElementById('glyphEdge').classList.toggle('on');
+    }
+
+    // Propuesta 2
+    function togglePeek(el) {
+      el.classList.toggle('peek-open');
+    }
+    function flashPeek(chip) {
+      const status = document.getElementById('p2-status');
+      status.textContent = 'EJECUTANDO: ' + chip.textContent.trim();
+      setTimeout(() => { status.textContent = 'TOCA CUALQUIER APP PARA VER ACCIONES'; }, 1600);
+    }
+
+    // Propuesta 3
+    let focusRunning = true;
+    let focusSeconds = 25 * 60 - 1;
+    const gridEl = document.getElementById('p3-grid');
+    for (let i = 0; i < 30; i++) {
+      const d = document.createElement('div');
+      d.className = 'led-cell' + (i < 24 ? ' on' : '');
+      gridEl.appendChild(d);
+    }
+    function syncFocusUI() {
+      const mins = String(Math.floor(focusSeconds / 60)).padStart(2, '0');
+      const secs = String(focusSeconds % 60).padStart(2, '0');
+      document.getElementById('p3-timer').textContent = `${mins}:${secs}`;
+      const lit = Math.ceil((focusSeconds / (25 * 60)) * 30);
+      [...gridEl.children].forEach((c, idx) => c.classList.toggle('on', idx < lit));
+      document.getElementById('p3-app-1').classList.toggle('silenced', focusRunning);
+      document.getElementById('p3-app-2').classList.toggle('silenced', focusRunning);
+      document.getElementById('focusCard').classList.toggle('running', focusRunning);
+    }
+    setInterval(() => {
+      if (focusRunning && focusSeconds > 0) {
+        focusSeconds--;
+        syncFocusUI();
+      }
+    }, 1000);
+    syncFocusUI();
+
+    function toggleFocus() {
+      focusRunning = !focusRunning;
+      const btn = document.getElementById('p3-toggle');
+      btn.textContent = focusRunning ? 'PAUSAR' : 'REANUDAR';
+      btn.classList.toggle('active', focusRunning);
+      syncFocusUI();
+    }
+    function resetFocus() {
+      focusSeconds = 25 * 60;
+      syncFocusUI();
+    }
+
+    // Propuesta 4
+    const catalogP4 = [
+      { title: 'WhatsApp', sub: 'Abrir aplicación', type: 'APP' },
+      { title: 'Waze', sub: 'Navegación GPS', type: 'APP' },
+      { title: 'Wi-Fi · Fibra 6E', sub: 'Toca para alternar', type: 'SISTEMA' },
+      { title: 'Bluetooth · Ear (a)', sub: 'Conectado · 92%', type: 'SISTEMA' },
+      { title: 'Calculadora Nothing', sub: 'Abrir utilidad', type: 'UTIL' }
+    ];
+    function setQueryP4(q) {
+      document.getElementById('p4-search').value = q;
+      updateSearchP4();
+    }
+    function updateSearchP4() {
+      const q = document.getElementById('p4-search').value.trim();
+      const box = document.getElementById('p4-results');
+      box.innerHTML = '';
+      if (/^[0-9+\-*/().\s]+$/.test(q) && /[+\-*/]/.test(q)) {
+        try {
+          const val = Function('"use strict";return (' + q + ')')();
+          if (Number.isFinite(val)) {
+            box.innerHTML += `<div class="result-item"><span>= <strong>${val}</strong></span><span class="result-type">CÁLCULO</span></div>`;
+          }
+        } catch (_) {}
+      }
+      const matches = catalogP4.filter(x =>
+        !q || x.title.toLowerCase().includes(q.toLowerCase()) || x.sub.toLowerCase().includes(q.toLowerCase())
+      ).slice(0, 4);
+      matches.forEach(m => {
+        box.innerHTML += `<div class="result-item"><div><div style="font-weight:600">${m.title}</div><div style="font-size:10px;color:var(--text-secondary)">${m.sub}</div></div><span class="result-type">${m.type}</span></div>`;
+      });
+    }
+    updateSearchP4();
+
+    // Propuesta 5
+    let nightOn = false;
+    let shiftIdx = 0;
+    const shifts = [[0, 0], [1, 0], [1, 1], [0, 1], [-1, 0]];
+    function toggleNightOled() {
+      nightOn = !nightOn;
+      document.getElementById('p5-screen').classList.toggle('night-dim', nightOn);
+      document.getElementById('p5-night-btn').classList.toggle('active', nightOn);
+      document.getElementById('p5-mode-label').textContent = nightOn ? 'NOCHE pOLED · DIM' : 'MODO DÍA · 144HZ';
+    }
+    function triggerShift() {
+      shiftIdx = (shiftIdx + 1) % shifts.length;
+      const [x, y] = shifts[shiftIdx];
+      document.getElementById('p5-clock').style.transform = `translate(${x}px, ${y}px)`;
+      document.getElementById('p5-shift').textContent = `${x}px, ${y}px`;
+    }
+  </script>
+</body>
+</html>

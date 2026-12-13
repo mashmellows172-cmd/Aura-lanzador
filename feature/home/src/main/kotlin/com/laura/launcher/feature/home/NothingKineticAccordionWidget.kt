@@ -49,7 +49,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.laura.launcher.core.data.battery.BatteryFleetState
+import com.laura.launcher.core.data.weather.HourlyForecastPoint
 import com.laura.launcher.core.data.weather.WeatherState
+import java.time.LocalTime
 import com.laura.launcher.core.designsystem.theme.LocalMonoFontFamily
 import com.laura.launcher.core.designsystem.theme.LocalMotionConfig
 import com.laura.launcher.core.designsystem.theme.LocalNothingPalette
@@ -709,56 +711,121 @@ private fun WeatherHardwareRadarPanel(
             }
         }
 
-        // Middle: 6-Hour LED Histogram (Propuesta 1)
-        val baseLevel = ((weather.rainProbPct / 20f).roundToInt()).coerceIn(1, 5)
-        val barHeights = remember(baseLevel, isRainy) {
-            if (isRainy) {
-                listOf(baseLevel, (baseLevel + 1).coerceAtMost(5), 5, (baseLevel + 1).coerceAtMost(5), baseLevel, (baseLevel - 1).coerceAtLeast(1))
+        // Middle: Graphical 5-Hour Forecast Strip (Hour + 5x5 Dot Icon + Temp + Rain Bar)
+        val hourlyItems = remember(weather.hourly, weather.tempC, weather.rainProbPct, isRainy) {
+            if (weather.hourly.isNotEmpty()) {
+                weather.hourly.take(5)
             } else {
-                listOf(baseLevel, baseLevel, (baseLevel + 1).coerceAtMost(5), baseLevel, (baseLevel - 1).coerceAtLeast(1), 1)
+                val nowHour = LocalTime.now().hour
+                (0 until 5).map { offset ->
+                    val h = (nowHour + offset) % 24
+                    HourlyForecastPoint(
+                        hourLabel = if (offset == 0) "AHORA" else "${h.toString().padStart(2, '0')}h",
+                        tempC = weather.tempC + when (offset) {
+                            1 -> 0
+                            2 -> -1
+                            3 -> -1
+                            4 -> -2
+                            else -> 0
+                        },
+                        rainProbPct = weather.rainProbPct,
+                        isRainy = isRainy,
+                    )
+                }
             }
         }
-        val peakIdx = remember(barHeights) { barHeights.indices.maxByOrNull { barHeights[it] } ?: 0 }
-        val hourLabels = listOf("AHORA", "+1H", "+2H", "+3H", "+4H", "+5H")
 
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(palette.background)
-                .border(1.dp, palette.border, RoundedCornerShape(12.dp))
-                .padding(horizontal = 10.dp, vertical = 7.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Bottom,
+                .border(1.dp, palette.border, RoundedCornerShape(14.dp))
+                .padding(horizontal = 10.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            barHeights.forEachIndexed { idx, level ->
-                val isPeak = idx == peakIdx && isRainy
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    for (dot in 5 downTo 1) {
-                        val lit = dot <= level
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "POR HORAS",
+                    color = palette.textSecondary,
+                    fontFamily = monoFont,
+                    fontSize = 8.sp,
+                    letterSpacing = 1.sp,
+                )
+                Text(
+                    text = "TEMP · LLUVIA",
+                    color = palette.textSecondary,
+                    fontFamily = monoFont,
+                    fontSize = 8.sp,
+                    letterSpacing = 0.8.sp,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                hourlyItems.forEachIndexed { idx, pt ->
+                    val highlight = pt.isRainy || pt.rainProbPct >= 45
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (idx == 0) palette.surface else Color.Transparent)
+                            .padding(vertical = 5.dp, horizontal = 2.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            text = pt.hourLabel,
+                            color = if (idx == 0) palette.accentRed else palette.textSecondary,
+                            fontFamily = monoFont,
+                            fontSize = 8.sp,
+                            fontWeight = if (idx == 0) FontWeight.Bold else FontWeight.Normal,
+                            maxLines = 1,
+                        )
+                        MiniDotWeatherIcon(
+                            isRainy = pt.isRainy,
+                            onColor = palette.textPrimary,
+                            offColor = palette.dotGrid,
+                            accentColor = palette.accentRed,
+                        )
+                        Text(
+                            text = "${pt.tempC}°",
+                            color = palette.textPrimary,
+                            fontFamily = monoFont,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                        )
+                        // Visual rain probability bar + %
                         Box(
                             modifier = Modifier
-                                .size(4.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    when {
-                                        lit && isPeak -> palette.accentRed
-                                        lit -> palette.textPrimary
-                                        else -> palette.dotGrid
-                                    },
-                                ),
+                                .width(26.dp)
+                                .height(4.dp)
+                                .clip(RoundedCornerShape(99.dp))
+                                .background(palette.dotGrid),
+                        ) {
+                            val frac = (pt.rainProbPct / 100f).coerceIn(0.08f, 1f)
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(frac)
+                                    .height(4.dp)
+                                    .clip(RoundedCornerShape(99.dp))
+                                    .background(if (highlight) palette.accentRed else palette.textPrimary),
+                            )
+                        }
+                        Text(
+                            text = "${pt.rainProbPct}%",
+                            color = if (highlight) palette.accentRed else palette.textSecondary,
+                            fontFamily = monoFont,
+                            fontSize = 8.sp,
+                            maxLines = 1,
                         )
                     }
-                    Spacer(modifier = Modifier.height(1.dp))
-                    Text(
-                        text = hourLabels[idx],
-                        color = if (isPeak) palette.accentRed else palette.textSecondary,
-                        fontFamily = monoFont,
-                        fontSize = 7.sp,
-                    )
                 }
             }
         }
@@ -852,6 +919,48 @@ private fun GlyphWeatherRadarCanvas(
                 drawCircle(
                     color = color,
                     radius = radius,
+                    center = Offset((c + 0.5f) * step, (r + 0.5f) * step),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MiniDotWeatherIcon(
+    isRainy: Boolean,
+    onColor: Color,
+    offColor: Color,
+    accentColor: Color,
+) {
+    Canvas(modifier = Modifier.size(18.dp)) {
+        val n = 5
+        val step = size.width / n
+        for (r in 0 until n) {
+            for (c in 0 until n) {
+                val state = if (isRainy) {
+                    when {
+                        r == 1 && c in 1..3 -> 1
+                        r == 2 && c in 0..4 -> 1
+                        (r == 3 && (c == 1 || c == 3)) || (r == 4 && c == 2) -> 2
+                        else -> 0
+                    }
+                } else {
+                    val dist = hypot((c - 2).toDouble(), (r - 2).toDouble())
+                    when {
+                        dist <= 0.8 -> 2
+                        dist <= 1.6 -> 1
+                        else -> 0
+                    }
+                }
+                val color = when (state) {
+                    2 -> accentColor
+                    1 -> onColor
+                    else -> offColor
+                }
+                drawCircle(
+                    color = color,
+                    radius = if (state > 0) step * 0.34f else step * 0.20f,
                     center = Offset((c + 0.5f) * step, (r + 0.5f) * step),
                 )
             }

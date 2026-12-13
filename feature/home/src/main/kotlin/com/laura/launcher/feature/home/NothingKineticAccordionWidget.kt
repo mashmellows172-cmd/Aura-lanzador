@@ -39,7 +39,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -51,7 +53,9 @@ import com.laura.launcher.core.data.weather.WeatherState
 import com.laura.launcher.core.designsystem.theme.LocalMonoFontFamily
 import com.laura.launcher.core.designsystem.theme.LocalMotionConfig
 import com.laura.launcher.core.designsystem.theme.LocalNothingPalette
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
@@ -221,56 +225,11 @@ fun NothingKineticAccordionWidget(
                 enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(180)),
                 exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(1.dp)
-                            .background(palette.border),
-                    )
-                    val weatherAdvice = when {
-                        isRainy -> "☔ Lluvia (${weather.rainProbPct}%) · Lleva paraguas"
-                        weather.tempC >= 30 -> "☀ Calor (${weather.tempC}°C) · Hidrátate"
-                        weather.tempC <= 10 -> "❄ Frío (${weather.tempC}°C) · Lleva abrigo"
-                        else -> "☀ Clima estable · Buen momento para salir"
-                    }
-                    Text(
-                        text = weatherAdvice,
-                        color = if (isRainy) palette.accentRed else palette.textPrimary,
-                        fontFamily = monoFont,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 2,
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        WeatherMetricBox(
-                            label = "LLUVIA",
-                            value = "${weather.rainProbPct}%",
-                            alert = isRainy,
-                            modifier = Modifier.weight(1f),
-                        )
-                        WeatherMetricBox(
-                            label = "VIENTO",
-                            value = "${weather.windKmh}k",
-                            alert = weather.windKmh >= 35,
-                            modifier = Modifier.weight(1f),
-                        )
-                        WeatherMetricBox(
-                            label = "HUMEDAD",
-                            value = "${weather.humidityPct}%",
-                            alert = false,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
+                WeatherHardwareRadarPanel(
+                    weather = weather,
+                    isRainy = isRainy,
+                    tick = tickInt,
+                )
             }
         }
 
@@ -608,6 +567,292 @@ private fun DotMatrixBatteryCanvas(
                     color = color,
                     radius = radius,
                     center = Offset((c + 0.5f) * stepX, (r + 0.5f) * stepY),
+                )
+            }
+        }
+    }
+}
+
+
+/**
+ * Fusion of Propuesta 1 (Glyph Weather Radar 11x11 + 6h LED histogram)
+ * and Propuesta 2 (Nothing Hardware Split: vertical segmented thermometer + wind/rain telemetry).
+ */
+@Composable
+private fun WeatherHardwareRadarPanel(
+    weather: WeatherState,
+    isRainy: Boolean,
+    tick: Int,
+) {
+    val palette = LocalNothingPalette.current
+    val monoFont = LocalMonoFontFamily.current
+
+    val feelsLike = remember(weather.tempC, weather.windKmh, weather.humidityPct) {
+        val windCool = if (weather.windKmh >= 15) (weather.windKmh / 10) else 0
+        val humidWarm = if (weather.humidityPct >= 75 && weather.tempC >= 24) 2 else 0
+        weather.tempC - windCool + humidWarm
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(palette.border),
+        )
+
+        // Top Hardware Split (Thermometer + Glyph Radar)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            // Left: Segmented LED Thermometer + Feels Like + Humidity
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(palette.background)
+                    .border(1.dp, palette.border, RoundedCornerShape(14.dp))
+                    .padding(horizontal = 10.dp, vertical = 9.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = "TÉRMICA",
+                        color = palette.textSecondary,
+                        fontFamily = monoFont,
+                        fontSize = 8.sp,
+                        letterSpacing = 1.sp,
+                    )
+                    Text(
+                        text = "ST ${feelsLike}°",
+                        color = palette.textPrimary,
+                        fontFamily = monoFont,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = "HUM ${weather.humidityPct}%",
+                        color = palette.textSecondary,
+                        fontFamily = monoFont,
+                        fontSize = 9.sp,
+                    )
+                }
+                val activeSegs = ((weather.tempC / 36f) * 8f).roundToInt().coerceIn(2, 8)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    for (seg in 8 downTo 1) {
+                        val isLit = seg <= activeSegs
+                        val isHot = seg >= 6 && isLit && weather.tempC >= 26
+                        Box(
+                            modifier = Modifier
+                                .width(10.dp)
+                                .height(3.dp)
+                                .clip(RoundedCornerShape(99.dp))
+                                .background(
+                                    when {
+                                        isHot -> palette.accentRed
+                                        isLit -> palette.textPrimary
+                                        else -> palette.dotGrid
+                                    },
+                                ),
+                        )
+                    }
+                }
+            }
+
+            // Right: Glyph Circular Radar 11x11 + Wind/Rain
+            Row(
+                modifier = Modifier
+                    .weight(1.15f)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(palette.background)
+                    .border(1.dp, palette.border, RoundedCornerShape(14.dp))
+                    .padding(horizontal = 10.dp, vertical = 9.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = "RADAR",
+                        color = palette.textSecondary,
+                        fontFamily = monoFont,
+                        fontSize = 8.sp,
+                        letterSpacing = 1.sp,
+                    )
+                    Text(
+                        text = "${weather.windKmh} KM/H",
+                        color = palette.textPrimary,
+                        fontFamily = monoFont,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = "LLUVIA ${weather.rainProbPct}%",
+                        color = if (isRainy) palette.accentRed else palette.textSecondary,
+                        fontFamily = monoFont,
+                        fontSize = 9.sp,
+                    )
+                }
+                GlyphWeatherRadarCanvas(
+                    isRainy = isRainy,
+                    tick = tick,
+                    onColor = palette.textPrimary,
+                    offColor = palette.dotGrid,
+                    accentColor = palette.accentRed,
+                )
+            }
+        }
+
+        // Middle: 6-Hour LED Histogram (Propuesta 1)
+        val baseLevel = ((weather.rainProbPct / 20f).roundToInt()).coerceIn(1, 5)
+        val barHeights = remember(baseLevel, isRainy) {
+            if (isRainy) {
+                listOf(baseLevel, (baseLevel + 1).coerceAtMost(5), 5, (baseLevel + 1).coerceAtMost(5), baseLevel, (baseLevel - 1).coerceAtLeast(1))
+            } else {
+                listOf(baseLevel, baseLevel, (baseLevel + 1).coerceAtMost(5), baseLevel, (baseLevel - 1).coerceAtLeast(1), 1)
+            }
+        }
+        val peakIdx = remember(barHeights) { barHeights.indices.maxByOrNull { barHeights[it] } ?: 0 }
+        val hourLabels = listOf("AHORA", "+1H", "+2H", "+3H", "+4H", "+5H")
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(palette.background)
+                .border(1.dp, palette.border, RoundedCornerShape(12.dp))
+                .padding(horizontal = 10.dp, vertical = 7.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            barHeights.forEachIndexed { idx, level ->
+                val isPeak = idx == peakIdx && isRainy
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    for (dot in 5 downTo 1) {
+                        val lit = dot <= level
+                        Box(
+                            modifier = Modifier
+                                .size(4.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    when {
+                                        lit && isPeak -> palette.accentRed
+                                        lit -> palette.textPrimary
+                                        else -> palette.dotGrid
+                                    },
+                                ),
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(1.dp))
+                    Text(
+                        text = hourLabels[idx],
+                        color = if (isPeak) palette.accentRed else palette.textSecondary,
+                        fontFamily = monoFont,
+                        fontSize = 7.sp,
+                    )
+                }
+            }
+        }
+
+        // Bottom: Contextual Hardware Advice Pill (Propuesta 2)
+        val weatherAdvice = when {
+            isRainy -> "LLEVAR PARAGUAS · ${weather.rainProbPct}% LLUVIA"
+            weather.tempC >= 30 -> "CALOR (${weather.tempC}°C) · HIDRATARSE"
+            weather.tempC <= 10 -> "FRÍO (${weather.tempC}°C) · LLEVAR ABRIGO"
+            else -> "CLIMA ESTABLE · BUEN MOMENTO PARA SALIR"
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(if (isRainy) palette.accentRed.copy(alpha = 0.14f) else palette.surfaceElevated)
+                .border(
+                    width = 1.dp,
+                    color = if (isRainy) palette.accentRed.copy(alpha = 0.55f) else palette.border,
+                    shape = RoundedCornerShape(12.dp),
+                )
+                .padding(horizontal = 10.dp, vertical = 7.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = weatherAdvice,
+                color = if (isRainy) palette.accentRed else palette.textPrimary,
+                fontFamily = monoFont,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.6.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Box(
+                modifier = Modifier
+                    .size(5.dp)
+                    .clip(CircleShape)
+                    .background(if (isRainy) palette.accentRed else palette.textSecondary),
+            )
+        }
+    }
+}
+
+@Composable
+private fun GlyphWeatherRadarCanvas(
+    isRainy: Boolean,
+    tick: Int,
+    onColor: Color,
+    offColor: Color,
+    accentColor: Color,
+) {
+    Canvas(modifier = Modifier.size(44.dp)) {
+        val n = 9
+        val step = size.width / n
+        val sweepAngle = ((tick % 16) / 16.0) * (2.0 * PI)
+        for (r in 0 until n) {
+            for (c in 0 until n) {
+                val dx = (c - 4).toDouble()
+                val dy = (r - 4).toDouble()
+                val dist = hypot(dx, dy)
+                if (dist > 4.2) continue
+
+                val state = if (isRainy) {
+                    val drop = ((r - (tick % 5) + c * 2) % 4 == 0)
+                    when {
+                        dist <= 0.8 -> 2
+                        drop && (c + r + tick) % 7 == 0 -> 2
+                        drop -> 1
+                        else -> 0
+                    }
+                } else {
+                    val a = atan2(dy, dx)
+                    val diff = abs(((a - sweepAngle + 3.0 * PI) % (2.0 * PI)) - PI)
+                    when {
+                        dist <= 0.8 -> 2
+                        diff < 0.35 -> 2
+                        diff < 0.75 -> 1
+                        else -> 0
+                    }
+                }
+                val color = when (state) {
+                    2 -> accentColor
+                    1 -> onColor
+                    else -> offColor
+                }
+                val radius = if (state > 0) step * 0.34f else step * 0.22f
+                drawCircle(
+                    color = color,
+                    radius = radius,
+                    center = Offset((c + 0.5f) * step, (r + 0.5f) * step),
                 )
             }
         }

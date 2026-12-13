@@ -49,6 +49,8 @@ data class MotionConfig(
     val appOpenStyle: AppOpenStyle = AppOpenStyle.SCALE_FROM_ITEM,
     val hapticsEnabled: Boolean = true,
     val lock144Hz: Boolean = true,
+    val dotGridRippleEnabled: Boolean = false,
+    val folderStaggerUnfold: Boolean = false,
 ) {
     val isOff: Boolean get() = preset == MotionPreset.OFF
 

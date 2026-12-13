@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Lanzador — 5 Ideas A–Z estilo Onda Magnética (Propuesta 6)</title>
+  <style>
+    :root {
+      --bg-page: #060608;
+      --bg-card: #0f0f13;
+      --bg-oled: #000000;
+      --surface-1: #141419;
+      --surface-2: #1c1c23;
+      --border-1: rgba(255, 255, 255, 0.10);
+      --border-2: rgba(255, 255, 255, 0.20);
+      --text-1: #f5f5f7;
+      --text-2: #8e8e98;
+      --red: #d71921;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 28px 20px 64px;
+      background: radial-gradient(circle at 15% 10%, rgba(215, 25, 33, 0.08), transparent 38%), var(--bg-page);
+      color: var(--text-1);
+      font-family: var(--sans);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header {
+      max-width: 1380px;
+      margin: 0 auto 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-1);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-1);
+      background: var(--surface-1);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--text-2);
+      margin-bottom: 10px;
+    }
+
+    .eyebrow .led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red);
+    }
+
+    h1 { margin: 0; font-size: clamp(22px, 3vw, 32px); font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { margin: 6px 0 0; font-size: 13.5px; color: var(--text-2); max-width: 720px; line-height: 1.5; }
+
+    .grid {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(335px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-1);
+      border-radius: 28px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-head { display: flex; justify-content: space-between; align-items: center; }
+    .num { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--red); text-transform: uppercase; }
+    .tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-1);
+      background: var(--surface-1);
+      color: var(--text-2);
+    }
+
+    .card h2 { margin: 0; font-size: 18px; font-weight: 650; }
+    .card p { margin: 0; font-size: 13px; color: var(--text-2); line-height: 1.48; min-height: 54px; }
+
+    .stage {
+      position: relative;
+      background: var(--bg-oled);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 14px 14px;
+      border-radius: 24px;
+      padding: 14px;
+      border: 1px solid var(--border-1);
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .az-wrap {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex: 1;
+      position: relative;
+    }
+
+    .rows { flex: 1; display: flex; flex-direction: column; gap: 7px; perspective: 500px; }
+
+    .row {
+      padding: 8px 12px;
+      border-radius: 13px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-1);
+      font-size: 12.5px;
+      transition: transform 0.28s var(--spring), border-color 0.22s ease, background 0.22s ease, opacity 0.22s ease, padding 0.28s var(--spring);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rail {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 6px 5px;
+      border-radius: 999px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-1);
+      z-index: 2;
+    }
+
+    .ltr {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      cursor: pointer;
+      color: var(--text-2);
+      transition: transform 0.24s var(--spring), background 0.2s ease, color 0.2s ease;
+    }
+
+    .ltr.active {
+      background: var(--red);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .hint {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-2);
+      letter-spacing: 0.08em;
+      text-align: center;
+    }
+
+    /* 1. Laser Tether */
+    .laser-line {
+      position: absolute;
+      right: 36px;
+      height: 2px;
+      width: 34px;
+      background: linear-gradient(90deg, var(--red), rgba(215, 25, 33, 0.2));
+      box-shadow: 0 0 8px var(--red);
+      transition: top 0.26s var(--spring);
+      pointer-events: none;
+    }
+    .s1 .row.focus { transform: translateX(10px) scale(1.03); border-color: var(--red); background: rgba(215, 25, 33, 0.14); }
+    .s1 .row.near { transform: translateX(5px); }
+
+    /* 2. Accordion Split */
+    .s2 .row { flex-direction: column; align-items: stretch; gap: 4px; }
+    .s2 .row .sub { display: none; font-family: var(--mono); font-size: 9px; color: var(--red); }
+    .s2 .row.focus { padding: 12px; border-color: var(--red); background: var(--surface-2); transform: scale(1.02); }
+    .s2 .row.focus .sub { display: flex; justify-content: space-between; }
+    .s2 .row.above { transform: translateY(-4px); opacity: 0.72; }
+    .s2 .row.below { transform: translateY(4px); opacity: 0.72; }
+
+    /* 3. Dial Arc */
+    .s3 .ltr.active { transform: translateX(-10px) scale(1.18); }
+    .s3 .ltr.near { transform: translateX(-5px); color: var(--text-1); }
+    .s3 .row.focus { transform: translateX(14px); border-color: var(--red); }
+    .s3 .row.near { transform: translateX(7px); }
+
+    /* 4. Dot-Matrix Spotlight */
+    .s4 .row { opacity: 0.35; }
+    .s4 .row.near { opacity: 0.65; }
+    .s4 .row.focus {
+      opacity: 1;
+      border-color: var(--red);
+      background-image: radial-gradient(rgba(215, 25, 33, 0.26) 1px, transparent 1px);
+      background-size: 8px 8px;
+      transform: translateX(8px) scale(1.03);
+    }
+
+    /* 5. Inertia 3D Tilt */
+    .s5 .row.focus { transform: translateX(10px) rotateY(-8deg) scale(1.04); border-color: var(--red); background: rgba(215, 25, 33, 0.12); }
+    .s5 .row.above { transform: translateX(4px) rotateX(6deg); }
+    .s5 .row.below { transform: translateX(4px) rotateX(-6deg); }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="eyebrow"><span class="led"></span> A–Z MAGNETIC WAVE · 5 VARIANTES 144 HZ</div>
+    <h1>5 Ideas Nuevas Estilo Propuesta 6 (Onda Magnética A–Z)</h1>
+    <p class="subtitle">
+      Toca o pasa el cursor sobre las letras del riel derecho en cada teléfono para comparar las 5 coreografías magnéticas.
+    </p>
+  </header>
+
+  <main class="grid">
+    <!-- IDEA 1 -->
+    <section class="card">
+      <div class="card-head"><span class="num">Idea 01</span><span class="tag">Laser Tether</span></div>
+      <h2>Hilo Láser Rojo + Enfoque Magnético</h2>
+      <p>Un trazo láser rojo conecta dinámicamente la letra activa en el riel con la fila enfocada, creando guía visual inmediata sin burbujas invasivas.</p>
+      <div class="stage s1">
+        <div class="az-wrap">
+          <div class="laser-line" id="laser1" style="top: 86px;"></div>
+          <div class="rows" id="rows1"></div>
+          <div class="rail" id="rail1"></div>
+        </div>
+        <div class="hint">TOCA LAS LETRAS EN EL RIEL</div>
+      </div>
+    </section>
+
+    <!-- IDEA 2 -->
+    <section class="card">
+      <div class="card-head"><span class="num">Idea 02</span><span class="tag">Accordion Push</span></div>
+      <h2>Acordeón Magnético con Subtítulo</h2>
+      <p>La fila enfocada se expande revelando acceso rápido o categoría mientras separa suavemente las filas vecinas hacia arriba y abajo.</p>
+      <div class="stage s2">
+        <div class="az-wrap">
+          <div class="rows" id="rows2"></div>
+          <div class="rail" id="rail2"></div>
+        </div>
+        <div class="hint">SEPARA VECINOS Y MUESTRA ACCIÓN</div>
+      </div>
+    </section>
+
+    <!-- IDEA 3 -->
+    <section class="card">
+      <div class="card-head"><span class="num">Idea 03</span><span class="tag">Dial Arc</span></div>
+      <h2>Arco Orbital en Riel y Filas</h2>
+      <p>Tanto las letras del riel lateral como las filas de apps forman un arco parabólico ergonómico hacia el pulgar al desplazarse.</p>
+      <div class="stage s3">
+        <div class="az-wrap">
+          <div class="rows" id="rows3"></div>
+          <div class="rail" id="rail3"></div>
+        </div>
+        <div class="hint">CURVA PARABÓLICA EN AMBOS LADOS</div>
+      </div>
+    </section>
+
+    <!-- IDEA 4 -->
+    <section class="card">
+      <div class="card-head"><span class="num">Idea 04</span><span class="tag">LED Spotlight</span></div>
+      <h2>Foco Dot-Matrix Selectivo</h2>
+      <p>Atenúa las apps fuera de foco y enciende una trama LED roja únicamente sobre la app seleccionada para máxima legibilidad OLED.</p>
+      <div class="stage s4">
+        <div class="az-wrap">
+          <div class="rows" id="rows4"></div>
+          <div class="rail" id="rail4"></div>
+        </div>
+        <div class="hint">CONTRASTE PURO PARA PANEL pOLED</div>
+      </div>
+    </section>
+
+    <!-- IDEA 5 -->
+    <section class="card">
+      <div class="card-head"><span class="num">Idea 05</span><span class="tag">3D Inertia Tilt</span></div>
+      <h2>Inclinación Cinética 3D</h2>
+      <p>Las filas cercanas al dedo se inclinan en perspectiva 3D según su posición relativa, dando sensación táctil de tarjetas físicas a 144 Hz.</p>
+      <div class="stage s5">
+        <div class="az-wrap">
+          <div class="rows" id="rows5"></div>
+          <div class="rail" id="rail5"></div>
+        </div>
+        <div class="hint">PERSPECTIVA 3D EN TIEMPO REAL</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const APPS = [
+      { k: 'A', name: 'Ajustes', sub: 'SISTEMA · ANDROID' },
+      { k: 'C', name: 'Cámara', sub: 'VIDEO 4K · PRO RAW' },
+      { k: 'D', name: 'DeepSeek', sub: 'IA OFICIAL' },
+      { k: 'S', name: 'Spotify', sub: 'MÚSICA · BT' },
+      { k: 'W', name: 'WhatsApp', sub: '2 CHATS NUEVOS' }
+    ];
+
+    function buildDemo(id, activeIdx = 1) {
+      const rowsEl = document.getElementById('rows' + id);
+      const railEl = document.getElementById('rail' + id);
+      APPS.forEach((a, i) => {
+        const r = document.createElement('div');
+        r.className = 'row';
+        r.innerHTML = id === 2
+          ? `<div style="display:flex;justify-content:space-between;width:100%"><span>${a.name}</span><span style="font-family:var(--mono);font-size:10px;color:var(--text-2)">${a.k}</span></div><div class="sub"><span>${a.sub}</span><span>ABRIR →</span></div>`
+          : `<span>${a.name}</span><span style="font-family:var(--mono);font-size:10px;color:var(--text-2)">${a.k}</span>`;
+        rowsEl.appendChild(r);
+
+        const l = document.createElement('div');
+        l.className = 'ltr';
+        l.textContent = a.k;
+        l.addEventListener('click', () => update(i));
+        l.addEventListener('mouseenter', () => update(i));
+        railEl.appendChild(l);
+      });
+
+      function update(idx) {
+        const rows = [...rowsEl.children];
+        const ltrs = [...railEl.children];
+        rows.forEach((r, i) => {
+          r.classList.toggle('focus', i === idx);
+          r.classList.toggle('near', Math.abs(i - idx) === 1);
+          r.classList.toggle('above', i < idx);
+          r.classList.toggle('below', i > idx);
+        });
+        ltrs.forEach((l, i) => {
+          l.classList.toggle('active', i === idx);
+          l.classList.toggle('near', Math.abs(i - idx) === 1);
+        });
+        if (id === 1) {
+          const target = rows[idx];
+          document.getElementById('laser1').style.top = (target.offsetTop + target.offsetHeight / 2) + 'px';
+        }
+      }
+      update(activeIdx);
+    }
+
+    [1, 2, 3, 4, 5].forEach(id => buildDemo(id, 1));
+  </script>
+</body>
+</html>

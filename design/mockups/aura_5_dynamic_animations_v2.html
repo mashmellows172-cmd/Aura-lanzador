@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Lanzador — 5 Propuestas Más de Animación Dinámica (6–10)</title>
+  <style>
+    :root {
+      --bg-page: #060608;
+      --bg-card: #0f0f13;
+      --bg-oled: #000000;
+      --surface-1: #141419;
+      --surface-2: #1c1c23;
+      --border-1: rgba(255, 255, 255, 0.10);
+      --border-2: rgba(255, 255, 255, 0.20);
+      --text-1: #f5f5f7;
+      --text-2: #8e8e98;
+      --red: #d71921;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 20px 64px;
+      background:
+        radial-gradient(circle at 85% 10%, rgba(215, 25, 33, 0.09), transparent 36%),
+        var(--bg-page);
+      color: var(--text-1);
+      font-family: var(--sans);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header {
+      max-width: 1380px;
+      margin: 0 auto 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-1);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-1);
+      background: var(--surface-1);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--text-2);
+      margin-bottom: 10px;
+    }
+
+    .eyebrow .led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      color: var(--text-2);
+      max-width: 720px;
+      line-height: 1.5;
+    }
+
+    .grid {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(335px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-1);
+      border-radius: 28px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .num {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--red);
+      text-transform: uppercase;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-1);
+      background: var(--surface-1);
+      color: var(--text-2);
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 650;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.48;
+      min-height: 56px;
+    }
+
+    .stage {
+      position: relative;
+      background: var(--bg-oled);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 14px 14px;
+      border-radius: 24px;
+      padding: 14px;
+      border: 1px solid var(--border-1);
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .btn-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-1);
+      background: var(--surface-2);
+      color: var(--text-1);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    @media (hover: hover) {
+      .btn-pill:hover {
+        border-color: var(--border-2);
+        background: #272731;
+      }
+    }
+
+    .btn-pill.red {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    .hint {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-2);
+      letter-spacing: 0.08em;
+      text-align: center;
+    }
+
+    /* ============ 6. A-Z MAGNETIC WAVE ============ */
+    .az-layout {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .az-rows {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .az-row {
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-1);
+      font-size: 12px;
+      transition: transform 0.25s var(--spring), border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .az-row.focus {
+      transform: translateX(12px) scale(1.03);
+      border-color: var(--red);
+      background: rgba(215, 25, 33, 0.14);
+    }
+
+    .az-row.near {
+      transform: translateX(6px);
+    }
+
+    .az-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 6px 5px;
+      border-radius: 999px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-1);
+    }
+
+    .az-letter {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      cursor: pointer;
+      color: var(--text-2);
+    }
+
+    .az-letter.active {
+      background: var(--red);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* ============ 7. WIDGET EDIT LEVITATION ============ */
+    .w-grid {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .w-box {
+      border-radius: 18px;
+      padding: 12px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-2);
+      transition: flex 0.45s var(--spring), transform 0.3s var(--spring), border-color 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 92px;
+    }
+
+    .w-box.editing {
+      border: 1px dashed var(--red);
+      animation: floatEdit 1.6s ease-in-out infinite alternate;
+    }
+
+    /* ============ 8. DOT-GRID RIPPLE ============ */
+    .ripple-canvas {
+      width: 100%;
+      height: 210px;
+      border-radius: 16px;
+      background: #050507;
+      border: 1px solid var(--border-1);
+      cursor: crosshair;
+      display: block;
+    }
+
+    /* ============ 9. FOLDER MATRIX UNFOLD ============ */
+    .folder-pill {
+      padding: 11px 14px;
+      border-radius: 16px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .folder-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .folder-item {
+      padding: 10px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-1);
+      font-size: 12px;
+      opacity: 0;
+      transform: translateY(10px) scale(0.92);
+      transition: transform 0.36s var(--spring), opacity 0.28s ease;
+    }
+
+    .folder-grid.open .folder-item {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* ============ 10. AUDIO/CHARGE GLYPH EDGE ============ */
+    .edge-wrap {
+      position: relative;
+      height: 210px;
+      border-radius: 18px;
+      background: #07070a;
+      border: 1px solid var(--border-1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 10px;
+    }
+
+    .edge-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      justify-content: center;
+    }
+
+    .edge-seg {
+      width: 4px;
+      height: 12px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      transition: background 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+    }
+
+    .edge-seg.on {
+      background: #fff;
+    }
+
+    .edge-seg.red {
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red);
+      transform: scaleX(1.35);
+    }
+
+    @keyframes floatEdit {
+      from { transform: translateY(0px) scale(0.98); }
+      to { transform: translateY(-3px) scale(0.99); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="eyebrow"><span class="led"></span> BETTER-UI + GENERATIVE UI + FIGMA-IMPLEMENT-MOTION · PARTE 2</div>
+    <h1>5 Propuestas Más de Animación y Transformación (6–10)</h1>
+    <p class="subtitle">
+      Nuevas interacciones para barra A–Z, modo edición de widgets, fondo Dot-Grid reactivo al tacto, carpetas modulares y bordes Glyph pOLED.
+    </p>
+  </header>
+
+  <main class="grid">
+
+    <!-- ================= 6. A-Z MAGNETIC WAVE ================= -->
+    <section class="card">
+      <div class="card-head">
+        <span class="num">Propuesta 06</span>
+        <span class="tag">Magnetic Rail 144Hz</span>
+      </div>
+      <h2>Onda Magnética en Lista A–Z</h2>
+      <p>
+        Al tocar o deslizar por las letras, la fila objetivo avanza hacia afuera en arco suave y se ilumina en rojo Nothing sin chocar con la barra lateral.
+      </p>
+      <div class="stage">
+        <div class="az-layout">
+          <div class="az-rows" id="p6-rows">
+            <div class="az-row" data-k="A">Ajustes</div>
+            <div class="az-row focus" data-k="C">Cámara</div>
+            <div class="az-row near" data-k="D">DeepSeek</div>
+            <div class="az-row" data-k="S">Spotify</div>
+            <div class="az-row" data-k="W">WhatsApp</div>
+          </div>
+          <div class="az-rail" id="p6-rail">
+            <div class="az-letter" onclick="focusAz('A', this)">A</div>
+            <div class="az-letter active" onclick="focusAz('C', this)">C</div>
+            <div class="az-letter" onclick="focusAz('D', this)">D</div>
+            <div class="az-letter" onclick="focusAz('S', this)">S</div>
+            <div class="az-letter" onclick="focusAz('W', this)">W</div>
+          </div>
+        </div>
+        <div class="hint">TOCA LAS LETRAS A, C, D, S, W</div>
+      </div>
+    </section>
+
+    <!-- ================= 7. WIDGET EDIT LEVITATION ================= -->
+    <section class="card">
+      <div class="card-head">
+        <span class="num">Propuesta 07</span>
+        <span class="tag">Nova + Spring Grid</span>
+      </div>
+      <h2>Levitación y Snap en Edición de Widgets</h2>
+      <p>
+        Al editar los widgets del Inicio, flotan suavemente con borde punteado rojo y permiten alternar proporciones (50/50, 70/30 o ancho completo) con resorte.
+      </p>
+      <div class="stage">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-pill red" onclick="toggleEditMode()">MODO EDICIÓN</button>
+          <button class="btn-pill" onclick="setSplit(1, 1)">50 / 50</button>
+          <button class="btn-pill" onclick="setSplit(2.2, 1)">70 / 30</button>
+        </div>
+
+        <div class="w-grid">
+          <div class="w-box editing" id="p7-w1" style="flex:1">
+            <span style="font-family:var(--mono);font-size:9px;color:var(--red)">CLIMA</span>
+            <strong style="font-family:var(--mono);font-size:22px">17°</strong>
+          </div>
+          <div class="w-box editing" id="p7-w2" style="flex:1">
+            <span style="font-family:var(--mono);font-size:9px;color:var(--text-2)">BATERÍA</span>
+            <strong style="font-family:var(--mono);font-size:22px">84%</strong>
+          </div>
+        </div>
+
+        <div class="hint">PRUEBA ALTERNAR 50/50 Y 70/30</div>
+      </div>
+    </section>
+
+    <!-- ================= 8. DOT-GRID RIPPLE ================= -->
+    <section class="card">
+      <div class="card-head">
+        <span class="num">Propuesta 08</span>
+        <span class="tag">Reactive Dot Matrix</span>
+      </div>
+      <h2>Onda Táctil en Fondo Dot-Grid</h2>
+      <p>
+        Cada toque sobre el fondo OLED genera una onda expansiva sobre la matriz de puntos que enciende los LEDs cercanos en blanco y rojo Nothing.
+      </p>
+      <div class="stage">
+        <canvas id="rippleCanvas" class="ripple-canvas" width="310" height="210"></canvas>
+        <div class="hint">TOCA EN CUALQUIER LUGAR DEL LIENZO</div>
+      </div>
+    </section>
+
+    <!-- ================= 9. FOLDER MATRIX UNFOLD ================= -->
+    <section class="card">
+      <div class="card-head">
+        <span class="num">Propuesta 09</span>
+        <span class="tag">Staggered Unfold</span>
+      </div>
+      <h2>Despliegue Escalonado de Carpetas</h2>
+      <p>
+        Al tocar una carpeta del Inicio, sus apps se despliegan en retícula modular con retraso escalonado de 35ms cada una en lugar de un diálogo abrupto.
+      </p>
+      <div class="stage">
+        <div>
+          <div class="folder-pill" onclick="toggleFolder()">
+            <div>
+              <div style="font-size:13px;font-weight:650">Finanzas & Trabajo</div>
+              <div style="font-family:var(--mono);font-size:10px;color:var(--text-2)">4 APPS</div>
+            </div>
+            <span style="font-family:var(--mono);font-size:11px;color:var(--red)" id="p9-arrow">▼</span>
+          </div>
+
+          <div class="folder-grid open" id="p9-grid">
+            <div class="folder-item" style="transition-delay:0ms">Slack</div>
+            <div class="folder-item" style="transition-delay:45ms">GitHub</div>
+            <div class="folder-item" style="transition-delay:90ms">Banco</div>
+            <div class="folder-item" style="transition-delay:135ms">Drive</div>
+          </div>
+        </div>
+        <div class="hint">TOCA LA CARPETA PARA ABRIR / CERRAR</div>
+      </div>
+    </section>
+
+    <!-- ================= 10. GLYPH EDGE EQUALIZER ================= -->
+    <section class="card">
+      <div class="card-head">
+        <span class="num">Propuesta 10</span>
+        <span class="tag">pOLED Edge Strips</span>
+      </div>
+      <h2>Bordes Glyph Reactivos (Audio / Carga)</h2>
+      <p>
+        Dos tiras LED laterales en los bordes curvos de la pantalla laten al ritmo de la música o suben progresivamente como indicador líquido al cargar.
+      </p>
+      <div class="stage">
+        <div style="display:flex;gap:8px;">
+          <button class="btn-pill red" onclick="setEdgeMode('audio')">MODO MÚSICA</button>
+          <button class="btn-pill" onclick="setEdgeMode('charge')">MODO CARGA</button>
+        </div>
+
+        <div class="edge-wrap">
+          <div class="edge-strip" id="edge-left"></div>
+          <div style="text-align:center;">
+            <div style="font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:0.12em" id="p10-label">GLYPH AUDIO SYNC</div>
+            <div style="font-family:var(--mono);font-size:24px;font-weight:800;margin-top:4px" id="p10-val">144 HZ</div>
+          </div>
+          <div class="edge-strip" id="edge-right"></div>
+        </div>
+
+        <div class="hint">ALTERNA ENTRE MÚSICA Y CARGA RÁPIDA</div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // 6. A-Z Magnetic Wave
+    function focusAz(letter, btn) {
+      document.querySelectorAll('#p6-rail .az-letter').forEach(l => l.classList.remove('active'));
+      btn.classList.add('active');
+      const rows = [...document.querySelectorAll('#p6-rows .az-row')];
+      const targetIdx = rows.findIndex(r => r.dataset.k === letter);
+      rows.forEach((r, idx) => {
+        r.classList.toggle('focus', idx === targetIdx);
+        r.classList.toggle('near', Math.abs(idx - targetIdx) === 1);
+      });
+    }
+
+    // 7. Widget Edit Levitation
+    function toggleEditMode() {
+      document.getElementById('p7-w1').classList.toggle('editing');
+      document.getElementById('p7-w2').classList.toggle('editing');
+    }
+    function setSplit(a, b) {
+      document.getElementById('p7-w1').style.flex = a;
+      document.getElementById('p7-w2').style.flex = b;
+    }
+
+    // 8. Dot-Grid Ripple
+    const rc = document.getElementById('rippleCanvas');
+    const rctx = rc.getContext('2d');
+    let ripples = [{ x: 155, y: 105, r: 0 }];
+    rc.addEventListener('click', e => {
+      const rect = rc.getBoundingClientRect();
+      ripples.push({
+        x: (e.clientX - rect.left) * (rc.width / rect.width),
+        y: (e.clientY - rect.top) * (rc.height / rect.height),
+        r: 0
+      });
+    });
+    function drawRipples() {
+      rctx.clearRect(0, 0, rc.width, rc.height);
+      ripples.forEach(rp => rp.r += 3.6);
+      ripples = ripples.filter(rp => rp.r < 240);
+      for (let y = 14; y < rc.height; y += 16) {
+        for (let x = 14; x < rc.width; x += 16) {
+          let hit = 0;
+          ripples.forEach(rp => {
+            const d = Math.abs(Math.hypot(x - rp.x, y - rp.y) - rp.r);
+            if (d < 16) hit = Math.max(hit, 1 - d / 16);
+          });
+          rctx.beginPath();
+          rctx.arc(x, y, 1.8 + hit * 2.1, 0, Math.PI * 2);
+          rctx.fillStyle = hit > 0.65 ? '#d71921' : hit > 0.15 ? `rgba(255,255,255,${0.25 + hit * 0.75})` : 'rgba(255,255,255,0.12)';
+          rctx.fill();
+        }
+      }
+      requestAnimationFrame(drawRipples);
+    }
+    drawRipples();
+
+    // 9. Folder Unfold
+    function toggleFolder() {
+      const g = document.getElementById('p9-grid');
+      g.classList.toggle('open');
+      document.getElementById('p9-arrow').textContent = g.classList.contains('open') ? '▼' : '▶';
+    }
+
+    // 10. Glyph Edge Strips
+    const leftStrip = document.getElementById('edge-left');
+    const rightStrip = document.getElementById('edge-right');
+    for (let i = 0; i < 10; i++) {
+      leftStrip.innerHTML += '<div class="edge-seg"></div>';
+      rightStrip.innerHTML += '<div class="edge-seg"></div>';
+    }
+    let edgeMode = 'audio';
+    let edgeTick = 0;
+    function setEdgeMode(m) {
+      edgeMode = m;
+      document.getElementById('p10-label').textContent = m === 'audio' ? 'GLYPH AUDIO SYNC' : 'CARGA TURBO 68W';
+      document.getElementById('p10-val').textContent = m === 'audio' ? '144 HZ' : '84%';
+    }
+    setInterval(() => {
+      edgeTick++;
+      const ls = [...leftStrip.children];
+      const rs = [...rightStrip.children];
+      if (edgeMode === 'audio') {
+        const level = Math.floor(3 + 6 * Math.abs(Math.sin(edgeTick * 0.35)));
+        ls.forEach((el, i) => {
+          const idx = 9 - i;
+          el.className = 'edge-seg' + (idx < level ? (idx >= level - 2 ? ' red' : ' on') : '');
+          rs[i].className = el.className;
+        });
+      } else {
+        const fill = (edgeTick % 11);
+        ls.forEach((el, i) => {
+          const idx = 9 - i;
+          el.className = 'edge-seg' + (idx <= fill ? (idx === fill ? ' red' : ' on') : '');
+          rs[i].className = el.className;
+        });
+      }
+    }, 110);
+  </script>
+</body>
+</html>

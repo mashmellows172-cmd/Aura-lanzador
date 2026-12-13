@@ -126,6 +126,8 @@ class LauncherViewModel @Inject constructor(
             appOpenStyle = openStyle,
             hapticsEnabled = prefs.hapticsEnabled,
             lock144Hz = prefs.lock144Hz,
+            dotGridRippleEnabled = prefs.dotGridRippleEnabled,
+            folderStaggerUnfold = prefs.folderStaggerUnfold,
         )
         LauncherUiState(
             prefs = prefs,
@@ -319,6 +321,8 @@ class LauncherViewModel @Inject constructor(
                 appOpenStyleName = config.appOpenStyle.name,
                 hapticsEnabled = config.hapticsEnabled,
                 lock144Hz = config.lock144Hz,
+                dotGridRippleEnabled = config.dotGridRippleEnabled,
+                folderStaggerUnfold = config.folderStaggerUnfold,
             )
         }
     }

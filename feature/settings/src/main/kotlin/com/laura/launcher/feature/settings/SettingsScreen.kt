@@ -315,6 +315,12 @@ fun SettingsScreen(
                             ToggleRow("Fijar 144 Hz en Edge 50 Ultra", motionConfig.lock144Hz) {
                                 onUpdateMotion(motionConfig.copy(lock144Hz = it))
                             }
+                            ToggleRow("Onda táctil en fondo Dot-Grid (Opc.)", motionConfig.dotGridRippleEnabled) {
+                                onUpdateMotion(motionConfig.copy(dotGridRippleEnabled = it))
+                            }
+                            ToggleRow("Despliegue escalonado de carpetas (Opc.)", motionConfig.folderStaggerUnfold) {
+                                onUpdateMotion(motionConfig.copy(folderStaggerUnfold = it))
+                            }
                             ToggleRow("Bordes Glyph Visuales (pOLED)", prefs.glyphEdgesEnabled, onToggleGlyphEdges)
                         }
                     }

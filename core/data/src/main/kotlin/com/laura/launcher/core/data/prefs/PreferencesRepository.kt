@@ -43,6 +43,8 @@ class PreferencesRepository @Inject constructor(
         val APP_OPEN_STYLE = stringPreferencesKey("app_open_style")
         val HAPTICS = booleanPreferencesKey("haptics")
         val LOCK_144HZ = booleanPreferencesKey("lock_144hz")
+        val DOT_GRID_RIPPLE = booleanPreferencesKey("dot_grid_ripple")
+        val FOLDER_UNFOLD = booleanPreferencesKey("folder_unfold")
         val GLYPH_EDGES = booleanPreferencesKey("glyph_edges")
         val LEFT_HANDED = booleanPreferencesKey("left_handed")
         val TEMP_NOTIF_APPS = booleanPreferencesKey("temp_notif_apps")
@@ -74,6 +76,8 @@ class PreferencesRepository @Inject constructor(
             appOpenStyleName = p[Keys.APP_OPEN_STYLE] ?: "SCALE_FROM_ITEM",
             hapticsEnabled = p[Keys.HAPTICS] ?: true,
             lock144Hz = p[Keys.LOCK_144HZ] ?: true,
+            dotGridRippleEnabled = p[Keys.DOT_GRID_RIPPLE] ?: false,
+            folderStaggerUnfold = p[Keys.FOLDER_UNFOLD] ?: false,
             glyphEdgesEnabled = p[Keys.GLYPH_EDGES] ?: true,
             leftHandedScroller = p[Keys.LEFT_HANDED] ?: false,
             showTempNotificationApps = p[Keys.TEMP_NOTIF_APPS] ?: false,
@@ -119,6 +123,8 @@ class PreferencesRepository @Inject constructor(
         appOpenStyleName: String,
         hapticsEnabled: Boolean,
         lock144Hz: Boolean,
+        dotGridRippleEnabled: Boolean = false,
+        folderStaggerUnfold: Boolean = false,
     ) {
         context.dataStore.edit {
             it[Keys.MOTION_PRESET] = presetName
@@ -130,6 +136,8 @@ class PreferencesRepository @Inject constructor(
             it[Keys.APP_OPEN_STYLE] = appOpenStyleName
             it[Keys.HAPTICS] = hapticsEnabled
             it[Keys.LOCK_144HZ] = lock144Hz
+            it[Keys.DOT_GRID_RIPPLE] = dotGridRippleEnabled
+            it[Keys.FOLDER_UNFOLD] = folderStaggerUnfold
         }
     }
 

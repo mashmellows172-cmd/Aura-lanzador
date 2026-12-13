@@ -47,6 +47,8 @@ data class LauncherPreferences(
     val appOpenStyleName: String = "SCALE_FROM_ITEM",
     val hapticsEnabled: Boolean = true,
     val lock144Hz: Boolean = true,
+    val dotGridRippleEnabled: Boolean = false,
+    val folderStaggerUnfold: Boolean = false,
     val glyphEdgesEnabled: Boolean = true,
     val leftHandedScroller: Boolean = false,
     val showTempNotificationApps: Boolean = false,

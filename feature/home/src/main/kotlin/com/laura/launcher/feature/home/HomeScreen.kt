@@ -1595,52 +1595,136 @@ fun HomeScreen(
                             },
                         )
                     }
-                    folderApps.forEach { app ->
-                        val hasNotif = notificationsByPackage[app.packageName].orEmpty().isNotEmpty()
-                        var rowBounds by remember { mutableStateOf<android.graphics.Rect?>(null) }
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .onGloballyPositioned { coords ->
-                                    rowBounds = coords.boundsInWindow().toAndroidIntRect()
+                    if (motion.folderStaggerUnfold && !motion.isOff) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            folderApps.chunked(2).forEachIndexed { rowIdx, pair ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    pair.forEachIndexed { colIdx, app ->
+                                        val idx = rowIdx * 2 + colIdx
+                                        val itemAlpha = remember(liveFolder.id, app.packageName) { Animatable(0f) }
+                                        val itemShift = remember(liveFolder.id, app.packageName) { Animatable(18f) }
+                                        LaunchedEffect(liveFolder.id, app.packageName) {
+                                            delay(idx * 45L)
+                                            launch { itemAlpha.animateTo(1f, motion.tweenSpec(200)) }
+                                            launch { itemShift.animateTo(0f, motion.springSpec()) }
+                                        }
+                                        val hasNotif = notificationsByPackage[app.packageName].orEmpty().isNotEmpty()
+                                        var tileBounds by remember { mutableStateOf<android.graphics.Rect?>(null) }
+                                        Column(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .graphicsLayer {
+                                                    alpha = itemAlpha.value
+                                                    translationY = itemShift.value
+                                                }
+                                                .clip(RoundedCornerShape(14.dp))
+                                                .background(palette.surfaceElevated)
+                                                .border(1.dp, palette.border, RoundedCornerShape(14.dp))
+                                                .onGloballyPositioned { coords ->
+                                                    tileBounds = coords.boundsInWindow().toAndroidIntRect()
+                                                }
+                                                .combinedClickable(
+                                                    onClick = {
+                                                        activeFolder = null
+                                                        onLaunchApp(app, tileBounds)
+                                                    },
+                                                    onLongClick = {
+                                                        onRemoveFromFolder(liveFolder.id, app.packageName)
+                                                        if (folderApps.size <= 1) activeFolder = null
+                                                    },
+                                                )
+                                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                Text(
+                                                    text = app.label,
+                                                    color = palette.textPrimary,
+                                                    fontFamily = bodyFont,
+                                                    fontSize = 14.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.weight(1f),
+                                                )
+                                                if (hasNotif) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .size(6.dp)
+                                                            .clip(CircleShape)
+                                                            .background(palette.accentRed),
+                                                    )
+                                                }
+                                            }
+                                            Text(
+                                                text = "MANTÉN PARA QUITAR",
+                                                color = palette.textSecondary,
+                                                fontFamily = monoFont,
+                                                fontSize = 8.sp,
+                                            )
+                                        }
+                                    }
+                                    if (pair.size == 1) {
+                                        Spacer(modifier = Modifier.weight(1f))
+                                    }
                                 }
-                                .clickable {
-                                    activeFolder = null
-                                    onLaunchApp(app, rowBounds)
-                                }
-                                .padding(vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
+                            }
+                        }
+                    } else {
+                        folderApps.forEach { app ->
+                            val hasNotif = notificationsByPackage[app.packageName].orEmpty().isNotEmpty()
+                            var rowBounds by remember { mutableStateOf<android.graphics.Rect?>(null) }
                             Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .onGloballyPositioned { coords ->
+                                        rowBounds = coords.boundsInWindow().toAndroidIntRect()
+                                    }
+                                    .clickable {
+                                        activeFolder = null
+                                        onLaunchApp(app, rowBounds)
+                                    }
+                                    .padding(vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
-                                if (hasNotif) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(6.dp)
-                                            .clip(CircleShape)
-                                            .background(palette.accentRed),
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    if (hasNotif) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(6.dp)
+                                                .clip(CircleShape)
+                                                .background(palette.accentRed),
+                                        )
+                                    }
+                                    Text(
+                                        text = app.label,
+                                        color = palette.textPrimary,
+                                        fontFamily = bodyFont,
+                                        fontSize = 19.sp,
                                     )
                                 }
                                 Text(
-                                    text = app.label,
-                                    color = palette.textPrimary,
-                                    fontFamily = bodyFont,
-                                    fontSize = 19.sp,
+                                    text = "QUITAR",
+                                    color = palette.textSecondary,
+                                    fontFamily = monoFont,
+                                    fontSize = 9.sp,
+                                    modifier = Modifier.clickable {
+                                        onRemoveFromFolder(liveFolder.id, app.packageName)
+                                        if (folderApps.size <= 1) activeFolder = null
+                                    },
                                 )
                             }
-                            Text(
-                                text = "QUITAR",
-                                color = palette.textSecondary,
-                                fontFamily = monoFont,
-                                fontSize = 9.sp,
-                                modifier = Modifier.clickable {
-                                    onRemoveFromFolder(liveFolder.id, app.packageName)
-                                    if (folderApps.size <= 1) activeFolder = null
-                                },
-                            )
                         }
                     }
                 }

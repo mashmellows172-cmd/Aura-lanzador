@@ -80,6 +80,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -256,6 +257,8 @@ fun HomeScreen(
     var azScrollJob by remember { mutableStateOf<Job?>(null) }
     var lastScrollTargetIdx by remember { mutableIntStateOf(-1) }
     var lastScrollOffsetPx by remember { mutableIntStateOf(-1) }
+    val targetFloatIdxState = remember { mutableFloatStateOf(0f) }
+    val smoothFloatIdxState = remember { mutableFloatStateOf(0f) }
 
     val grayscaleFilter = remember {
         ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
@@ -282,6 +285,36 @@ fun HomeScreen(
     val azFiltered = remember(allApps, azQuery) {
         if (azQuery.isBlank()) allApps
         else allApps.filter { it.label.contains(azQuery, ignoreCase = true) }
+    }
+
+    LaunchedEffect(azDragging, azFiltered.size) {
+        if (!azDragging || azFiltered.isEmpty()) return@LaunchedEffect
+        val rowHeightPx = with(density) { 76.dp.toPx() }
+        val maxIdx = (azFiltered.size - 1).coerceAtLeast(0).toFloat()
+        var lastNanos = 0L
+        while (azDragging) {
+            withFrameNanos { nanos ->
+                val dt = if (lastNanos == 0L) 0.007f else ((nanos - lastNanos) / 1_000_000_000f).coerceIn(0.001f, 0.033f)
+                lastNanos = nanos
+                val target = targetFloatIdxState.floatValue.coerceIn(0f, maxIdx)
+                val cur = smoothFloatIdxState.floatValue
+                val diff = target - cur
+                val next = if (kotlin.math.abs(diff) < 0.005f) {
+                    target
+                } else {
+                    val alpha = if (motion.isOff) 1f else (1f - exp(-24f * dt))
+                    cur + diff * alpha
+                }
+                smoothFloatIdxState.floatValue = next
+                val sIdx = next.toInt().coerceIn(0, (azFiltered.size - 1).coerceAtLeast(0))
+                val sOff = ((next - sIdx) * rowHeightPx).toInt().coerceAtLeast(0)
+                if (sIdx != lastScrollTargetIdx || kotlin.math.abs(sOff - lastScrollOffsetPx) >= 2) {
+                    lastScrollTargetIdx = sIdx
+                    lastScrollOffsetPx = sOff
+                    azListState.requestScrollToItem(sIdx, sOff)
+                }
+            }
+        }
     }
 
     val letterIndexMap = remember(azFiltered) {
@@ -316,12 +349,21 @@ fun HomeScreen(
             ?: azFiltered.indexOfFirst { it.sortKey >= letter }.takeIf { it >= 0 }
         if (targetIdx != null) {
             val rowHeightPx = with(density) { 76.dp.toPx() }
-            val fracWithinLetter = (exactPos - idx).coerceIn(0f, 0.99f)
+            val nextIdx = if (idx < activeAlphabet.lastIndex) {
+                letterIndexMap[activeAlphabet[idx + 1]] ?: azFiltered.size
+            } else {
+                azFiltered.size
+            }
+            val groupCount = (nextIdx - targetIdx).coerceAtLeast(1)
+            val fracWithinLetter = (exactPos - idx).coerceIn(0f, 0.999f)
+            val exactFloatIdx = targetIdx + fracWithinLetter * groupCount
             val desiredTopOffsetPx = (clamped - rowHeightPx * 0.5f).coerceAtLeast(0f)
-            val rawFloatIdx = (targetIdx + fracWithinLetter - (desiredTopOffsetPx / rowHeightPx)).coerceAtLeast(0f)
-            val scrollIdx = rawFloatIdx.toInt().coerceIn(0, (azFiltered.size - 1).coerceAtLeast(0))
-            val scrollOffsetPx = ((rawFloatIdx - scrollIdx) * rowHeightPx).toInt().coerceAtLeast(0)
-            if (wasClosed || scrollIdx != lastScrollTargetIdx || kotlin.math.abs(scrollOffsetPx - lastScrollOffsetPx) >= 4) {
+            val rawFloatIdx = (exactFloatIdx - (desiredTopOffsetPx / rowHeightPx)).coerceIn(0f, (azFiltered.size - 1).coerceAtLeast(0).toFloat())
+            targetFloatIdxState.floatValue = rawFloatIdx
+            if (wasClosed || !azDragging) {
+                smoothFloatIdxState.floatValue = rawFloatIdx
+                val scrollIdx = rawFloatIdx.toInt().coerceIn(0, (azFiltered.size - 1).coerceAtLeast(0))
+                val scrollOffsetPx = ((rawFloatIdx - scrollIdx) * rowHeightPx).toInt().coerceAtLeast(0)
                 lastScrollTargetIdx = scrollIdx
                 lastScrollOffsetPx = scrollOffsetPx
                 azScrollJob?.cancel()
@@ -1193,7 +1235,7 @@ fun HomeScreen(
                             val interactionSource = remember { MutableInteractionSource() }
                             val isPressed by interactionSource.collectIsPressedAsState()
                             val sign = if (leftHanded) -1f else 1f
-                            val isLetterActive = azOpen && app.sortKey == azLetter
+                            val isLetterActive = azOpen && !azDragging && app.sortKey == azLetter
 
                             val metroAccent = Color(0xFF00A8E8)
                             val pillBg = when {

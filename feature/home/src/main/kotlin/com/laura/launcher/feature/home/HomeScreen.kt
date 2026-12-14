@@ -164,6 +164,8 @@ fun HomeScreen(
     widgetSpecs: List<HomeWidgetSpec> = defaultHomeWidgetSpecs(),
     leftHanded: Boolean,
     showDrawerIcons: Boolean,
+    showHomeIcons: Boolean = true,
+    appTextScale: Float = 1.0f,
     showMonochromeIcons: Boolean,
     swipeDownAction: String,
     swipeUpAction: String,
@@ -779,6 +781,8 @@ fun HomeScreen(
                         notifications = notifs,
                         rotationTick = rotationTick,
                         isTemp = true,
+                        showHomeIcon = showHomeIcons,
+                        appTextScale = appTextScale,
                         expanded = expandedPackage == app.packageName,
                         dimmed = expandedPackage != null && expandedPackage != app.packageName,
                         showMonochromeIcons = showMonochromeIcons,
@@ -933,6 +937,8 @@ fun HomeScreen(
                             notifications = notifs,
                             rotationTick = rotationTick,
                             isTemp = false,
+                            showHomeIcon = showHomeIcons,
+                            appTextScale = appTextScale,
                             launchCount = appUsageCounts[app.packageName] ?: 0,
                             expanded = expandedPackage == app.packageName,
                             dimmed = expandedPackage != null && expandedPackage != app.packageName,
@@ -1575,8 +1581,8 @@ fun HomeScreen(
                                             text = app.label,
                                             color = if (invertedText) palette.invertedOnSurface else palette.textPrimary,
                                             fontFamily = bodyFont,
-                                            fontSize = 25.sp,
-                                            lineHeight = 29.sp,
+                                            fontSize = 25.sp * appTextScale,
+                                            lineHeight = 29.sp * appTextScale,
                                             letterSpacing = (-0.3).sp,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
@@ -2236,6 +2242,8 @@ private fun NiagaraAppRow(
     notifications: List<LauncherNotification>,
     rotationTick: Int,
     isTemp: Boolean,
+    showHomeIcon: Boolean = true,
+    appTextScale: Float = 1.0f,
     launchCount: Int = 0,
     expanded: Boolean,
     dimmed: Boolean = false,
@@ -2344,51 +2352,60 @@ private fun NiagaraAppRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Box(
-                    modifier = Modifier.size(34.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
+                if (showHomeIcon) {
                     Box(
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(CircleShape)
-                            .background(palette.surfaceElevated)
-                            .border(
-                                1.dp,
-                                if (hasNotifs) palette.accentRed.copy(alpha = 0.7f) else palette.border,
-                                CircleShape,
-                            ),
+                        modifier = Modifier.size(34.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (iconBmp != null) {
-                            Image(
-                                bitmap = iconBmp,
-                                contentDescription = null,
-                                colorFilter = if (showMonochromeIcons) grayscaleFilter else null,
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .background(palette.surfaceElevated)
+                                .border(
+                                    1.dp,
+                                    if (hasNotifs) palette.accentRed.copy(alpha = 0.7f) else palette.border,
+                                    CircleShape,
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (iconBmp != null) {
+                                Image(
+                                    bitmap = iconBmp,
+                                    contentDescription = null,
+                                    colorFilter = if (showMonochromeIcons) grayscaleFilter else null,
+                                    modifier = Modifier
+                                        .size(22.dp)
+                                        .clip(CircleShape),
+                                )
+                            } else {
+                                Text(
+                                    text = app.label.take(1).uppercase(),
+                                    color = palette.textSecondary,
+                                    fontFamily = monoFont,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+                        if (hasNotifs) {
+                            Box(
                                 modifier = Modifier
-                                    .size(22.dp)
-                                    .clip(CircleShape),
-                            )
-                        } else {
-                            Text(
-                                text = app.label.take(1).uppercase(),
-                                color = palette.textSecondary,
-                                fontFamily = monoFont,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
+                                    .align(Alignment.TopEnd)
+                                    .size(8.dp)
+                                    .clip(CircleShape)
+                                    .background(palette.accentRed)
+                                    .border(1.dp, palette.surface, CircleShape),
                             )
                         }
                     }
-                    if (hasNotifs) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(palette.accentRed)
-                                .border(1.dp, palette.surface, CircleShape),
-                        )
-                    }
+                } else if (hasNotifs) {
+                    Box(
+                        modifier = Modifier
+                            .size(7.dp)
+                            .clip(CircleShape)
+                            .background(palette.accentRed),
+                    )
                 }
 
                 Column(modifier = Modifier.weight(1f)) {
@@ -2400,8 +2417,8 @@ private fun NiagaraAppRow(
                             text = app.label,
                             color = palette.textPrimary,
                             fontFamily = bodyFont,
-                            fontSize = 22.sp,
-                            lineHeight = 25.sp,
+                            fontSize = 22.sp * appTextScale,
+                            lineHeight = 25.sp * appTextScale,
                             letterSpacing = (-0.32).sp,
                             fontWeight = FontWeight.Normal,
                             maxLines = 1,

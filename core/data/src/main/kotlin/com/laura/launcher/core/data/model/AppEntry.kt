@@ -53,6 +53,8 @@ data class LauncherPreferences(
     val leftHandedScroller: Boolean = false,
     val showTempNotificationApps: Boolean = false,
     val showDrawerIcons: Boolean = true,
+    val showHomeIcons: Boolean = true,
+    val appTextScale: Float = 1.0f,
     val showMonochromeIcons: Boolean = false,
     val swipeDownAction: String = "NOTIFICACIONES",
     val swipeUpAction: String = "GEMINI",

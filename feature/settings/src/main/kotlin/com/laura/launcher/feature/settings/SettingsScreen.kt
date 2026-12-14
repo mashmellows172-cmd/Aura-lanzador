@@ -96,6 +96,8 @@ fun SettingsScreen(
     onToggleLeftHanded: (Boolean) -> Unit,
     onToggleTempApps: (Boolean) -> Unit,
     onToggleDrawerIcons: (Boolean) -> Unit,
+    onToggleHomeIcons: (Boolean) -> Unit = {},
+    onUpdateAppTextScale: (Float) -> Unit = {},
     onToggleMonochromeIcons: (Boolean) -> Unit,
     cmfDockEnabled: Boolean = true,
     cmfSplitEnabled: Boolean = true,
@@ -351,8 +353,33 @@ fun SettingsScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             ToggleRow("Apps temporales con notificación", prefs.showTempNotificationApps, onToggleTempApps)
+                            ToggleRow("Iconos en pantalla principal", prefs.showHomeIcons, onToggleHomeIcons)
                             ToggleRow("Iconos en lista A–Z", prefs.showDrawerIcons, onToggleDrawerIcons)
                             ToggleRow("Iconos en blanco y negro", prefs.showMonochromeIcons, onToggleMonochromeIcons)
+                            Spacer(modifier = Modifier.height(6.dp))
+                            SliderRow(
+                                label = "Tamaño de textos (${(prefs.appTextScale * 100).toInt()}%)",
+                                value = prefs.appTextScale,
+                                range = 0.80f..1.35f,
+                                onValueChange = onUpdateAppTextScale,
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                ChipButton(
+                                    label = "PEQUEÑO",
+                                    selected = prefs.appTextScale <= 0.88f,
+                                    onClick = { onUpdateAppTextScale(0.85f) },
+                                )
+                                ChipButton(
+                                    label = "NORMAL",
+                                    selected = prefs.appTextScale in 0.89f..1.10f,
+                                    onClick = { onUpdateAppTextScale(1.0f) },
+                                )
+                                ChipButton(
+                                    label = "GRANDE",
+                                    selected = prefs.appTextScale >= 1.11f,
+                                    onClick = { onUpdateAppTextScale(1.22f) },
+                                )
+                            }
                             Spacer(modifier = Modifier.height(6.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),

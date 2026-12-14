@@ -398,6 +398,14 @@ class LauncherViewModel @Inject constructor(
         viewModelScope.launch { prefsRepository.setShowDrawerIcons(enabled) }
     }
 
+    fun setShowHomeIcons(enabled: Boolean) {
+        viewModelScope.launch { prefsRepository.setShowHomeIcons(enabled) }
+    }
+
+    fun setAppTextScale(scale: Float) {
+        viewModelScope.launch { prefsRepository.setAppTextScale(scale) }
+    }
+
     fun setShowMonochromeIcons(enabled: Boolean) {
         viewModelScope.launch { prefsRepository.setShowMonochromeIcons(enabled) }
     }

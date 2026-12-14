@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -170,14 +171,19 @@ fun NothingKineticAccordionWidget(
         Column(
             modifier = Modifier
                 .weight(weatherWeight)
-                .clip(RoundedCornerShape(22.dp))
+                .shadow(
+                    elevation = if (!palette.isDark) 4.dp else 0.dp,
+                    shape = RoundedCornerShape(24.dp),
+                    clip = false,
+                )
+                .clip(RoundedCornerShape(24.dp))
                 .background(palette.surface)
-                .border(1.dp, weatherBorder, RoundedCornerShape(22.dp))
+                .border(1.dp, weatherBorder, RoundedCornerShape(24.dp))
                 .clickable {
                     manualTarget = if (weatherExpanded) null else "WEATHER"
                     onRefreshWeather()
                 }
-                .padding(horizontal = if (batteryExpanded) 10.dp else 14.dp, vertical = 12.dp),
+                .padding(horizontal = if (batteryExpanded) 10.dp else 12.dp, vertical = 12.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -245,14 +251,19 @@ fun NothingKineticAccordionWidget(
         Column(
             modifier = Modifier
                 .weight(batteryWeight)
-                .clip(RoundedCornerShape(22.dp))
+                .shadow(
+                    elevation = if (!palette.isDark) 4.dp else 0.dp,
+                    shape = RoundedCornerShape(24.dp),
+                    clip = false,
+                )
+                .clip(RoundedCornerShape(24.dp))
                 .background(palette.surface)
-                .border(1.dp, batteryBorder, RoundedCornerShape(22.dp))
+                .border(1.dp, batteryBorder, RoundedCornerShape(24.dp))
                 .clickable {
                     manualTarget = if (batteryExpanded) null else "BATTERY"
                     onRefreshBattery()
                 }
-                .padding(horizontal = if (weatherExpanded) 10.dp else 14.dp, vertical = 12.dp),
+                .padding(horizontal = if (weatherExpanded) 10.dp else 12.dp, vertical = 12.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -659,9 +670,9 @@ private fun WeatherHardwareRadarPanel(
             Row(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(12.dp))
                     .background(palette.background)
-                    .border(1.dp, palette.border, RoundedCornerShape(14.dp))
+                    .border(1.dp, palette.border, RoundedCornerShape(12.dp))
                     .padding(horizontal = 10.dp, vertical = 9.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
@@ -714,9 +725,9 @@ private fun WeatherHardwareRadarPanel(
             Row(
                 modifier = Modifier
                     .weight(1.15f)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(12.dp))
                     .background(palette.background)
-                    .border(1.dp, palette.border, RoundedCornerShape(14.dp))
+                    .border(1.dp, palette.border, RoundedCornerShape(12.dp))
                     .padding(horizontal = 10.dp, vertical = 9.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,

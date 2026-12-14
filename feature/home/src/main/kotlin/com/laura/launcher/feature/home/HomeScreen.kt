@@ -85,6 +85,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -2292,6 +2293,14 @@ private fun NiagaraAppRow(
         label = "focus_dim",
     )
 
+    val rowInteraction = remember { MutableInteractionSource() }
+    val isRowPressed by rowInteraction.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (isRowPressed && !motion.isOff) 0.97f else 1f,
+        animationSpec = motion.springSpec(),
+        label = "row_press_scale",
+    )
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -2302,11 +2311,13 @@ private fun NiagaraAppRow(
                 alpha = enterProgress.value * focusAlpha
                 translationY = (1f - enterProgress.value) * 16f
                 translationX = animRowSwipeX
+                scaleX = pressScale
+                scaleY = pressScale
                 val tilt = scrollTiltState?.value ?: 0f
                 if (kotlin.math.abs(tilt) > 0.05f) {
                     cameraDistance = 14f * density
                     rotationX = tilt
-                    val s = 1f - kotlin.math.abs(tilt) * 0.002f
+                    val s = (1f - kotlin.math.abs(tilt) * 0.002f) * pressScale
                     scaleX = s
                     scaleY = s
                 }
@@ -2329,17 +2340,28 @@ private fun NiagaraAppRow(
                 }
             }
             .combinedClickable(
+                interactionSource = rowInteraction,
+                indication = null,
                 onClick = { onLaunch(rowBounds) },
                 onLongClick = onLongClick,
             )
             .padding(vertical = 4.dp),
     ) {
-        val rowHeadModifier = if (hasNotifs) {
+        val rowHeadModifier = if (hasNotifs || isRowPressed) {
             Modifier
                 .fillMaxWidth()
+                .shadow(
+                    elevation = if (!palette.isDark) 3.dp else 0.dp,
+                    shape = RoundedCornerShape(18.dp),
+                    clip = false,
+                )
                 .clip(RoundedCornerShape(18.dp))
-                .background(palette.surface)
-                .border(1.dp, palette.border, RoundedCornerShape(18.dp))
+                .background(if (isRowPressed) palette.accentRed.copy(alpha = 0.12f) else palette.surface)
+                .border(
+                    width = 1.dp,
+                    color = if (isRowPressed) palette.accentRed else palette.border,
+                    shape = RoundedCornerShape(18.dp),
+                )
                 .padding(horizontal = 12.dp, vertical = 10.dp)
         } else {
             Modifier

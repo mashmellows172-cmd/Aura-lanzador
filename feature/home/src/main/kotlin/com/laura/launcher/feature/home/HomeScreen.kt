@@ -231,10 +231,8 @@ fun HomeScreen(
     var geminiQuickActions by remember { mutableStateOf(false) }
     var clockFaceIndex by remember { mutableIntStateOf(0) } // 0: Dot-Matrix, 1: Stacked OS 3.0, 2: Editorial + Seconds, 3: Mono Compact
     var renameTarget by remember { mutableStateOf<AppEntry?>(null) }
-    var renameInput by remember { mutableStateOf("") }
     var activeFolder by remember { mutableStateOf<AppFolder?>(null) }
     var folderPickApp by remember { mutableStateOf<AppEntry?>(null) }
-    var newFolderName by remember { mutableStateOf("") }
     var contextMenuTarget by remember { mutableStateOf<Pair<AppEntry, Boolean>?>(null) }
     var editingWidgetId by remember { mutableStateOf<String?>(null) }
     var reorderingFavorites by remember { mutableStateOf(false) }
@@ -1758,466 +1756,38 @@ fun HomeScreen(
 
         // (Duplicate giant dot-matrix bubble removed to prevent overlap with A-Z app tiles)
 
-        contextMenuTarget?.let { (target, isFav) ->
-            val shortcuts = remember(target.packageName) { getShortcuts(target) }
-            val favReorderActions = if (isFav) {
-                listOf(
-                    "Mover / Ordenar favoritos" to {
-                        contextMenuTarget = null
-                        reorderingFavorites = true
-                    },
-                    "Subir favorito ↑" to {
-                        contextMenuTarget = null
-                        onMoveFavorite(target.packageName, -1)
-                    },
-                    "Bajar favorito ↓" to {
-                        contextMenuTarget = null
-                        onMoveFavorite(target.packageName, 1)
-                    },
-                )
-            } else {
-                emptyList()
-            }
-            val actions = favReorderActions + listOf(
-                (if (isFav) "Quitar de favoritos" else "Añadir a favoritos") to {
-                    contextMenuTarget = null
-                    onToggleFavorite(target)
-                },
-                "Renombrar app" to {
-                    contextMenuTarget = null
-                    renameTarget = target
-                    renameInput = target.customLabel.ifBlank { target.label }
-                },
-                "Añadir a carpeta" to {
-                    contextMenuTarget = null
-                    folderPickApp = target
-                    newFolderName = ""
-                },
-                "Ocultar aplicación" to {
-                    contextMenuTarget = null
-                    onHideApp(target)
-                },
-                "Información de la app" to {
-                    contextMenuTarget = null
-                    onAppInfo(target)
-                },
-            )
-            Dialog(onDismissRequest = { contextMenuTarget = null }) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(palette.surface)
-                        .border(1.dp, palette.border, RoundedCornerShape(20.dp))
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    DotMatrixText(
-                        text = target.label.uppercase().take(14),
-                        dotSize = 2.4.dp,
-                        dotGap = 1.1.dp,
-                        charGap = 3.5.dp,
-                        color = palette.textPrimary,
-                    )
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 4.dp),
-                        thickness = 1.dp,
-                        color = palette.border,
-                    )
-                    if (shortcuts.isNotEmpty()) {
-                        shortcuts.forEach { sc ->
-                            val scLabel = sc.shortLabel?.toString() ?: sc.longLabel?.toString() ?: "Acceso directo"
-                            ContextMenuActionRow(
-                                label = "↳ $scLabel",
-                                isSecondary = true,
-                                onClick = {
-                                    contextMenuTarget = null
-                                    azOpen = false
-                                    azDragging = false
-                                    azQuery = ""
-                                    onLaunchShortcut(sc)
-                                },
-                            )
-                        }
-                        HorizontalDivider(
-                            modifier = Modifier.padding(vertical = 4.dp),
-                            thickness = 1.dp,
-                            color = palette.border,
-                        )
-                    }
-                    actions.forEach { (label, onClick) ->
-                        ContextMenuActionRow(
-                            label = label,
-                            onClick = onClick,
-                        )
-                    }
-                }
-            }
-        }
-
-        activeFolder?.let { currentFolder ->
-            val liveFolder = folders.firstOrNull { it.id == currentFolder.id } ?: currentFolder
-            val folderApps = allApps.filter { liveFolder.packages.contains(it.packageName) }
-            Dialog(onDismissRequest = { activeFolder = null }) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(palette.surface)
-                        .border(1.dp, palette.border, RoundedCornerShape(20.dp))
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        DotMatrixText(
-                            text = liveFolder.name.uppercase(),
-                            dotSize = 2.4.dp,
-                            dotGap = 1.1.dp,
-                            charGap = 3.5.dp,
-                            color = palette.textPrimary,
-                        )
-                        Text(
-                            text = "ELIMINAR",
-                            color = palette.accentRed,
-                            fontFamily = monoFont,
-                            fontSize = 10.sp,
-                            modifier = Modifier.clickable {
-                                onDeleteFolder(liveFolder.id)
-                                activeFolder = null
-                            },
-                        )
-                    }
-                    if (motion.folderStaggerUnfold && !motion.isOff) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            folderApps.chunked(2).forEachIndexed { rowIdx, pair ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    pair.forEachIndexed { colIdx, app ->
-                                        val idx = rowIdx * 2 + colIdx
-                                        val itemAlpha = remember(liveFolder.id, app.packageName) { Animatable(0f) }
-                                        val itemShift = remember(liveFolder.id, app.packageName) { Animatable(18f) }
-                                        LaunchedEffect(liveFolder.id, app.packageName) {
-                                            delay(idx * 45L)
-                                            launch { itemAlpha.animateTo(1f, motion.tweenSpec(200)) }
-                                            launch { itemShift.animateTo(0f, motion.springSpec()) }
-                                        }
-                                        val hasNotif = notificationsByPackage[app.packageName].orEmpty().isNotEmpty()
-                                        var tileBounds by remember { mutableStateOf<android.graphics.Rect?>(null) }
-                                        Column(
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .graphicsLayer {
-                                                    alpha = itemAlpha.value
-                                                    translationY = itemShift.value
-                                                }
-                                                .clip(RoundedCornerShape(14.dp))
-                                                .background(palette.surfaceElevated)
-                                                .border(1.dp, palette.border, RoundedCornerShape(14.dp))
-                                                .onGloballyPositioned { coords ->
-                                                    tileBounds = coords.boundsInWindow().toAndroidIntRect()
-                                                }
-                                                .combinedClickable(
-                                                    onClick = {
-                                                        activeFolder = null
-                                                        onLaunchApp(app, tileBounds)
-                                                    },
-                                                    onLongClick = {
-                                                        onRemoveFromFolder(liveFolder.id, app.packageName)
-                                                        if (folderApps.size <= 1) activeFolder = null
-                                                    },
-                                                )
-                                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                                        ) {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.SpaceBetween,
-                                                verticalAlignment = Alignment.CenterVertically,
-                                            ) {
-                                                Text(
-                                                    text = app.label,
-                                                    color = palette.textPrimary,
-                                                    fontFamily = bodyFont,
-                                                    fontSize = 14.sp,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                    modifier = Modifier.weight(1f),
-                                                )
-                                                if (hasNotif) {
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .size(6.dp)
-                                                            .clip(CircleShape)
-                                                            .background(palette.accentRed),
-                                                    )
-                                                }
-                                            }
-                                            Text(
-                                                text = "MANTÉN PARA QUITAR",
-                                                color = palette.textSecondary,
-                                                fontFamily = monoFont,
-                                                fontSize = 8.sp,
-                                            )
-                                        }
-                                    }
-                                    if (pair.size == 1) {
-                                        Spacer(modifier = Modifier.weight(1f))
-                                    }
-                                }
-                            }
-                        }
-                    } else {
-                        folderApps.forEach { app ->
-                            val hasNotif = notificationsByPackage[app.packageName].orEmpty().isNotEmpty()
-                            var rowBounds by remember { mutableStateOf<android.graphics.Rect?>(null) }
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .onGloballyPositioned { coords ->
-                                        rowBounds = coords.boundsInWindow().toAndroidIntRect()
-                                    }
-                                    .clickable {
-                                        activeFolder = null
-                                        onLaunchApp(app, rowBounds)
-                                    }
-                                    .padding(vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                ) {
-                                    if (hasNotif) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(6.dp)
-                                                .clip(CircleShape)
-                                                .background(palette.accentRed),
-                                        )
-                                    }
-                                    Text(
-                                        text = app.label,
-                                        color = palette.textPrimary,
-                                        fontFamily = bodyFont,
-                                        fontSize = 19.sp,
-                                    )
-                                }
-                                Text(
-                                    text = "QUITAR",
-                                    color = palette.textSecondary,
-                                    fontFamily = monoFont,
-                                    fontSize = 9.sp,
-                                    modifier = Modifier.clickable {
-                                        onRemoveFromFolder(liveFolder.id, app.packageName)
-                                        if (folderApps.size <= 1) activeFolder = null
-                                    },
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        folderPickApp?.let { targetApp ->
-            Dialog(onDismissRequest = { folderPickApp = null }) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(palette.surface)
-                        .border(1.dp, palette.border, RoundedCornerShape(16.dp))
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Text(
-                        text = "AÑADIR A CARPETA · ${targetApp.label.uppercase()}",
-                        color = palette.textSecondary,
-                        fontFamily = monoFont,
-                        fontSize = 10.sp,
-                        letterSpacing = 1.2.sp,
-                    )
-                    folders.forEach { f ->
-                        Text(
-                            text = "↳ ${f.name} [${f.packages.size}]",
-                            color = palette.textPrimary,
-                            fontFamily = bodyFont,
-                            fontSize = 16.sp,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    onAddToFolder(f.name, targetApp.packageName)
-                                    folderPickApp = null
-                                }
-                                .padding(vertical = 6.dp),
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(palette.background)
-                            .border(1.dp, palette.border, RoundedCornerShape(10.dp))
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                    ) {
-                        if (newFolderName.isEmpty()) {
-                            Text(
-                                text = "Nueva carpeta (ej. Bancos)...",
-                                color = palette.textSecondary,
-                                fontFamily = monoFont,
-                                fontSize = 12.sp,
-                            )
-                        }
-                        BasicTextField(
-                            value = newFolderName,
-                            onValueChange = { newFolderName = it },
-                            singleLine = true,
-                            textStyle = TextStyle(
-                                color = palette.textPrimary,
-                                fontFamily = monoFont,
-                                fontSize = 12.sp,
-                            ),
-                            cursorBrush = SolidColor(palette.accentRed),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                    ) {
-                        Text(
-                            text = "CREAR Y AÑADIR",
-                            color = palette.accentRed,
-                            fontFamily = monoFont,
-                            fontSize = 11.sp,
-                            modifier = Modifier
-                                .clickable {
-                                    if (newFolderName.isNotBlank()) {
-                                        onAddToFolder(newFolderName, targetApp.packageName)
-                                        folderPickApp = null
-                                    }
-                                }
-                                .padding(6.dp),
-                        )
-                    }
-                }
-            }
-        }
-
-        renameTarget?.let { target ->
-            Dialog(onDismissRequest = { renameTarget = null }) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(palette.surface)
-                        .border(1.dp, palette.border, RoundedCornerShape(16.dp))
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Text(
-                        text = "RENOMBRAR APP",
-                        color = palette.textSecondary,
-                        fontFamily = monoFont,
-                        fontSize = 10.sp,
-                        letterSpacing = 1.2.sp,
-                    )
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(palette.background)
-                            .border(1.dp, palette.border, RoundedCornerShape(10.dp))
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                    ) {
-                        if (renameInput.isEmpty()) {
-                            Text(
-                                text = "Nombre personalizado (vacío = original)",
-                                color = palette.textSecondary,
-                                fontFamily = monoFont,
-                                fontSize = 12.sp,
-                            )
-                        }
-                        BasicTextField(
-                            value = renameInput,
-                            onValueChange = { renameInput = it },
-                            singleLine = true,
-                            textStyle = TextStyle(
-                                color = palette.textPrimary,
-                                fontFamily = bodyFont,
-                                fontSize = 14.sp,
-                            ),
-                            cursorBrush = SolidColor(palette.accentRed),
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                            keyboardActions = KeyboardActions(
-                                onDone = {
-                                    onRenameApp(target, renameInput.trim())
-                                    renameTarget = null
-                                },
-                            ),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (target.customLabel.isNotBlank()) {
-                            Text(
-                                text = "ORIGINAL",
-                                color = palette.textSecondary,
-                                fontFamily = monoFont,
-                                fontSize = 10.sp,
-                                letterSpacing = 1.sp,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(999.dp))
-                                    .clickable {
-                                        onRenameApp(target, "")
-                                        renameTarget = null
-                                    }
-                                    .padding(horizontal = 10.dp, vertical = 7.dp),
-                            )
-                        }
-                        Text(
-                            text = "CANCELAR",
-                            color = palette.textSecondary,
-                            fontFamily = monoFont,
-                            fontSize = 10.sp,
-                            letterSpacing = 1.sp,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(999.dp))
-                                .border(1.dp, palette.border, RoundedCornerShape(999.dp))
-                                .clickable { renameTarget = null }
-                                .padding(horizontal = 12.dp, vertical = 7.dp),
-                        )
-                        Text(
-                            text = "GUARDAR",
-                            color = palette.background,
-                            fontFamily = monoFont,
-                            fontSize = 10.sp,
-                            letterSpacing = 1.sp,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(999.dp))
-                                .background(palette.textPrimary)
-                                .clickable {
-                                    onRenameApp(target, renameInput.trim())
-                                    renameTarget = null
-                                }
-                                .padding(horizontal = 14.dp, vertical = 7.dp),
-                        )
-                    }
-                }
-            }
-        }
+        HomeDialogs(
+            contextMenuTarget = contextMenuTarget,
+            activeFolder = activeFolder,
+            folderPickApp = folderPickApp,
+            renameTarget = renameTarget,
+            allApps = allApps,
+            folders = folders,
+            notificationsByPackage = notificationsByPackage,
+            getShortcuts = getShortcuts,
+            onDismissContextMenu = { contextMenuTarget = null },
+            onStartReorderingFavorites = { reorderingFavorites = true },
+            onMoveFavorite = onMoveFavorite,
+            onToggleFavorite = onToggleFavorite,
+            onRequestRename = { renameTarget = it },
+            onRequestFolderPick = { folderPickApp = it },
+            onHideApp = onHideApp,
+            onAppInfo = onAppInfo,
+            onCloseDrawer = {
+                azOpen = false
+                azDragging = false
+                azQuery = ""
+            },
+            onLaunchShortcut = onLaunchShortcut,
+            onDismissFolder = { activeFolder = null },
+            onDeleteFolder = onDeleteFolder,
+            onLaunchApp = onLaunchApp,
+            onRemoveFromFolder = onRemoveFromFolder,
+            onDismissFolderPick = { folderPickApp = null },
+            onAddToFolder = onAddToFolder,
+            onDismissRename = { renameTarget = null },
+            onRenameApp = onRenameApp,
+        )
 
         AnimatedVisibility(
             visible = universalSearchOpen,
@@ -3172,7 +2742,7 @@ private fun MicGlyphIcon(
 }
 
 @Composable
-private fun ContextMenuActionRow(
+internal fun ContextMenuActionRow(
     label: String,
     isSecondary: Boolean = false,
     onClick: () -> Unit,
@@ -3207,7 +2777,7 @@ private fun expandSystemNotifications(context: Context) {
     }
 }
 
-private fun androidx.compose.ui.geometry.Rect.toAndroidIntRect(): android.graphics.Rect =
+internal fun androidx.compose.ui.geometry.Rect.toAndroidIntRect(): android.graphics.Rect =
     android.graphics.Rect(
         left.roundToInt(),
         top.roundToInt(),

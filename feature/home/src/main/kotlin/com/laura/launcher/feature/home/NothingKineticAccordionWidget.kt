@@ -989,6 +989,55 @@ private fun GlyphWeatherRadarCanvas(
 }
 
 @Composable
+internal fun DotMatrixDeviceGlyph(
+    kind: String,
+    onColor: Color,
+    offColor: Color,
+    accentColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier = modifier.size(18.dp)) {
+        val n = 5
+        val step = size.width / n
+        for (r in 0 until n) {
+            for (c in 0 until n) {
+                val state = when (kind) {
+                    "WATCH" -> when {
+                        r == 2 && c == 2 -> 2
+                        (r == 0 || r == 4) && c == 2 -> 1
+                        r in 1..3 && c in 1..3 -> 1
+                        else -> 0
+                    }
+                    "BUDS" -> when {
+                        r == 1 && (c == 1 || c == 3) -> 2
+                        r == 0 && (c == 1 || c == 3) -> 1
+                        r in 2..4 && (c == 0 || c == 4) -> 1
+                        r == 1 && (c == 0 || c == 4) -> 1
+                        else -> 0
+                    }
+                    else -> when {
+                        r == 1 && c == 2 -> 2
+                        (r == 0 || r == 4) && c in 1..3 -> 1
+                        r in 1..3 && (c == 1 || c == 3) -> 1
+                        else -> 0
+                    }
+                }
+                val color = when (state) {
+                    2 -> accentColor
+                    1 -> onColor
+                    else -> offColor
+                }
+                drawCircle(
+                    color = color,
+                    radius = if (state > 0) step * 0.34f else step * 0.18f,
+                    center = Offset((c + 0.5f) * step, (r + 0.5f) * step),
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun MiniDotWeatherIcon(
     isRainy: Boolean,
     onColor: Color,
@@ -1228,13 +1277,11 @@ private fun BatteryDeviceBarCard(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(
-            text = when (kind) {
-                "WATCH" -> "⌚"
-                "BUDS" -> "🎧"
-                else -> "📱"
-            },
-            fontSize = 12.sp,
+        DotMatrixDeviceGlyph(
+            kind = kind,
+            onColor = if (alert) palette.accentRed else palette.textPrimary,
+            offColor = palette.dotGrid,
+            accentColor = palette.accentRed,
         )
         Column(
             modifier = Modifier.weight(1f),

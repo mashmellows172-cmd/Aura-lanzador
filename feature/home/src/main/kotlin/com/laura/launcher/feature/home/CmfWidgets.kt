@@ -1294,25 +1294,45 @@ private fun SegmentedLedMeter(
             .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
+        val deviceKind = remember(label) {
+            val upper = label.uppercase()
+            when {
+                upper.contains("WATCH") || upper.contains("RELOJ") -> "WATCH"
+                upper.contains("BUDS") || upper.contains("EAR") || upper.contains("POD") -> "BUDS"
+                else -> "PHONE"
+            }
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = label,
-                color = if (connected) textPrimary else textSecondary,
-                fontFamily = bodyFont,
-                fontSize = 9.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
                 modifier = Modifier.weight(1f),
-            )
+            ) {
+                DotMatrixDeviceGlyph(
+                    kind = deviceKind,
+                    onColor = if (connected) textPrimary else textSecondary,
+                    offColor = inactiveDot,
+                    accentColor = accentColor,
+                    modifier = Modifier.size(13.dp),
+                )
+                Text(
+                    text = label,
+                    color = if (connected) textPrimary else textSecondary,
+                    fontFamily = bodyFont,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             Text(
                 text = when {
                     pct == null -> "--"
-                    isCharging -> "⚡$pct%"
+                    isCharging -> "+$pct%"
                     else -> "$pct%"
                 },
                 color = if (connected) accentColor else textSecondary,

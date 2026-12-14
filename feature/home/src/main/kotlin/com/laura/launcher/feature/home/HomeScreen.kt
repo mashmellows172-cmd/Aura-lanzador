@@ -233,6 +233,15 @@ fun HomeScreen(
     var geminiExpanded by remember { mutableStateOf(false) }
     var geminiQuickActions by remember { mutableStateOf(false) }
     var clockFaceIndex by remember { mutableIntStateOf(0) } // 0: Dot-Matrix, 1: Stacked OS 3.0, 2: Editorial + Seconds, 3: Mono Compact
+    var focusModeActive by remember { mutableStateOf(false) }
+    var focusRunning by remember { mutableStateOf(true) }
+    var focusSecondsLeft by remember { mutableIntStateOf(25 * 60) }
+    LaunchedEffect(focusModeActive, focusRunning) {
+        while (focusModeActive && focusRunning && focusSecondsLeft > 0) {
+            delay(1_000L)
+            focusSecondsLeft--
+        }
+    }
     var renameTarget by remember { mutableStateOf<AppEntry?>(null) }
     var activeFolder by remember { mutableStateOf<AppFolder?>(null) }
     var folderPickApp by remember { mutableStateOf<AppEntry?>(null) }
@@ -480,26 +489,126 @@ fun HomeScreen(
                     Box(
                         modifier = Modifier.combinedClickable(
                             onClick = {
-                                runCatching {
-                                    context.startActivity(
-                                        Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                    )
+                                if (!focusModeActive) {
+                                    runCatching {
+                                        context.startActivity(
+                                            Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                        )
+                                    }
+                                }
+                            },
+                            onDoubleClick = {
+                                focusModeActive = !focusModeActive
+                                if (focusModeActive) {
+                                    if (focusSecondsLeft <= 0) focusSecondsLeft = 25 * 60
+                                    focusRunning = true
+                                }
+                                if (motion.hapticsEnabled) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 }
                             },
                             onLongClick = {
-                                clockFaceIndex = (clockFaceIndex + 1) % 4
-                                if (motion.hapticsEnabled) {
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                if (!focusModeActive) {
+                                    clockFaceIndex = (clockFaceIndex + 1) % 4
+                                    if (motion.hapticsEnabled) {
+                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    }
                                 }
                             },
                         ),
                     ) {
                         AnimatedContent(
-                            targetState = clockFaceIndex,
+                            targetState = if (focusModeActive) -1 else clockFaceIndex,
                             transitionSpec = { fadeIn(motion.tweenSpec(180)) togetherWith fadeOut(motion.tweenSpec(140)) },
                             label = "clock_face",
                         ) { face ->
                             when (face) {
+                                -1 -> {
+                                    val mins = (focusSecondsLeft / 60).toString().padStart(2, '0')
+                                    val secs = (focusSecondsLeft % 60).toString().padStart(2, '0')
+                                    val litDots = ((focusSecondsLeft / (25f * 60f)) * 20f).roundToInt().coerceIn(0, 20)
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth(0.86f)
+                                            .clip(RoundedCornerShape(18.dp))
+                                            .background(palette.surface)
+                                            .border(1.dp, palette.accentRed.copy(alpha = 0.65f), RoundedCornerShape(18.dp))
+                                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Text(
+                                                text = if (focusRunning) "ENFOQUE // ACTIVO" else "ENFOQUE // PAUSA",
+                                                color = palette.accentRed,
+                                                fontFamily = monoFont,
+                                                fontSize = 9.sp,
+                                                letterSpacing = 1.sp,
+                                            )
+                                            Text(
+                                                text = "$mins:$secs",
+                                                color = palette.textPrimary,
+                                                fontFamily = monoFont,
+                                                fontSize = 24.sp,
+                                                fontWeight = FontWeight.Bold,
+                                            )
+                                        }
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                        ) {
+                                            repeat(20) { idx ->
+                                                Box(
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .height(4.dp)
+                                                        .clip(CircleShape)
+                                                        .background(if (idx < litDots) palette.accentRed else palette.dotGrid),
+                                                )
+                                            }
+                                        }
+                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            Text(
+                                                text = if (focusRunning) "PAUSAR" else "REANUDAR",
+                                                color = palette.background,
+                                                fontFamily = monoFont,
+                                                fontSize = 9.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(999.dp))
+                                                    .background(palette.accentRed)
+                                                    .clickable { focusRunning = !focusRunning }
+                                                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                                            )
+                                            Text(
+                                                text = "REINICIAR",
+                                                color = palette.textPrimary,
+                                                fontFamily = monoFont,
+                                                fontSize = 9.sp,
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(999.dp))
+                                                    .background(palette.surfaceElevated)
+                                                    .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+                                                    .clickable { focusSecondsLeft = 25 * 60 }
+                                                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                                            )
+                                            Text(
+                                                text = "SALIR",
+                                                color = palette.textSecondary,
+                                                fontFamily = monoFont,
+                                                fontSize = 9.sp,
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(999.dp))
+                                                    .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+                                                    .clickable { focusModeActive = false }
+                                                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                                            )
+                                        }
+                                    }
+                                }
                                 1 -> Column(verticalArrangement = Arrangement.spacedBy((-6).dp)) {
                                     Text(
                                         text = hourStr,
@@ -942,7 +1051,8 @@ fun HomeScreen(
                             appTextScale = appTextScale,
                             launchCount = appUsageCounts[app.packageName] ?: 0,
                             expanded = expandedPackage == app.packageName,
-                            dimmed = expandedPackage != null && expandedPackage != app.packageName,
+                            dimmed = (expandedPackage != null && expandedPackage != app.packageName) ||
+                                (focusModeActive && focusRunning && isDistractionApp(app)),
                             showMonochromeIcons = showMonochromeIcons,
                             cachedIcon = iconCache[app.packageName],
                             getIcon = getIcon,
@@ -2871,6 +2981,14 @@ private fun expandSystemNotifications(context: Context) {
         val method = clazz.getMethod("expandNotificationsPanel")
         method.invoke(service)
     }
+}
+
+private fun isDistractionApp(app: AppEntry): Boolean {
+    val key = "${app.label} ${app.packageName}".lowercase()
+    return listOf(
+        "instagram", "tiktok", "musically", "facebook", "twitter", "threads",
+        "reddit", "youtube", "netflix", "twitch", "snapchat", "discord",
+    ).any { key.contains(it) }
 }
 
 internal fun androidx.compose.ui.geometry.Rect.toAndroidIntRect(): android.graphics.Rect =

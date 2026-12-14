@@ -2497,6 +2497,7 @@ private fun NiagaraAppRow(
                     .padding(start = 18.dp, top = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
+                val haptics = LocalHapticFeedback.current
                 notifications.forEach { notif ->
                     var cardOffsetX by remember(notif.key) { mutableFloatStateOf(0f) }
                     var activeReplyAction by remember(notif.key) { mutableStateOf<NotificationQuickAction?>(null) }
@@ -2510,14 +2511,20 @@ private fun NiagaraAppRow(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .offset { IntOffset(animOffsetX.roundToInt(), 0) }
+                            .graphicsLayer {
+                                translationX = animOffsetX
+                                alpha = (1f - (abs(animOffsetX) / 260f)).coerceIn(0.22f, 1f)
+                            }
                             .pointerInput(notif.key) {
                                 detectHorizontalDragGestures(
                                     onHorizontalDrag = { _, delta ->
-                                        if (cardOffsetX + delta <= 0f) cardOffsetX += delta
+                                        cardOffsetX += delta
                                     },
                                     onDragEnd = {
-                                        if (cardOffsetX < -120f && notif.isClearable) {
+                                        if (abs(cardOffsetX) > 100f) {
+                                            if (motion.hapticsEnabled) {
+                                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            }
                                             onDismissNotification(notif)
                                         }
                                         cardOffsetX = 0f
@@ -2531,10 +2538,15 @@ private fun NiagaraAppRow(
                             .clickable { onOpenNotification(notif) }
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                     ) {
-                        if (notif.title.isNotBlank()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier.weight(1f),
                             ) {
                                 Box(
                                     modifier = Modifier
@@ -2543,7 +2555,7 @@ private fun NiagaraAppRow(
                                         .background(palette.accentRed),
                                 )
                                 Text(
-                                    text = notif.title,
+                                    text = notif.title.ifBlank { app.label },
                                     color = palette.textPrimary,
                                     fontFamily = bodyFont,
                                     fontSize = 13.sp,
@@ -2552,6 +2564,25 @@ private fun NiagaraAppRow(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "✕",
+                                color = palette.accentRed,
+                                fontFamily = monoFont,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(palette.surfaceElevated)
+                                    .border(1.dp, palette.border, CircleShape)
+                                    .clickable {
+                                        if (motion.hapticsEnabled) {
+                                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        }
+                                        onDismissNotification(notif)
+                                    }
+                                    .padding(horizontal = 7.dp, vertical = 2.dp),
+                            )
                         }
                         if (notif.text.isNotBlank()) {
                             Text(
@@ -2668,17 +2699,43 @@ private fun NiagaraAppRow(
                         }
                     }
                 }
-                if (notifications.size > 1) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
-                        text = "LIMPIAR TODO",
+                        text = "MINIMIZAR ▲",
                         color = palette.textSecondary,
                         fontFamily = monoFont,
-                        fontSize = 10.sp,
-                        letterSpacing = 1.sp,
+                        fontSize = 9.sp,
+                        letterSpacing = 0.8.sp,
                         modifier = Modifier
-                            .align(Alignment.End)
-                            .clickable { onDismissAll() }
-                            .padding(top = 2.dp),
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(palette.surfaceElevated)
+                            .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+                            .clickable { onToggleExpand() }
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                    Text(
+                        text = if (notifications.size > 1) "DESCARTAR TODAS (${notifications.size})" else "DESCARTAR",
+                        color = palette.accentRed,
+                        fontFamily = monoFont,
+                        fontSize = 9.sp,
+                        letterSpacing = 0.8.sp,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(palette.surfaceElevated)
+                            .border(1.dp, palette.accentRed.copy(alpha = 0.5f), RoundedCornerShape(999.dp))
+                            .clickable {
+                                if (motion.hapticsEnabled) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                }
+                                onDismissAll()
+                            }
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
                     )
                 }
             }

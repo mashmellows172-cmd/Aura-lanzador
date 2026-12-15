@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aura Lanzador — 5 Propuestas Gráficas Siguiente Nivel (Nothing OS)</title>
+<style>
+  :root {
+    --bg: #070708;
+    --surface: #111114;
+    --surface-2: #18181c;
+    --ink: #f4f4f6;
+    --ink-2: #9a9aa3;
+    --ink-3: #5b5b63;
+    --border: rgba(255, 255, 255, 0.10);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --red: #d71921;
+    --red-soft: rgba(215, 25, 33, 0.16);
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --dot: rgba(255, 255, 255, 0.08);
+    --phone-bg: #000000;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", "SF Mono", "Consolas", monospace;
+  }
+
+  html[data-theme="light"] {
+    --bg: #ececee;
+    --surface: #f7f7f8;
+    --surface-2: #ffffff;
+    --ink: #111113;
+    --ink-2: #5b5b63;
+    --ink-3: #8e8e97;
+    --border: rgba(0, 0, 0, 0.10);
+    --border-strong: rgba(0, 0, 0, 0.18);
+    --dot: rgba(0, 0, 0, 0.08);
+    --phone-bg: #f3f3f5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    padding: 28px 20px 64px;
+    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+    background-size: 16px 16px;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .header {
+    max-width: 1440px;
+    margin: 0 auto 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-led {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 12px var(--red);
+    animation: pulseLed 2.2s infinite ease-in-out;
+  }
+
+  @keyframes pulseLed {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.82); }
+  }
+
+  .brand h1 {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .brand p {
+    font-size: 12px;
+    color: var(--ink-2);
+    margin-top: 3px;
+  }
+
+  .controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .pill-btn {
+    background: var(--surface-2);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .pill-btn:active { transform: scale(0.96); }
+  @media (hover: hover) {
+    .pill-btn:hover { border-color: var(--border-strong); }
+  }
+
+  .grid {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    gap: 24px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--red);
+    background: var(--red-soft);
+    border: 1px solid rgba(215, 25, 33, 0.35);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .card h2 {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .card-desc {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  /* Phone Mockup Shell (outer radius = inner + padding) */
+  .phone {
+    position: relative;
+    width: 100%;
+    height: 540px;
+    background: var(--phone-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 34px;
+    padding: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-3);
+    margin-bottom: 12px;
+    font-variant-numeric: tabular-nums;
+    z-index: 2;
+  }
+
+  .mini-clock {
+    font-family: var(--font-mono);
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    z-index: 2;
+  }
+  .mini-clock span { color: var(--red); }
+
+  .sub-meta {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+    margin-top: 6px;
+    margin-bottom: 14px;
+    z-index: 2;
+  }
+
+  .action-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 8px;
+    z-index: 5;
+  }
+
+  .mini-btn {
+    flex: 1;
+    min-width: 85px;
+    padding: 7px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-align: center;
+  }
+  .mini-btn.active {
+    background: var(--red);
+    color: #fff;
+    border-color: var(--red);
+  }
+
+  /* =========================================================
+     PROPUESTA 1: GLYPH PERIMETER HORIZON
+     ========================================================= */
+  .glyph-ring {
+    position: absolute;
+    inset: 4px;
+    border-radius: 30px;
+    pointer-events: none;
+    z-index: 1;
+    border: 2px dotted transparent;
+    transition: all 0.35s ease;
+  }
+  .phone[data-glyph="notif"] .glyph-ring {
+    border-color: rgba(215, 25, 33, 0.75);
+    box-shadow: inset 0 0 24px rgba(215, 25, 33, 0.25);
+    animation: glyphBreathe 1.6s infinite ease-in-out;
+  }
+  .phone[data-glyph="charge"] .glyph-ring {
+    border-color: rgba(34, 197, 94, 0.75);
+    box-shadow: inset 0 0 24px rgba(34, 197, 94, 0.22);
+  }
+  .phone[data-glyph="music"] .glyph-ring {
+    border-color: rgba(255, 255, 255, 0.55);
+    box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.14);
+    animation: glyphBeat 0.75s infinite alternate;
+  }
+  html[data-theme="light"] .phone[data-glyph="music"] .glyph-ring {
+    border-color: rgba(0, 0, 0, 0.45);
+  }
+  @keyframes glyphBreathe {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+  @keyframes glyphBeat {
+    0% { transform: scale(1); opacity: 0.55; }
+    100% { transform: scale(0.992); opacity: 1; }
+  }
+
+  .p1-az-glow {
+    position: absolute;
+    right: 6px;
+    top: 220px;
+    width: 4px;
+    height: 44px;
+    border-radius: 4px;
+    background: var(--red);
+    box-shadow: 0 0 14px var(--red);
+    transition: top 0.08s linear;
+  }
+
+  .app-list-sample {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+    z-index: 2;
+  }
+  .app-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .app-row-left { display: flex; align-items: center; gap: 10px; }
+  .dot-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .badge-red {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--red);
+    background: var(--red-soft);
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  /* =========================================================
+     PROPUESTA 2: APP-PEEK CONTEXTUAL POPOVER
+     ========================================================= */
+  .peek-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(8px);
+    z-index: 3;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .phone.peek-open .peek-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .peek-card {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 24px;
+    padding: 14px;
+    transform: scale(0.9) translateY(10px);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  }
+  .phone.peek-open .peek-card {
+    transform: scale(1) translateY(0);
+  }
+  .peek-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .peek-notif {
+    margin: 10px 0;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+  .peek-notif strong {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--red);
+    margin-bottom: 3px;
+  }
+  .peek-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .peek-action-btn {
+    padding: 9px 10px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  /* =========================================================
+     PROPUESTA 3: FOCUS CURTAIN (MODO ZEN DESLIZABLE)
+     ========================================================= */
+  .focus-curtain {
+    position: absolute;
+    inset: 0;
+    background: #050506;
+    color: #f4f4f6;
+    z-index: 4;
+    padding: 22px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    transform: translateY(-100%);
+    transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .phone.zen-open .focus-curtain {
+    transform: translateY(0);
+  }
+  .zen-dial {
+    width: 154px;
+    height: 154px;
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 255, 255, 0.2);
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+  .zen-dial::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    border: 2px solid var(--red);
+    border-top-color: transparent;
+    border-left-color: transparent;
+    transform: rotate(-40deg);
+  }
+  .zen-time {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .zen-essentials {
+    width: 100%;
+    display: flex;
+    gap: 8px;
+  }
+  .zen-pill {
+    flex: 1;
+    padding: 9px 6px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+  }
+
+  /* =========================================================
+     PROPUESTA 4: TACTILE FOLDER CAPSULES (ACORDEÓN EN LÍNEA)
+     ========================================================= */
+  .capsule-folder {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 10px 12px;
+    transition: border-color 0.25s;
+    cursor: pointer;
+  }
+  .capsule-folder.open {
+    border-color: var(--red);
+  }
+  .capsule-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .capsule-tray {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    margin-top: 0;
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .capsule-folder.open .capsule-tray {
+    max-height: 90px;
+    opacity: 1;
+    margin-top: 10px;
+  }
+  .capsule-app {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 6px;
+    text-align: center;
+    font-size: 10.5px;
+    font-family: var(--font-mono);
+  }
+
+  /* =========================================================
+     PROPUESTA 5: DYNAMIC ATMOSPHERIC DOT-MATRIX WALLPAPER
+     ========================================================= */
+  .weather-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    opacity: 0.9;
+    transition: background 0.5s ease;
+  }
+  .phone[data-atmo="rain"] .weather-canvas {
+    background-image:
+      radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(56, 189, 248, 0.10) 0%, transparent 65%);
+    background-size: 12px 18px, 100% 100%;
+    animation: rainDots 1.2s linear infinite;
+  }
+  .phone[data-atmo="sunset"] .weather-canvas {
+    background-image:
+      radial-gradient(rgba(255, 255, 255, 0.10) 1px, transparent 1px),
+      radial-gradient(circle at 80% 18%, rgba(215, 25, 33, 0.26), transparent 55%);
+    background-size: 14px 14px, 100% 100%;
+  }
+  .phone[data-atmo="night"] .weather-canvas {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  @keyframes rainDots {
+    0% { background-position: 0 0, 0 0; }
+    100% { background-position: 0 36px, 0 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="brand">
+    <div class="brand-led"></div>
+    <div>
+      <h1>Aura Lanzador // 5 Propuestas Gráficas</h1>
+      <p>Maquetas interactivas Nothing OS + Niagara 144 Hz — Haz clic en los botones dentro de cada teléfono</p>
+    </div>
+  </div>
+  <div class="controls">
+    <button class="pill-btn" onclick="toggleTheme()">Alternar Claro / Oscuro</button>
+  </div>
+</header>
+
+<main class="grid">
+
+  <!-- PROPUESTA 1 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>1. Glyph Perimeter Horizon</h2>
+      <span class="tag">Bordes LED 144 Hz</span>
+    </div>
+    <p class="card-desc">Marco perimetral de micro-puntos LED en los bordes de la pantalla pOLED que respira con notificaciones, carga rápida, ritmo de música o sigue el dedo en el riel A–Z.</p>
+    <div class="phone" id="phone1" data-glyph="notif">
+      <div class="glyph-ring"></div>
+      <div class="p1-az-glow" id="azGlow"></div>
+      <div class="status-bar"><span>22:45</span><span>144HZ · GLYPH</span></div>
+      <div class="mini-clock">22<span>:</span>45</div>
+      <div class="sub-meta">SÁB 14 DIC · MARCO REACTIVO</div>
+      <div class="app-list-sample">
+        <div class="app-row"><div class="app-row-left"><div class="dot-icon">WA</div><span>WhatsApp</span></div><span class="badge-red">3 NEW</span></div>
+        <div class="app-row"><div class="app-row-left"><div class="dot-icon">SP</div><span>Spotify</span></div><span style="font-size:10px;color:var(--ink-3)">PLAYING</span></div>
+        <div class="app-row"><div class="app-row-left"><div class="dot-icon">CM</div><span>Cámara</span></div></div>
+      </div>
+      <div class="action-strip">
+        <button class="mini-btn active" onclick="setGlyph('notif', this)">Notif</button>
+        <button class="mini-btn" onclick="setGlyph('music', this)">Música</button>
+        <button class="mini-btn" onclick="setGlyph('charge', this)">Carga</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROPUESTA 2 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>2. App-Peek Contextual Popover</h2>
+      <span class="tag">Depth Blur + Acciones</span>
+    </div>
+    <p class="card-desc">Al mantener pulsada una app, emerge una tarjeta flotante Nothing Glass con su última notificación, fijar/desfijar y accesos directos con desenfoque de fondo.</p>
+    <div class="phone" id="phone2">
+      <div class="status-bar"><span>22:45</span><span>CONTEXT PEEK</span></div>
+      <div class="mini-clock">22<span>:</span>45</div>
+      <div class="sub-meta">MANTÉN O TOCA UNA APP</div>
+      <div class="app-list-sample">
+        <div class="app-row" style="cursor:pointer" onclick="togglePeek(true)"><div class="app-row-left"><div class="dot-icon">WA</div><span>WhatsApp</span></div><span class="badge-red">TOCAR PEEK</span></div>
+        <div class="app-row" style="cursor:pointer" onclick="togglePeek(true)"><div class="app-row-left"><div class="dot-icon">GM</div><span>Gmail</span></div><span class="badge-red">2</span></div>
+        <div class="app-row"><div class="app-row-left"><div class="dot-icon">DS</div><span>DeepSeek</span></div></div>
+      </div>
+
+      <div class="peek-backdrop" onclick="togglePeek(false)">
+        <div class="peek-card" onclick="event.stopPropagation()">
+          <div class="peek-header">
+            <div class="dot-icon">WA</div>
+            <div>
+              <div style="font-size:13px;font-weight:600">WhatsApp</div>
+              <div style="font-family:var(--font-mono);font-size:9px;color:var(--ink-3)">COM.WHATSAPP · FIJADA</div>
+            </div>
+          </div>
+          <div class="peek-notif">
+            <strong>ÚLTIMO MENSAJE · HACE 2M</strong>
+            Laura: "¿Probamos ya el nuevo modo vertical del lanzador?"
+          </div>
+          <div class="peek-actions">
+            <div class="peek-action-btn" onclick="togglePeek(false)">MARCAR LEÍDO</div>
+            <div class="peek-action-btn" onclick="togglePeek(false)">DESFIJAR</div>
+            <div class="peek-action-btn" onclick="togglePeek(false)">OCULTAR APP</div>
+            <div class="peek-action-btn" style="color:var(--red)" onclick="togglePeek(false)">CERRAR</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-strip">
+        <button class="mini-btn active" onclick="togglePeek(true)">Abrir App-Peek</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROPUESTA 3 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>3. Focus Curtain (Modo Zen)</h2>
+      <span class="tag">OLED Puro + Pomodoro</span>
+    </div>
+    <p class="card-desc">Cortina OLED deslizable desde el reloj que silencia distracciones con temporizador Pomodoro circular y deja únicamente 3 apps esenciales autorizadas.</p>
+    <div class="phone" id="phone3">
+      <div class="status-bar"><span>22:45</span><span>ZEN CURTAIN</span></div>
+      <div class="mini-clock">22<span>:</span>45</div>
+      <div class="sub-meta">DESLIZA O ACTIVA MODO ZEN</div>
+      <div class="app-list-sample">
+        <div class="app-row"><div class="app-row-left"><div class="dot-icon">IG</div><span>Instagram</span></div><span style="font-size:10px;color:var(--ink-3)">PAUSABLE</span></div>
+        <div class="app-row"><div class="app-row-left"><div class="dot-icon">YT</div><span>YouTube</span></div><span style="font-size:10px;color:var(--ink-3)">PAUSABLE</span></div>
+      </div>
+
+      <div class="focus-curtain">
+        <div style="width:100%;display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:#8e8e97">
+          <span>MODO ENFOQUE ACTIVO</span><span>SILENCIO</span>
+        </div>
+        <div class="zen-dial">
+          <div style="text-align:center">
+            <div class="zen-time" id="zenTimer">24:59</div>
+            <div style="font-family:var(--font-mono);font-size:9px;color:var(--red);letter-spacing:0.12em">POMODORO</div>
+          </div>
+        </div>
+        <div class="zen-essentials">
+          <div class="zen-pill">TELÉFONO</div>
+          <div class="zen-pill">NOTAS</div>
+          <div class="zen-pill">CÁMARA</div>
+        </div>
+        <button class="mini-btn active" style="width:100%;flex:none" onclick="toggleZen(false)">Salir del Modo Zen</button>
+      </div>
+
+      <div class="action-strip">
+        <button class="mini-btn active" onclick="toggleZen(true)">Bajar Cortina Zen</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROPUESTA 4 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>4. Tactile Folder Capsules</h2>
+      <span class="tag">Acordeón en Línea</span>
+    </div>
+    <p class="card-desc">Carpetas cápsula que se despliegan en una bandeja elástica inline dentro de tu lista de inicio, manteniendo el alcance con una mano y cero popups invasivos.</p>
+    <div class="phone" id="phone4">
+      <div class="status-bar"><span>22:45</span><span>CAPSULE FOLDERS</span></div>
+      <div class="mini-clock">22<span>:</span>45</div>
+      <div class="sub-meta">TOCA UNA CÁPSULA PARA EXPANDIR</div>
+
+      <div class="app-list-sample">
+        <div class="capsule-folder open" onclick="this.classList.toggle('open')">
+          <div class="capsule-head">
+            <div class="app-row-left"><div class="dot-icon">BK</div><span style="font-size:13px;font-weight:600">Finanzas & Banca</span></div>
+            <span class="badge-red">3 APPS</span>
+          </div>
+          <div class="capsule-tray">
+            <div class="capsule-app">BBVA</div>
+            <div class="capsule-app">Revolut</div>
+            <div class="capsule-app">Wallet</div>
+          </div>
+        </div>
+
+        <div class="capsule-folder" onclick="this.classList.toggle('open')">
+          <div class="capsule-head">
+            <div class="app-row-left"><div class="dot-icon">IA</div><span style="font-size:13px;font-weight:600">Asistentes IA</span></div>
+            <span class="badge-red">3 APPS</span>
+          </div>
+          <div class="capsule-tray">
+            <div class="capsule-app">DeepSeek</div>
+            <div class="capsule-app">Gemini</div>
+            <div class="capsule-app">ChatGPT</div>
+          </div>
+        </div>
+
+        <div class="app-row"><div class="app-row-left"><div class="dot-icon">SP</div><span>Spotify</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROPUESTA 5 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>5. Dynamic Atmospheric Dot-Grid</h2>
+      <span class="tag">Fondo Vivo OLED</span>
+    </div>
+    <p class="card-desc">Malla de puntos generativa que reacciona sutilmente al clima real y hora del día (lluvia animada, atardecer carmesí o negro OLED puro de madrugada).</p>
+    <div class="phone" id="phone5" data-atmo="rain">
+      <div class="weather-canvas"></div>
+      <div class="status-bar"><span>22:45</span><span>17° · LLUVIA</span></div>
+      <div class="mini-clock">22<span>:</span>45</div>
+      <div class="sub-meta">FONDO REACTIVO AL CLIMA</div>
+      <div class="app-list-sample">
+        <div class="app-row"><div class="app-row-left"><div class="dot-icon">CL</div><span>Clima · Lluvia ligera</span></div><span class="badge-red">84% HUM</span></div>
+        <div class="app-row"><div class="app-row-left"><div class="dot-icon">MP</div><span>Google Maps</span></div></div>
+      </div>
+      <div class="action-strip">
+        <button class="mini-btn active" onclick="setAtmo('rain', this)">Lluvia</button>
+        <button class="mini-btn" onclick="setAtmo('sunset', this)">Atardecer</button>
+        <button class="mini-btn" onclick="setAtmo('night', this)">OLED Puro</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  function toggleTheme() {
+    const html = document.documentElement;
+    html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+
+  function setGlyph(mode, btn) {
+    document.getElementById('phone1').setAttribute('data-glyph', mode);
+    btn.parentElement.querySelectorAll('.mini-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function togglePeek(open) {
+    document.getElementById('phone2').classList.toggle('peek-open', open);
+  }
+
+  function toggleZen(open) {
+    document.getElementById('phone3').classList.toggle('zen-open', open);
+  }
+
+  function setAtmo(mode, btn) {
+    document.getElementById('phone5').setAttribute('data-atmo', mode);
+    btn.parentElement.querySelectorAll('.mini-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // Subtle 144Hz A-Z LED rail simulation in Proposal 1
+  let y = 180, dir = 1;
+  setInterval(() => {
+    y += dir * 3;
+    if (y > 320 || y < 170) dir *= -1;
+    const el = document.getElementById('azGlow');
+    if (el) el.style.top = y + 'px';
+  }, 45);
+</script>
+</body>
+</html>

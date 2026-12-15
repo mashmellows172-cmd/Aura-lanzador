@@ -325,6 +325,9 @@ fun SettingsScreen(
                             ToggleRow("Onda táctil en fondo Dot-Grid (Opc.)", motionConfig.dotGridRippleEnabled) {
                                 onUpdateMotion(motionConfig.copy(dotGridRippleEnabled = it))
                             }
+                            ToggleRow("Fondo Dot-Grid atmosférico (Clima/Hora)", motionConfig.atmosphericDotGridEnabled) {
+                                onUpdateMotion(motionConfig.copy(atmosphericDotGridEnabled = it))
+                            }
                             ToggleRow("Despliegue escalonado de carpetas (Opc.)", motionConfig.folderStaggerUnfold) {
                                 onUpdateMotion(motionConfig.copy(folderStaggerUnfold = it))
                             }

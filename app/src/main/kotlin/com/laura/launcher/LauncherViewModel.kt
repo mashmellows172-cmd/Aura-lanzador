@@ -129,6 +129,7 @@ class LauncherViewModel @Inject constructor(
             lock144Hz = prefs.lock144Hz,
             dotGridRippleEnabled = prefs.dotGridRippleEnabled,
             folderStaggerUnfold = prefs.folderStaggerUnfold,
+            atmosphericDotGridEnabled = prefs.atmosphericDotGridEnabled,
         )
         LauncherUiState(
             prefs = prefs,
@@ -358,6 +359,7 @@ class LauncherViewModel @Inject constructor(
                 lock144Hz = config.lock144Hz,
                 dotGridRippleEnabled = config.dotGridRippleEnabled,
                 folderStaggerUnfold = config.folderStaggerUnfold,
+                atmosphericDotGridEnabled = config.atmosphericDotGridEnabled,
             )
         }
     }

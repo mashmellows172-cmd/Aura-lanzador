@@ -49,6 +49,7 @@ data class LauncherPreferences(
     val lock144Hz: Boolean = true,
     val dotGridRippleEnabled: Boolean = false,
     val folderStaggerUnfold: Boolean = false,
+    val atmosphericDotGridEnabled: Boolean = true,
     val glyphEdgesEnabled: Boolean = true,
     val leftHandedScroller: Boolean = false,
     val showTempNotificationApps: Boolean = false,

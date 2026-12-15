@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.laura.launcher.core.designsystem.components.AtmosphericCondition
 import com.laura.launcher.core.designsystem.components.DotGridSurface
 import com.laura.launcher.core.designsystem.components.GlyphEdgeOverlay
 import com.laura.launcher.core.designsystem.theme.NothingNiagaraTheme
@@ -81,7 +82,32 @@ class MainActivity : ComponentActivity() {
                 fontPack = state.fontPack,
                 motionConfig = state.motionConfig,
             ) {
-                DotGridSurface(themeKey = state.themeMode to state.skin) {
+                val atmosphericCondition = remember(
+                    state.weather.conditionLabel,
+                    state.weather.rainProbPct,
+                    state.weather.windKmh,
+                    state.motionConfig.atmosphericDotGridEnabled,
+                    state.motionConfig.isOff,
+                ) {
+                    if (!state.motionConfig.atmosphericDotGridEnabled || state.motionConfig.isOff) {
+                        AtmosphericCondition.PURE_OLED
+                    } else {
+                        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+                        val label = state.weather.conditionLabel.uppercase()
+                        when {
+                            label.contains("LLUVIA") || label.contains("TORMENTA") || state.weather.rainProbPct >= 55 ->
+                                AtmosphericCondition.RAIN
+                            hour in 17..19 -> AtmosphericCondition.SUNSET
+                            state.weather.windKmh >= 24 -> AtmosphericCondition.WIND
+                            hour in 0..5 || hour >= 22 -> AtmosphericCondition.PURE_OLED
+                            else -> AtmosphericCondition.CLEAR
+                        }
+                    }
+                }
+                DotGridSurface(
+                    themeKey = state.themeMode to state.skin,
+                    atmosphericCondition = atmosphericCondition,
+                ) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         AnimatedContent(
                             targetState = route,

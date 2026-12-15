@@ -50,7 +50,9 @@ class PreferencesRepository @Inject constructor(
         val TEMP_NOTIF_APPS = booleanPreferencesKey("temp_notif_apps")
         val DRAWER_ICONS = booleanPreferencesKey("drawer_icons")
         val HOME_ICONS = booleanPreferencesKey("home_icons")
+        val WIDGET_ICONS = booleanPreferencesKey("widget_icons")
         val APP_TEXT_SCALE = floatPreferencesKey("app_text_scale")
+        val CLOCK_SCALE = floatPreferencesKey("clock_scale")
         val MONO_ICONS = booleanPreferencesKey("mono_icons")
         val SWIPE_DOWN = stringPreferencesKey("swipe_down")
         val SWIPE_UP = stringPreferencesKey("swipe_up")
@@ -91,7 +93,9 @@ class PreferencesRepository @Inject constructor(
             showTempNotificationApps = p[Keys.TEMP_NOTIF_APPS] ?: false,
             showDrawerIcons = p[Keys.DRAWER_ICONS] ?: true,
             showHomeIcons = p[Keys.HOME_ICONS] ?: true,
+            showWidgetIcons = p[Keys.WIDGET_ICONS] ?: true,
             appTextScale = (p[Keys.APP_TEXT_SCALE] ?: 1.0f).coerceIn(0.80f, 1.35f),
+            clockScale = (p[Keys.CLOCK_SCALE] ?: 1.0f).coerceIn(0.75f, 1.30f),
             showMonochromeIcons = p[Keys.MONO_ICONS] ?: false,
             swipeDownAction = p[Keys.SWIPE_DOWN] ?: "BUSQUEDA",
             swipeUpAction = p[Keys.SWIPE_UP] ?: "GEMINI",
@@ -245,8 +249,16 @@ class PreferencesRepository @Inject constructor(
         context.dataStore.edit { it[Keys.HOME_ICONS] = enabled }
     }
 
+    suspend fun setShowWidgetIcons(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.WIDGET_ICONS] = enabled }
+    }
+
     suspend fun setAppTextScale(scale: Float) {
         context.dataStore.edit { it[Keys.APP_TEXT_SCALE] = scale.coerceIn(0.80f, 1.35f) }
+    }
+
+    suspend fun setClockScale(scale: Float) {
+        context.dataStore.edit { it[Keys.CLOCK_SCALE] = scale.coerceIn(0.75f, 1.30f) }
     }
 
     suspend fun setShowMonochromeIcons(enabled: Boolean) {

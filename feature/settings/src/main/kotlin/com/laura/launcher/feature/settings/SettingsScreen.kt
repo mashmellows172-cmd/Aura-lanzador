@@ -97,7 +97,9 @@ fun SettingsScreen(
     onToggleTempApps: (Boolean) -> Unit,
     onToggleDrawerIcons: (Boolean) -> Unit,
     onToggleHomeIcons: (Boolean) -> Unit = {},
+    onToggleWidgetIcons: (Boolean) -> Unit = {},
     onUpdateAppTextScale: (Float) -> Unit = {},
+    onUpdateClockScale: (Float) -> Unit = {},
     onToggleMonochromeIcons: (Boolean) -> Unit,
     cmfDockEnabled: Boolean = true,
     cmfSplitEnabled: Boolean = true,
@@ -342,19 +344,10 @@ fun SettingsScreen(
                             )
                         }
 
-                        SectionCard(title = "NIAGARA Y NOTIFICACIONES") {
-                            ToggleRow("Índice A–Z para zurdos", prefs.leftHandedScroller, onToggleLeftHanded)
-                            Spacer(modifier = Modifier.height(8.dp))
-                            AzRailPostureVisualEditor(
-                                heightFraction = prefs.azRailHeightFraction,
-                                bottomOffsetDp = prefs.azRailBottomOffsetDp,
-                                leftHanded = prefs.leftHandedScroller,
-                                onUpdate = onUpdateAzRailPosture,
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            ToggleRow("Apps temporales con notificación", prefs.showTempNotificationApps, onToggleTempApps)
+                        SectionCard(title = "ICONOS Y TAMAÑOS (TEXTOS Y RELOJ)") {
                             ToggleRow("Iconos en pantalla principal", prefs.showHomeIcons, onToggleHomeIcons)
                             ToggleRow("Iconos en lista A–Z", prefs.showDrawerIcons, onToggleDrawerIcons)
+                            ToggleRow("Iconos en widgets (Clima / Batería)", prefs.showWidgetIcons, onToggleWidgetIcons)
                             ToggleRow("Iconos en blanco y negro", prefs.showMonochromeIcons, onToggleMonochromeIcons)
                             Spacer(modifier = Modifier.height(6.dp))
                             SliderRow(
@@ -380,6 +373,43 @@ fun SettingsScreen(
                                     onClick = { onUpdateAppTextScale(1.22f) },
                                 )
                             }
+                            Spacer(modifier = Modifier.height(8.dp))
+                            SliderRow(
+                                label = "Tamaño del reloj (${(prefs.clockScale * 100).toInt()}%)",
+                                value = prefs.clockScale,
+                                range = 0.75f..1.30f,
+                                onValueChange = onUpdateClockScale,
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                ChipButton(
+                                    label = "PEQ",
+                                    selected = prefs.clockScale <= 0.85f,
+                                    onClick = { onUpdateClockScale(0.80f) },
+                                )
+                                ChipButton(
+                                    label = "MED",
+                                    selected = prefs.clockScale in 0.86f..1.09f,
+                                    onClick = { onUpdateClockScale(1.0f) },
+                                )
+                                ChipButton(
+                                    label = "GDE",
+                                    selected = prefs.clockScale >= 1.10f,
+                                    onClick = { onUpdateClockScale(1.20f) },
+                                )
+                            }
+                        }
+
+                        SectionCard(title = "NIAGARA Y NOTIFICACIONES") {
+                            ToggleRow("Índice A–Z para zurdos", prefs.leftHandedScroller, onToggleLeftHanded)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            AzRailPostureVisualEditor(
+                                heightFraction = prefs.azRailHeightFraction,
+                                bottomOffsetDp = prefs.azRailBottomOffsetDp,
+                                leftHanded = prefs.leftHandedScroller,
+                                onUpdate = onUpdateAzRailPosture,
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            ToggleRow("Apps temporales con notificación", prefs.showTempNotificationApps, onToggleTempApps)
                             Spacer(modifier = Modifier.height(6.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),

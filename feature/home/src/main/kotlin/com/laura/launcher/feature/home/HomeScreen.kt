@@ -166,7 +166,9 @@ fun HomeScreen(
     leftHanded: Boolean,
     showDrawerIcons: Boolean,
     showHomeIcons: Boolean = true,
+    showWidgetIcons: Boolean = true,
     appTextScale: Float = 1.0f,
+    clockScale: Float = 1.0f,
     showMonochromeIcons: Boolean,
     swipeDownAction: String,
     swipeUpAction: String,
@@ -487,7 +489,16 @@ fun HomeScreen(
             ) {
                 Column {
                     Box(
-                        modifier = Modifier.combinedClickable(
+                        modifier = Modifier
+                            .graphicsLayer {
+                                if (!focusModeActive) {
+                                    transformOrigin = TransformOrigin(0f, 0.5f)
+                                    val s = clockScale.coerceIn(0.75f, 1.30f)
+                                    scaleX = s
+                                    scaleY = s
+                                }
+                            }
+                            .combinedClickable(
                             onClick = {
                                 if (!focusModeActive) {
                                     runCatching {
@@ -783,6 +794,7 @@ fun HomeScreen(
                                     weather = weather,
                                     batteryFleet = batteryFleet,
                                     isAzDragging = azDragging,
+                                    showIcons = showWidgetIcons,
                                     onRefreshWeather = onRefreshWeather,
                                     onRefreshBattery = onRefreshBattery,
                                 )

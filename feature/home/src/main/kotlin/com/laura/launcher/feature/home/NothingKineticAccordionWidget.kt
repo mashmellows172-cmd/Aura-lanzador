@@ -84,6 +84,7 @@ fun NothingKineticAccordionWidget(
     weather: WeatherState,
     batteryFleet: BatteryFleetState,
     isAzDragging: Boolean,
+    showIcons: Boolean = true,
     onRefreshWeather: () -> Unit,
     onRefreshBattery: () -> Unit,
     modifier: Modifier = Modifier,
@@ -194,13 +195,15 @@ fun NothingKineticAccordionWidget(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    DotMatrixWeatherCanvas(
-                        isRainy = isRainy,
-                        tick = tickInt,
-                        onColor = palette.textPrimary,
-                        offColor = palette.dotGrid,
-                        accentColor = palette.accentRed,
-                    )
+                    if (showIcons) {
+                        DotMatrixWeatherCanvas(
+                            isRainy = isRainy,
+                            tick = tickInt,
+                            onColor = palette.textPrimary,
+                            offColor = palette.dotGrid,
+                            accentColor = palette.accentRed,
+                        )
+                    }
                     if (!batteryExpanded) {
                         Column {
                             Text(
@@ -274,15 +277,17 @@ fun NothingKineticAccordionWidget(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    DotMatrixBatteryCanvas(
-                        percent = batteryFleet.phonePct,
-                        hasBt = hasBtDevices,
-                        isLow = isLowBattery,
-                        tick = tickInt,
-                        onColor = palette.textPrimary,
-                        offColor = palette.dotGrid,
-                        accentColor = palette.accentRed,
-                    )
+                    if (showIcons) {
+                        DotMatrixBatteryCanvas(
+                            percent = batteryFleet.phonePct,
+                            hasBt = hasBtDevices,
+                            isLow = isLowBattery,
+                            tick = tickInt,
+                            onColor = palette.textPrimary,
+                            offColor = palette.dotGrid,
+                            accentColor = palette.accentRed,
+                        )
+                    }
                     if (!weatherExpanded) {
                         Column {
                             Text(

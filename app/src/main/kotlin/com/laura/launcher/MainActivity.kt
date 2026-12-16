@@ -1,5 +1,6 @@
 package com.laura.launcher
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -40,6 +42,16 @@ private enum class LauncherRoute {
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    private var homeReturnSignal by mutableIntStateOf(0)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_HOME)) {
+            homeReturnSignal++
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -66,6 +78,13 @@ class MainActivity : ComponentActivity() {
                     lp.preferredRefreshRate = bestMode?.refreshRate ?: 0f
                 }
                 window.attributes = lp
+            }
+
+            LaunchedEffect(homeReturnSignal) {
+                if (homeReturnSignal > 0) {
+                    geminiOpen = false
+                    route = LauncherRoute.HOME
+                }
             }
 
             BackHandler(enabled = geminiOpen || route != LauncherRoute.HOME) {
@@ -126,6 +145,7 @@ class MainActivity : ComponentActivity() {
                         ) { target ->
                             when (target) {
                                 LauncherRoute.HOME -> HomeScreen(
+                                    homeReturnSignal = homeReturnSignal,
                                     allApps = state.allApps,
                                     favoriteApps = state.favoriteApps,
                                     folders = state.folders,

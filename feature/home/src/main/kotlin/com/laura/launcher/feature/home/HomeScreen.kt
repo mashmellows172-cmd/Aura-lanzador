@@ -6,6 +6,7 @@ import android.content.pm.ShortcutInfo
 import android.graphics.drawable.Drawable
 import android.provider.AlarmClock
 import android.provider.CalendarContract
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -27,6 +28,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
@@ -209,6 +211,7 @@ fun HomeScreen(
     onDismissNotification: (LauncherNotification) -> Unit,
     onDismissAllForPackage: (String) -> Unit,
     onNotificationQuickAction: (LauncherNotification, NotificationQuickAction, String?) -> Unit = { _, _, _ -> },
+    homeReturnSignal: Int = 0,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalNothingPalette.current
@@ -266,6 +269,43 @@ fun HomeScreen(
     var railHeightPx by remember { mutableIntStateOf(1) }
     var azQuery by remember { mutableStateOf("") }
     val azListState = rememberLazyListState()
+
+    LaunchedEffect(homeReturnSignal) {
+        if (homeReturnSignal > 0) {
+            contextMenuTarget = null
+            editingWidgetId = null
+            reorderingFavorites = false
+            focusModeActive = false
+            universalSearchOpen = false
+            azOpen = false
+            azDragging = false
+            azQuery = ""
+            azDragYState.floatValue = -1f
+        }
+    }
+
+    BackHandler(
+        enabled = contextMenuTarget != null ||
+            editingWidgetId != null ||
+            reorderingFavorites ||
+            focusModeActive ||
+            universalSearchOpen ||
+            azOpen,
+    ) {
+        when {
+            contextMenuTarget != null -> contextMenuTarget = null
+            editingWidgetId != null -> editingWidgetId = null
+            reorderingFavorites -> reorderingFavorites = false
+            focusModeActive -> focusModeActive = false
+            universalSearchOpen -> universalSearchOpen = false
+            azOpen -> {
+                azOpen = false
+                azDragging = false
+                azQuery = ""
+                azDragYState.floatValue = -1f
+            }
+        }
+    }
     var azScrollJob by remember { mutableStateOf<Job?>(null) }
     var lastScrollTargetIdx by remember { mutableIntStateOf(-1) }
     var lastScrollOffsetPx by remember { mutableIntStateOf(-1) }
@@ -341,7 +381,7 @@ fun HomeScreen(
         ALPHABET.filter { ch -> azFiltered.any { it.sortKey == ch } }.ifEmpty { ALPHABET }
     }
 
-    fun selectLetterAt(yPx: Float, animate: Boolean = false) {
+    fun selectLetterAt(yPx: Float, isTap: Boolean = false, animate: Boolean = false) {
         val h = railHeightPx.coerceAtLeast(1).toFloat()
         val clamped = yPx.coerceIn(0f, h)
         azDragYState.floatValue = clamped
@@ -353,13 +393,32 @@ fun HomeScreen(
         val letterChanged = letter != azLetter
         if (wasClosed || letterChanged) {
             azLetter = letter
-            if (letterChanged && motion.hapticsEnabled) {
+            if ((wasClosed || letterChanged) && motion.hapticsEnabled) {
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             }
         }
         val targetIdx = letterIndexMap[letter]
             ?: azFiltered.indexOfFirst { it.sortKey >= letter }.takeIf { it >= 0 }
         if (targetIdx != null) {
+            if (isTap) {
+                targetFloatIdxState.floatValue = targetIdx.toFloat()
+                smoothFloatIdxState.floatValue = targetIdx.toFloat()
+                lastScrollTargetIdx = targetIdx
+                lastScrollOffsetPx = 0
+                azScrollJob?.cancel()
+                azScrollJob = scope.launch {
+                    if (wasClosed) {
+                        // Wait one frame so AnimatedVisibility attaches azListState to LazyColumn
+                        kotlinx.coroutines.yield()
+                    }
+                    if (animate && !wasClosed && !motion.isOff) {
+                        azListState.animateScrollToItem(targetIdx, 0)
+                    } else {
+                        azListState.scrollToItem(targetIdx, 0)
+                    }
+                }
+                return
+            }
             val rowHeightPx = with(density) { 76.dp.toPx() }
             val nextIdx = if (idx < activeAlphabet.lastIndex) {
                 letterIndexMap[activeAlphabet[idx + 1]] ?: azFiltered.size
@@ -380,6 +439,7 @@ fun HomeScreen(
                 lastScrollOffsetPx = scrollOffsetPx
                 azScrollJob?.cancel()
                 azScrollJob = scope.launch {
+                    if (wasClosed) kotlinx.coroutines.yield()
                     if (animate && !motion.isOff) {
                         azListState.animateScrollToItem(scrollIdx, scrollOffsetPx)
                     } else {
@@ -1145,7 +1205,10 @@ fun HomeScreen(
                 initialScale = 0.96f,
                 animationSpec = motion.springSpec(),
             ),
-            exit = fadeOut(motion.tweenSpec(160)),
+            exit = fadeOut(motion.tweenSpec(180)) + scaleOut(
+                targetScale = 0.94f,
+                animationSpec = motion.springSpec(),
+            ),
         ) {
             Box(
                 modifier = Modifier
@@ -1758,11 +1821,13 @@ fun HomeScreen(
                 .onGloballyPositioned { railTopWindowY = it.positionInWindow().y }
                 .onSizeChanged { railHeightPx = it.height }
                 .pointerInput(azFiltered, activeAlphabet) {
+                    val touchSlop = viewConfiguration.touchSlop
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         down.consume()
-                        azDragging = true
-                        selectLetterAt(down.position.y, animate = false)
+                        val wasAlreadyOpen = azOpen
+                        var hasDragged = false
+                        selectLetterAt(down.position.y, isTap = true, animate = wasAlreadyOpen)
                         while (true) {
                             val event = awaitPointerEvent()
                             val change = event.changes.firstOrNull { it.id == down.id } ?: break
@@ -1770,10 +1835,19 @@ fun HomeScreen(
                                 change.consume()
                                 break
                             }
-                            change.consume()
-                            selectLetterAt(change.position.y, animate = false)
+                            if (!hasDragged && kotlin.math.abs(change.position.y - down.position.y) > touchSlop) {
+                                hasDragged = true
+                                azDragging = true
+                            }
+                            if (hasDragged) {
+                                change.consume()
+                                selectLetterAt(change.position.y, isTap = false, animate = false)
+                            }
                         }
                         azDragging = false
+                        if (!hasDragged) {
+                            azDragYState.floatValue = -1f
+                        }
                     }
                 },
             horizontalAlignment = Alignment.CenterHorizontally,

@@ -59,6 +59,7 @@ data class LauncherPreferences(
     val appTextScale: Float = 1.0f,
     val clockScale: Float = 1.0f,
     val showMonochromeIcons: Boolean = false,
+    val showDotMatrixIcons: Boolean = false,
     val swipeDownAction: String = "NOTIFICACIONES",
     val swipeUpAction: String = "GEMINI",
     val doubleTapAction: String = "AJUSTES",

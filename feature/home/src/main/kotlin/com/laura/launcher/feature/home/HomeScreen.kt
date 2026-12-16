@@ -128,6 +128,7 @@ import com.laura.launcher.core.data.model.AppEntry
 import com.laura.launcher.core.data.model.AppFolder
 import com.laura.launcher.core.data.weather.WeatherState
 import com.laura.launcher.core.designsystem.components.DotMatrixSparkle
+import com.laura.launcher.core.designsystem.components.DotMatrixMonogramIcon
 import com.laura.launcher.core.designsystem.components.DotMatrixText
 import com.laura.launcher.core.designsystem.theme.LocalBodyFontFamily
 import com.laura.launcher.core.designsystem.theme.LocalMonoFontFamily
@@ -172,6 +173,7 @@ fun HomeScreen(
     appTextScale: Float = 1.0f,
     clockScale: Float = 1.0f,
     showMonochromeIcons: Boolean,
+    showDotMatrixIcons: Boolean = false,
     swipeDownAction: String,
     swipeUpAction: String,
     doubleTapAction: String,
@@ -382,6 +384,9 @@ fun HomeScreen(
 
     val activeAlphabet = remember(azFiltered) {
         ALPHABET.filter { ch -> azFiltered.any { it.sortKey == ch } }.ifEmpty { ALPHABET }
+    }
+    val letterCounts = remember(azFiltered) {
+        azFiltered.groupingBy { it.sortKey }.eachCount()
     }
 
     fun selectLetterAt(yPx: Float, isTap: Boolean = false, animate: Boolean = false) {
@@ -980,6 +985,7 @@ fun HomeScreen(
                         expanded = expandedPackage == app.packageName,
                         dimmed = expandedPackage != null && expandedPackage != app.packageName,
                         showMonochromeIcons = showMonochromeIcons,
+                        showDotMatrixIcons = showDotMatrixIcons,
                         cachedIcon = iconCache[app.packageName],
                         getIcon = getIcon,
                         scrollTiltState = homeScrollTilt.asState(),
@@ -1139,6 +1145,7 @@ fun HomeScreen(
                             dimmed = (expandedPackage != null && expandedPackage != app.packageName) ||
                                 (focusModeActive && focusRunning && isDistractionApp(app)),
                             showMonochromeIcons = showMonochromeIcons,
+                            showDotMatrixIcons = showDotMatrixIcons,
                             cachedIcon = iconCache[app.packageName],
                             getIcon = getIcon,
                             scrollTiltState = homeScrollTilt.asState(),
@@ -1671,6 +1678,7 @@ fun HomeScreen(
                                 Column(modifier = Modifier.fillMaxWidth()) {
                                     if (showSectionHeader) {
                                         val sectionActive = app.sortKey == azLetter
+                                        val secCount = letterCounts[app.sortKey] ?: 0
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
@@ -1680,37 +1688,32 @@ fun HomeScreen(
                                         ) {
                                             Text(
                                                 text = app.sortKey.toString(),
-                                                color = if (sectionActive) palette.accentRed else palette.textPrimary.copy(alpha = 0.42f),
-                                                fontFamily = bodyFont,
-                                                fontSize = 26.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                lineHeight = 26.sp,
-                                            )
-                                            Text(
-                                                text = "// SECCIÓN ${app.sortKey}",
-                                                color = if (sectionActive) palette.accentRed else palette.textTertiary,
+                                                color = if (sectionActive) palette.accentRed else palette.textPrimary.copy(alpha = 0.48f),
                                                 fontFamily = monoFont,
-                                                fontSize = 9.sp,
-                                                letterSpacing = 1.4.sp,
+                                                fontSize = 18.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                lineHeight = 18.sp,
                                             )
-                                            Canvas(
+                                            Box(
                                                 modifier = Modifier
                                                     .weight(1f)
-                                                    .height(4.dp),
-                                            ) {
-                                                val step = 7.dp.toPx()
-                                                val r = 1.1.dp.toPx()
-                                                val cy = size.height / 2f
-                                                var x = r
-                                                while (x < size.width) {
-                                                    drawCircle(
-                                                        color = if (sectionActive) palette.accentRed.copy(alpha = 0.45f) else palette.border,
-                                                        radius = r,
-                                                        center = Offset(x, cy),
-                                                    )
-                                                    x += step
-                                                }
-                                            }
+                                                    .height(1.dp)
+                                                    .background(
+                                                        Brush.horizontalGradient(
+                                                            colors = listOf(
+                                                                if (sectionActive) palette.accentRed.copy(alpha = 0.75f) else palette.border,
+                                                                Color.Transparent,
+                                                            ),
+                                                        ),
+                                                    ),
+                                            )
+                                            Text(
+                                                text = String.format("%02d", secCount),
+                                                color = if (sectionActive) palette.accentRed else palette.textTertiary,
+                                                fontFamily = monoFont,
+                                                fontSize = 10.sp,
+                                                letterSpacing = 1.sp,
+                                            )
                                         }
                                     }
                                     Row(
@@ -1718,49 +1721,57 @@ fun HomeScreen(
                                         horizontalArrangement = Arrangement.spacedBy(18.dp),
                                     ) {
                                         if (showDrawerIcons) {
-                                            val bmp = iconCache[app.packageName]
-                                            Box(
-                                                modifier = Modifier.size(46.dp),
-                                                contentAlignment = Alignment.Center,
-                                            ) {
+                                            if (showDotMatrixIcons) {
+                                                DotMatrixMonogramIcon(
+                                                    label = app.label,
+                                                    hasNotification = hasNotif,
+                                                    size = 46.dp,
+                                                )
+                                            } else {
+                                                val bmp = iconCache[app.packageName]
                                                 Box(
-                                                    modifier = Modifier
-                                                        .size(46.dp)
-                                                        .clip(CircleShape)
-                                                        .background(palette.surfaceElevated)
-                                                        .border(
-                                                            1.dp,
-                                                            if (hasNotif) palette.accentRed.copy(alpha = 0.7f) else palette.border,
-                                                            CircleShape,
-                                                        ),
+                                                    modifier = Modifier.size(46.dp),
                                                     contentAlignment = Alignment.Center,
                                                 ) {
-                                                    if (bmp != null) {
-                                                        Image(
-                                                            bitmap = bmp,
-                                                            contentDescription = null,
-                                                            colorFilter = if (showMonochromeIcons) grayscaleFilter else null,
-                                                            modifier = Modifier.size(30.dp).clip(CircleShape),
-                                                        )
-                                                    } else {
-                                                        Text(
-                                                            text = app.label.take(1).uppercase(),
-                                                            color = palette.textSecondary,
-                                                            fontFamily = monoFont,
-                                                            fontSize = 14.sp,
-                                                            fontWeight = FontWeight.Bold,
-                                                        )
-                                                    }
-                                                }
-                                                if (hasNotif) {
                                                     Box(
                                                         modifier = Modifier
-                                                            .align(Alignment.TopEnd)
-                                                            .size(10.dp)
+                                                            .size(46.dp)
                                                             .clip(CircleShape)
-                                                            .background(palette.accentRed)
-                                                            .border(1.5.dp, palette.background, CircleShape),
-                                                    )
+                                                            .background(palette.surfaceElevated)
+                                                            .border(
+                                                                1.dp,
+                                                                if (hasNotif) palette.accentRed.copy(alpha = 0.7f) else palette.border,
+                                                                CircleShape,
+                                                            ),
+                                                        contentAlignment = Alignment.Center,
+                                                    ) {
+                                                        if (bmp != null) {
+                                                            Image(
+                                                                bitmap = bmp,
+                                                                contentDescription = null,
+                                                                colorFilter = if (showMonochromeIcons) grayscaleFilter else null,
+                                                                modifier = Modifier.size(30.dp).clip(CircleShape),
+                                                            )
+                                                        } else {
+                                                            Text(
+                                                                text = app.label.take(1).uppercase(),
+                                                                color = palette.textSecondary,
+                                                                fontFamily = monoFont,
+                                                                fontSize = 14.sp,
+                                                                fontWeight = FontWeight.Bold,
+                                                            )
+                                                        }
+                                                    }
+                                                    if (hasNotif) {
+                                                        Box(
+                                                            modifier = Modifier
+                                                                .align(Alignment.TopEnd)
+                                                                .size(10.dp)
+                                                                .clip(CircleShape)
+                                                                .background(palette.accentRed)
+                                                                .border(1.5.dp, palette.background, CircleShape),
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
@@ -2459,6 +2470,7 @@ private fun NiagaraAppRow(
     expanded: Boolean,
     dimmed: Boolean = false,
     showMonochromeIcons: Boolean,
+    showDotMatrixIcons: Boolean = false,
     cachedIcon: ImageBitmap? = null,
     getIcon: (String) -> Drawable?,
     scrollTiltState: androidx.compose.runtime.State<Float>? = null,
@@ -2574,6 +2586,14 @@ private fun NiagaraAppRow(
                 )
                 .clip(RoundedCornerShape(18.dp))
                 .background(if (isRowPressed) palette.accentRed.copy(alpha = 0.12f) else palette.surface)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = if (palette.isDark) 0.06f else 0.42f),
+                            Color.Transparent,
+                        ),
+                    ),
+                )
                 .border(
                     width = 1.dp,
                     color = if (isRowPressed) palette.accentRed else palette.border,
@@ -2592,6 +2612,14 @@ private fun NiagaraAppRow(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (showHomeIcon) {
+                    if (showDotMatrixIcons) {
+                        DotMatrixMonogramIcon(
+                            label = app.label,
+                            hasNotification = hasNotifs,
+                            size = 34.dp,
+                            modifier = Modifier.clickable { onLaunch(rowBounds) },
+                        )
+                    } else {
                     Box(
                         modifier = Modifier.size(34.dp),
                         contentAlignment = Alignment.Center,
@@ -2638,6 +2666,7 @@ private fun NiagaraAppRow(
                                     .border(1.dp, palette.surface, CircleShape),
                             )
                         }
+                    }
                     }
                 } else if (hasNotifs) {
                     Box(
@@ -2823,6 +2852,14 @@ private fun NiagaraAppRow(
                             }
                             .clip(RoundedCornerShape(16.dp))
                             .background(palette.surface)
+                            .background(
+                                Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color.White.copy(alpha = if (palette.isDark) 0.07f else 0.48f),
+                                        Color.Transparent,
+                                    ),
+                                ),
+                            )
                             .border(1.dp, palette.accentRed.copy(alpha = 0.45f), RoundedCornerShape(16.dp))
                             .clickable { onOpenNotification(notif) }
                             .padding(horizontal = 14.dp, vertical = 12.dp),

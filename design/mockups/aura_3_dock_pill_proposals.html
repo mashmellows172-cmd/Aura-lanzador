@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aura Lanzador — 3 Propuestas Dock Triple Pill (Idea 4)</title>
+<style>
+  :root {
+    --accent: #D71921;
+    --accent-soft: rgba(215, 25, 33, 0.14);
+    --accent-glow: rgba(215, 25, 33, 0.36);
+    --accent-ink: #FFFFFF;
+    --luz-warm: #F5B041;
+    --luz-glow: rgba(245, 176, 65, 0.28);
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+    /* Curvas de resorte (144 Hz feel) */
+    --ease-spring: cubic-bezier(0.22, 1.32, 0.36, 1);
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --dur-fast: 160ms;
+    --dur-med: 320ms;
+    --dur-spring: 440ms;
+  }
+
+  [data-theme="dark"] {
+    --page-bg: #070707;
+    --bg: #000000;
+    --surface-1: #111111;
+    --surface-2: #1A1A1A;
+    --surface-3: #242424;
+    --text: #FFFFFF;
+    --text-2: #909090;
+    --text-3: #525252;
+    --line: #262626;
+    --line-strong: #3A3A3A;
+    --dot: rgba(255, 255, 255, 0.13);
+    --dot-off: rgba(255, 255, 255, 0.08);
+    --shadow-pod: 0 18px 40px rgba(0, 0, 0, 0.72), 0 4px 12px rgba(0, 0, 0, 0.45);
+    --shadow-phone: 0 24px 60px rgba(0, 0, 0, 0.85);
+    --img-outline: oklch(1 0 0 / 0.1);
+    color-scheme: dark;
+  }
+
+  [data-theme="light"] {
+    --page-bg: #E5E5E5;
+    --bg: #F3F3F3;
+    --surface-1: #FFFFFF;
+    --surface-2: #E8E8E8;
+    --surface-3: #DCDCDC;
+    --text: #0A0A0A;
+    --text-2: #626262;
+    --text-3: #9C9C9C;
+    --line: #D4D4D4;
+    --line-strong: #B8B8B8;
+    --dot: rgba(0, 0, 0, 0.13);
+    --dot-off: rgba(0, 0, 0, 0.08);
+    --shadow-pod: 0 16px 36px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.08);
+    --shadow-phone: 0 20px 50px rgba(0, 0, 0, 0.14);
+    --img-outline: oklch(0 0 0 / 0.1);
+    color-scheme: light;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--page-bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    transition: background-color var(--dur-med) var(--ease-out), color var(--dur-med) var(--ease-out);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mono-cap {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+
+  /* Barra superior de estudio */
+  .studio-header {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 24px 24px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .studio-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .studio-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .studio-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .studio-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ctrl-btn {
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 19px;
+    border: 1px solid var(--line);
+    background: var(--surface-1);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out),
+                border-color var(--dur-fast) var(--ease-out),
+                transform var(--dur-fast) var(--ease-out);
+  }
+
+  .ctrl-btn:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) {
+    .ctrl-btn:hover {
+      border-color: var(--line-strong);
+      background: var(--surface-2);
+    }
+  }
+
+  /* Grid de las 3 propuestas */
+  .proposals-grid {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 12px 24px 48px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(370px, 1fr));
+    gap: 28px;
+    align-items: start;
+  }
+
+  .proposal-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .proposal-meta {
+    width: 100%;
+    max-width: 382px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0 4px;
+  }
+
+  .proposal-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .proposal-name {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .proposal-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    border: 1px solid var(--accent-soft);
+    background: var(--accent-soft);
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+
+  .proposal-desc {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text-2);
+  }
+
+  /* Marco del teléfono (1220:2712 proporcional -> 382 x 760 para vista cómoda) */
+  .phone-frame {
+    width: 382px;
+    height: 750px;
+    padding: 8px;
+    border-radius: 52px; /* outer = 44px inner + 8px padding */
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-phone);
+    position: relative;
+    transition: background-color var(--dur-med) var(--ease-out), border-color var(--dur-med) var(--ease-out);
+  }
+
+  .screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 44px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px;
+    transition: background-color var(--dur-med) var(--ease-out), border-color var(--dur-med) var(--ease-out);
+  }
+
+  .dot-grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(var(--dot) 1px, transparent 1.5px);
+    background-size: 16px 16px;
+    background-position: center top;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.45) 55%, transparent 88%);
+    mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.45) 55%, transparent 88%);
+    pointer-events: none;
+  }
+
+  /* Haz de luz ambiental para modo Linterna */
+  .flashlight-beam {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dur-med) var(--ease-out);
+    z-index: 1;
+  }
+
+  /* Barra de estado superior */
+  .status-bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 10px 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-2);
+  }
+
+  .camera-punch {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #080808;
+    border: 1px solid var(--line);
+  }
+
+  /* Contenido superior de inicio (Reloj + Favoritos Niagara) */
+  .home-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 12px 6px 0;
+  }
+
+  .clock-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .clock-dots {
+    line-height: 0;
+    color: var(--text);
+  }
+
+  .clock-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .weather-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-1);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--text-2);
+  }
+
+  /* Lista minimalista de apps Niagara */
+  .app-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .app-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .app-row:hover {
+      background: var(--surface-1);
+    }
+  }
+
+  .app-icon-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-1);
+    display: grid;
+    place-items: center;
+    color: var(--text-2);
+    flex-shrink: 0;
+  }
+
+  .app-name {
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .app-badge {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-2);
+  }
+
+  /* Toast de retroalimentación en pantalla */
+  .feedback-toast {
+    position: relative;
+    z-index: 3;
+    margin: auto 4px 10px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--surface-1);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: var(--text-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-spring) var(--ease-spring);
+    pointer-events: none;
+  }
+
+  .feedback-toast.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .feedback-toast strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* Zona inferior del Dock */
+  .dock-zone {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 4px;
+  }
+
+  .home-indicator {
+    width: 108px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--text-3);
+    margin: 4px auto 0;
+    opacity: 0.6;
+  }
+
+  /* =========================================================
+     PROPUESTA 1: DOCK MAGNÉTICO MORFABLE
+     Concentricidad:
+       Tray: padding 5px, border-radius 27px
+       Pills: height 44px, border-radius 22px (22 + 5 = 27px)
+       Sub-chips: height 30px, inset 7px, border-radius 15px (15 + 7 = 22px)
+     ========================================================= */
+  .p1-dock {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 27px;
+    border: 1px solid var(--line);
+    background: var(--surface-1);
+    box-shadow: var(--shadow-pod);
+    width: 100%;
+  }
+
+  .p1-pill {
+    position: relative;
+    height: 44px;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    flex: 1 1 0%;
+    min-width: 44px;
+    cursor: pointer;
+    transition:
+      flex var(--dur-spring) var(--ease-spring),
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .p1-pill:not(.is-expanded):hover {
+      border-color: var(--line-strong);
+      background: var(--surface-3);
+    }
+  }
+
+  .p1-pill.is-expanded {
+    flex: 5.2 1 0%;
+    background: var(--surface-1);
+    border-color: var(--line-strong);
+    cursor: default;
+  }
+
+  .p1-pill.is-compact {
+    flex: 0 0 44px;
+    justify-content: center;
+  }
+
+  .p1-pill.is-active-tool:not(.is-expanded) {
+    border-color: var(--accent);
+  }
+
+  .p1-trigger {
+    height: 42px;
+    padding: 0 12px 0 10px; /* Ajuste óptico: 2px menos en lado icono */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex-shrink: 0;
+    cursor: pointer;
+    color: inherit;
+    background: transparent;
+    border: none;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .p1-pill.is-compact .p1-trigger {
+    padding: 0;
+    width: 42px;
+  }
+
+  .p1-pill.is-expanded .p1-trigger {
+    padding: 0 8px 0 10px;
+  }
+
+  .p1-label {
+    transition: opacity var(--dur-fast) var(--ease-out), width var(--dur-fast) var(--ease-out);
+  }
+
+  .p1-pill.is-compact .p1-label,
+  .p1-pill.is-expanded .p1-label {
+    display: none;
+  }
+
+  .p1-inline {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding-right: 7px;
+    flex: 1;
+    min-width: 0;
+    opacity: 0;
+    transform: translateX(8px);
+    pointer-events: none;
+    transition: opacity 200ms var(--ease-out) 60ms, transform var(--dur-spring) var(--ease-spring) 40ms;
+  }
+
+  .p1-pill.is-expanded .p1-inline {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .p1-pill:not(.is-expanded) .p1-inline {
+    display: none;
+  }
+
+  .p1-chip {
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 15px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color var(--dur-fast) var(--ease-out),
+                color var(--dur-fast) var(--ease-out),
+                border-color var(--dur-fast) var(--ease-out),
+                transform var(--dur-fast) var(--ease-out);
+  }
+
+  .p1-chip:active {
+    transform: scale(0.95);
+  }
+
+  @media (hover: hover) {
+    .p1-chip:hover {
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+  }
+
+  .p1-chip.is-on {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .p1-chip.is-accent {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+
+  .p1-luz-bars {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .p1-luz-step {
+    flex: 1;
+    height: 30px;
+    border-radius: 15px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--dur-fast) var(--ease-out);
+  }
+
+  .p1-luz-step.is-lit {
+    background: var(--luz-warm);
+    color: #111111;
+    border-color: var(--luz-warm);
+    box-shadow: 0 0 10px var(--luz-glow);
+  }
+
+  .p1-calc-expr {
+    flex: 1;
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 15px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text);
+    min-width: 0;
+  }
+
+  .p1-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-2);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  @media (hover: hover) {
+    .p1-close:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+  }
+
+  /* =========================================================
+     PROPUESTA 2: CÁPSULA ROTATORIA CINÉTICA (CMF HARDWARE)
+     Concentricidad:
+       Outer pill: padding 6px, border-radius 28px
+       Inner selector / stepper: border-radius 22px (22 + 6 = 28px)
+       Mode indicator inside selector (padding 3px): border-radius 19px (19 + 3 = 22px)
+     ========================================================= */
+  .p2-hardware-dock {
+    padding: 6px;
+    border-radius: 28px;
+    border: 1px solid var(--line);
+    background: var(--surface-1);
+    box-shadow: var(--shadow-pod);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .p2-top-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Selector segmentado con indicador inercial */
+  .p2-selector {
+    position: relative;
+    flex: 1;
+    height: 44px;
+    padding: 3px;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+  }
+
+  .p2-indicator {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / 3);
+    height: 36px;
+    border-radius: 19px; /* 22 - 3 = 19px */
+    background: var(--surface-1);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    transition: transform var(--dur-spring) var(--ease-spring);
+    pointer-events: none;
+  }
+
+  .p2-tab {
+    position: relative;
+    z-index: 1;
+    height: 36px;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .p2-tab.is-active {
+    color: var(--text);
+  }
+
+  /* Botón de acción directa */
+  .p2-action-btn {
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 22px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform var(--dur-fast) var(--ease-out), filter var(--dur-fast) var(--ease-out);
+  }
+
+  .p2-action-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* Módulo inferior táctil: VU LED + Dial Rotatorio */
+  .p2-tactile-bar {
+    height: 56px;
+    padding: 6px 10px 6px 12px;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .p2-readout {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 112px;
+  }
+
+  .p2-readout-val {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .p2-vu-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 24px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .p2-vu-seg {
+    width: 4px;
+    border-radius: 2px;
+    background: var(--surface-3);
+    transition: height var(--dur-spring) var(--ease-spring),
+                background-color var(--dur-fast) var(--ease-out),
+                box-shadow var(--dur-fast) var(--ease-out);
+  }
+
+  .p2-vu-seg.is-lit {
+    background: var(--text);
+  }
+
+  .p2-vu-seg.is-hot {
+    background: var(--accent);
+    box-shadow: 0 0 6px var(--accent-glow);
+  }
+
+  .p2-vu-seg.is-warm {
+    background: var(--luz-warm);
+    box-shadow: 0 0 6px var(--luz-glow);
+  }
+
+  .p2-dial-cluster {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .p2-step-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--surface-1);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+
+  .p2-step-btn:active {
+    transform: scale(0.92);
+  }
+
+  .p2-rotary-dial {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: radial-gradient(circle at 35% 30%, var(--surface-3), var(--surface-1));
+    position: relative;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  .p2-rotary-dial:active {
+    cursor: grabbing;
+  }
+
+  .p2-dial-rotor {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    transition: transform 220ms var(--ease-spring);
+  }
+
+  .p2-dial-rotor.is-dragging {
+    transition: none;
+  }
+
+  .p2-dial-notch {
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    width: 4px;
+    height: 8px;
+    margin-left: -2px;
+    border-radius: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 6px var(--accent-glow);
+  }
+
+  /* =========================================================
+     PROPUESTA 3: ISLA DIVIDIDA + POD CONTEXTUAL FLOTANTE
+     Concentricidad:
+       Pod: padding 12px, border-radius 24px
+       Inner blocks/keys: border-radius 12px (12 + 12 = 24px)
+       Split-Island dock: padding 5px, border-radius 27px
+       Pills: height 44px, border-radius 22px (22 + 5 = 27px)
+     ========================================================= */
+  .p3-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .p3-pod {
+    padding: 12px;
+    border-radius: 24px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-1);
+    box-shadow: var(--shadow-pod);
+    transform-origin: bottom center;
+    opacity: 0;
+    transform: translateY(12px) scale(0.93);
+    pointer-events: none;
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-bottom: -10px;
+    overflow: hidden;
+    border-width: 0;
+    transition:
+      opacity var(--dur-med) var(--ease-out),
+      transform var(--dur-spring) var(--ease-spring),
+      max-height var(--dur-med) var(--ease-out),
+      padding var(--dur-med) var(--ease-out),
+      margin var(--dur-med) var(--ease-out);
+  }
+
+  .p3-pod.is-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+    max-height: 310px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 0;
+    border-width: 1px;
+  }
+
+  .p3-pod-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .p3-pod-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .p3-pod-close {
+    width: 24px;
+    height: 24px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text-2);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  /* Contenido Pod: LUZ */
+  .p3-luz-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .p3-luz-btn {
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--dur-fast) var(--ease-out);
+  }
+
+  .p3-luz-btn.is-active {
+    background: var(--luz-warm);
+    color: #111111;
+    border-color: var(--luz-warm);
+    box-shadow: 0 0 12px var(--luz-glow);
+  }
+
+  .p3-luz-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .p3-strobe-btn {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+
+  .p3-strobe-btn.is-on {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* Contenido Pod: IA */
+  .p3-ai-input-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 4px 4px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    margin-bottom: 8px;
+  }
+
+  .p3-ai-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    outline: none;
+    min-width: 0;
+  }
+
+  .p3-ai-input::placeholder {
+    color: var(--text-3);
+  }
+
+  .p3-ai-send {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px; /* 12 - 4 padding = 8px */
+    border: none;
+    background: var(--accent);
+    color: var(--accent-ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .p3-ai-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .p3-ai-chip {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    cursor: pointer;
+    transition: all var(--dur-fast) var(--ease-out);
+  }
+
+  .p3-ai-chip:active {
+    transform: scale(0.95);
+  }
+
+  .p3-ai-reply {
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--text-2);
+  }
+
+  /* Contenido Pod: CALC */
+  .p3-calc-display {
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    margin-bottom: 8px;
+  }
+
+  .p3-calc-expr {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-2);
+    min-height: 14px;
+  }
+
+  .p3-calc-res {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .p3-calc-keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+
+  .p3-key {
+    height: 32px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+
+  .p3-key:active {
+    transform: scale(0.94);
+  }
+
+  .p3-key.is-op {
+    color: var(--accent);
+  }
+
+  .p3-key.is-eq {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  /* Split-Island Dock inferior */
+  .p3-dock {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 5px;
+    border-radius: 27px;
+    border: 1px solid var(--line);
+    background: var(--surface-1);
+    box-shadow: var(--shadow-pod);
+  }
+
+  .p3-pill {
+    height: 44px;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding-right: 2px; /* compensación óptica icono+texto */
+    cursor: pointer;
+    position: relative;
+    transition: all var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .p3-pill:hover {
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+  }
+
+  .p3-pill.is-active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .p3-pill-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    position: absolute;
+    top: 7px;
+    right: 10px;
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .p3-pill.has-state .p3-pill-dot {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="studio-header">
+  <div class="studio-title-group">
+    <div class="studio-kicker">
+      <span class="live-dot"></span>
+      <span class="mono-cap">AURA LANZADOR · IDEA 4 · TRIPLE PILL DOCK</span>
+    </div>
+    <h1 class="studio-title">3 Propuestas Dinámicas de Acceso Rápido (IA · Linterna · Calculadora)</h1>
+  </div>
+  <div class="studio-controls">
+    <button class="ctrl-btn" id="themeToggle" type="button" aria-label="Cambiar tema">
+      <svg id="themeIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+      </svg>
+      <span id="themeLabel">TEMA: OSCURO</span>
+    </button>
+    <button class="ctrl-btn" id="resetAllBtn" type="button">REINICIAR</button>
+  </div>
+</header>
+
+<main class="proposals-grid">
+
+  <!-- =======================================================
+       PROPUESTA 1: MORPHING MAGNETIC DOCK
+       ======================================================= -->
+  <section class="proposal-card" aria-label="Propuesta 1: Dock Magnético Morfable">
+    <div class="proposal-meta">
+      <div class="proposal-heading">
+        <h2 class="proposal-name">01 · Dock Magnético Morfable</h2>
+        <span class="proposal-tag">EXPANSIÓN INLINE</span>
+      </div>
+      <p class="proposal-desc">Toca IA, LUZ o CALC para expandir la cápsula con resorte y revelar controles rápidos sin tapar el inicio.</p>
+    </div>
+
+    <div class="phone-frame">
+      <div class="screen" id="p1Screen">
+        <div class="dot-grid"></div>
+        <div class="flashlight-beam" id="p1Beam"></div>
+
+        <div>
+          <div class="status-bar">
+            <span class="tnum">14:28</span>
+            <div class="camera-punch"></div>
+            <span class="tnum">94%</span>
+          </div>
+
+          <div class="home-top">
+            <div class="clock-block">
+              <div class="clock-dots" data-clock="14:28"></div>
+              <div class="clock-meta">
+                <span class="mono-cap">MIÉ 16 DIC</span>
+                <span class="weather-chip tnum">22° DESPEJADO</span>
+              </div>
+            </div>
+
+            <div class="app-list">
+              <div class="app-row">
+                <span class="app-icon-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+                <span class="app-name">WhatsApp</span>
+                <span class="app-badge tnum">2</span>
+              </div>
+              <div class="app-row">
+                <span class="app-icon-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+                <span class="app-name">Cámara</span>
+              </div>
+              <div class="app-row">
+                <span class="app-icon-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><path d="M8 15c2.5-1 5.5-1 8 0M7 12c3-1.2 7-1.2 10 0M6.5 9c3.5-1.3 7.5-1.3 11 0"/></svg></span>
+                <span class="app-name">Spotify</span>
+              </div>
+              <div class="app-row">
+                <span class="app-icon-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+                <span class="app-name">Notas</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dock-zone">
+          <div class="feedback-toast" id="p1Toast">
+            <span id="p1ToastText">LISTO</span>
+            <span class="tnum" id="p1ToastVal"></span>
+          </div>
+
+          <div class="p1-dock" id="p1Dock">
+            <!-- PILL IA -->
+            <div class="p1-pill" data-pill="ia">
+              <button class="p1-trigger" type="button" aria-label="Abrir controles de IA">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+                <span class="p1-label">IA</span>
+              </button>
+              <div class="p1-inline">
+                <button class="p1-chip is-accent" type="button" data-ai-action="Voz">Voz</button>
+                <button class="p1-chip" type="button" data-ai-action="Resumir">Resumir</button>
+                <button class="p1-chip" type="button" data-ai-action="Traducir">Traducir</button>
+                <button class="p1-close" type="button" aria-label="Cerrar">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- PILL LINTERNA -->
+            <div class="p1-pill" data-pill="luz">
+              <button class="p1-trigger" type="button" aria-label="Abrir selector de linterna">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><line x1="6" y1="6" x2="18" y2="6"/></svg>
+                <span class="p1-label">LUZ</span>
+              </button>
+              <div class="p1-inline">
+                <div class="p1-luz-bars">
+                  <button class="p1-luz-step tnum" type="button" data-luz="25">25</button>
+                  <button class="p1-luz-step tnum" type="button" data-luz="50">50</button>
+                  <button class="p1-luz-step tnum" type="button" data-luz="75">75</button>
+                  <button class="p1-luz-step" type="button" data-luz="100">MÁX</button>
+                </div>
+                <button class="p1-close" type="button" aria-label="Cerrar">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- PILL CALCULADORA -->
+            <div class="p1-pill" data-pill="calc">
+              <button class="p1-trigger" type="button" aria-label="Abrir calculadora rápida">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/></svg>
+                <span class="p1-label">CALC</span>
+              </button>
+              <div class="p1-inline">
+                <div class="p1-calc-expr tnum" id="p1CalcExpr">
+                  <span>128×4</span>
+                  <strong>512</strong>
+                </div>
+                <button class="p1-chip is-accent" type="button" id="p1CalcCycle">=</button>
+                <button class="p1-close" type="button" aria-label="Cerrar">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       PROPUESTA 2: KINETIC ROTARY HARDWARE PILL
+       ======================================================= -->
+  <section class="proposal-card" aria-label="Propuesta 2: Cápsula Rotatoria Cinética">
+    <div class="proposal-meta">
+      <div class="proposal-heading">
+        <h2 class="proposal-name">02 · Cápsula Rotatoria Cinética</h2>
+        <span class="proposal-tag">DIAL TÁCTIL CMF</span>
+      </div>
+      <p class="proposal-desc">Selector con inercia de resorte, barras VU LED vivas y dial rotatorio arrastrable o por pasos.</p>
+    </div>
+
+    <div class="phone-frame">
+      <div class="screen" id="p2Screen">
+        <div class="dot-grid"></div>
+        <div class="flashlight-beam" id="p2Beam"></div>
+
+        <div>
+          <div class="status-bar">
+            <span class="tnum">14:28</span>
+            <div class="camera-punch"></div>
+            <span class="tnum">94%</span>
+          </div>
+
+          <div class="home-top">
+            <div class="clock-block">
+              <div class="clock-dots" data-clock="14:28"></div>
+              <div class="clock-meta">
+                <span class="mono-cap">MIÉ 16 DIC</span>
+                <span class="weather-chip tnum">22° DESPEJADO</span>
+              </div>
+            </div>
+
+            <div class="app-list">
+              <div class="app-row">
+                <span class="app-icon-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+                <span class="app-name">WhatsApp</span>
+                <span class="app-badge tnum">2</span>
+              </div>
+              <div class="app-row">
+                <span class="app-icon-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+                <span class="app-name">Cámara</span>
+              </div>
+              <div class="app-row">
+                <span class="app-icon-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><path d="M8 15c2.5-1 5.5-1 8 0M7 12c3-1.2 7-1.2 10 0M6.5 9c3.5-1.3 7.5-1.3 11 0"/></svg></span>
+                <span class="app-name">Spotify</span>
+              </div>
+              <div class="app-row">
+                <span class="app-icon-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+                <span class="app-name">Notas</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dock-zone">
+          <div class="feedback-toast" id="p2Toast">
+            <span id="p2ToastText">HARDWARE LISTO</span>
+            <span class="tnum" id="p2ToastVal"></span>
+          </div>
+
+          <div class="p2-hardware-dock">
+            <div class="p2-top-row">
+              <div class="p2-selector" id="p2Selector">
+                <div class="p2-indicator" id="p2Indicator"></div>
+                <button class="p2-tab is-active" type="button" data-mode="luz">LUZ</button>
+                <button class="p2-tab" type="button" data-mode="ia">IA</button>
+                <button class="p2-tab" type="button" data-mode="calc">CALC</button>
+              </div>
+              <button class="p2-action-btn" id="p2ActionBtn" type="button">APLICAR</button>
+            </div>
+
+            <div class="p2-tactile-bar">
+              <div class="p2-readout">
+                <span class="mono-cap" id="p2ModeLabel">POTENCIA LED</span>
+                <span class="p2-readout-val tnum" id="p2ModeValue">0% · APAGADA</span>
+              </div>
+
+              <div class="p2-vu-bars" id="p2VuBars" aria-hidden="true"></div>
+
+              <div class="p2-dial-cluster">
+                <button class="p2-step-btn" id="p2Minus" type="button" aria-label="Disminuir">−</button>
+                <div class="p2-rotary-dial" id="p2Dial" role="slider" aria-label="Dial rotatorio táctil" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" tabindex="0">
+                  <div class="p2-dial-rotor" id="p2Rotor">
+                    <div class="p2-dial-notch"></div>
+                  </div>
+                </div>
+                <button class="p2-step-btn" id="p2Plus" type="button" aria-label="Aumentar">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       PROPUESTA 3: FLOATING SPLIT-ISLAND + LIVE CONTEXTUAL POD
+       ======================================================= -->
+  <section class="proposal-card" aria-label="Propuesta 3: Isla Dividida + Pod Contextual Flotante">
+    <div class="proposal-meta">
+      <div class="proposal-heading">
+        <h2 class="proposal-name">03 · Isla Dividida + Pod Flotante</h2>
+        <span class="proposal-tag">POD CONCÉNTRICO</span>
+      </div>
+      <p class="proposal-desc">Toca una píldora para elevar un pod contextual justo encima: haz de luz, barra IA o teclado numérico vivo.</p>
+    </div>
+
+    <div class="phone-frame">
+      <div class="screen" id="p3Screen">
+        <div class="dot-grid"></div>
+        <div class="flashlight-beam" id="p3Beam"></div>
+
+        <div>
+          <div class="status-bar">
+            <span class="tnum">14:28</span>
+            <div class="camera-punch"></div>
+            <span class="tnum">94%</span>
+          </div>
+
+          <div class="home-top">
+            <div class="clock-block">
+              <div class="clock-dots" data-clock="14:28"></div>
+              <div class="clock-meta">
+                <span class="mono-cap">MIÉ 16 DIC</span>
+                <span class="weather-chip tnum">22° DESPEJADO</span>
+              </div>
+            </div>
+
+            <div class="app-list">
+              <div class="app-row">
+                <span class="app-icon-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+                <span class="app-name">WhatsApp</span>
+                <span class="app-badge tnum">2</span>
+              </div>
+              <div class="app-row">
+                <span class="app-icon-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+                <span class="app-name">Cámara</span>
+              </div>
+              <div class="app-row">
+                <span class="app-icon-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><path d="M8 15c2.5-1 5.5-1 8 0M7 12c3-1.2 7-1.2 10 0M6.5 9c3.5-1.3 7.5-1.3 11 0"/></svg></span>
+                <span class="app-name">Spotify</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dock-zone">
+          <div class="p3-stage">
+            <!-- POD CONTEXTUAL FLOTANTE -->
+            <div class="p3-pod" id="p3Pod" aria-live="polite"></div>
+
+            <!-- DOCK ISLA DIVIDIDA -->
+            <div class="p3-dock" id="p3Dock">
+              <button class="p3-pill" type="button" data-pod="ia">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+                <span>IA</span>
+                <span class="p3-pill-dot"></span>
+              </button>
+              <button class="p3-pill" type="button" data-pod="luz">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><line x1="6" y1="6" x2="18" y2="6"/></svg>
+                <span>LUZ</span>
+                <span class="p3-pill-dot"></span>
+              </button>
+              <button class="p3-pill" type="button" data-pod="calc">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/></svg>
+                <span>CALC</span>
+                <span class="p3-pill-dot"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  /* =========================================================
+     1. MOTOR DOT-MATRIX PARA RELOJ NOTHING OS
+     ========================================================= */
+  const DOT_FONT = {
+    '1': '040C040404040E',
+    '2': '0E11010204081F',
+    '4': '02060A121F0202',
+    '8': '0E11110E11110E',
+    ':': '000C0C000C0C00'
+  };
+
+  function renderClockDots(el, text) {
+    const dot = 4.5, gap = 2, pitch = dot + gap, rad = dot / 2;
+    let col = 0, out = '';
+    [...text].forEach((ch, idx) => {
+      if (idx > 0) col += 1;
+      const hex = DOT_FONT[ch] || '00000000000000';
+      const isColon = ch === ':';
+      const cols = isColon ? 2 : 5;
+      for (let r = 0; r < 7; r++) {
+        const rowVal = parseInt(hex.substr(r * 2, 2), 16);
+        const startBit = isColon ? 3 : 4;
+        for (let c = 0; c < cols; c++) {
+          const on = (rowVal >> (startBit - c)) & 1;
+          if (!on) continue;
+          const cx = (col + c) * pitch + rad;
+          const cy = r * pitch + rad;
+          const fill = isColon ? 'var(--accent)' : 'currentColor';
+          out += `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${fill}"/>`;
+        }
+      }
+      col += cols;
+    });
+    const w = col * pitch - gap;
+    const h = 7 * pitch - gap;
+    el.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Reloj ${text}">${out}</svg>`;
+  }
+
+  document.querySelectorAll('[data-clock]').forEach(el => {
+    renderClockDots(el, el.dataset.clock);
+  });
+
+  /* =========================================================
+     2. CAMBIO DE TEMA CLARO / OSCURO + REINICIO
+     ========================================================= */
+  const htmlEl = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  const themeLabel = document.getElementById('themeLabel');
+  const themeIcon = document.getElementById('themeIcon');
+
+  function setTheme(theme) {
+    htmlEl.setAttribute('data-theme', theme);
+    if (theme === 'dark') {
+      themeLabel.textContent = 'TEMA: OSCURO';
+      themeIcon.innerHTML = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>';
+    } else {
+      themeLabel.textContent = 'TEMA: CLARO';
+      themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+    }
+  }
+
+  themeBtn.addEventListener('click', () => {
+    const next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+  });
+
+  function updateBeam(beamEl, levelPercent) {
+    if (!levelPercent) {
+      beamEl.style.opacity = '0';
+      return;
+    }
+    const alpha = (levelPercent / 100) * 0.24;
+    beamEl.style.background = `radial-gradient(ellipse 90% 65% at 50% 92%, rgba(245, 176, 65, ${alpha.toFixed(3)}), transparent 75%)`;
+    beamEl.style.opacity = '1';
+  }
+
+  function showToast(toastEl, textEl, valEl, msg, val = '') {
+    textEl.textContent = msg;
+    valEl.textContent = val;
+    toastEl.classList.add('visible');
+    clearTimeout(toastEl._timer);
+    toastEl._timer = setTimeout(() => toastEl.classList.remove('visible'), 2200);
+  }
+
+  /* =========================================================
+     3. PROPUESTA 1: MORPHING MAGNETIC DOCK
+     ========================================================= */
+  const p1Dock = document.getElementById('p1Dock');
+  const p1Pills = [...p1Dock.querySelectorAll('.p1-pill')];
+  const p1Beam = document.getElementById('p1Beam');
+  const p1Toast = document.getElementById('p1Toast');
+  const p1ToastText = document.getElementById('p1ToastText');
+  const p1ToastVal = document.getElementById('p1ToastVal');
+  const p1CalcExpr = document.getElementById('p1CalcExpr');
+  const p1CalcCycle = document.getElementById('p1CalcCycle');
+
+  let p1Expanded = null;
+  let p1LuzLevel = 0;
+  const p1CalcSamples = [
+    ['128×4', '512'],
+    ['240+15%', '276'],
+    ['1850÷5', '370'],
+    ['64×1.21', '77.44']
+  ];
+  let p1CalcIdx = 0;
+
+  function renderP1() {
+    p1Pills.forEach(pill => {
+      const id = pill.dataset.pill;
+      pill.classList.toggle('is-expanded', p1Expanded === id);
+      pill.classList.toggle('is-compact', p1Expanded !== null && p1Expanded !== id);
+      pill.classList.toggle('is-active-tool', id === 'luz' && p1LuzLevel > 0);
+    });
+  }
+
+  p1Pills.forEach(pill => {
+    const id = pill.dataset.pill;
+    pill.querySelector('.p1-trigger').addEventListener('click', () => {
+      p1Expanded = p1Expanded === id ? null : id;
+      renderP1();
+    });
+    pill.querySelector('.p1-close').addEventListener('click', (e) => {
+      e.stopPropagation();
+      p1Expanded = null;
+      renderP1();
+    });
+  });
+
+  p1Dock.querySelectorAll('[data-ai-action]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const act = btn.dataset.aiAction;
+      showToast(p1Toast, p1ToastText, p1ToastVal, `IA · ${act.toUpperCase()}`, 'GEMINI');
+    });
+  });
+
+  p1Dock.querySelectorAll('[data-luz]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = Number(btn.dataset.luz);
+      p1LuzLevel = p1LuzLevel === val ? 0 : val;
+      p1Dock.querySelectorAll('[data-luz]').forEach(b => {
+        b.classList.toggle('is-lit', p1LuzLevel > 0 && Number(b.dataset.luz) <= p1LuzLevel);
+      });
+      updateBeam(p1Beam, p1LuzLevel);
+      renderP1();
+      showToast(p1Toast, p1ToastText, p1ToastVal, p1LuzLevel ? 'LINTERNA ACTIVA' : 'LINTERNA APAGADA', `${p1LuzLevel}%`);
+    });
+  });
+
+  p1CalcCycle.addEventListener('click', () => {
+    p1CalcIdx = (p1CalcIdx + 1) % p1CalcSamples.length;
+    const [expr, res] = p1CalcSamples[p1CalcIdx];
+    p1CalcExpr.innerHTML = `<span>${expr}</span><strong>${res}</strong>`;
+    showToast(p1Toast, p1ToastText, p1ToastVal, `CÁLCULO ${expr}`, `= ${res}`);
+  });
+
+  /* =========================================================
+     4. PROPUESTA 2: CÁPSULA ROTATORIA CINÉTICA (CMF)
+     ========================================================= */
+  const p2Selector = document.getElementById('p2Selector');
+  const p2Indicator = document.getElementById('p2Indicator');
+  const p2Tabs = [...p2Selector.querySelectorAll('.p2-tab')];
+  const p2ModeLabel = document.getElementById('p2ModeLabel');
+  const p2ModeValue = document.getElementById('p2ModeValue');
+  const p2VuBars = document.getElementById('p2VuBars');
+  const p2Dial = document.getElementById('p2Dial');
+  const p2Rotor = document.getElementById('p2Rotor');
+  const p2Minus = document.getElementById('p2Minus');
+  const p2Plus = document.getElementById('p2Plus');
+  const p2ActionBtn = document.getElementById('p2ActionBtn');
+  const p2Beam = document.getElementById('p2Beam');
+  const p2Toast = document.getElementById('p2Toast');
+  const p2ToastText = document.getElementById('p2ToastText');
+  const p2ToastVal = document.getElementById('p2ToastVal');
+
+  const P2_MODES = {
+    luz: {
+      index: 0,
+      label: 'POTENCIA LED',
+      action: 'APAGAR',
+      steps: ['0% · APAGADA', '25% · SUAVE', '50% · MEDIA', '75% · ALTA', '100% · MÁX'],
+      perc: [0, 25, 50, 75, 100]
+    },
+    ia: {
+      index: 1,
+      label: 'MOTOR IA',
+      action: 'HABLAR',
+      steps: ['GEMINI · RÁPIDO', 'DEEPSEEK · RAZONA', 'CHATGPT · VOZ', 'PERPLEXITY · WEB', 'RESUMEN · DÍA'],
+      perc: [20, 45, 70, 85, 100]
+    },
+    calc: {
+      index: 2,
+      label: 'CÁLCULO RÁPIDO',
+      action: 'COPIAR',
+      steps: ['15% PROP · 18.00', '21% IVA · 121.00', '÷2 PERS · 60.50', '×1.08 USD · 108', '512 × 4 = 2048'],
+      perc: [25, 45, 65, 85, 100]
+    }
+  };
+
+  let p2Mode = 'luz';
+  const p2StepState = { luz: 0, ia: 0, calc: 1 };
+
+  // Crear 10 barras VU
+  for (let i = 0; i < 10; i++) {
+    const seg = document.createElement('span');
+    seg.className = 'p2-vu-seg';
+    seg.style.height = `${8 + (i % 4) * 4}px`;
+    p2VuBars.appendChild(seg);
+  }
+  const p2Segs = [...p2VuBars.children];
+
+  function renderP2() {
+    const cfg = P2_MODES[p2Mode];
+    const step = p2StepState[p2Mode];
+    p2Indicator.style.transform = `translateX(${cfg.index * 100}%)`;
+    p2Tabs.forEach(t => t.classList.toggle('is-active', t.dataset.mode === p2Mode));
+
+    p2ModeLabel.textContent = cfg.label;
+    p2ModeValue.textContent = cfg.steps[step];
+    p2ActionBtn.textContent = p2Mode === 'luz' && step === 0 ? 'ENCENDER' : cfg.action;
+
+    const activeCount = Math.round((cfg.perc[step] / 100) * p2Segs.length);
+    p2Segs.forEach((seg, i) => {
+      const lit = i < activeCount;
+      seg.classList.toggle('is-lit', lit && p2Mode === 'calc');
+      seg.classList.toggle('is-warm', lit && p2Mode === 'luz');
+      seg.classList.toggle('is-hot', lit && p2Mode === 'ia');
+      seg.style.height = lit ? `${10 + i * 1.4}px` : '6px';
+    });
+
+    const angle = -110 + step * 55;
+    p2Rotor.style.transform = `rotate(${angle}deg)`;
+    p2Dial.setAttribute('aria-valuenow', String(step));
+
+    if (p2Mode === 'luz') {
+      updateBeam(p2Beam, cfg.perc[step]);
+    } else {
+      updateBeam(p2Beam, p2StepState.luz * 25);
+    }
+  }
+
+  p2Tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      p2Mode = tab.dataset.mode;
+      renderP2();
+    });
+  });
+
+  function stepP2(delta) {
+    p2StepState[p2Mode] = Math.max(0, Math.min(4, p2StepState[p2Mode] + delta));
+    renderP2();
+  }
+
+  p2Minus.addEventListener('click', () => stepP2(-1));
+  p2Plus.addEventListener('click', () => stepP2(1));
+
+  // Arrastre rotatorio táctil / ratón en el dial
+  let p2Dragging = false;
+  let p2StartX = 0;
+  let p2StartStep = 0;
+
+  p2Dial.addEventListener('pointerdown', (e) => {
+    p2Dragging = true;
+    p2StartX = e.clientX;
+    p2StartStep = p2StepState[p2Mode];
+    p2Rotor.classList.add('is-dragging');
+    p2Dial.setPointerCapture(e.pointerId);
+  });
+
+  p2Dial.addEventListener('pointermove', (e) => {
+    if (!p2Dragging) return;
+    const dx = e.clientX - p2StartX;
+    const stepDelta = Math.round(dx / 22);
+    const next = Math.max(0, Math.min(4, p2StartStep + stepDelta));
+    if (next !== p2StepState[p2Mode]) {
+      p2StepState[p2Mode] = next;
+      renderP2();
+    }
+  });
+
+  function endP2Drag() {
+    if (!p2Dragging) return;
+    p2Dragging = false;
+    p2Rotor.classList.remove('is-dragging');
+  }
+  p2Dial.addEventListener('pointerup', endP2Drag);
+  p2Dial.addEventListener('pointercancel', endP2Drag);
+  p2Dial.addEventListener('click', (e) => {
+    if (Math.abs(e.clientX - p2StartX) < 4) {
+      p2StepState[p2Mode] = (p2StepState[p2Mode] + 1) % 5;
+      renderP2();
+    }
+  });
+
+  p2ActionBtn.addEventListener('click', () => {
+    if (p2Mode === 'luz') {
+      p2StepState.luz = p2StepState.luz === 0 ? 3 : 0;
+      renderP2();
+      showToast(p2Toast, p2ToastText, p2ToastVal, p2StepState.luz ? 'LINTERNA ENCENDIDA' : 'LINTERNA APAGADA', `${p2StepState.luz * 25}%`);
+    } else if (p2Mode === 'ia') {
+      showToast(p2Toast, p2ToastText, p2ToastVal, 'ESCUCHANDO VOZ', P2_MODES.ia.steps[p2StepState.ia].split(' · ')[0]);
+    } else {
+      showToast(p2Toast, p2ToastText, p2ToastVal, 'COPIADO AL PORTAPAPELES', P2_MODES.calc.steps[p2StepState.calc]);
+    }
+  });
+
+  renderP2();
+
+  /* =========================================================
+     5. PROPUESTA 3: ISLA DIVIDIDA + POD CONTEXTUAL FLOTANTE
+     ========================================================= */
+  const p3Dock = document.getElementById('p3Dock');
+  const p3Pills = [...p3Dock.querySelectorAll('.p3-pill')];
+  const p3Pod = document.getElementById('p3Pod');
+  const p3Beam = document.getElementById('p3Beam');
+
+  let p3ActivePod = null;
+  let p3LuzLevel = 0;
+  let p3Strobe = false;
+  let p3StrobeTimer = null;
+  let p3AiReply = 'Listo para responder. Elige un chip o escribe tu consulta.';
+  let p3CalcStr = '128*4';
+  let p3CalcResult = '512';
+
+  function evalCalcSafe(expr) {
+    try {
+      const sanitized = expr.replace(/[^0-9+\-*/.%()]/g, '');
+      if (!sanitized) return '0';
+      const val = Function(`"use strict"; return (${sanitized})`)();
+      if (!Number.isFinite(val)) return 'Error';
+      return Number.isInteger(val) ? String(val) : String(Number(val.toFixed(4)));
+    } catch {
+      return 'Error';
+    }
+  }
+
+  function renderP3Dock() {
+    p3Pills.forEach(btn => {
+      const id = btn.dataset.pod;
+      btn.classList.toggle('is-active', p3ActivePod === id);
+      const hasState = (id === 'luz' && (p3LuzLevel > 0 || p3Strobe)) || (id === 'calc' && p3CalcResult !== '0');
+      btn.classList.toggle('has-state', hasState);
+    });
+  }
+
+  function renderP3Pod() {
+    if (!p3ActivePod) {
+      p3Pod.classList.remove('is-open');
+      renderP3Dock();
+      return;
+    }
+
+    if (p3ActivePod === 'luz') {
+      p3Pod.innerHTML = `
+        <div class="p3-pod-header">
+          <span class="p3-pod-title">LINTERNA NOTHING · <span class="tnum">${p3LuzLevel}%</span></span>
+          <button class="p3-pod-close" type="button" aria-label="Cerrar pod">×</button>
+        </div>
+        <div class="p3-luz-grid">
+          ${[0, 25, 50, 75, 100].map(v => `
+            <button class="p3-luz-btn tnum ${p3LuzLevel === v ? 'is-active' : ''}" type="button" data-p3-luz="${v}">
+              ${v === 0 ? 'OFF' : v === 100 ? 'MÁX' : `${v}%`}
+            </button>
+          `).join('')}
+        </div>
+        <div class="p3-luz-footer">
+          <span class="mono-cap">HAZ FRONTAL ACTIVO</span>
+          <button class="p3-strobe-btn ${p3Strobe ? 'is-on' : ''}" type="button" id="p3StrobeBtn">ESTROBO</button>
+        </div>
+      `;
+
+      p3Pod.querySelectorAll('[data-p3-luz]').forEach(b => {
+        b.addEventListener('click', () => {
+          p3LuzLevel = Number(b.dataset.p3Luz);
+          if (p3LuzLevel === 0) stopStrobe();
+          updateBeam(p3Beam, p3LuzLevel);
+          renderP3Pod();
+        });
+      });
+
+      p3Pod.querySelector('#p3StrobeBtn').addEventListener('click', () => {
+        if (p3Strobe) {
+          stopStrobe();
+        } else {
+          p3Strobe = true;
+          if (p3LuzLevel === 0) p3LuzLevel = 75;
+          let on = true;
+          p3StrobeTimer = setInterval(() => {
+            on = !on;
+            updateBeam(p3Beam, on ? p3LuzLevel : 0);
+          }, 180);
+        }
+        renderP3Pod();
+      });
+    } else if (p3ActivePod === 'ia') {
+      p3Pod.innerHTML = `
+        <div class="p3-pod-header">
+          <span class="p3-pod-title">BARRA IA · GEMINI</span>
+          <button class="p3-pod-close" type="button" aria-label="Cerrar pod">×</button>
+        </div>
+        <form class="p3-ai-input-row" id="p3AiForm">
+          <input class="p3-ai-input" id="p3AiInput" type="text" placeholder="Pregunta o dicta un comando...">
+          <button class="p3-ai-send" type="submit" aria-label="Enviar">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </form>
+        <div class="p3-ai-chips">
+          <button class="p3-ai-chip" type="button" data-ai-chip="Resumen hoy">Resumen hoy</button>
+          <button class="p3-ai-chip" type="button" data-ai-chip="Modo enfoque">Modo enfoque</button>
+          <button class="p3-ai-chip" type="button" data-ai-chip="Crear nota">Crear nota</button>
+        </div>
+        <div class="p3-ai-reply" id="p3AiReplyBox">${p3AiReply}</div>
+      `;
+
+      p3Pod.querySelector('#p3AiForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = p3Pod.querySelector('#p3AiInput').value.trim();
+        if (!val) return;
+        p3AiReply = `Respuesta rápida para «${val}»: tarea registrada y lista en Aura.`;
+        renderP3Pod();
+      });
+
+      p3Pod.querySelectorAll('[data-ai-chip]').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const t = chip.dataset.aiChip;
+          if (t === 'Resumen hoy') p3AiReply = 'Hoy: 2 mensajes sin leer en WhatsApp, 22° despejado y batería al 94%.';
+          if (t === 'Modo enfoque') p3AiReply = 'Silenciando notificaciones no prioritarias durante 45 minutos.';
+          if (t === 'Crear nota') p3AiReply = 'Nota rápida creada en tu bandeja de Aura.';
+          renderP3Pod();
+        });
+      });
+    } else if (p3ActivePod === 'calc') {
+      const keys = [
+        'C', '%', '÷', '×',
+        '7', '8', '9', '−',
+        '4', '5', '6', '+',
+        '1', '2', '3', '=',
+        '0', '.', '⌫', '='
+      ];
+      p3Pod.innerHTML = `
+        <div class="p3-pod-header">
+          <span class="p3-pod-title">MINI CALCULADORA</span>
+          <button class="p3-pod-close" type="button" aria-label="Cerrar pod">×</button>
+        </div>
+        <div class="p3-calc-display">
+          <span class="p3-calc-expr tnum">${p3CalcStr || '0'}</span>
+          <span class="p3-calc-res tnum">${p3CalcResult}</span>
+        </div>
+        <div class="p3-calc-keys">
+          ${keys.slice(0, 16).map(k => {
+            const isOp = ['C', '%', '÷', '×', '−', '+'].includes(k);
+            const isEq = k === '=';
+            return `<button class="p3-key tnum ${isOp ? 'is-op' : ''} ${isEq ? 'is-eq' : ''}" type="button" data-k="${k}">${k}</button>`;
+          }).join('')}
+        </div>
+      `;
+
+      p3Pod.querySelectorAll('[data-k]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.k;
+          if (k === 'C') {
+            p3CalcStr = '';
+            p3CalcResult = '0';
+          } else if (k === '=') {
+            p3CalcResult = evalCalcSafe(p3CalcStr);
+          } else {
+            const map = { '÷': '/', '×': '*', '−': '-' };
+            p3CalcStr += map[k] || k;
+            if (!/[+\-*/%]$/.test(p3CalcStr)) {
+              p3CalcResult = evalCalcSafe(p3CalcStr);
+            }
+          }
+          renderP3Pod();
+        });
+      });
+    }
+
+    p3Pod.querySelector('.p3-pod-close').addEventListener('click', () => {
+      p3ActivePod = null;
+      renderP3Pod();
+    });
+
+    p3Pod.classList.add('is-open');
+    renderP3Dock();
+  }
+
+  function stopStrobe() {
+    p3Strobe = false;
+    clearInterval(p3StrobeTimer);
+    p3StrobeTimer = null;
+  }
+
+  p3Pills.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.pod;
+      p3ActivePod = p3ActivePod === target ? null : target;
+      renderP3Pod();
+    });
+  });
+
+  renderP3Dock();
+
+  /* =========================================================
+     6. REINICIO GLOBAL DE ESTADOS
+     ========================================================= */
+  document.getElementById('resetAllBtn').addEventListener('click', () => {
+    p1Expanded = null;
+    p1LuzLevel = 0;
+    updateBeam(p1Beam, 0);
+    p1Dock.querySelectorAll('[data-luz]').forEach(b => b.classList.remove('is-lit'));
+    renderP1();
+
+    p2Mode = 'luz';
+    p2StepState.luz = 0;
+    p2StepState.ia = 0;
+    p2StepState.calc = 1;
+    renderP2();
+
+    stopStrobe();
+    p3LuzLevel = 0;
+    updateBeam(p3Beam, 0);
+    p3ActivePod = null;
+    p3CalcStr = '128*4';
+    p3CalcResult = '512';
+    renderP3Pod();
+  });
+})();
+</script>
+</body>
+</html>

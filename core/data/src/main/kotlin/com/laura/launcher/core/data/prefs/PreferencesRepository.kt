@@ -55,6 +55,7 @@ class PreferencesRepository @Inject constructor(
         val APP_TEXT_SCALE = floatPreferencesKey("app_text_scale")
         val CLOCK_SCALE = floatPreferencesKey("clock_scale")
         val MONO_ICONS = booleanPreferencesKey("mono_icons")
+        val DOT_MATRIX_ICONS = booleanPreferencesKey("dot_matrix_icons")
         val SWIPE_DOWN = stringPreferencesKey("swipe_down")
         val SWIPE_UP = stringPreferencesKey("swipe_up")
         val DOUBLE_TAP = stringPreferencesKey("double_tap")
@@ -99,6 +100,7 @@ class PreferencesRepository @Inject constructor(
             appTextScale = (p[Keys.APP_TEXT_SCALE] ?: 1.0f).coerceIn(0.80f, 1.35f),
             clockScale = (p[Keys.CLOCK_SCALE] ?: 1.0f).coerceIn(0.75f, 1.30f),
             showMonochromeIcons = p[Keys.MONO_ICONS] ?: false,
+            showDotMatrixIcons = p[Keys.DOT_MATRIX_ICONS] ?: false,
             swipeDownAction = p[Keys.SWIPE_DOWN] ?: "BUSQUEDA",
             swipeUpAction = p[Keys.SWIPE_UP] ?: "GEMINI",
             doubleTapAction = p[Keys.DOUBLE_TAP] ?: "AJUSTES",
@@ -267,6 +269,10 @@ class PreferencesRepository @Inject constructor(
 
     suspend fun setShowMonochromeIcons(enabled: Boolean) {
         context.dataStore.edit { it[Keys.MONO_ICONS] = enabled }
+    }
+
+    suspend fun setShowDotMatrixIcons(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.DOT_MATRIX_ICONS] = enabled }
     }
 
     suspend fun setGestures(swipeDown: String, swipeUp: String, doubleTap: String) {

@@ -101,6 +101,7 @@ fun SettingsScreen(
     onUpdateAppTextScale: (Float) -> Unit = {},
     onUpdateClockScale: (Float) -> Unit = {},
     onToggleMonochromeIcons: (Boolean) -> Unit,
+    onToggleDotMatrixIcons: (Boolean) -> Unit = {},
     cmfDockEnabled: Boolean = true,
     cmfSplitEnabled: Boolean = true,
     onToggleCmfDock: (Boolean) -> Unit = {},
@@ -352,6 +353,7 @@ fun SettingsScreen(
                             ToggleRow("Iconos en lista A–Z", prefs.showDrawerIcons, onToggleDrawerIcons)
                             ToggleRow("Iconos en widgets (Clima / Batería)", prefs.showWidgetIcons, onToggleWidgetIcons)
                             ToggleRow("Iconos en blanco y negro", prefs.showMonochromeIcons, onToggleMonochromeIcons)
+                            ToggleRow("Iconos monograma Dot-Matrix (5×5)", prefs.showDotMatrixIcons, onToggleDotMatrixIcons)
                             Spacer(modifier = Modifier.height(6.dp))
                             SliderRow(
                                 label = "Tamaño de textos (${(prefs.appTextScale * 100).toInt()}%)",

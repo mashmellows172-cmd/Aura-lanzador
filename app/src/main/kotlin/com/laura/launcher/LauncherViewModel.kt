@@ -420,6 +420,10 @@ class LauncherViewModel @Inject constructor(
         viewModelScope.launch { prefsRepository.setShowMonochromeIcons(enabled) }
     }
 
+    fun setShowDotMatrixIcons(enabled: Boolean) {
+        viewModelScope.launch { prefsRepository.setShowDotMatrixIcons(enabled) }
+    }
+
     fun refreshNotifications() {
         notificationRepository.refreshActive()
         mediaMonitor.refresh()

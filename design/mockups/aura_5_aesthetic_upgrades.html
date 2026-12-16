@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aura Lanzador — 5 Mejoras Estéticas (Better-UI + Nothing OS)</title>
+<style>
+  :root {
+    --bg: #070708;
+    --surface: #111114;
+    --surface-2: #18181c;
+    --ink: #f4f4f6;
+    --ink-2: #9a9aa3;
+    --ink-3: #5b5b63;
+    --border: rgba(255, 255, 255, 0.10);
+    --specular: rgba(255, 255, 255, 0.20);
+    --red: #d71921;
+    --red-soft: rgba(215, 25, 33, 0.16);
+    --dot: rgba(255, 255, 255, 0.07);
+    --phone-bg: #000000;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", "SF Mono", "Consolas", monospace;
+  }
+
+  html[data-theme="light"] {
+    --bg: #ececee;
+    --surface: #f7f7f8;
+    --surface-2: #ffffff;
+    --ink: #111113;
+    --ink-2: #5b5b63;
+    --ink-3: #8e8e97;
+    --border: rgba(0, 0, 0, 0.10);
+    --specular: rgba(255, 255, 255, 0.90);
+    --dot: rgba(0, 0, 0, 0.08);
+    --phone-bg: #f3f3f5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    padding: 28px 20px 64px;
+    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+    background-size: 16px 16px;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .header {
+    max-width: 1440px;
+    margin: 0 auto 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-led {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--red); box-shadow: 0 0 12px var(--red);
+  }
+  .brand h1 { font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; }
+  .brand p { font-size: 12px; color: var(--ink-2); margin-top: 3px; }
+
+  .pill-btn {
+    background: var(--surface-2);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .grid {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    gap: 24px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .tag {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--red); background: var(--red-soft); border: 1px solid rgba(215, 25, 33, 0.35);
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  .card h2 { font-size: 16px; font-weight: 600; }
+  .card-desc { font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+
+  .phone {
+    position: relative;
+    width: 100%;
+    height: 460px;
+    background: var(--phone-bg);
+    border: 1px solid var(--border);
+    border-radius: 32px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .clock {
+    font-family: var(--font-mono);
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    margin-top: 8px;
+  }
+  .clock span { color: var(--red); }
+
+  /* 1. Segmented Pill Status Ribbon */
+  .status-ribbon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .stat-pill.alert {
+    border-color: rgba(215, 25, 33, 0.55);
+    background: var(--red-soft);
+    color: var(--ink);
+  }
+  .led-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--red);
+    animation: pulse 1.6s infinite ease-in-out;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  /* 2. Nothing Hardware Glass Cards */
+  .glass-card {
+    margin-top: 14px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 100%), var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 var(--specular);
+    border-radius: 22px;
+    padding: 12px;
+  }
+  .glass-inner {
+    margin-top: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px; /* outer 22 - 12 padding = 10px concentric */
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  /* 3. Dot-Matrix App Monograms */
+  .mono-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .mono-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 10px; border-radius: 16px;
+    background: var(--surface); border: 1px solid var(--border);
+  }
+  .matrix-badge {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 3px); gap: 2px;
+    place-content: center;
+  }
+  .m-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--ink-3); opacity: 0.25; }
+  .m-dot.on { background: var(--ink); opacity: 1; }
+  .m-dot.red { background: var(--red); opacity: 1; }
+
+  /* 4. Tactile Split-Pill Dock with Micro-Meters */
+  .dock-wrap {
+    margin-top: auto;
+    display: flex;
+    gap: 8px;
+    padding: 6px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .dock-pill {
+    flex: 1;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 10px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    cursor: pointer;
+  }
+  .vu-bars { display: flex; gap: 2px; align-items: flex-end; height: 12px; }
+  .vu-bar { width: 3px; border-radius: 2px; background: var(--ink-3); transition: height 0.2s, background 0.2s; }
+  .vu-bar.lit { background: var(--red); }
+
+  /* 5. Editorial Section Dividers in A-Z */
+  .az-editorial { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .az-sec {
+    display: flex; align-items: center; gap: 10px;
+    padding: 4px 2px;
+    cursor: pointer;
+  }
+  .az-sec-letter {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+    color: var(--ink-2); width: 16px;
+  }
+  .az-sec.active .az-sec-letter { color: var(--red); }
+  .az-hairline {
+    flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--border) 0%, transparent 100%);
+  }
+  .az-sec.active .az-hairline {
+    background: linear-gradient(90deg, var(--red) 0%, transparent 100%);
+  }
+  .az-count {
+    font-family: var(--font-mono); font-size: 9px; color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .az-item {
+    padding: 7px 10px; border-radius: 12px; font-size: 13px;
+    background: var(--surface); border: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="brand">
+    <div class="brand-led"></div>
+    <div>
+      <h1>Aura Lanzador // 5 Mejoras Estéticas</h1>
+      <p>Refinamiento visual con radios concéntricos, biseles especulares y tipografía tabular Nothing OS</p>
+    </div>
+  </div>
+  <button class="pill-btn" onclick="toggleTheme()">Claro / Oscuro</button>
+</header>
+
+<main class="grid">
+
+  <!-- 1 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>1. Segmented Pill Status Ribbon</h2>
+      <span class="tag">Telemetría</span>
+    </div>
+    <p class="card-desc">Reemplaza la línea de texto bajo el reloj por micro-píldoras modulares con LED de notificaciones, perfil activo y tasa de refresco en números tabulares.</p>
+    <div class="phone">
+      <div class="clock">10<span>:</span>42</div>
+      <div class="status-ribbon">
+        <div class="stat-pill">MIÉ 16 DIC</div>
+        <div class="stat-pill alert"><span class="led-dot"></span>3 NOTIF</div>
+        <div class="stat-pill">AUTO · DÍA</div>
+        <div class="stat-pill">144 HZ</div>
+      </div>
+      <div class="glass-inner" style="margin-top:auto;font-family:var(--font-mono);font-size:10px;color:var(--ink-2)">
+        Cada cápsula funciona como acceso directo: toca "3 NOTIF" o "AUTO · DÍA" para actuar al instante.
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>2. Nothing Hardware Glass Cards</h2>
+      <span class="tag">Bisel Especular</span>
+    </div>
+    <p class="card-desc">Borde superior especular de 1px y radios concéntricos exactos (22px exterior / 10px interior) para widgets y tarjetas de notificación con profundidad táctil.</p>
+    <div class="phone">
+      <div class="clock">10<span>:</span>42</div>
+      <div class="glass-card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-weight:600;font-size:14px">WhatsApp</span>
+          <span class="tag">ABRIR ↗</span>
+        </div>
+        <div class="glass-inner">
+          <div style="font-family:var(--font-mono);font-size:10px;color:var(--red);margin-bottom:4px">LAURA · HACE 1M</div>
+          "Me encanta cómo quedó el salto en el menú A–Z."
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>3. Dot-Matrix App Monograms</h2>
+      <span class="tag">Iconos 5×5 LED</span>
+    </div>
+    <p class="card-desc">Nuevo modo opcional de iconos: monogramas en matriz de puntos LED monocromáticos con un punto rojo de acento cuando hay notificaciones pendientes.</p>
+    <div class="phone">
+      <div class="clock">10<span>:</span>42</div>
+      <div class="mono-list">
+        <div class="mono-row">
+          <div class="matrix-badge" id="m1"></div>
+          <div style="flex:1;font-size:14px;font-weight:500">WhatsApp</div>
+          <span class="tag">2</span>
+        </div>
+        <div class="mono-row">
+          <div class="matrix-badge" id="m2"></div>
+          <div style="flex:1;font-size:14px;font-weight:500">Spotify</div>
+        </div>
+        <div class="mono-row">
+          <div class="matrix-badge" id="m3"></div>
+          <div style="flex:1;font-size:14px;font-weight:500">Cámara</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>4. Split-Pill Dock con Vúmetro LED</h2>
+      <span class="tag">Alineación Óptica</span>
+    </div>
+    <p class="card-desc">Dock inferior encapsulado en píldora contenedora concéntrica; la linterna incluye un mini-vúmetro LED de intensidad real al tocarla.</p>
+    <div class="phone">
+      <div class="clock">10<span>:</span>42</div>
+      <div style="margin-top:20px;font-family:var(--font-mono);font-size:11px;color:var(--ink-2)">
+        Toca "LUZ" abajo para ciclar la intensidad LED del vúmetro:
+      </div>
+      <div class="dock-wrap">
+        <div class="dock-pill">✦ IA</div>
+        <div class="dock-pill" onclick="cycleTorch()">
+          <span>LUZ</span>
+          <div class="vu-bars" id="vuBars">
+            <div class="vu-bar lit" style="height:4px"></div>
+            <div class="vu-bar lit" style="height:7px"></div>
+            <div class="vu-bar" style="height:10px"></div>
+            <div class="vu-bar" style="height:12px"></div>
+          </div>
+        </div>
+        <div class="dock-pill">CALC</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="card">
+    <div class="card-head">
+      <h2>5. Editorial A–Z Section Dividers</h2>
+      <span class="tag">Retícula Suiza</span>
+    </div>
+    <p class="card-desc">Cabeceras de categoría en el cajón A–Z con línea hairline degradada, conteo tabular de apps y acento carmesí únicamente en la letra seleccionada.</p>
+    <div class="phone">
+      <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.1em;color:var(--ink-2)">TOCA UNA SECCIÓN:</div>
+      <div class="az-editorial">
+        <div class="az-sec" onclick="activateSec(this)">
+          <span class="az-sec-letter">A</span><div class="az-hairline"></div><span class="az-count">03</span>
+        </div>
+        <div class="az-item">Ajustes</div>
+        <div class="az-sec active" onclick="activateSec(this)">
+          <span class="az-sec-letter">W</span><div class="az-hairline"></div><span class="az-count">02</span>
+        </div>
+        <div class="az-item" style="border-color:rgba(215,25,33,0.45)">WhatsApp</div>
+        <div class="az-item">Waze</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  function toggleTheme() {
+    const html = document.documentElement;
+    html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+
+  // Render deterministic 5x5 dot-matrix glyphs
+  function renderMatrix(id, pattern, hasRed) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    pattern.forEach((v, i) => {
+      const d = document.createElement('div');
+      d.className = 'm-dot' + (v ? (hasRed && i === 4 ? ' red' : ' on') : '');
+      el.appendChild(d);
+    });
+  }
+  renderMatrix('m1', [1,0,0,0,1, 1,0,0,0,1, 1,0,1,0,1, 1,1,0,1,1, 1,0,0,0,1], true);
+  renderMatrix('m2', [0,1,1,1,0, 1,0,0,0,0, 0,1,1,1,0, 0,0,0,0,1, 1,1,1,1,0], false);
+  renderMatrix('m3', [0,1,1,1,0, 1,0,0,0,1, 1,0,1,0,1, 1,0,0,0,1, 0,1,1,1,0], false);
+
+  let torchLevel = 2;
+  function cycleTorch() {
+    torchLevel = (torchLevel + 1) % 5;
+    const bars = document.querySelectorAll('#vuBars .vu-bar');
+    bars.forEach((b, idx) => b.classList.toggle('lit', idx < torchLevel));
+  }
+
+  function activateSec(el) {
+    document.querySelectorAll('.az-sec').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+  }
+</script>
+</body>
+</html>

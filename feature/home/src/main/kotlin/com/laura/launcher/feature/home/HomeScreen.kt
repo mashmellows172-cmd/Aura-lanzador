@@ -272,6 +272,7 @@ fun HomeScreen(
 
     LaunchedEffect(homeReturnSignal) {
         if (homeReturnSignal > 0) {
+            expandedPackage = null
             contextMenuTarget = null
             editingWidgetId = null
             reorderingFavorites = false
@@ -290,7 +291,8 @@ fun HomeScreen(
             reorderingFavorites ||
             focusModeActive ||
             universalSearchOpen ||
-            azOpen,
+            azOpen ||
+            expandedPackage != null,
     ) {
         when {
             contextMenuTarget != null -> contextMenuTarget = null
@@ -304,6 +306,7 @@ fun HomeScreen(
                 azQuery = ""
                 azDragYState.floatValue = -1f
             }
+            expandedPackage != null -> expandedPackage = null
         }
     }
     var azScrollJob by remember { mutableStateOf<Job?>(null) }
@@ -513,6 +516,15 @@ fun HomeScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .then(
+                    if (expandedPackage != null) {
+                        Modifier.pointerInput(expandedPackage) {
+                            detectTapGestures { expandedPackage = null }
+                        }
+                    } else {
+                        Modifier
+                    },
+                )
                 .then(if (homeBlur > 0.5.dp) Modifier.blur(homeBlur) else Modifier)
                 .graphicsLayer {
                     scaleX = homeScale
@@ -978,6 +990,7 @@ fun HomeScreen(
                         onToggleExpand = {
                             expandedPackage = if (expandedPackage == app.packageName) null else app.packageName
                         },
+                        onCollapseExpanded = { expandedPackage = null },
                         onLaunch = { rect -> onLaunchApp(app, rect) },
                         onOpenNotification = onOpenNotification,
                         onDismissNotification = onDismissNotification,
@@ -1136,6 +1149,7 @@ fun HomeScreen(
                             onToggleExpand = {
                                 expandedPackage = if (expandedPackage == app.packageName) null else app.packageName
                             },
+                            onCollapseExpanded = { expandedPackage = null },
                             onLaunch = { rect -> onLaunchApp(app, rect) },
                             onOpenNotification = onOpenNotification,
                             onDismissNotification = onDismissNotification,
@@ -2451,6 +2465,7 @@ private fun NiagaraAppRow(
     modifier: Modifier = Modifier,
     onLongClick: () -> Unit,
     onToggleExpand: () -> Unit,
+    onCollapseExpanded: () -> Unit = {},
     onLaunch: (android.graphics.Rect?) -> Unit,
     onOpenNotification: (LauncherNotification) -> Unit,
     onDismissNotification: (LauncherNotification) -> Unit,
@@ -2538,7 +2553,13 @@ private fun NiagaraAppRow(
             .combinedClickable(
                 interactionSource = rowInteraction,
                 indication = null,
-                onClick = { onLaunch(rowBounds) },
+                onClick = {
+                    when {
+                        dimmed -> onCollapseExpanded()
+                        hasNotifs -> onToggleExpand()
+                        else -> onLaunch(rowBounds)
+                    }
+                },
                 onLongClick = onLongClick,
             )
             .padding(vertical = 4.dp),
@@ -2584,7 +2605,8 @@ private fun NiagaraAppRow(
                                     1.dp,
                                     if (hasNotifs) palette.accentRed.copy(alpha = 0.7f) else palette.border,
                                     CircleShape,
-                                ),
+                                )
+                                .clickable { onLaunch(rowBounds) },
                             contentAlignment = Alignment.Center,
                         ) {
                             if (iconBmp != null) {
@@ -2718,6 +2740,22 @@ private fun NiagaraAppRow(
                         }
                     }
                 }
+                if (hasNotifs) {
+                    Text(
+                        text = "ABRIR ↗",
+                        color = palette.textPrimary,
+                        fontFamily = monoFont,
+                        fontSize = 9.sp,
+                        letterSpacing = 0.8.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(palette.surfaceElevated)
+                            .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+                            .clickable { onLaunch(rowBounds) }
+                            .padding(horizontal = 10.dp, vertical = 5.dp),
+                    )
+                }
             }
         }
 
@@ -2726,10 +2764,26 @@ private fun NiagaraAppRow(
             enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(160)),
             exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
         ) {
+            val trayHaptics = LocalHapticFeedback.current
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 18.dp, top = 8.dp),
+                    .padding(start = 18.dp, top = 8.dp)
+                    .pointerInput(app.packageName, expanded) {
+                        var totalDragY = 0f
+                        detectVerticalDragGestures(
+                            onDragStart = { totalDragY = 0f },
+                            onVerticalDrag = { _, delta -> totalDragY += delta },
+                            onDragEnd = {
+                                if (totalDragY < -42f) {
+                                    if (motion.hapticsEnabled) {
+                                        trayHaptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    }
+                                    onToggleExpand()
+                                }
+                            },
+                        )
+                    },
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 val haptics = LocalHapticFeedback.current
@@ -2756,7 +2810,7 @@ private fun NiagaraAppRow(
                                         cardOffsetX += delta
                                     },
                                     onDragEnd = {
-                                        if (abs(cardOffsetX) > 100f) {
+                                        if (abs(cardOffsetX) > 90f) {
                                             if (motion.hapticsEnabled) {
                                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                             }
@@ -2955,7 +3009,7 @@ private fun NiagaraAppRow(
                             .padding(horizontal = 10.dp, vertical = 4.dp),
                     )
                     Text(
-                        text = if (notifications.size > 1) "DESCARTAR TODAS (${notifications.size})" else "DESCARTAR",
+                        text = if (notifications.size > 1) "LIMPIAR (${notifications.size})" else "LIMPIAR",
                         color = palette.accentRed,
                         fontFamily = monoFont,
                         fontSize = 9.sp,

@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Lanzador — 3 Propuestas Visuales de Gestión de Notificaciones (Nothing OS)</title>
+  <style>
+    :root {
+      --bg-page: #050507;
+      --bg-card: #0e0e12;
+      --bg-oled: #000000;
+      --s1: #141419;
+      --s2: #1d1d24;
+      --b1: rgba(255, 255, 255, 0.10);
+      --b2: rgba(255, 255, 255, 0.20);
+      --t1: #f5f5f7;
+      --t2: #8e8e98;
+      --red: #d71921;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 32px 20px 72px;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(215, 25, 33, 0.10), transparent 36%),
+        var(--bg-page);
+      color: var(--t1);
+      font-family: var(--sans);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header {
+      max-width: 1380px;
+      margin: 0 auto 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--b1);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--b1);
+      background: var(--s1);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--t2);
+      margin-bottom: 10px;
+    }
+
+    .eyebrow .led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red);
+    }
+
+    h1 { margin: 0; font-size: clamp(23px, 3vw, 33px); font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { margin: 6px 0 0; font-size: 14px; color: var(--t2); max-width: 760px; line-height: 1.5; }
+
+    .grid {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(345px, 1fr));
+      gap: 26px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--b1);
+      border-radius: 28px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-head { display: flex; justify-content: space-between; align-items: center; }
+    .num { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--red); text-transform: uppercase; }
+    .tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--b1);
+      background: var(--s1);
+      color: var(--t2);
+    }
+
+    .card h2 { margin: 0; font-size: 18px; font-weight: 650; }
+    .card p { margin: 0; font-size: 13px; color: var(--t2); line-height: 1.48; min-height: 56px; }
+
+    .phone {
+      width: 100%;
+      max-width: 332px;
+      height: 610px;
+      margin: 0 auto;
+      border-radius: 40px;
+      padding: 11px;
+      background: linear-gradient(160deg, #272730 0%, #0d0d11 100%);
+      border: 1px solid var(--b2);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 29px;
+      background-color: var(--bg-oled);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 14px 14px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .sb {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--t2);
+      margin-bottom: 12px;
+      letter-spacing: 0.08em;
+    }
+
+    .cam {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #0a0a0d;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .clock {
+      font-family: var(--mono);
+      font-size: 34px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .btn-mini {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--b1);
+      background: var(--s2);
+      color: var(--t1);
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    @media (hover: hover) {
+      .btn-mini:hover { border-color: var(--b2); background: #292934; }
+    }
+
+    .btn-mini.red {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    .hint {
+      margin-top: auto;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--t2);
+      letter-spacing: 0.08em;
+      text-align: center;
+    }
+
+    /* ============ PROPUESTA 1: GLYPH STACK & QUIET ============ */
+    .p1-row {
+      border-radius: 18px;
+      padding: 11px 12px;
+      background: var(--s1);
+      border: 1px solid var(--b1);
+      margin-bottom: 9px;
+      transition: border-color 0.25s ease;
+      cursor: pointer;
+    }
+    .p1-row.has-n { border-color: rgba(215, 25, 33, 0.45); }
+    .p1-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .p1-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(215, 25, 33, 0.18);
+      border: 1px solid rgba(215, 25, 33, 0.55);
+      color: #ff7a80;
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+    .p1-stack {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+      transition: max-height 0.35s var(--spring), opacity 0.25s ease;
+      max-height: 220px;
+      opacity: 1;
+    }
+    .p1-row.collapsed .p1-stack { max-height: 0; opacity: 0; margin-top: 0; }
+    .p1-item {
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #09090c;
+      border: 1px solid var(--b1);
+      font-size: 11.5px;
+    }
+
+    /* ============ PROPUESTA 2: HEADER CAPSULE + CLEAN FAVORITES ============ */
+    .p2-capsule {
+      border-radius: 20px;
+      padding: 12px;
+      background: var(--s1);
+      border: 1px solid var(--red);
+      margin-bottom: 14px;
+      transition: all 0.32s var(--spring);
+    }
+    .p2-capsule.minimized {
+      padding: 8px 12px;
+      border-color: var(--b2);
+    }
+    .p2-body { margin-top: 8px; }
+    .p2-capsule.minimized .p2-body { display: none; }
+    .p2-fav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--s1);
+      border: 1px solid var(--b1);
+      margin-bottom: 8px;
+    }
+    .led-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 8px var(--red);
+      display: inline-block;
+    }
+
+    /* ============ PROPUESTA 3: SPLIT-TILE ACCORDION ============ */
+    .p3-row {
+      border-radius: 18px;
+      padding: 11px 12px;
+      background: var(--s1);
+      border: 1px solid var(--b1);
+      margin-bottom: 9px;
+    }
+    .p3-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .p3-chevron {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--s2);
+      border: 1px solid var(--b1);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .p3-drawer {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #09090c;
+      border: 1px solid var(--b1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .p3-row.folded .p3-drawer { display: none; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="eyebrow"><span class="led"></span> BETTER-UI + GENERATIVE UI + FIGMA-IMPLEMENT-MOTION · NOTIFICACIONES</div>
+    <h1>3 Propuestas Visuales para Minimizar y Gestionar Notificaciones</h1>
+    <p class="subtitle">
+      Interactúa con cada teléfono: pliega/despliega pilas de mensajes, minimiza la cápsula superior o usa respuestas rápidas sin salir del Inicio.
+    </p>
+  </header>
+
+  <main class="grid">
+
+    <!-- ================= PROPUESTA 1 ================= -->
+    <section class="card">
+      <div class="card-head"><span class="num">Propuesta 01</span><span class="tag">Glyph Stack + Silencio</span></div>
+      <h2>Pila Colapsable + Modo Ultra-Limpio</h2>
+      <p>
+        Cada app favorita agrupa sus alertas bajo un badge <code>+3</code>. Toca para desplegar la pila con acciones <strong>Minimizar</strong>, <strong>Silenciar</strong> o <strong>Limpiar</strong>.
+      </p>
+      <div class="phone">
+        <div class="screen">
+          <div class="sb"><span>5G · 144HZ</span><span class="cam"></span><span>88%</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span class="clock" style="margin:0">12<span style="color:var(--red)">:</span>41</span>
+            <button class="btn-mini" onclick="collapseAllP1()">MINIMIZAR TODO</button>
+          </div>
+
+          <div class="p1-row has-n" id="p1-wa" onclick="this.classList.toggle('collapsed')">
+            <div class="p1-head">
+              <div>
+                <div style="font-weight:650;font-size:14px">WhatsApp</div>
+                <div style="font-size:11px;color:var(--t2)">Toca para plegar / desplegar</div>
+              </div>
+              <span class="p1-badge" id="p1-wa-count">+3</span>
+            </div>
+            <div class="p1-stack" onclick="event.stopPropagation()">
+              <div class="p1-item"><strong>Laura:</strong> ¿Llegamos a las 13:30?</div>
+              <div class="p1-item"><strong>Grupo Diseño:</strong> Nueva maqueta lista</div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-mini red" onclick="clearP1('p1-wa')">LIMPIAR</button>
+                <button class="btn-mini" onclick="document.getElementById('p1-wa').classList.add('collapsed')">MINIMIZAR</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="p1-row has-n collapsed" id="p1-gm" onclick="this.classList.toggle('collapsed')">
+            <div class="p1-head">
+              <div>
+                <div style="font-weight:650;font-size:14px">Gmail</div>
+                <div style="font-size:11px;color:var(--t2)">1 mensaje sin leer</div>
+              </div>
+              <span class="p1-badge">+1</span>
+            </div>
+            <div class="p1-stack" onclick="event.stopPropagation()">
+              <div class="p1-item"><strong>GitHub:</strong> Build #94 completado</div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-mini red" onclick="clearP1('p1-gm')">LIMPIAR</button>
+                <button class="btn-mini" onclick="document.getElementById('p1-gm').classList.add('collapsed')">MINIMIZAR</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hint">TOCA LAS FILAS O "MINIMIZAR TODO"</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROPUESTA 2 ================= -->
+    <section class="card">
+      <div class="card-head"><span class="num">Propuesta 02</span><span class="tag">Cápsula Resumen</span></div>
+      <h2>Cápsula Dot-Matrix Superior + Lista Limpia</h2>
+      <p>
+        Quita el texto de notificaciones de tus apps favoritas: solo ves un punto LED y <code>+3</code>. Arriba, una única cápsula central permite rotar, descartar o minimizar.
+      </p>
+      <div class="phone">
+        <div class="screen">
+          <div class="sb"><span>5G · 144HZ</span><span class="cam"></span><span>88%</span></div>
+          <div class="clock" style="margin-bottom:8px">12<span style="color:var(--red)">:</span>41</div>
+
+          <div class="p2-capsule" id="p2-cap">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:0.1em" id="p2-app">NOTIF · WHATSAPP (1/3)</span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-mini" onclick="nextP2()">▶</button>
+                <button class="btn-mini" onclick="document.getElementById('p2-cap').classList.toggle('minimized')">—</button>
+              </div>
+            </div>
+            <div class="p2-body">
+              <div style="font-size:12.5px;margin:6px 0 8px" id="p2-text">Laura: ¿Llegamos a las 13:30?</div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-mini red" onclick="nextP2()">DESCARTAR ✕</button>
+                <button class="btn-mini" onclick="document.getElementById('p2-cap').classList.add('minimized')">MINIMIZAR</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="p2-fav"><span>WhatsApp</span><span style="display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--red)">+3 <i class="led-dot"></i></span></div>
+          <div class="p2-fav"><span>Gmail</span><span style="display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--red)">+1 <i class="led-dot"></i></span></div>
+          <div class="p2-fav"><span>Spotify</span><span style="font-family:var(--mono);font-size:10px;color:var(--t2)">0</span></div>
+
+          <div class="hint">USA "—" PARA MINIMIZAR LA CÁPSULA</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROPUESTA 3 ================= -->
+    <section class="card">
+      <div class="card-head"><span class="num">Propuesta 03</span><span class="tag">Acordeón Hardware</span></div>
+      <h2>Acordeón con Chips de Respuesta Rápida</h2>
+      <p>
+        Las alertas permanecen ocultas tras un botón <code>▼</code>. Al desplegar una app muestra remitentes agrupados, respuestas rápidas en 1 toque y botón <strong>Colapsar</strong>.
+      </p>
+      <div class="phone">
+        <div class="screen">
+          <div class="sb"><span>5G · 144HZ</span><span class="cam"></span><span>88%</span></div>
+          <div class="clock">12<span style="color:var(--red)">:</span>41</div>
+
+          <div class="p3-row" id="p3-wa">
+            <div class="p3-head">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <i class="led-dot" id="p3-dot"></i>
+                <div>
+                  <div style="font-weight:650;font-size:14px">WhatsApp</div>
+                  <div style="font-family:var(--mono);font-size:9.5px;color:var(--t2)" id="p3-status">2 MENSAJES NUEVOS</div>
+                </div>
+              </div>
+              <div class="p3-chevron" onclick="toggleP3()">▼</div>
+            </div>
+            <div class="p3-drawer">
+              <div style="font-size:11.5px;color:var(--t1)"><strong>Laura:</strong> ¿Llegamos a las 13:30?</div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button class="btn-mini" onclick="quickReplyP3('Voy saliendo')">Voy saliendo</button>
+                <button class="btn-mini" onclick="quickReplyP3('Ok ✓')">Ok ✓</button>
+                <button class="btn-mini red" onclick="toggleP3()">COLAPSAR</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="p3-row folded">
+            <div class="p3-head">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <i class="led-dot" style="opacity:0.25;box-shadow:none"></i>
+                <div style="font-weight:600;font-size:14px">Slack</div>
+              </div>
+              <span style="font-family:var(--mono);font-size:9.5px;color:var(--t2)">SIN ALERTAS</span>
+            </div>
+          </div>
+
+          <div class="hint">TOCA ▼ O UN CHIP DE RESPUESTA RÁPIDA</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Propuesta 1
+    function collapseAllP1() {
+      document.querySelectorAll('.p1-row').forEach(r => r.classList.add('collapsed'));
+    }
+    function clearP1(id) {
+      const row = document.getElementById(id);
+      row.classList.add('collapsed');
+      row.classList.remove('has-n');
+      const badge = row.querySelector('.p1-badge');
+      if (badge) badge.textContent = '0';
+    }
+
+    // Propuesta 2
+    const p2Data = [
+      { app: 'NOTIF · WHATSAPP (1/3)', txt: 'Laura: ¿Llegamos a las 13:30?' },
+      { app: 'NOTIF · WHATSAPP (2/3)', txt: 'Grupo Diseño: Nueva maqueta lista' },
+      { app: 'NOTIF · GMAIL (1/1)', txt: 'GitHub: Build #94 completado' }
+    ];
+    let p2Idx = 0;
+    function nextP2() {
+      p2Idx = (p2Idx + 1) % p2Data.length;
+      document.getElementById('p2-app').textContent = p2Data[p2Idx].app;
+      document.getElementById('p2-text').textContent = p2Data[p2Idx].txt;
+    }
+
+    // Propuesta 3
+    function toggleP3() {
+      const r = document.getElementById('p3-wa');
+      r.classList.toggle('folded');
+      r.querySelector('.p3-chevron').textContent = r.classList.contains('folded') ? '▼' : '▲';
+    }
+    function quickReplyP3(txt) {
+      document.getElementById('p3-status').textContent = 'RESPONDIDO: "' + txt.toUpperCase() + '"';
+      document.getElementById('p3-dot').style.opacity = '0.2';
+      toggleP3();
+    }
+  </script>
+</body>
+</html>

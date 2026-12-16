@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Lanzador — 3 Reestructuraciones Cinemáticas de Notificaciones</title>
+  <style>
+    :root {
+      --bg-page: #050507;
+      --bg-card: #0e0e12;
+      --s1: #141419;
+      --s2: #1e1e26;
+      --b1: rgba(255, 255, 255, 0.10);
+      --b2: rgba(255, 255, 255, 0.22);
+      --t1: #f5f5f7;
+      --t2: #8e8e98;
+      --red: #d71921;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 32px 20px 72px;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(215, 25, 33, 0.12), transparent 38%),
+        radial-gradient(circle at 88% 92%, rgba(255, 255, 255, 0.05), transparent 40%),
+        var(--bg-page);
+      color: var(--t1);
+      font-family: var(--sans);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header {
+      max-width: 1420px;
+      margin: 0 auto 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--b1);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--b1);
+      background: var(--s1);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--t2);
+      margin-bottom: 10px;
+    }
+
+    .eyebrow .led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red);
+    }
+
+    h1 { margin: 0; font-size: clamp(23px, 3vw, 33px); font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { margin: 6px 0 0; font-size: 14px; color: var(--t2); max-width: 780px; line-height: 1.5; }
+
+    .grid {
+      max-width: 1420px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 26px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--b1);
+      border-radius: 28px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .card-head { display: flex; justify-content: space-between; align-items: center; }
+    .num { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--red); text-transform: uppercase; }
+    .tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--b1);
+      background: var(--s1);
+      color: var(--t2);
+    }
+
+    .card h2 { margin: 0; font-size: 18px; font-weight: 650; }
+    .card p { margin: 0; font-size: 13px; color: var(--t2); line-height: 1.48; min-height: 58px; }
+
+    .phone {
+      width: 100%;
+      max-width: 336px;
+      height: 620px;
+      margin: 0 auto;
+      border-radius: 40px;
+      padding: 11px;
+      background: linear-gradient(160deg, #272730 0%, #0d0d11 100%);
+      border: 1px solid var(--b2);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 29px;
+      background: #000;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Full-UI Glyph Edge Flash */
+    .glyph-flash {
+      position: absolute;
+      inset: 6px;
+      border-radius: 24px;
+      border: 2px solid var(--red);
+      box-shadow: inset 0 0 24px rgba(215, 25, 33, 0.55), 0 0 20px rgba(215, 25, 33, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      z-index: 20;
+    }
+    .glyph-flash.on { opacity: 1; }
+
+    .bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .sb {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--t2);
+      margin-bottom: 10px;
+    }
+
+    .cam {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #0a0a0d;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--b1);
+      background: var(--s2);
+      color: var(--t1);
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .btn.red { background: var(--red); border-color: var(--red); color: #fff; }
+
+    .hint {
+      position: relative;
+      z-index: 3;
+      margin-top: auto;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--t2);
+      letter-spacing: 0.08em;
+      text-align: center;
+    }
+
+    /* ============ 1. GLYPH SHOCKWAVE DECK ============ */
+    .home-bg-layer {
+      position: relative;
+      z-index: 2;
+      transition: transform 0.42s var(--spring), filter 0.35s ease, opacity 0.35s ease;
+    }
+    .home-bg-layer.blurred {
+      transform: scale(0.92);
+      filter: blur(6px);
+      opacity: 0.35;
+    }
+    .deck-area {
+      position: relative;
+      z-index: 4;
+      height: 230px;
+      margin: 10px 0;
+    }
+    .deck-card {
+      position: absolute;
+      inset: 0 0 auto 0;
+      border-radius: 22px;
+      padding: 16px;
+      background: linear-gradient(180deg, #1b1b22 0%, #111116 100%);
+      border: 1px solid var(--b2);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.65);
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.36s var(--spring), opacity 0.28s ease;
+    }
+    .deck-card.dragging { transition: none; cursor: grabbing; }
+    .reply-sheet {
+      position: absolute;
+      left: 12px; right: 12px; bottom: 14px;
+      z-index: 15;
+      border-radius: 22px;
+      padding: 14px;
+      background: rgba(20, 20, 26, 0.96);
+      border: 1px solid var(--red);
+      transform: translateY(130%);
+      transition: transform 0.38s var(--spring);
+    }
+    .reply-sheet.open { transform: translateY(0); }
+
+    /* ============ 2. SPATIAL FOCUS SHEET ============ */
+    .p2-home {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.44s var(--spring), filter 0.36s ease, opacity 0.36s ease;
+    }
+    .p2-home.receded {
+      transform: scale(0.90);
+      filter: blur(8px);
+      opacity: 0.22;
+    }
+    .radar-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 14px;
+      border-radius: 18px;
+      background: rgba(215, 25, 33, 0.14);
+      border: 1px solid var(--red);
+      cursor: pointer;
+    }
+    .spatial-sheet {
+      position: absolute;
+      inset: 42px 10px 12px 10px;
+      z-index: 12;
+      border-radius: 24px;
+      padding: 14px;
+      background: rgba(16, 16, 22, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--b2);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transform: translateY(24px) scale(0.92);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.42s var(--spring), opacity 0.3s ease;
+    }
+    .spatial-sheet.open {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .spatial-item {
+      border-radius: 16px;
+      padding: 11px;
+      background: var(--s1);
+      border: 1px solid var(--b1);
+      transition: transform 0.35s var(--spring), opacity 0.3s ease;
+      cursor: grab;
+    }
+    .spatial-item.dissolving {
+      transform: translateX(120%) scale(0.8);
+      opacity: 0;
+    }
+
+    /* ============ 3. MAGNETIC TIMELINE STREAM ============ */
+    .tl-wrap {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-left: 16px;
+      border-left: 2px solid rgba(215, 25, 33, 0.45);
+      margin-left: 6px;
+    }
+    .tl-item {
+      position: relative;
+      border-radius: 18px;
+      padding: 11px 12px;
+      background: var(--s1);
+      border: 1px solid var(--b1);
+      transition: transform 0.38s var(--spring), opacity 0.3s ease, border-color 0.25s ease, filter 0.3s ease;
+      cursor: pointer;
+    }
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: -22px;
+      top: 16px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red);
+    }
+    .tl-wrap.has-focus .tl-item:not(.focused) {
+      opacity: 0.28;
+      transform: scale(0.95);
+      filter: blur(1.5px);
+    }
+    .tl-item.focused {
+      transform: translateX(8px) scale(1.03);
+      border-color: var(--red);
+      background: var(--s2);
+    }
+    .tl-reply {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--b1);
+      gap: 6px;
+    }
+    .tl-item.focused .tl-reply { display: flex; }
+
+    .input-pill {
+      flex: 1;
+      background: #09090c;
+      border: 1px solid var(--b1);
+      border-radius: 999px;
+      padding: 6px 10px;
+      color: var(--t1);
+      font-size: 11px;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="eyebrow"><span class="led"></span> REESTRUCTURACIÓN COMPLETA · EFECTOS EN TODA LA INTERFAZ (144 HZ)</div>
+    <h1>3 Propuestas Cinemáticas para Notificaciones en Favoritos</h1>
+    <p class="subtitle">
+      Arrastra tarjetas para descartarlas, responde con transición de profundidad en toda la pantalla y observa las ondas Dot-Grid y destellos Glyph en los bordes.
+    </p>
+  </header>
+
+  <main class="grid">
+
+    <!-- ================= PROPUESTA 1: GLYPH SHOCKWAVE DECK ================= -->
+    <section class="card">
+      <div class="card-head"><span class="num">Propuesta 01</span><span class="tag">Mazo 3D + Onda Global</span></div>
+      <h2>Glyph Shockwave Deck</h2>
+      <p>
+        Las alertas forman un mazo 3D apilado. Arrastra la tarjeta superior a un lado para descartarla con onda expansiva en el fondo, o toca <strong>Responder</strong> para desenfocar el launcher.
+      </p>
+      <div class="phone">
+        <div class="screen" id="s1">
+          <canvas class="bg-canvas" id="c1" width="314" height="598"></canvas>
+          <div class="glyph-flash" id="g1"></div>
+          <div class="sb"><span>5G · 144HZ</span><span class="cam"></span><span>88%</span></div>
+
+          <div class="home-bg-layer" id="p1-bg">
+            <div style="font-family:var(--mono);font-size:32px;font-weight:800">12<span style="color:var(--red)">:</span>51</div>
+            <div style="font-family:var(--mono);font-size:10px;color:var(--t2);margin-top:2px" id="p1-counter">3 ALERTAS EN MAZO</div>
+          </div>
+
+          <div class="deck-area" id="p1-deck"></div>
+
+          <div style="position:relative;z-index:3;display:flex;gap:8px;justify-content:center;margin-bottom:8px;">
+            <button class="btn" onclick="resetDeck()">REPONER MAZO</button>
+          </div>
+
+          <div class="reply-sheet" id="p1-reply">
+            <div style="font-family:var(--mono);font-size:10px;color:var(--red);margin-bottom:8px" id="p1-reply-title">RESPONDER A WHATSAPP</div>
+            <div style="display:flex;gap:6px;">
+              <input class="input-pill" id="p1-inp" value="Voy saliendo en 5 min" />
+              <button class="btn red" onclick="sendDeckReply()">ENVIAR</button>
+            </div>
+          </div>
+
+          <div class="hint">ARRASTRA LA TARJETA ← / → PARA DESCARTAR</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROPUESTA 2: SPATIAL FOCUS SHEET ================= -->
+    <section class="card">
+      <div class="card-head"><span class="num">Propuesta 02</span><span class="tag">Centro Espacial + Depth Blur</span></div>
+      <h2>Spatial Focus Sheet</h2>
+      <p>
+        El Inicio permanece limpio con un radar rojo de alertas. Al tocarlo, todo el launcher retrocede con Depth Blur y emerge un centro espacial donde deslizas cada alerta para disolverla.
+      </p>
+      <div class="phone">
+        <div class="screen">
+          <div class="glyph-flash" id="g2"></div>
+          <div class="sb"><span>5G · 144HZ</span><span class="cam"></span><span>88%</span></div>
+
+          <div class="p2-home" id="p2-home">
+            <div style="font-family:var(--mono);font-size:32px;font-weight:800">12<span style="color:var(--red)">:</span>51</div>
+            <div class="radar-pill" onclick="openSpatial(true)">
+              <div>
+                <div style="font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:0.1em">RADAR DE ALERTAS</div>
+                <div style="font-size:13px;font-weight:650" id="p2-summary">3 mensajes en favoritas</div>
+              </div>
+              <span style="font-family:var(--mono);font-size:11px">ABRIR ↗</span>
+            </div>
+            <div style="padding:10px 12px;border-radius:14px;background:var(--s1);border:1px solid var(--b1)">WhatsApp <span style="float:right;color:var(--red);font-family:var(--mono);font-size:11px">●</span></div>
+            <div style="padding:10px 12px;border-radius:14px;background:var(--s1);border:1px solid var(--b1)">Gmail <span style="float:right;color:var(--red);font-family:var(--mono);font-size:11px">●</span></div>
+            <div style="padding:10px 12px;border-radius:14px;background:var(--s1);border:1px solid var(--b1)">Spotify</div>
+          </div>
+
+          <div class="spatial-sheet open" id="p2-sheet">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:0.12em">CENTRO ESPACIAL</span>
+              <button class="btn" onclick="openSpatial(false)">MINIMIZAR</button>
+            </div>
+            <div id="p2-list" style="display:flex;flex-direction:column;gap:8px;overflow:auto;"></div>
+          </div>
+
+          <div class="hint">TOCA "MINIMIZAR" O DESLIZA UNA ALERTA →</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROPUESTA 3: MAGNETIC TIMELINE STREAM ================= -->
+    <section class="card">
+      <div class="card-head"><span class="num">Propuesta 03</span><span class="tag">Línea Temporal + Parallax</span></div>
+      <h2>Magnetic Timeline Stream</h2>
+      <p>
+        Notificaciones conectadas por un riel LED rojo. Al tocar una para responder, las demás retroceden con blur; al descartarla, el riel contrae el espacio en cascada.
+      </p>
+      <div class="phone">
+        <div class="screen">
+          <div class="glyph-flash" id="g3"></div>
+          <div class="sb"><span>5G · 144HZ</span><span class="cam"></span><span>88%</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span style="font-family:var(--mono);font-size:30px;font-weight:800">12<span style="color:var(--red)">:</span>51</span>
+            <button class="btn" onclick="resetTimeline()">RESTAURAR</button>
+          </div>
+
+          <div class="tl-wrap" id="p3-tl"></div>
+
+          <div class="hint">TOCA PARA RESPONDER · BOTÓN ✕ PARA DESCARTAR</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function flashGlyph(id) {
+      const el = document.getElementById(id);
+      el.classList.add('on');
+      setTimeout(() => el.classList.remove('on'), 320);
+    }
+
+    // ============ 1. SHOCKWAVE CANVAS + DECK ============
+    const c1 = document.getElementById('c1');
+    const ctx1 = c1.getContext('2d');
+    let waves1 = [];
+    function triggerWave1(colorRed = true) {
+      waves1.push({ r: 10, red: colorRed });
+    }
+    function drawBg1() {
+      ctx1.clearRect(0, 0, c1.width, c1.height);
+      waves1.forEach(w => w.r += 7);
+      waves1 = waves1.filter(w => w.r < 420);
+      for (let y = 12; y < c1.height; y += 16) {
+        for (let x = 12; x < c1.width; x += 16) {
+          let hit = 0;
+          waves1.forEach(w => {
+            const d = Math.abs(Math.hypot(x - 157, y - 240) - w.r);
+            if (d < 28) hit = Math.max(hit, 1 - d / 28);
+          });
+          ctx1.beginPath();
+          ctx1.arc(x, y, 1.3 + hit * 2.1, 0, Math.PI * 2);
+          ctx1.fillStyle = hit > 0.45 ? `rgba(215,25,33,${hit})` : `rgba(255,255,255,${0.08 + hit * 0.55})`;
+          ctx1.fill();
+        }
+      }
+      requestAnimationFrame(drawBg1);
+    }
+    drawBg1();
+
+    const INITIAL_DECK = [
+      { app: 'WhatsApp', sender: 'Laura', msg: '¿Probamos las notificaciones nuevas?', time: 'AHORA' },
+      { app: 'Slack', sender: '#producto', msg: 'Revisión de sprint en 10 minutos', time: '12:46' },
+      { app: 'Gmail', sender: 'GitHub', msg: 'Build #102 listo en rama main', time: '12:40' }
+    ];
+    let deck = [...INITIAL_DECK];
+
+    function renderDeck() {
+      const box = document.getElementById('p1-deck');
+      box.innerHTML = '';
+      document.getElementById('p1-counter').textContent = deck.length ? `${deck.length} ALERTAS EN MAZO` : 'SIN ALERTAS PENDIENTES';
+      deck.slice().reverse().forEach((item, revIdx) => {
+        const depth = deck.length - 1 - revIdx;
+        const card = document.createElement('div');
+        card.className = 'deck-card';
+        card.style.transform = `translateY(${depth * 14}px) scale(${1 - depth * 0.05})`;
+        card.style.opacity = String(1 - depth * 0.22);
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--red);margin-bottom:8px;">
+            <span>${item.app.toUpperCase()} · ${item.time}</span><span>⇄ SWIPE</span>
+          </div>
+          <div style="font-weight:700;font-size:15px;margin-bottom:4px">${item.sender}</div>
+          <div style="font-size:12.5px;color:var(--t2);line-height:1.4;margin-bottom:14px">${item.msg}</div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn red" onclick="openDeckReply('${item.app}')">RESPONDER</button>
+            <button class="btn" onclick="dismissTopDeck(1)">DESCARTAR ✕</button>
+          </div>
+        `;
+        if (depth === 0) attachSwipe(card);
+        box.appendChild(card);
+      });
+    }
+
+    function attachSwipe(el) {
+      let sx = 0, dx = 0, active = false;
+      el.addEventListener('pointerdown', e => {
+        if (e.target.tagName === 'BUTTON') return;
+        active = true; sx = e.clientX; dx = 0;
+        el.classList.add('dragging');
+        el.setPointerCapture(e.pointerId);
+      });
+      el.addEventListener('pointermove', e => {
+        if (!active) return;
+        dx = e.clientX - sx;
+        el.style.transform = `translateX(${dx}px) rotate(${dx * 0.06}deg)`;
+        el.style.opacity = String(Math.max(0.25, 1 - Math.abs(dx) / 220));
+      });
+      el.addEventListener('pointerup', () => {
+        if (!active) return;
+        active = false;
+        el.classList.remove('dragging');
+        if (Math.abs(dx) > 75) {
+          dismissTopDeck(dx > 0 ? 1 : -1);
+        } else {
+          el.style.transform = '';
+          el.style.opacity = '1';
+        }
+      });
+    }
+
+    function dismissTopDeck(dir) {
+      const top = document.getElementById('p1-deck').lastElementChild;
+      if (top) {
+        top.style.transform = `translateX(${dir * 340}px) rotate(${dir * 18}deg)`;
+        top.style.opacity = '0';
+      }
+      triggerWave1(true);
+      flashGlyph('g1');
+      setTimeout(() => { deck.shift(); renderDeck(); }, 220);
+    }
+    function openDeckReply(app) {
+      document.getElementById('p1-bg').classList.add('blurred');
+      document.getElementById('p1-reply-title').textContent = 'RESPONDER A ' + app.toUpperCase();
+      document.getElementById('p1-reply').classList.add('open');
+    }
+    function sendDeckReply() {
+      document.getElementById('p1-reply').classList.remove('open');
+      document.getElementById('p1-bg').classList.remove('blurred');
+      dismissTopDeck(1);
+    }
+    function resetDeck() { deck = [...INITIAL_DECK]; renderDeck(); }
+    renderDeck();
+
+    // ============ 2. SPATIAL FOCUS SHEET ============
+    let spatialItems = [
+      { id: 1, app: 'WhatsApp', txt: 'Laura: ¿Probamos las notificaciones nuevas?' },
+      { id: 2, app: 'Gmail', txt: 'GitHub: Build #102 listo en main' },
+      { id: 3, app: 'Slack', txt: '#producto: Revisión en 10 min' }
+    ];
+    function openSpatial(open) {
+      document.getElementById('p2-sheet').classList.toggle('open', open);
+      document.getElementById('p2-home').classList.toggle('receded', open);
+      if (open) flashGlyph('g2');
+    }
+    function renderSpatial() {
+      const list = document.getElementById('p2-list');
+      list.innerHTML = '';
+      document.getElementById('p2-summary').textContent = spatialItems.length + ' mensajes en favoritas';
+      spatialItems.forEach(it => {
+        const el = document.createElement('div');
+        el.className = 'spatial-item';
+        el.innerHTML = `
+          <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;color:var(--red);margin-bottom:4px;">
+            <span>${it.app.toUpperCase()}</span><span>DESLIZA →</span>
+          </div>
+          <div style="font-size:12px;margin-bottom:8px">${it.txt}</div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn red" onclick="dissolveSpatial(${it.id}, this)">RESPONDER ✓</button>
+            <button class="btn" onclick="dissolveSpatial(${it.id}, this)">DESCARTAR</button>
+          </div>
+        `;
+        list.appendChild(el);
+      });
+    }
+    function dissolveSpatial(id, btn) {
+      const card = btn.closest('.spatial-item');
+      card.classList.add('dissolving');
+      flashGlyph('g2');
+      setTimeout(() => {
+        spatialItems = spatialItems.filter(x => x.id !== id);
+        if (!spatialItems.length) {
+          spatialItems = [
+            { id: 1, app: 'WhatsApp', txt: 'Laura: ¿Probamos las notificaciones nuevas?' },
+            { id: 2, app: 'Gmail', txt: 'GitHub: Build #102 listo en main' }
+          ];
+        }
+        renderSpatial();
+      }, 280);
+    }
+    renderSpatial();
+    document.getElementById('p2-home').classList.add('receded');
+
+    // ============ 3. MAGNETIC TIMELINE ============
+    let tlItems = [
+      { id: 1, app: 'WhatsApp', msg: 'Laura: ¿Llegamos a las 13:30?', time: '12:50' },
+      { id: 2, app: 'Slack', msg: '#ui: Nueva propuesta aprobada', time: '12:42' },
+      { id: 3, app: 'Gmail', msg: 'Factura electrónica disponible', time: '12:30' }
+    ];
+    function renderTimeline() {
+      const wrap = document.getElementById('p3-tl');
+      wrap.classList.remove('has-focus');
+      wrap.innerHTML = '';
+      tlItems.forEach(it => {
+        const el = document.createElement('div');
+        el.className = 'tl-item';
+        el.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:650;font-size:13px">${it.app} · <span style="font-family:var(--mono);font-size:9.5px;color:var(--t2)">${it.time}</span></span>
+            <button class="btn" onclick="event.stopPropagation();dismissTL(${it.id})">✕</button>
+          </div>
+          <div style="font-size:11.5px;color:var(--t2);margin-top:4px">${it.msg}</div>
+          <div class="tl-reply" onclick="event.stopPropagation()">
+            <input class="input-pill" value="Listo, ahí voy" />
+            <button class="btn red" onclick="dismissTL(${it.id})">ENVIAR</button>
+          </div>
+        `;
+        el.addEventListener('click', () => {
+          const wasFocused = el.classList.contains('focused');
+          wrap.querySelectorAll('.tl-item').forEach(x => x.classList.remove('focused'));
+          if (!wasFocused) {
+            el.classList.add('focused');
+            wrap.classList.add('has-focus');
+          } else {
+            wrap.classList.remove('has-focus');
+          }
+        });
+        wrap.appendChild(el);
+      });
+    }
+    function dismissTL(id) {
+      flashGlyph('g3');
+      tlItems = tlItems.filter(x => x.id !== id);
+      renderTimeline();
+    }
+    function resetTimeline() {
+      tlItems = [
+        { id: 1, app: 'WhatsApp', msg: 'Laura: ¿Llegamos a las 13:30?', time: '12:50' },
+        { id: 2, app: 'Slack', msg: '#ui: Nueva propuesta aprobada', time: '12:42' },
+        { id: 3, app: 'Gmail', msg: 'Factura electrónica disponible', time: '12:30' }
+      ];
+      renderTimeline();
+    }
+    renderTimeline();
+  </script>
+</body>
+</html>

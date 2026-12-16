@@ -56,6 +56,7 @@ class PreferencesRepository @Inject constructor(
         val CLOCK_SCALE = floatPreferencesKey("clock_scale")
         val MONO_ICONS = booleanPreferencesKey("mono_icons")
         val DOT_MATRIX_ICONS = booleanPreferencesKey("dot_matrix_icons")
+        val DOCK_PILL_STYLE = stringPreferencesKey("dock_pill_style")
         val SWIPE_DOWN = stringPreferencesKey("swipe_down")
         val SWIPE_UP = stringPreferencesKey("swipe_up")
         val DOUBLE_TAP = stringPreferencesKey("double_tap")
@@ -101,6 +102,7 @@ class PreferencesRepository @Inject constructor(
             clockScale = (p[Keys.CLOCK_SCALE] ?: 1.0f).coerceIn(0.75f, 1.30f),
             showMonochromeIcons = p[Keys.MONO_ICONS] ?: false,
             showDotMatrixIcons = p[Keys.DOT_MATRIX_ICONS] ?: false,
+            dockPillStyleName = p[Keys.DOCK_PILL_STYLE] ?: "GLYPH_CAPSULE",
             swipeDownAction = p[Keys.SWIPE_DOWN] ?: "BUSQUEDA",
             swipeUpAction = p[Keys.SWIPE_UP] ?: "GEMINI",
             doubleTapAction = p[Keys.DOUBLE_TAP] ?: "AJUSTES",
@@ -273,6 +275,10 @@ class PreferencesRepository @Inject constructor(
 
     suspend fun setShowDotMatrixIcons(enabled: Boolean) {
         context.dataStore.edit { it[Keys.DOT_MATRIX_ICONS] = enabled }
+    }
+
+    suspend fun setDockPillStyle(styleName: String) {
+        context.dataStore.edit { it[Keys.DOCK_PILL_STYLE] = styleName }
     }
 
     suspend fun setGestures(swipeDown: String, swipeUp: String, doubleTap: String) {

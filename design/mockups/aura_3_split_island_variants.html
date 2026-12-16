@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aura Lanzador — 3 Variantes de Isla Dividida (Propuesta 3)</title>
+<style>
+  :root {
+    --bg: #070708;
+    --surface: #111114;
+    --surface-2: #18181c;
+    --ink: #f4f4f6;
+    --ink-2: #9a9aa3;
+    --ink-3: #5b5b63;
+    --border: rgba(255, 255, 255, 0.11);
+    --specular: rgba(255, 255, 255, 0.22);
+    --red: #d71921;
+    --red-soft: rgba(215, 25, 33, 0.16);
+    --dot: rgba(255, 255, 255, 0.07);
+    --phone-bg: #000000;
+    --torch-glow: rgba(255, 244, 214, 0.36);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", "SF Mono", "Consolas", monospace;
+  }
+
+  html[data-theme="light"] {
+    --bg: #ececee;
+    --surface: #f7f7f8;
+    --surface-2: #ffffff;
+    --ink: #111113;
+    --ink-2: #5b5b63;
+    --ink-3: #8e8e97;
+    --border: rgba(0, 0, 0, 0.11);
+    --specular: rgba(255, 255, 255, 0.90);
+    --dot: rgba(0, 0, 0, 0.08);
+    --phone-bg: #f3f3f5;
+    --torch-glow: rgba(245, 158, 11, 0.26);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    padding: 28px 20px 64px;
+    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+    background-size: 16px 16px;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .header {
+    max-width: 1440px;
+    margin: 0 auto 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-led {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--red); box-shadow: 0 0 12px var(--red);
+  }
+  .brand h1 { font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.13em; text-transform: uppercase; }
+  .brand p { font-size: 12px; color: var(--ink-2); margin-top: 3px; }
+
+  .pill-btn {
+    background: var(--surface-2);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .grid {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 24px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .tag {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--red); background: var(--red-soft); border: 1px solid rgba(215, 25, 33, 0.35);
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  .card h2 { font-size: 16px; font-weight: 600; }
+  .card-desc { font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+
+  .phone {
+    position: relative;
+    width: 100%;
+    height: 520px;
+    background: var(--phone-bg);
+    border: 1px solid var(--border);
+    border-radius: 32px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .clock {
+    font-family: var(--font-mono);
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    z-index: 2;
+  }
+  .clock span { color: var(--red); }
+
+  .sub {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+    margin-top: 6px;
+    z-index: 2;
+  }
+
+  /* Ambient Beam Overlay for Hold-to-Torch */
+  .beam-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+    background: radial-gradient(circle at 50% 86%, var(--torch-glow) 0%, transparent 66%);
+    z-index: 1;
+  }
+  .phone.torch-on .beam-overlay { opacity: 1; }
+
+  /* Pod Wrapper */
+  .pod-area {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 4;
+  }
+
+  .pod {
+    background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 100%), var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 var(--specular), 0 16px 32px rgba(0,0,0,0.38);
+    border-radius: 22px;
+    padding: 12px;
+    transform-origin: bottom center;
+    opacity: 0;
+    transform: translateY(12px) scale(0.94);
+    pointer-events: none;
+    transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pod.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .pod-inner {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  /* Split-Island Dock */
+  .dock-shell {
+    display: flex;
+    gap: 8px;
+    padding: 6px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 var(--specular);
+  }
+
+  .dock-btn {
+    flex: 1;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    padding: 10px 8px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    touch-action: none;
+    transition: transform 0.14s ease, border-color 0.2s, background-color 0.2s, color 0.2s;
+  }
+  .dock-btn:active { transform: scale(0.95); }
+  .dock-btn.active {
+    border-color: var(--red);
+    background: var(--red-soft);
+  }
+  .dock-btn.torch-holding {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+    box-shadow: 0 0 18px rgba(215, 25, 33, 0.55);
+  }
+
+  /* 3A: Hold-to-Glide Intensity Steps */
+  .glide-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .glide-step {
+    padding: 6px 4px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .glide-step.lit {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
+
+  /* 3B: Dual-Deck 10-LED VU + Keypad */
+  .led-strip {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .led-seg {
+    height: 12px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    transition: background 0.12s ease;
+  }
+  .led-seg.on { background: var(--red); border-color: var(--red); }
+
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .key-btn {
+    padding: 7px 0;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  /* 3C: Orbital Ring */
+  .orbital-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .orbital-ring {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  }
+  .phone.torch-on .orbital-ring {
+    border-color: var(--red);
+    box-shadow: 0 0 14px rgba(215, 25, 33, 0.5);
+    transform: rotate(90deg) scale(1.06);
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="brand">
+    <div class="brand-led"></div>
+    <div>
+      <h1>Propuesta 3 // 3 Variantes de Isla Dividida</h1>
+      <p>Mantén pulsado <strong>LUZ</strong> para accionar la linterna (al soltar se apaga) · Toca <strong>IA</strong> o <strong>CALC</strong> para abrir su pod</p>
+    </div>
+  </div>
+  <button class="pill-btn" onclick="toggleTheme()">Claro / Oscuro</button>
+</header>
+
+<main class="grid">
+
+  <!-- VARIANTE 3A -->
+  <section class="card">
+    <div class="card-head">
+      <h2>3A. Isla + Hold-to-Glide Torch</h2>
+      <span class="tag">Mantener + Deslizar</span>
+    </div>
+    <p class="card-desc">Mantén pulsado <strong>LUZ</strong> para encender el haz al instante; mientras mantienes, desliza o elige potencia (25%–MÁX). Al soltar se apaga suavemente.</p>
+    <div class="phone" id="p3a">
+      <div class="beam-overlay"></div>
+      <div class="clock">10<span>:</span>57</div>
+      <div class="sub" id="sub3a">MANTÉN PULSADO LUZ · TOCA IA / CALC</div>
+
+      <div class="pod-area">
+        <div class="pod" id="pod3a">
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:var(--ink-2)">
+            <span id="pod3aTitle">POD CONTEXTUAL</span>
+            <span style="color:var(--red);cursor:pointer" onclick="closePod('3a')">CERRAR</span>
+          </div>
+          <div id="pod3aBody" style="margin-top:8px"></div>
+        </div>
+
+        <div class="dock-shell">
+          <button class="dock-btn" onclick="togglePod('3a','ia',this)">✦ IA</button>
+          <button class="dock-btn" id="torch3a"
+            onpointerdown="holdTorch('3a', true)"
+            onpointerup="holdTorch('3a', false)"
+            onpointercancel="holdTorch('3a', false)"
+            onpointerleave="holdTorch('3a', false)">⚡ LUZ</button>
+          <button class="dock-btn" onclick="togglePod('3a','calc',this)">÷ CALC</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VARIANTE 3B -->
+  <section class="card">
+    <div class="card-head">
+      <h2>3B. Dual-Deck + Vúmetro 10-LED</h2>
+      <span class="tag">Hardware CMF</span>
+    </div>
+    <p class="card-desc">Al mantener pulsado <strong>LUZ</strong> emerge el pod con vúmetro de 10 segmentos LED animados y haz en pantalla; <strong>CALC</strong> despliega teclado rápido.</p>
+    <div class="phone" id="p3b">
+      <div class="beam-overlay"></div>
+      <div class="clock">10<span>:</span>57</div>
+      <div class="sub" id="sub3b">MANTÉN PULSADO LUZ PARA ACTIVAR</div>
+
+      <div class="pod-area">
+        <div class="pod" id="pod3b">
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:var(--ink-2)">
+            <span id="pod3bTitle">TELEMETRÍA</span>
+            <span style="color:var(--red);cursor:pointer" onclick="closePod('3b')">CERRAR</span>
+          </div>
+          <div id="pod3bBody" style="margin-top:8px"></div>
+        </div>
+
+        <div class="dock-shell">
+          <button class="dock-btn" onclick="togglePod('3b','ia',this)">✦ IA</button>
+          <button class="dock-btn" id="torch3b"
+            onpointerdown="holdTorch('3b', true)"
+            onpointerup="holdTorch('3b', false)"
+            onpointercancel="holdTorch('3b', false)"
+            onpointerleave="holdTorch('3b', false)">⚡ LUZ</button>
+          <button class="dock-btn" onclick="togglePod('3b','calc',this)">÷ CALC</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VARIANTE 3C -->
+  <section class="card">
+    <div class="card-head">
+      <h2>3C. Orbital Pod + Lectura Matrix</h2>
+      <span class="tag">Anillo Orbital</span>
+    </div>
+    <p class="card-desc">Pod flotante compacto con anillo orbital rotatorio y lectura en matriz de puntos. Mantener <strong>LUZ</strong> ilumina el anillo y proyecta foco cónico.</p>
+    <div class="phone" id="p3c">
+      <div class="beam-overlay"></div>
+      <div class="clock">10<span>:</span>57</div>
+      <div class="sub" id="sub3c">ANILLO ORBITAL EN REPOSO</div>
+
+      <div class="pod-area">
+        <div class="pod" id="pod3c">
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:var(--ink-2)">
+            <span id="pod3cTitle">ORBITAL POD</span>
+            <span style="color:var(--red);cursor:pointer" onclick="closePod('3c')">CERRAR</span>
+          </div>
+          <div id="pod3cBody" style="margin-top:8px"></div>
+        </div>
+
+        <div class="dock-shell">
+          <button class="dock-btn" onclick="togglePod('3c','ia',this)">✦ IA</button>
+          <button class="dock-btn" id="torch3c"
+            onpointerdown="holdTorch('3c', true)"
+            onpointerup="holdTorch('3c', false)"
+            onpointercancel="holdTorch('3c', false)"
+            onpointerleave="holdTorch('3c', false)">⚡ LUZ</button>
+          <button class="dock-btn" onclick="togglePod('3c','calc',this)">÷ CALC</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  function toggleTheme() {
+    const html = document.documentElement;
+    html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+
+  let calcExpr = '128+64';
+  function evalCalc(ch) {
+    if (ch === 'C') calcExpr = '';
+    else if (ch === '=') {
+      try { calcExpr = String(Function('"use strict";return (' + (calcExpr || '0') + ')')()); }
+      catch { calcExpr = 'ERR'; }
+    } else {
+      calcExpr = (calcExpr === 'ERR' ? '' : calcExpr) + ch;
+    }
+    const el = document.getElementById('calcOut');
+    if (el) el.textContent = calcExpr || '0';
+  }
+
+  function closePod(id) {
+    document.getElementById('pod' + id).classList.remove('visible');
+    document.querySelectorAll('#p' + id + ' .dock-btn').forEach(b => b.classList.remove('active'));
+  }
+
+  function togglePod(id, mode, btn) {
+    const pod = document.getElementById('pod' + id);
+    const title = document.getElementById('pod' + id + 'Title');
+    const body = document.getElementById('pod' + id + 'Body');
+    const wasActive = btn.classList.contains('active') && pod.classList.contains('visible');
+    closePod(id);
+    if (wasActive) return;
+
+    btn.classList.add('active');
+    pod.classList.add('visible');
+
+    if (mode === 'ia') {
+      title.textContent = 'ASISTENTE IA · DIRECTO';
+      body.innerHTML = `
+        <div class="pod-inner" style="color:var(--ink-2)">Prompt rápido: "Resume mis notificaciones pendientes"</div>
+        <div class="glide-steps" style="grid-template-columns:1fr 1fr">
+          <div class="glide-step lit">ABRIR DEEPSEEK</div>
+          <div class="glide-step">VOZ DIRECTA</div>
+        </div>`;
+    } else if (mode === 'calc') {
+      title.textContent = 'CALCULADORA NOTHING';
+      body.innerHTML = `
+        <div class="pod-inner" id="calcOut" style="text-align:right;font-size:14px;font-weight:700">${calcExpr || '0'}</div>
+        <div class="keypad">
+          ${['7','8','9','/','4','5','6','*','1','2','3','-','C','0','=','+'].map(k =>
+            `<div class="key-btn" onclick="evalCalc('${k}')">${k}</div>`).join('')}
+        </div>`;
+    }
+  }
+
+  function holdTorch(id, on) {
+    const phone = document.getElementById('p' + id);
+    const btn = document.getElementById('torch' + id);
+    const pod = document.getElementById('pod' + id);
+    const title = document.getElementById('pod' + id + 'Title');
+    const body = document.getElementById('pod' + id + 'Body');
+    const sub = document.getElementById('sub' + id);
+
+    phone.classList.toggle('torch-on', on);
+    btn.classList.toggle('torch-holding', on);
+
+    if (on) {
+      closePod(id);
+      pod.classList.add('visible');
+      if (id === '3a') {
+        title.textContent = 'LINTERNA ACTIVA · MANTENIENDO';
+        sub.textContent = 'HAZ ACTIVO · SUELTA PARA APAGAR';
+        body.innerHTML = `
+          <div class="pod-inner">POTENCIA ACTUAL: <strong style="color:var(--red)">75%</strong></div>
+          <div class="glide-steps">
+            <div class="glide-step">25%</div>
+            <div class="glide-step">50%</div>
+            <div class="glide-step lit">75%</div>
+            <div class="glide-step">MÁX</div>
+          </div>`;
+      } else if (id === '3b') {
+        title.textContent = 'LINTERNA · VÚMETRO 10-LED';
+        sub.textContent = 'LED ENLACE ACTIVO · SUELTA PARA APAGAR';
+        body.innerHTML = `
+          <div class="led-strip">
+            ${Array.from({length:10}, (_,i) => `<div class="led-seg ${i<8?'on':''}"></div>`).join('')}
+          </div>`;
+      } else {
+        title.textContent = 'ORBITAL TORCH · ACTIVO';
+        sub.textContent = 'FOCO CÓNICO ENCENDIDO';
+        body.innerHTML = `
+          <div class="orbital-row">
+            <div class="orbital-ring">100%</div>
+            <div class="pod-inner" style="flex:1">LUZ ON · SUELTA PARA APAGAR</div>
+          </div>`;
+      }
+    } else {
+      pod.classList.remove('visible');
+      sub.textContent = id === '3c' ? 'ANILLO ORBITAL EN REPOSO' : 'MANTÉN PULSADO LUZ · TOCA IA / CALC';
+    }
+  }
+</script>
+</body>
+</html>

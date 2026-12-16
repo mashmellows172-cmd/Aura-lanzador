@@ -1,0 +1,2869 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aura Lanzador — La Pastilla · Nothing OS Pro Max Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS — OLED PURE (#000000) & NOTHING PAPER (#F2F2F4)
+       Concentric radii, 1px crisp hardware borders, specular top glass reflections
+       ========================================================================== */
+    :root {
+      --red: #D71921;
+      --red-glow: rgba(215, 25, 33, 0.45);
+      --red-soft: rgba(215, 25, 33, 0.14);
+      --cmf-orange: #FF4D00;
+
+      /* Dark (OLED Pure) */
+      --studio-bg: #070709;
+      --studio-grid: rgba(255, 255, 255, 0.045);
+      --studio-surface: #111114;
+      --studio-surface-2: #18181C;
+      --studio-border: rgba(255, 255, 255, 0.10);
+      --studio-border-strong: rgba(255, 255, 255, 0.18);
+
+      --phone-bezel: #17171B;
+      --phone-bezel-edge: rgba(255, 255, 255, 0.14);
+      --screen-bg: #000000;
+      --screen-dots: rgba(255, 255, 255, 0.065);
+
+      --ink: #F5F5F7;
+      --ink-2: #A1A1AA;
+      --ink-3: #63636D;
+
+      /* Hardware Glass & Capsule Surfaces */
+      --glass-bg: rgba(22, 22, 26, 0.78);
+      --glass-pod-bg: rgba(18, 18, 22, 0.88);
+      --glass-key-bg: rgba(255, 255, 255, 0.045);
+      --glass-key-active: rgba(255, 255, 255, 0.11);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-border-inner: rgba(255, 255, 255, 0.08);
+      --specular-top: rgba(255, 255, 255, 0.16);
+      --specular-soft: rgba(255, 255, 255, 0.07);
+
+      /* CMF Industrial Surfaces */
+      --cmf-body: #161619;
+      --cmf-paddle: #202025;
+      --cmf-paddle-press: #2A2A31;
+      --cmf-dial: #24242A;
+      --cmf-dial-core: #141418;
+      --cmf-lcd-bg: #0B0D0C;
+      --cmf-lcd-ink: #E8EFEA;
+
+      /* Monolith Surfaces */
+      --mono-bg: rgba(10, 10, 12, 0.92);
+      --mono-pod: rgba(12, 12, 15, 0.94);
+      --mono-divider: rgba(255, 255, 255, 0.10);
+
+      /* Calc LCD */
+      --lcd-bg: #0A0B0D;
+      --lcd-border: rgba(255, 255, 255, 0.09);
+      --key-bg: rgba(255, 255, 255, 0.06);
+      --key-op-bg: rgba(255, 255, 255, 0.11);
+
+      --shadow-phone: 0 32px 72px rgba(0, 0, 0, 0.72), 0 4px 16px rgba(0, 0, 0, 0.5);
+      --shadow-pod: 0 20px 44px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.45);
+      --shadow-pill: 0 12px 30px rgba(0, 0, 0, 0.55);
+
+      --font-sans: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, monospace;
+      --font-dot: 'DotGothic16', 'Space Mono', monospace;
+
+      --spring-pod: cubic-bezier(0.22, 1.24, 0.36, 1);
+      --spring-snap: cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+
+    [data-theme="light"] {
+      --studio-bg: #E6E6EA;
+      --studio-grid: rgba(0, 0, 0, 0.055);
+      --studio-surface: #F7F7F9;
+      --studio-surface-2: #FFFFFF;
+      --studio-border: rgba(0, 0, 0, 0.10);
+      --studio-border-strong: rgba(0, 0, 0, 0.18);
+
+      --phone-bezel: #DCDCE1;
+      --phone-bezel-edge: rgba(0, 0, 0, 0.14);
+      --screen-bg: #F2F2F4;
+      --screen-dots: rgba(0, 0, 0, 0.075);
+
+      --ink: #111114;
+      --ink-2: #52525B;
+      --ink-3: #868692;
+
+      /* Hardware Glass & Capsule Surfaces (Light Nothing Paper) */
+      --glass-bg: rgba(255, 255, 255, 0.80);
+      --glass-pod-bg: rgba(255, 255, 255, 0.90);
+      --glass-key-bg: rgba(17, 17, 20, 0.045);
+      --glass-key-active: rgba(17, 17, 20, 0.10);
+      --glass-border: rgba(0, 0, 0, 0.11);
+      --glass-border-inner: rgba(0, 0, 0, 0.08);
+      --specular-top: rgba(255, 255, 255, 0.95);
+      --specular-soft: rgba(255, 255, 255, 0.65);
+
+      /* CMF Industrial Surfaces */
+      --cmf-body: #E7E7EC;
+      --cmf-paddle: #FFFFFF;
+      --cmf-paddle-press: #ECECF0;
+      --cmf-dial: #F4F4F7;
+      --cmf-dial-core: #E2E2E8;
+      --cmf-lcd-bg: #E5E7E4;
+      --cmf-lcd-ink: #141614;
+
+      /* Monolith Surfaces */
+      --mono-bg: rgba(255, 255, 255, 0.92);
+      --mono-pod: rgba(255, 255, 255, 0.96);
+      --mono-divider: rgba(0, 0, 0, 0.10);
+
+      /* Calc LCD */
+      --lcd-bg: #EAEAEF;
+      --lcd-border: rgba(0, 0, 0, 0.10);
+      --key-bg: rgba(0, 0, 0, 0.05);
+      --key-op-bg: rgba(0, 0, 0, 0.095);
+
+      --shadow-phone: 0 28px 60px rgba(0, 0, 0, 0.14), 0 4px 16px rgba(0, 0, 0, 0.07);
+      --shadow-pod: 0 18px 36px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+      --shadow-pill: 0 10px 24px rgba(0, 0, 0, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--studio-bg);
+      background-image: radial-gradient(var(--studio-grid) 1px, transparent 1px);
+      background-size: 16px 16px;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       STUDIO HEADER & CONTROLS
+       ========================================================================== */
+    .studio-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: color-mix(in srgb, var(--studio-bg) 82%, transparent);
+      border-bottom: 1px solid var(--studio-border);
+      padding: 14px 24px;
+    }
+
+    .studio-header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 12px var(--red-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-dot);
+      font-size: 18px;
+      letter-spacing: 0.08em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      margin-top: 2px;
+    }
+
+    .studio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .control-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px; /* inner 9px + padding 4px + border 1px */
+      background: var(--studio-surface);
+      border: 1px solid var(--studio-border);
+      box-shadow: inset 0 1px 0 var(--specular-soft);
+    }
+
+    .control-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-3);
+      padding: 0 8px 0 6px;
+      user-select: none;
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.03em;
+      color: var(--ink-2);
+      border: 1px solid transparent;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .seg-btn svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--studio-surface-2);
+      color: var(--ink);
+      border-color: var(--studio-border-strong);
+      box-shadow: inset 0 1px 0 var(--specular-top);
+    }
+
+    @media (hover: hover) {
+      .seg-btn:hover:not([aria-pressed="true"]) {
+        color: var(--ink);
+        background: var(--glass-key-bg);
+      }
+    }
+
+    /* ==========================================================================
+       SHOWCASE GRID & CONCEPT CARDS
+       ========================================================================== */
+    .showcase-main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    .showcase-intro {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--studio-border);
+    }
+
+    .intro-copy h1 {
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .intro-copy p {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      margin-top: 6px;
+      max-width: 680px;
+      line-height: 1.5;
+    }
+
+    .gesture-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--studio-surface);
+      border: 1px solid var(--studio-border);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-2);
+    }
+
+    .legend-chip .dot-red {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .concepts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 1180px) {
+      .concepts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 780px) {
+      .concepts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .concept-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .concept-meta {
+      width: 100%;
+      max-width: 376px;
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: var(--studio-surface);
+      border: 1px solid var(--studio-border);
+      box-shadow: inset 0 1px 0 var(--specular-soft);
+    }
+
+    .concept-tag-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .concept-index {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .concept-badge {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--studio-border);
+    }
+
+    .concept-meta h2 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .concept-meta p {
+      font-size: 12px;
+      color: var(--ink-2);
+      line-height: 1.45;
+      margin-top: 4px;
+    }
+
+    /* ==========================================================================
+       PHONE STAGE (CONCENTRIC BEZEL: OUTER 44px = INNER 36px + PADDING 7px + BORDER 1px)
+       ========================================================================== */
+    .phone-frame {
+      width: 100%;
+      max-width: 376px;
+      padding: 7px;
+      border-radius: 44px;
+      background: var(--phone-bezel);
+      border: 1px solid var(--phone-bezel-edge);
+      box-shadow: var(--shadow-phone), inset 0 1px 0 var(--specular-top);
+      position: relative;
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 704px;
+      border-radius: 36px;
+      background-color: var(--screen-bg);
+      background-image: radial-gradient(var(--screen-dots) 1px, transparent 1px);
+      background-size: 14px 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      isolation: isolate;
+      transition: background-color 0.28s ease;
+    }
+
+    /* Subtle top camera punch-hole */
+    .phone-screen::before {
+      content: '';
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #0A0A0C;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       VOLUMETRIC TORCH BEAM OVERLAY (HOLD-TO-LIGHT)
+       ========================================================================== */
+    .torch-beam-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+      opacity: 0;
+      transition: opacity 0.14s ease-out;
+      --beam-intensity: 0.75;
+      --beam-rgb: 255, 238, 206;
+      --beam-core-rgb: 255, 250, 238;
+    }
+
+    .phone-screen[data-torch-temp="cool"] .torch-beam-layer {
+      --beam-rgb: 214, 236, 255;
+      --beam-core-rgb: 245, 251, 255;
+    }
+
+    .phone-screen.torch-active .torch-beam-layer {
+      opacity: 1;
+    }
+
+    /* Volumetric upward cone projected from the pill onto the OLED screen */
+    .torch-cone {
+      position: absolute;
+      left: 50%;
+      bottom: 62px;
+      width: 520px;
+      height: 660px;
+      transform: translateX(-50%);
+      background:
+        radial-gradient(ellipse 46% 78% at 50% 100%, rgba(var(--beam-core-rgb), calc(var(--beam-intensity) * 0.62)) 0%, rgba(var(--beam-rgb), calc(var(--beam-intensity) * 0.28)) 36%, rgba(var(--beam-rgb), calc(var(--beam-intensity) * 0.08)) 68%, transparent 100%),
+        conic-gradient(from 154deg at 50% 100%, transparent 0deg, rgba(var(--beam-rgb), calc(var(--beam-intensity) * 0.32)) 14deg, rgba(var(--beam-core-rgb), calc(var(--beam-intensity) * 0.50)) 26deg, rgba(var(--beam-rgb), calc(var(--beam-intensity) * 0.32)) 38deg, transparent 52deg);
+      filter: blur(8px);
+      mix-blend-mode: screen;
+      transition: opacity 0.1s linear;
+    }
+
+    [data-theme="light"] .torch-cone {
+      mix-blend-mode: normal;
+      background:
+        radial-gradient(ellipse 48% 76% at 50% 100%, rgba(var(--beam-core-rgb), calc(var(--beam-intensity) * 0.85)) 0%, rgba(var(--beam-rgb), calc(var(--beam-intensity) * 0.42)) 38%, rgba(var(--beam-rgb), calc(var(--beam-intensity) * 0.12)) 72%, transparent 100%);
+    }
+
+    /* Hardware emitter source bloom right at the pill */
+    .torch-emitter {
+      position: absolute;
+      left: 50%;
+      bottom: 58px;
+      width: 110px;
+      height: 36px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(var(--beam-core-rgb), calc(var(--beam-intensity) * 0.95)) 0%, rgba(var(--beam-rgb), calc(var(--beam-intensity) * 0.4)) 55%, transparent 100%);
+      filter: blur(10px);
+    }
+
+    /* Illuminated dot-matrix grid highlight inside the light cone */
+    .torch-grid-reveal {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(var(--beam-core-rgb), calc(var(--beam-intensity) * 0.38)) 1.15px, transparent 1.15px);
+      background-size: 14px 14px;
+      mask-image: radial-gradient(ellipse 56% 78% at 50% 92%, black 0%, rgba(0,0,0,0.45) 48%, transparent 82%);
+      -webkit-mask-image: radial-gradient(ellipse 56% 78% at 50% 92%, black 0%, rgba(0,0,0,0.45) 48%, transparent 82%);
+    }
+
+    /* ==========================================================================
+       MINIMAL AURA LAUNCHER HOME CANVAS (BACKGROUND)
+       ========================================================================== */
+    .home-backdrop {
+      position: relative;
+      z-index: 2;
+      padding: 16px 22px 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      transition: opacity 0.24s ease, filter 0.24s ease, transform 0.28s var(--spring-snap);
+    }
+
+    .phone-screen.pod-open .home-backdrop {
+      opacity: 0.28;
+      filter: blur(4px);
+      transform: scale(0.985);
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-2);
+      letter-spacing: 0.04em;
+      padding-bottom: 18px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .clock-widget {
+      margin-top: 8px;
+      margin-bottom: 18px;
+    }
+
+    .clock-time {
+      font-family: var(--font-dot);
+      font-size: 54px;
+      line-height: 0.95;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      display: flex;
+      align-items: baseline;
+    }
+
+    .clock-colon {
+      color: var(--red);
+      margin: 0 2px;
+      animation: colonPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes colonPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.28; }
+    }
+
+    .clock-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .clock-meta .sep {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .mini-telemetry-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .mini-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--glass-key-bg);
+      border: 1px solid var(--glass-border-inner);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-2);
+    }
+
+    .mini-chip svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .niagara-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    .niagara-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+    }
+
+    .niagara-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--glass-key-bg);
+      border: 1px solid var(--glass-border-inner);
+      display: grid;
+      place-items: center;
+      color: var(--ink-2);
+    }
+
+    .niagara-icon svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .niagara-name {
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .niagara-sub {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--ink-3);
+      margin-left: auto;
+    }
+
+    .az-rail {
+      position: absolute;
+      right: 9px;
+      top: 175px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      color: var(--ink-3);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .az-rail .active-letter {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       DOCK STAGE (BOTTOM AREA OF PHONE: POD + TORCH GAUGE + PILL)
+       ========================================================================== */
+    .dock-stage {
+      position: relative;
+      z-index: 20;
+      padding: 0 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .home-indicator {
+      width: 104px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--ink-3);
+      opacity: 0.35;
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       CONTEXTUAL PODS (SHARED SPRING ARCHITECTURE + CONCEPT SKINNING)
+       ========================================================================== */
+    .pod-slot {
+      width: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      pointer-events: none;
+    }
+
+    .context-pod {
+      width: 100%;
+      pointer-events: auto;
+      transform-origin: bottom center;
+      opacity: 0;
+      transform: translateY(16px) scale(0.95);
+      max-height: 0;
+      overflow: hidden;
+      transition:
+        opacity 0.22s ease,
+        transform 0.34s var(--spring-pod),
+        max-height 0.32s var(--spring-snap);
+    }
+
+    .context-pod.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      max-height: 430px;
+      overflow: visible;
+    }
+
+    .pod-shell {
+      position: relative;
+      width: 100%;
+      padding: 14px;
+      border-radius: 28px; /* inner 13px + padding 14px + border 1px */
+      background: var(--glass-pod-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: var(--shadow-pod), inset 0 1px 0 var(--specular-top);
+      overscroll-behavior: contain;
+    }
+
+    /* Pod header */
+    .pod-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pod-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pod-led {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 8px var(--red-glow);
+    }
+
+    .pod-title {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .pod-close {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--ink-2);
+      background: var(--glass-key-bg);
+      border: 1px solid var(--glass-border-inner);
+      transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+    }
+
+    .pod-close svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .pod-close:active {
+      transform: scale(0.9);
+    }
+
+    @media (hover: hover) {
+      .pod-close:hover {
+        color: var(--ink);
+        background: var(--glass-key-active);
+      }
+    }
+
+    /* ==========================================================================
+       AI POD CONTENT (NEURAL DOT-MATRIX PULSE, WAVEFORM, CHIPS, VOICE)
+       ========================================================================== */
+    .ai-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ai-visualizer-box {
+      position: relative;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--lcd-bg);
+      border: 1px solid var(--lcd-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ai-matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 4px;
+      height: 44px;
+      align-items: center;
+      padding: 2px 4px;
+    }
+
+    .ai-col {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ai-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--ink-3);
+      opacity: 0.22;
+      transition: opacity 0.12s ease, background-color 0.12s ease, transform 0.12s ease;
+    }
+
+    .ai-dot.lit {
+      background: var(--ink);
+      opacity: 0.92;
+      transform: scale(1.08);
+    }
+
+    .ai-dot.lit-red {
+      background: var(--red);
+      opacity: 1;
+      box-shadow: 0 0 6px var(--red-glow);
+      transform: scale(1.15);
+    }
+
+    .ai-output-text {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--ink-2);
+      min-height: 32px;
+      max-height: 68px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .ai-output-text strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .ai-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ai-chip {
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--glass-key-bg);
+      border: 1px solid var(--glass-border-inner);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .ai-chip:active {
+      transform: scale(0.95);
+    }
+
+    @media (hover: hover) {
+      .ai-chip:hover {
+        background: var(--glass-key-active);
+        border-color: var(--studio-border-strong);
+      }
+    }
+
+    .ai-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .ai-provider-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--glass-key-bg);
+      border: 1px solid var(--glass-border-inner);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .ai-voice-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px 7px 11px; /* Optical nudge: 2-3px less padding on icon side */
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--screen-bg);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      transition: transform 0.14s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .ai-voice-btn svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .ai-voice-btn.listening {
+      background: var(--red);
+      color: #FFFFFF;
+      box-shadow: 0 0 18px var(--red-glow);
+    }
+
+    .ai-voice-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* ==========================================================================
+       CALCULATOR POD CONTENT (NOTHING DOT-MATRIX LCD + TACTILE KEYS + RED =)
+       ========================================================================== */
+    .calc-display {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--lcd-bg);
+      border: 1px solid var(--lcd-border);
+      text-align: right;
+      margin-bottom: 10px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    .calc-expr {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-3);
+      min-height: 15px;
+      letter-spacing: 0.04em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .calc-val {
+      font-family: var(--font-dot);
+      font-size: 30px;
+      line-height: 1.15;
+      letter-spacing: 0.05em;
+      color: var(--ink);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .calc-key {
+      height: 40px;
+      border-radius: 12px;
+      background: var(--key-bg);
+      border: 1px solid var(--glass-border-inner);
+      box-shadow: inset 0 1px 0 var(--specular-soft);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      transition: transform 0.09s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+      user-select: none;
+    }
+
+    .calc-key.op {
+      background: var(--key-op-bg);
+      color: var(--ink);
+    }
+
+    .calc-key.fn {
+      color: var(--ink-2);
+      font-size: 12.5px;
+    }
+
+    .calc-key.span-2 {
+      grid-column: span 2;
+    }
+
+    .calc-key.eq {
+      background: var(--red);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 14px var(--red-glow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .calc-key:active,
+    .calc-key.pressed {
+      transform: scale(0.92);
+      filter: brightness(1.12);
+    }
+
+    @media (hover: hover) {
+      .calc-key:hover:not(.eq) {
+        background: var(--glass-key-active);
+      }
+    }
+
+    /* ==========================================================================
+       TORCH FLOATING GAUGE / TELEMETRY POD (VISIBLE ONLY WHILE HOLDING)
+       ========================================================================== */
+    .torch-hud {
+      width: 100%;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      max-height: 0;
+      overflow: hidden;
+      transition: opacity 0.14s ease, transform 0.22s var(--spring-pod), max-height 0.18s ease;
+    }
+
+    .phone-screen.torch-active .torch-hud {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      max-height: 140px;
+      overflow: visible;
+    }
+
+    .torch-gauge-card {
+      padding: 12px 14px;
+      border-radius: 22px;
+      background: var(--glass-pod-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: var(--shadow-pod), inset 0 1px 0 var(--specular-top);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .torch-gauge-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .torch-gauge-val {
+      font-family: var(--font-dot);
+      font-size: 18px;
+      color: var(--ink);
+      letter-spacing: 0.06em;
+    }
+
+    .torch-segments {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .torch-seg {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--glass-key-bg);
+      border: 1px solid var(--glass-border-inner);
+      transition: background-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .torch-seg.lit {
+      background: #FFF6E0;
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 12px rgba(255, 232, 180, 0.7);
+    }
+
+    .phone-screen[data-torch-temp="cool"] .torch-seg.lit {
+      background: #E5F4FF;
+      box-shadow: 0 0 12px rgba(180, 224, 255, 0.75);
+    }
+
+    .torch-hint {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--ink-3);
+      text-align: center;
+      letter-spacing: 0.05em;
+    }
+
+    /* ==========================================================================
+       CONCEPTO 1 — "GLYPH HARDWARE CAPSULE" (NOTHING PHONE 3 · CRISTAL MECANIZADO)
+       Outer radius 32px = Inner 25px + Padding 6px + Border 1px
+       ========================================================================== */
+    .pill-c1 {
+      width: 100%;
+      padding: 6px;
+      border-radius: 32px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: var(--shadow-pill), inset 0 1px 0 var(--specular-top);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .c1-key {
+      position: relative;
+      height: 56px;
+      border-radius: 25px;
+      background: var(--glass-key-bg);
+      border: 1px solid var(--glass-border-inner);
+      box-shadow: inset 0 1px 0 var(--specular-soft), inset 0 -1px 2px rgba(0, 0, 0, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--ink);
+      transition: transform 0.12s var(--spring-snap), background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      user-select: none;
+    }
+
+    .c1-key.torch-trigger {
+      touch-action: none;
+    }
+
+    .c1-key svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .c1-label {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      line-height: 1;
+    }
+
+    .c1-led {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--ink-3);
+      opacity: 0.35;
+      transition: background-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+
+    .c1-key.active {
+      background: var(--glass-key-active);
+      border-color: var(--studio-border-strong);
+      box-shadow: inset 0 1px 0 var(--specular-top);
+    }
+
+    .c1-key.active .c1-led {
+      background: var(--red);
+      opacity: 1;
+      box-shadow: 0 0 8px var(--red-glow);
+    }
+
+    .c1-key.active .c1-label {
+      color: var(--ink);
+    }
+
+    .c1-key.holding {
+      transform: scale(0.95);
+      background: rgba(255, 244, 214, 0.16);
+      border-color: rgba(255, 240, 200, 0.45);
+      box-shadow: 0 0 22px rgba(255, 232, 180, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .phone-screen[data-torch-temp="cool"] .c1-key.holding {
+      background: rgba(215, 238, 255, 0.16);
+      border-color: rgba(200, 232, 255, 0.48);
+      box-shadow: 0 0 22px rgba(180, 224, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .c1-key.holding .c1-led {
+      background: var(--red);
+      opacity: 1;
+      box-shadow: 0 0 10px var(--red-glow);
+    }
+
+    .c1-key:active:not(.torch-trigger) {
+      transform: scale(0.95);
+    }
+
+    @media (hover: hover) {
+      .c1-key:hover:not(.active):not(.holding) {
+        background: var(--glass-key-active);
+      }
+    }
+
+    /* ==========================================================================
+       CONCEPTO 2 — "CMF TACTILE DIAL ISLAND" (CMF / TEENAGE ENGINEERING)
+       Asymmetric industrial island + center circular knurled trigger + 12-LED ring
+       ========================================================================== */
+    .pill-c2-wrap {
+      position: relative;
+      width: 100%;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pill-c2 {
+      width: 100%;
+      height: 58px;
+      padding: 5px;
+      border-radius: 29px; /* inner 23px + padding 5px + border 1px */
+      background: var(--cmf-body);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-pill), inset 0 1px 0 var(--specular-top);
+      display: grid;
+      grid-template-columns: 1fr 78px 1fr;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .c2-paddle {
+      height: 46px;
+      border-radius: 23px;
+      background: var(--cmf-paddle);
+      border: 1px solid var(--glass-border-inner);
+      box-shadow: inset 0 1px 0 var(--specular-top), 0 2px 4px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      color: var(--ink);
+      transition: transform 0.12s var(--spring-snap), background-color 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+    }
+
+    .c2-paddle.left {
+      border-top-right-radius: 10px;
+      border-bottom-right-radius: 10px;
+      padding-left: 14px;
+      padding-right: 12px;
+    }
+
+    .c2-paddle.right {
+      border-top-left-radius: 10px;
+      border-bottom-left-radius: 10px;
+      padding-left: 12px;
+      padding-right: 14px;
+    }
+
+    .c2-paddle:active {
+      transform: scale(0.96);
+      background: var(--cmf-paddle-press);
+    }
+
+    .c2-paddle.active {
+      border-color: var(--red);
+      box-shadow: inset 0 1px 0 var(--specular-top), 0 0 0 1px var(--red-soft);
+    }
+
+    @media (hover: hover) {
+      .c2-paddle:hover:not(.active) {
+        background: var(--cmf-paddle-press);
+      }
+    }
+
+    /* Left paddle: 3x3 neural equalizer micro dots */
+    .c2-eq-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 3.5px);
+      gap: 2.5px;
+    }
+
+    .c2-eq-dot {
+      width: 3.5px;
+      height: 3.5px;
+      border-radius: 50%;
+      background: var(--ink-2);
+      opacity: 0.45;
+      transition: opacity 0.2s ease, background-color 0.2s ease;
+    }
+
+    .c2-paddle.active .c2-eq-dot:nth-child(odd) {
+      background: var(--red);
+      opacity: 1;
+      animation: eqBlink 0.9s ease-in-out infinite alternate;
+    }
+
+    .c2-paddle.active .c2-eq-dot:nth-child(even) {
+      background: var(--ink);
+      opacity: 0.9;
+    }
+
+    @keyframes eqBlink {
+      0% { opacity: 0.35; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .c2-paddle-label {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.05;
+    }
+
+    .c2-paddle-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .c2-paddle-sub {
+      font-family: var(--font-mono);
+      font-size: 8px;
+      color: var(--ink-3);
+      letter-spacing: 0.05em;
+    }
+
+    /* Right paddle: embedded LCD readout chip */
+    .c2-lcd-chip {
+      padding: 4px 7px;
+      border-radius: 7px;
+      background: var(--cmf-lcd-bg);
+      border: 1px solid var(--lcd-border);
+      font-family: var(--font-dot);
+      font-size: 12px;
+      color: var(--cmf-lcd-ink);
+      letter-spacing: 0.04em;
+      min-width: 44px;
+      text-align: right;
+    }
+
+    /* Center Knurled Circular Dial + 12-LED Radial Ring */
+    .c2-dial-anchor {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 74px;
+      height: 74px;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+
+    .c2-led-ring {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .c2-ring-led {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--ink-3);
+      opacity: 0.25;
+      transform: translate(-50%, -50%) rotate(var(--deg)) translateY(-35px);
+      transition: background-color 0.1s ease, opacity 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .c2-ring-led.lit {
+      background: var(--red);
+      opacity: 1;
+      box-shadow: 0 0 7px var(--red-glow);
+    }
+
+    .c2-dial-btn {
+      pointer-events: auto;
+      touch-action: none;
+      user-select: none;
+      position: relative;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background:
+        repeating-conic-gradient(
+          from 0deg,
+          rgba(255, 255, 255, 0.10) 0deg 4deg,
+          rgba(0, 0, 0, 0.22) 4deg 8deg
+        ),
+        var(--cmf-dial);
+      border: 1px solid var(--studio-border-strong);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 1px 1px var(--specular-top);
+      display: grid;
+      place-items: center;
+      transition: transform 0.12s var(--spring-snap), box-shadow 0.14s ease;
+    }
+
+    .c2-dial-core {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--cmf-dial-core);
+      border: 1px solid var(--glass-border-inner);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 -1px 0 var(--specular-soft);
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      position: relative;
+      transition: transform 0.18s var(--spring-snap), color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .c2-dial-core svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .c2-dial-tick {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      width: 3px;
+      height: 5px;
+      border-radius: 2px;
+      background: var(--red);
+      transform: translateX(-50%);
+    }
+
+    .c2-dial-btn.holding {
+      transform: scale(0.93);
+      box-shadow: 0 0 24px rgba(255, 232, 180, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+    }
+
+    .c2-dial-btn.holding .c2-dial-core {
+      color: #FFF6DC;
+      border-color: rgba(255, 240, 200, 0.5);
+    }
+
+    .phone-screen[data-torch-temp="cool"] .c2-dial-btn.holding .c2-dial-core {
+      color: #E2F3FF;
+      border-color: rgba(190, 228, 255, 0.55);
+    }
+
+    /* CMF Industrial Pod Styling Override */
+    .concept-2 .pod-shell {
+      background: var(--cmf-body);
+      border-radius: 24px;
+      border: 1px solid var(--studio-border-strong);
+    }
+
+    .concept-2 .pod-shell::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 24px;
+      right: 24px;
+      height: 2px;
+      border-radius: 0 0 2px 2px;
+      background: var(--red);
+      opacity: 0.85;
+    }
+
+    /* ==========================================================================
+       CONCEPTO 3 — "MONOLITH SPLIT-PILL + FLOATING HUD" (NOTHING OS 3.0 EDITORIAL)
+       Ultra-clean OLED monolith, 1px hairline dividers, internal red dot-matrix bar
+       ========================================================================== */
+    .pill-c3 {
+      width: 100%;
+      border-radius: 26px;
+      background: var(--mono-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: var(--shadow-pill), inset 0 1px 0 var(--specular-top);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .c3-row {
+      display: grid;
+      grid-template-columns: 1fr 1px 1.15fr 1px 1fr;
+      align-items: stretch;
+      height: 52px;
+    }
+
+    .c3-divider {
+      background: var(--mono-divider);
+      margin: 10px 0;
+    }
+
+    .c3-zone {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 10px 0 8px; /* optical nudge on icon side */
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: background-color 0.16s ease, color 0.16s ease;
+      user-select: none;
+    }
+
+    .c3-zone.torch-trigger {
+      touch-action: none;
+    }
+
+    .c3-zone svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .c3-zone.active {
+      color: var(--ink);
+      background: var(--glass-key-bg);
+    }
+
+    .c3-zone.holding {
+      color: var(--ink);
+      background: rgba(255, 240, 200, 0.13);
+    }
+
+    @media (hover: hover) {
+      .c3-zone:hover:not(.active):not(.holding) {
+        color: var(--ink);
+        background: var(--glass-key-bg);
+      }
+    }
+
+    /* Internal Red Dot-Matrix Status Bar inside the Monolith Pill */
+    .c3-dot-bar {
+      height: 12px;
+      padding: 0 16px;
+      border-top: 1px solid var(--mono-divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      background: rgba(0, 0, 0, 0.14);
+    }
+
+    [data-theme="light"] .c3-dot-bar {
+      background: rgba(0, 0, 0, 0.03);
+    }
+
+    .c3-status-dot {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--ink-3);
+      opacity: 0.24;
+      transition: background-color 0.12s ease, opacity 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .c3-status-dot.lit {
+      background: var(--red);
+      opacity: 1;
+      box-shadow: 0 0 6px var(--red-glow);
+    }
+
+    .c3-status-dot.lit-white {
+      background: var(--ink);
+      opacity: 0.9;
+    }
+
+    /* Monolith Floating HUD Pod Override */
+    .concept-3 .pod-shell {
+      background: var(--mono-pod);
+      border-radius: 22px;
+      border: 1px solid var(--glass-border);
+      padding: 13px;
+    }
+
+    .concept-3 .torch-gauge-card {
+      background: var(--mono-pod);
+      border-radius: 20px;
+    }
+
+    /* ==========================================================================
+       FOOTER SPEC STRIP
+       ========================================================================== */
+    .studio-footer {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 20px 36px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-3);
+      border-top: 1px solid var(--studio-border);
+      padding-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       STUDIO HEADER
+       ======================================================================== -->
+  <header class="studio-header">
+    <div class="studio-header-inner">
+      <div class="brand-block">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <div class="brand-title">AURA LANZADOR · LA PASTILLA</div>
+          <div class="brand-sub">Estudio Industrial Nothing OS · 3 Conceptos Flagship · 144 Hz</div>
+        </div>
+      </div>
+
+      <div class="studio-controls">
+        <!-- Theme Toggle -->
+        <div class="control-group" role="group" aria-label="Tema visual">
+          <span class="control-label">Tema</span>
+          <button class="seg-btn" data-set-theme="dark" aria-pressed="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M13.2 9.8A5.6 5.6 0 0 1 6.2 2.8a5.8 5.8 0 1 0 7 7Z"/></svg>
+            OLED
+          </button>
+          <button class="seg-btn" data-set-theme="light" aria-pressed="false">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>
+            Papel
+          </button>
+        </div>
+
+        <!-- AI Provider Toggle -->
+        <div class="control-group" role="group" aria-label="Proveedor de IA">
+          <span class="control-label">IA</span>
+          <button class="seg-btn" data-set-ai="DeepSeek" aria-pressed="true">DeepSeek</button>
+          <button class="seg-btn" data-set-ai="Gemini" aria-pressed="false">Gemini</button>
+          <button class="seg-btn" data-set-ai="ChatGPT" aria-pressed="false">ChatGPT</button>
+        </div>
+
+        <!-- Torch Temp Toggle -->
+        <div class="control-group" role="group" aria-label="Temperatura de linterna">
+          <span class="control-label">Haz</span>
+          <button class="seg-btn" data-set-temp="warm" aria-pressed="true">3200K</button>
+          <button class="seg-btn" data-set-temp="cool" aria-pressed="false">6500K</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN SHOWCASE
+       ======================================================================== -->
+  <main class="showcase-main">
+    <section class="showcase-intro">
+      <div class="intro-copy">
+        <h1>Tres arquitecturas táctiles para el dock inferior</h1>
+        <p>
+          Prueba cada concepto directamente sobre la pantalla: toca <strong>IA</strong> o <strong>Calculadora</strong> para elevar su módulo contextual con física de resorte, y <strong>mantén pulsada la Linterna</strong> (deslizando arriba/abajo o izquierda/derecha sin soltar) para proyectar el haz volumétrico y ajustar la intensidad.
+        </p>
+      </div>
+      <div class="gesture-legend">
+        <span class="legend-chip"><span class="dot-red"></span>Linterna: Mantener pulsado + Deslizar (25–100%)</span>
+        <span class="legend-chip">IA: Pulso Dot-Matrix + Voz</span>
+        <span class="legend-chip">Calc: LCD funcional + tecla roja =</span>
+      </div>
+    </section>
+
+    <div class="concepts-grid">
+      <!-- ====================================================================
+           CONCEPTO 1: GLYPH HARDWARE CAPSULE
+           ==================================================================== -->
+      <article class="concept-column concept-1" data-concept="c1">
+        <div class="concept-meta">
+          <div class="concept-tag-row">
+            <span class="concept-index">CONCEPTO 01</span>
+            <span class="concept-badge">Nothing Phone 3 · Cristal</span>
+          </div>
+          <h2>Glyph Hardware Capsule</h2>
+          <p>Cápsula translúcida de cristal mecanizado con 3 teclas hundidas, micro-iconos dot-matrix, LEDs de estado en rojo y módulos flotantes concéntricos.</p>
+        </div>
+
+        <div class="phone-frame">
+          <div class="phone-screen" id="screen-c1" data-torch-temp="warm">
+            <!-- Volumetric Beam -->
+            <div class="torch-beam-layer" aria-hidden="true">
+              <div class="torch-grid-reveal"></div>
+              <div class="torch-cone"></div>
+              <div class="torch-emitter"></div>
+            </div>
+
+            <!-- Minimal Aura Home -->
+            <div class="home-backdrop">
+              <div class="status-bar tabular">
+                <span>14:32</span>
+                <div class="status-right">
+                  <span>5G</span>
+                  <span>144Hz</span>
+                  <span>88%</span>
+                </div>
+              </div>
+              <div class="clock-widget">
+                <div class="clock-time tabular">14<span class="clock-colon">:</span>32</div>
+                <div class="clock-meta">
+                  <span>MIÉ · 16 DIC</span>
+                  <span class="sep"></span>
+                  <span>21° DESPEJADO</span>
+                </div>
+              </div>
+              <div class="mini-telemetry-row tabular">
+                <span class="mini-chip">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4.5" width="10.5" height="7" rx="1.8"/><path d="M14 6.8v2.4"/></svg>
+                  18h 20m · 31°C
+                </span>
+                <span class="mini-chip">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5.5a3 3 0 0 1 6 0v3a3 3 0 0 1-6 0v-3Z"/><path d="M8 11.5v2.5"/></svg>
+                  EAR (A) 92%
+                </span>
+              </div>
+              <div class="niagara-list">
+                <div class="niagara-row">
+                  <div class="niagara-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8.2a5 5 0 1 1 2.2 4.1L2.5 13l.8-2.6A4.9 4.9 0 0 1 3 8.2Z"/></svg></div>
+                  <span class="niagara-name">WhatsApp</span>
+                  <span class="niagara-sub tabular">2 sin leer</span>
+                </div>
+                <div class="niagara-row">
+                  <div class="niagara-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8.5" r="2.6"/><path d="M2.5 5.5h2.2l1-1.5h4.6l1 1.5h2.2v7h-11v-7Z"/></svg></div>
+                  <span class="niagara-name">Cámara</span>
+                  <span class="niagara-sub">50 MP</span>
+                </div>
+                <div class="niagara-row">
+                  <div class="niagara-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"/><path d="M5.5 6.8c1.6-.5 3.6-.4 5 .4M5.8 9c1.3-.4 2.9-.3 4 .3"/></svg></div>
+                  <span class="niagara-name">Spotify</span>
+                  <span class="niagara-sub">En pausa</span>
+                </div>
+                <div class="niagara-row">
+                  <div class="niagara-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.2"/><path d="M8 2.2v1.6M8 12.2v1.6M2.2 8h1.6M12.2 8h1.6M3.9 3.9l1.1 1.1M11 11l1.1 1.1M12.1 3.9L11 5M5 11l-1.1 1.1"/></svg></div>
+                  <span class="niagara-name">Ajustes</span>
+                  <span class="niagara-sub">Aura OS</span>
+                </div>
+              </div>
+              <div class="az-rail" aria-hidden="true">
+                <span>A</span><span>C</span><span>G</span><span class="active-letter">M</span><span>R</span><span>S</span><span>W</span><span>Z</span>
+              </div>
+            </div>
+
+            <!-- Dock Stage -->
+            <div class="dock-stage">
+              <div class="pod-slot">
+                <!-- Torch Floating Gauge (Hold Only) -->
+                <div class="torch-hud" data-torch-hud="c1">
+                  <div class="torch-gauge-card">
+                    <div class="torch-gauge-top">
+                      <span>HAZ VOLUMÉTRICO · <span data-temp-label="c1">3200K</span></span>
+                      <span class="torch-gauge-val tabular" data-torch-pct="c1">75%</span>
+                    </div>
+                    <div class="torch-segments" data-torch-segs="c1">
+                      <span class="torch-seg lit"></span>
+                      <span class="torch-seg lit"></span>
+                      <span class="torch-seg lit"></span>
+                      <span class="torch-seg"></span>
+                    </div>
+                    <div class="torch-hint tabular" data-torch-lumens="c1">540 LM · DESLIZA ↑↓ O ←→ SIN SOLTAR</div>
+                  </div>
+                </div>
+
+                <!-- AI Contextual Pod -->
+                <div class="context-pod" data-pod="c1-ai"></div>
+
+                <!-- Calc Contextual Pod -->
+                <div class="context-pod" data-pod="c1-calc"></div>
+              </div>
+
+              <!-- Concept 1 Pill: Glyph Hardware Capsule -->
+              <div class="pill-c1" role="toolbar" aria-label="La Pastilla — Glyph Hardware Capsule">
+                <button class="c1-key" data-action="ai" data-concept="c1" aria-label="Abrir asistente de IA">
+                  <span class="c1-led" aria-hidden="true"></span>
+                  <!-- Custom Nothing Dot-Matrix Neural Spark Icon -->
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <circle cx="12" cy="4" r="1.4"/><circle cx="12" cy="8" r="1.6"/><circle cx="12" cy="12" r="2.1"/>
+                    <circle cx="12" cy="16" r="1.6"/><circle cx="12" cy="20" r="1.4"/>
+                    <circle cx="4" cy="12" r="1.4"/><circle cx="8" cy="12" r="1.6"/><circle cx="16" cy="12" r="1.6"/><circle cx="20" cy="12" r="1.4"/>
+                    <circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="8.5" r="1.1"/><circle cx="8.5" cy="15.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/>
+                  </svg>
+                  <span class="c1-label">IA</span>
+                </button>
+
+                <button class="c1-key torch-trigger" data-action="torch" data-concept="c1" aria-label="Mantener pulsado para encender linterna">
+                  <span class="c1-led" aria-hidden="true"></span>
+                  <!-- Custom Nothing Hardware Torch Icon -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M8 7h8l-1.5 3.5v8.2a1.3 1.3 0 0 1-1.3 1.3h-2.4a1.3 1.3 0 0 1-1.3-1.3v-8.2L8 7Z"/>
+                    <path d="M12 3v1.6M7.2 4.2l1 1.2M16.8 4.2l-1 1.2"/>
+                    <circle cx="12" cy="13.5" r="1.1" fill="currentColor" stroke="none"/>
+                  </svg>
+                  <span class="c1-label">LUZ</span>
+                </button>
+
+                <button class="c1-key" data-action="calc" data-concept="c1" aria-label="Abrir calculadora">
+                  <span class="c1-led" aria-hidden="true"></span>
+                  <!-- Custom Nothing Dot-Matrix Calc Icon -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="5" y="4" width="14" height="16" rx="3"/>
+                    <path d="M8.5 8h7"/>
+                    <circle cx="9" cy="12.5" r="1" fill="currentColor" stroke="none"/>
+                    <circle cx="12" cy="12.5" r="1" fill="currentColor" stroke="none"/>
+                    <circle cx="15" cy="12.5" r="1" fill="currentColor" stroke="none"/>
+                    <circle cx="9" cy="16" r="1" fill="currentColor" stroke="none"/>
+                    <path d="M12 16h3.5" stroke-width="2"/>
+                  </svg>
+                  <span class="c1-label">CALC</span>
+                </button>
+              </div>
+
+              <div class="home-indicator" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ====================================================================
+           CONCEPTO 2: CMF TACTILE DIAL ISLAND
+           ==================================================================== -->
+      <article class="concept-column concept-2" data-concept="c2">
+        <div class="concept-meta">
+          <div class="concept-tag-row">
+            <span class="concept-index">CONCEPTO 02</span>
+            <span class="concept-badge">CMF · Teenage Engineering</span>
+          </div>
+          <h2>CMF Tactile Dial Island</h2>
+          <p>Isla asimétrica con disparador circular moleteado para Linterna y anillo radial de 12 LEDs, flanqueado por paletas mecánicas de IA y mini-LCD de cálculo.</p>
+        </div>
+
+        <div class="phone-frame">
+          <div class="phone-screen" id="screen-c2" data-torch-temp="warm">
+            <!-- Volumetric Beam -->
+            <div class="torch-beam-layer" aria-hidden="true">
+              <div class="torch-grid-reveal"></div>
+              <div class="torch-cone"></div>
+              <div class="torch-emitter"></div>
+            </div>
+
+            <!-- Minimal Aura Home -->
+            <div class="home-backdrop">
+              <div class="status-bar tabular">
+                <span>14:32</span>
+                <div class="status-right">
+                  <span>5G</span>
+                  <span>144Hz</span>
+                  <span>88%</span>
+                </div>
+              </div>
+              <div class="clock-widget">
+                <div class="clock-time tabular">14<span class="clock-colon">:</span>32</div>
+                <div class="clock-meta">
+                  <span>MIÉ · 16 DIC</span>
+                  <span class="sep"></span>
+                  <span>21° DESPEJADO</span>
+                </div>
+              </div>
+              <div class="mini-telemetry-row tabular">
+                <span class="mini-chip">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4.5" width="10.5" height="7" rx="1.8"/><path d="M14 6.8v2.4"/></svg>
+                  18h 20m · 31°C
+                </span>
+                <span class="mini-chip">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5.5a3 3 0 0 1 6 0v3a3 3 0 0 1-6 0v-3Z"/><path d="M8 11.5v2.5"/></svg>
+                  BUDS PRO 92%
+                </span>
+              </div>
+              <div class="niagara-list">
+                <div class="niagara-row">
+                  <div class="niagara-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8.2a5 5 0 1 1 2.2 4.1L2.5 13l.8-2.6A4.9 4.9 0 0 1 3 8.2Z"/></svg></div>
+                  <span class="niagara-name">WhatsApp</span>
+                  <span class="niagara-sub tabular">2 sin leer</span>
+                </div>
+                <div class="niagara-row">
+                  <div class="niagara-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8.5" r="2.6"/><path d="M2.5 5.5h2.2l1-1.5h4.6l1 1.5h2.2v7h-11v-7Z"/></svg></div>
+                  <span class="niagara-name">Cámara</span>
+                  <span class="niagara-sub">50 MP</span>
+                </div>
+                <div class="niagara-row">
+                  <div class="niagara-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"/><path d="M5.5 6.8c1.6-.5 3.6-.4 5 .4M5.8 9c1.3-.4 2.9-.3 4 .3"/></svg></div>
+                  <span class="niagara-name">Spotify</span>
+                  <span class="niagara-sub">En pausa</span>
+                </div>
+                <div class="niagara-row">
+                  <div class="niagara-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.2"/><path d="M8 2.2v1.6M8 12.2v1.6M2.2 8h1.6M12.2 8h1.6M3.9 3.9l1.1 1.1M11 11l1.1 1.1M12.1 3.9L11 5M5 11l-1.1 1.1"/></svg></div>
+                  <span class="niagara-name">Ajustes</span>
+                  <span class="niagara-sub">CMF OS</span>
+                </div>
+              </div>
+              <div class="az-rail" aria-hidden="true">
+                <span>A</span><span>C</span><span>G</span><span class="active-letter">M</span><span>R</span><span>S</span><span>W</span><span>Z</span>
+              </div>
+            </div>
+
+            <!-- Dock Stage -->
+            <div class="dock-stage">
+              <div class="pod-slot">
+                <!-- Torch Floating Gauge (Hold Only) -->
+                <div class="torch-hud" data-torch-hud="c2">
+                  <div class="torch-gauge-card">
+                    <div class="torch-gauge-top">
+                      <span>DIAL LED 12-PUNTOS · <span data-temp-label="c2">3200K</span></span>
+                      <span class="torch-gauge-val tabular" data-torch-pct="c2">75%</span>
+                    </div>
+                    <div class="torch-segments" data-torch-segs="c2">
+                      <span class="torch-seg lit"></span>
+                      <span class="torch-seg lit"></span>
+                      <span class="torch-seg lit"></span>
+                      <span class="torch-seg"></span>
+                    </div>
+                    <div class="torch-hint tabular" data-torch-lumens="c2">9/12 LEDS · DESLIZA SIN SOLTAR</div>
+                  </div>
+                </div>
+
+                <!-- AI Contextual Pod -->
+                <div class="context-pod" data-pod="c2-ai"></div>
+
+                <!-- Calc Contextual Pod -->
+                <div class="context-pod" data-pod="c2-calc"></div>
+              </div>
+
+              <!-- Concept 2 Pill: CMF Tactile Dial Island -->
+              <div class="pill-c2-wrap" role="toolbar" aria-label="La Pastilla — CMF Tactile Dial Island">
+                <div class="pill-c2">
+                  <!-- Left Beveled IA Paddle -->
+                  <button class="c2-paddle left" data-action="ai" data-concept="c2" aria-label="Abrir asistente de IA">
+                    <div class="c2-eq-grid" aria-hidden="true">
+                      <span class="c2-eq-dot"></span><span class="c2-eq-dot"></span><span class="c2-eq-dot"></span>
+                      <span class="c2-eq-dot"></span><span class="c2-eq-dot"></span><span class="c2-eq-dot"></span>
+                      <span class="c2-eq-dot"></span><span class="c2-eq-dot"></span><span class="c2-eq-dot"></span>
+                    </div>
+                    <div class="c2-paddle-label">
+                      <span class="c2-paddle-title">IA</span>
+                      <span class="c2-paddle-sub" data-c2-ai-tag>DEEP</span>
+                    </div>
+                  </button>
+
+                  <div></div>
+
+                  <!-- Right Beveled Calc Paddle with live LCD chip -->
+                  <button class="c2-paddle right" data-action="calc" data-concept="c2" aria-label="Abrir calculadora">
+                    <span class="c2-paddle-title">CALC</span>
+                    <span class="c2-lcd-chip tabular" data-c2-lcd>0</span>
+                  </button>
+                </div>
+
+                <!-- Center Knurled Hardware Dial + 12-LED Ring -->
+                <div class="c2-dial-anchor">
+                  <div class="c2-led-ring" data-c2-ring aria-hidden="true"></div>
+                  <button class="c2-dial-btn torch-trigger" data-action="torch" data-concept="c2" aria-label="Mantener pulsado el dial para encender linterna">
+                    <span class="c2-dial-core" data-c2-dial-core>
+                      <span class="c2-dial-tick" aria-hidden="true"></span>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 4.5v1.5M12 18v1.5M4.5 12H6M18 12h1.5M6.7 6.7l1.1 1.1M16.2 16.2l1.1 1.1M17.3 6.7l-1.1 1.1M7.8 16.2l-1.1 1.1"/>
+                      </svg>
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="home-indicator" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ====================================================================
+           CONCEPTO 3: MONOLITH SPLIT-PILL + FLOATING HUD
+           ==================================================================== -->
+      <article class="concept-column concept-3" data-concept="c3">
+        <div class="concept-meta">
+          <div class="concept-tag-row">
+            <span class="concept-index">CONCEPTO 03</span>
+            <span class="concept-badge">Nothing OS 3.0 · Editorial</span>
+          </div>
+          <h2>Monolith Split-Pill + HUD</h2>
+          <p>Monolito OLED ultra-limpio con divisores de 1px, barra de estado dot-matrix roja integrada en la propia pastilla y HUD flotante con resorte.</p>
+        </div>
+
+        <div class="phone-frame">
+          <div class="phone-screen" id="screen-c3" data-torch-temp="warm">
+            <!-- Volumetric Beam -->
+            <div class="torch-beam-layer" aria-hidden="true">
+              <div class="torch-grid-reveal"></div>
+              <div class="torch-cone"></div>
+              <div class="torch-emitter"></div>
+            </div>
+
+            <!-- Minimal Aura Home -->
+            <div class="home-backdrop">
+              <div class="status-bar tabular">
+                <span>14:32</span>
+                <div class="status-right">
+                  <span>5G</span>
+                  <span>144Hz</span>
+                  <span>88%</span>
+                </div>
+              </div>
+              <div class="clock-widget">
+                <div class="clock-time tabular">14<span class="clock-colon">:</span>32</div>
+                <div class="clock-meta">
+                  <span>MIÉ · 16 DIC</span>
+                  <span class="sep"></span>
+                  <span>21° DESPEJADO</span>
+                </div>
+              </div>
+              <div class="mini-telemetry-row tabular">
+                <span class="mini-chip">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4.5" width="10.5" height="7" rx="1.8"/><path d="M14 6.8v2.4"/></svg>
+                  18h 20m · 31°C
+                </span>
+                <span class="mini-chip">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5.5a3 3 0 0 1 6 0v3a3 3 0 0 1-6 0v-3Z"/><path d="M8 11.5v2.5"/></svg>
+                  EAR (A) 92%
+                </span>
+              </div>
+              <div class="niagara-list">
+                <div class="niagara-row">
+                  <div class="niagara-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8.2a5 5 0 1 1 2.2 4.1L2.5 13l.8-2.6A4.9 4.9 0 0 1 3 8.2Z"/></svg></div>
+                  <span class="niagara-name">WhatsApp</span>
+                  <span class="niagara-sub tabular">2 sin leer</span>
+                </div>
+                <div class="niagara-row">
+                  <div class="niagara-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8.5" r="2.6"/><path d="M2.5 5.5h2.2l1-1.5h4.6l1 1.5h2.2v7h-11v-7Z"/></svg></div>
+                  <span class="niagara-name">Cámara</span>
+                  <span class="niagara-sub">50 MP</span>
+                </div>
+                <div class="niagara-row">
+                  <div class="niagara-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"/><path d="M5.5 6.8c1.6-.5 3.6-.4 5 .4M5.8 9c1.3-.4 2.9-.3 4 .3"/></svg></div>
+                  <span class="niagara-name">Spotify</span>
+                  <span class="niagara-sub">En pausa</span>
+                </div>
+                <div class="niagara-row">
+                  <div class="niagara-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.2"/><path d="M8 2.2v1.6M8 12.2v1.6M2.2 8h1.6M12.2 8h1.6M3.9 3.9l1.1 1.1M11 11l1.1 1.1M12.1 3.9L11 5M5 11l-1.1 1.1"/></svg></div>
+                  <span class="niagara-name">Ajustes</span>
+                  <span class="niagara-sub">OS 3.0</span>
+                </div>
+              </div>
+              <div class="az-rail" aria-hidden="true">
+                <span>A</span><span>C</span><span>G</span><span class="active-letter">M</span><span>R</span><span>S</span><span>W</span><span>Z</span>
+              </div>
+            </div>
+
+            <!-- Dock Stage -->
+            <div class="dock-stage">
+              <div class="pod-slot">
+                <!-- Torch Floating HUD (Hold Only) -->
+                <div class="torch-hud" data-torch-hud="c3">
+                  <div class="torch-gauge-card">
+                    <div class="torch-gauge-top">
+                      <span>TELEMETRÍA DE HAZ · <span data-temp-label="c3">3200K</span></span>
+                      <span class="torch-gauge-val tabular" data-torch-pct="c3">75%</span>
+                    </div>
+                    <div class="torch-segments" data-torch-segs="c3">
+                      <span class="torch-seg lit"></span>
+                      <span class="torch-seg lit"></span>
+                      <span class="torch-seg lit"></span>
+                      <span class="torch-seg"></span>
+                    </div>
+                    <div class="torch-hint tabular" data-torch-lumens="c3">HAZ ACTIVO · 540 LM · DESLIZA ↑↓ O ←→</div>
+                  </div>
+                </div>
+
+                <!-- AI Floating HUD Pod -->
+                <div class="context-pod" data-pod="c3-ai"></div>
+
+                <!-- Calc Floating HUD Pod -->
+                <div class="context-pod" data-pod="c3-calc"></div>
+              </div>
+
+              <!-- Concept 3 Pill: Monolith Split-Pill + Internal Red Dot-Matrix Status Bar -->
+              <div class="pill-c3" role="toolbar" aria-label="La Pastilla — Monolith Split-Pill">
+                <div class="c3-row">
+                  <button class="c3-zone" data-action="ai" data-concept="c3" aria-label="Abrir asistente de IA">
+                    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <circle cx="10" cy="4" r="1.2"/><circle cx="10" cy="10" r="1.8"/><circle cx="10" cy="16" r="1.2"/>
+                      <circle cx="4" cy="10" r="1.2"/><circle cx="16" cy="10" r="1.2"/>
+                      <circle cx="6.2" cy="6.2" r="1"/><circle cx="13.8" cy="6.2" r="1"/><circle cx="6.2" cy="13.8" r="1"/><circle cx="13.8" cy="13.8" r="1"/>
+                    </svg>
+                    <span>IA</span>
+                  </button>
+
+                  <span class="c3-divider" aria-hidden="true"></span>
+
+                  <button class="c3-zone torch-trigger" data-action="torch" data-concept="c3" aria-label="Mantener pulsado para encender linterna">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M6.8 6h6.4L12 9v6.8a1.2 1.2 0 0 1-1.2 1.2H9.2A1.2 1.2 0 0 1 8 15.8V9L6.8 6Z"/>
+                      <path d="M10 2.5v1.4M6 3.6l.9 1M14 3.6l-.9 1"/>
+                    </svg>
+                    <span>LINTERNA</span>
+                  </button>
+
+                  <span class="c3-divider" aria-hidden="true"></span>
+
+                  <button class="c3-zone" data-action="calc" data-concept="c3" aria-label="Abrir calculadora">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                      <rect x="4" y="3.5" width="12" height="13" rx="2.4"/>
+                      <path d="M7 7h6M7.5 11h1.2M11.3 11h1.2M7.5 13.8h5"/>
+                    </svg>
+                    <span>CALC</span>
+                  </button>
+                </div>
+
+                <!-- Internal Red Dot-Matrix Status Bar (24 micro-LEDs) -->
+                <div class="c3-dot-bar" data-c3-bar aria-hidden="true"></div>
+              </div>
+
+              <div class="home-indicator" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="studio-footer">
+    <span>AURA LANZADOR · ESPECIFICACIÓN DE INTERACCIÓN LA PASTILLA (PROTOTIPO HTML)</span>
+    <span class="tabular">RADIOS CONCÉNTRICOS · 1PX SPECULAR · HOLD-TO-LIGHT (POINTER EVENTS) · 100% ESPAÑOL</span>
+  </footer>
+
+  <script>
+    /* ========================================================================
+       SUBTLE TACTILE AUDIO ENGINE (Web Audio API — zero external assets)
+       Synthesizes a tiny 10ms mechanical detent click on hardware interactions
+       ======================================================================== */
+    let audioCtx = null;
+    function playTick(freq = 1200, duration = 0.012, gainVal = 0.03) {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.45, audioCtx.currentTime + duration);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    /* ========================================================================
+       GLOBAL STUDIO STATE
+       ======================================================================== */
+    const state = {
+      theme: 'dark',
+      aiProvider: 'DeepSeek',
+      torchTemp: 'warm',
+      concepts: {
+        c1: { openPod: null, torchLevel: 3, torchHolding: false, listening: false, calc: { expr: '', current: '0', resetNext: false } },
+        c2: { openPod: null, torchLevel: 3, torchHolding: false, listening: false, calc: { expr: '', current: '0', resetNext: false } },
+        c3: { openPod: null, torchLevel: 3, torchHolding: false, listening: false, calc: { expr: '', current: '0', resetNext: false } }
+      }
+    };
+
+    const TORCH_LEVELS = [
+      { pct: 25, intensity: 0.34, lumens: 180, leds: 3, deg: -60 },
+      { pct: 50, intensity: 0.56, lumens: 360, leds: 6, deg: -20 },
+      { pct: 75, intensity: 0.78, lumens: 540, leds: 9, deg: 20 },
+      { pct: 100, intensity: 1.00, lumens: 720, leds: 12, deg: 60 }
+    ];
+
+    const AI_PROMPTS = [
+      {
+        label: 'Resumir día',
+        reply: (p) => `<strong>${p}:</strong> 3 eventos hoy · 2 mensajes en WhatsApp · Batería para 18h 20m. Clima despejado 21°C.`
+      },
+      {
+        label: 'Traducir rápido',
+        reply: (p) => `<strong>${p}:</strong> «Diseño táctil de precisión» → "Precision tactile hardware design" (EN).`
+      },
+      {
+        label: 'Clima hoy',
+        reply: (p) => `<strong>${p}:</strong> 21°C despejado, humedad 44%, viento 9 km/h. Ideal para salir sin abrigo ligero hasta las 19:00.`
+      },
+      {
+        label: 'Nota rápida',
+        reply: (p) => `<strong>${p}:</strong> Nota guardada en Aura: "Revisar prototipo de La Pastilla a 144 Hz".`
+      }
+    ];
+
+    /* ========================================================================
+       BUILD REPEATED HARDWARE DOM ELEMENTS (12-LED RING, 24-DOT BAR, PODS)
+       ======================================================================== */
+    function initHardwareDOM() {
+      // Concept 2: 12-LED Radial Ring around the knurled dial
+      const ring = document.querySelector('[data-c2-ring]');
+      if (ring) {
+        for (let i = 0; i < 12; i++) {
+          const led = document.createElement('span');
+          led.className = 'c2-ring-led';
+          led.style.setProperty('--deg', `${i * 30}deg`);
+          ring.appendChild(led);
+        }
+      }
+
+      // Concept 3: 24-dot internal red status bar
+      const c3Bar = document.querySelector('[data-c3-bar]');
+      if (c3Bar) {
+        for (let i = 0; i < 24; i++) {
+          const dot = document.createElement('span');
+          dot.className = 'c3-status-dot';
+          c3Bar.appendChild(dot);
+        }
+      }
+
+      // Build AI & Calculator pods for all 3 concepts
+      ['c1', 'c2', 'c3'].forEach((cid) => {
+        buildAiPod(cid);
+        buildCalcPod(cid);
+      });
+    }
+
+    function buildAiPod(cid) {
+      const container = document.querySelector(`[data-pod="${cid}-ai"]`);
+      const colsHtml = Array.from({ length: 15 }, (_, c) => {
+        const dots = Array.from({ length: 5 }, (_, r) => `<span class="ai-dot" data-r="${r}" data-c="${c}"></span>`).join('');
+        return `<div class="ai-col">${dots}</div>`;
+      }).join('');
+
+      const chipsHtml = AI_PROMPTS.map((item, idx) =>
+        `<button class="ai-chip" data-ai-chip="${idx}" data-concept="${cid}">${item.label}</button>`
+      ).join('');
+
+      container.innerHTML = `
+        <div class="pod-shell">
+          <div class="pod-header">
+            <div class="pod-title-group">
+              <span class="pod-led" aria-hidden="true"></span>
+              <span class="pod-title" data-ai-header="${cid}">ASISTENTE · DEEPSEEK</span>
+            </div>
+            <button class="pod-close" data-close-pod="${cid}" aria-label="Cerrar panel de IA">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+            </button>
+          </div>
+          <div class="ai-stage">
+            <div class="ai-visualizer-box">
+              <div class="ai-matrix-grid" data-ai-matrix="${cid}" aria-hidden="true">${colsHtml}</div>
+              <div class="ai-output-text" data-ai-output="${cid}">
+                <strong>Listo.</strong> Elige una acción rápida o pulsa Voz para consultar a ${state.aiProvider}.
+              </div>
+            </div>
+            <div class="ai-chips">${chipsHtml}</div>
+            <div class="ai-action-bar">
+              <span class="ai-provider-pill" data-ai-badge="${cid}">
+                <svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3" r="1.2"/><circle cx="8" cy="8" r="1.8"/><circle cx="8" cy="13" r="1.2"/><circle cx="3" cy="8" r="1.2"/><circle cx="13" cy="8" r="1.2"/></svg>
+                <span>DEEPSEEK R1</span>
+              </span>
+              <button class="ai-voice-btn" data-ai-voice="${cid}">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5.5" y="2.2" width="5" height="7.6" rx="2.5"/><path d="M3.2 7.8a4.8 4.8 0 0 0 9.6 0M8 12.6v2"/></svg>
+                <span>VOZ</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildCalcPod(cid) {
+      const container = document.querySelector(`[data-pod="${cid}-calc"]`);
+      const keys = [
+        { k: 'C', label: 'C', cls: 'fn' },
+        { k: 'BACK', label: '⌫', cls: 'fn' },
+        { k: '%', label: '%', cls: 'op' },
+        { k: '÷', label: '÷', cls: 'op' },
+        { k: '7', label: '7' }, { k: '8', label: '8' }, { k: '9', label: '9' }, { k: '×', label: '×', cls: 'op' },
+        { k: '4', label: '4' }, { k: '5', label: '5' }, { k: '6', label: '6' }, { k: '−', label: '−', cls: 'op' },
+        { k: '1', label: '1' }, { k: '2', label: '2' }, { k: '3', label: '3' }, { k: '+', label: '+', cls: 'op' },
+        { k: '0', label: '0', cls: 'span-2' }, { k: '.', label: '.' }, { k: '=', label: '=', cls: 'eq' }
+      ];
+
+      const keysHtml = keys.map((item) =>
+        `<button class="calc-key ${item.cls || ''}" data-calc-key="${item.k}" data-concept="${cid}">${item.label}</button>`
+      ).join('');
+
+      container.innerHTML = `
+        <div class="pod-shell">
+          <div class="pod-header">
+            <div class="pod-title-group">
+              <span class="pod-led" aria-hidden="true"></span>
+              <span class="pod-title">CALCULADORA · DOT-MATRIX</span>
+            </div>
+            <button class="pod-close" data-close-pod="${cid}" aria-label="Cerrar calculadora">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+            </button>
+          </div>
+          <div class="calc-display tabular">
+            <div class="calc-expr" data-calc-expr="${cid}"></div>
+            <div class="calc-val" data-calc-val="${cid}">0</div>
+          </div>
+          <div class="calc-grid">${keysHtml}</div>
+        </div>
+      `;
+    }
+
+    /* ========================================================================
+       POD OPEN / CLOSE CONTROLLER
+       ======================================================================== */
+    function togglePod(cid, podType) {
+      const cState = state.concepts[cid];
+      const next = cState.openPod === podType ? null : podType;
+      setPod(cid, next);
+      playTick(next ? 1100 : 750, 0.014, 0.028);
+    }
+
+    function setPod(cid, podType) {
+      const cState = state.concepts[cid];
+      cState.openPod = podType;
+      if (podType !== 'ai') {
+        cState.listening = false;
+        updateVoiceUI(cid);
+      }
+
+      const screen = document.getElementById(`screen-${cid}`);
+      const aiPod = document.querySelector(`[data-pod="${cid}-ai"]`);
+      const calcPod = document.querySelector(`[data-pod="${cid}-calc"]`);
+
+      aiPod.classList.toggle('open', podType === 'ai');
+      calcPod.classList.toggle('open', podType === 'calc');
+      screen.classList.toggle('pod-open', podType !== null);
+
+      // Update active states on pill buttons
+      document.querySelectorAll(`[data-concept="${cid}"][data-action="ai"]`).forEach((btn) => {
+        btn.classList.toggle('active', podType === 'ai');
+      });
+      document.querySelectorAll(`[data-concept="${cid}"][data-action="calc"]`).forEach((btn) => {
+        btn.classList.toggle('active', podType === 'calc');
+      });
+    }
+
+    /* ========================================================================
+       HOLD-TO-LIGHT TORCH ENGINE (STRICT POINTERDOWN -> ON, UP/CANCEL/LEAVE -> OFF)
+       Supports sliding vertically OR horizontally while holding to change level
+       ======================================================================== */
+    function bindHoldToLight() {
+      document.querySelectorAll('.torch-trigger').forEach((btn) => {
+        const cid = btn.dataset.concept;
+        let activePointerId = null;
+        let startX = 0;
+        let startY = 0;
+        let startLevel = 2; // 0..3 index (75% default)
+
+        const activateTorch = (e) => {
+          e.preventDefault();
+          if (activePointerId !== null) return;
+          activePointerId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          startLevel = state.concepts[cid].torchLevel;
+
+          // Close open pods temporarily so the volumetric beam & gauge shine unobstructed
+          if (state.concepts[cid].openPod) {
+            setPod(cid, null);
+          }
+
+          try {
+            btn.setPointerCapture(e.pointerId);
+          } catch (_) {}
+
+          state.concepts[cid].torchHolding = true;
+          btn.classList.add('holding');
+          document.getElementById(`screen-${cid}`).classList.add('torch-active');
+          applyTorchVisuals(cid);
+          playTick(1450, 0.016, 0.04);
+        };
+
+        const moveTorch = (e) => {
+          if (activePointerId === null || e.pointerId !== activePointerId) return;
+          const dy = startY - e.clientY; // slide up => positive
+          const dx = e.clientX - startX; // slide right => positive
+          // Dominant axis controls intensity step smoothly (every 26px = 1 step)
+          const delta = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
+          const stepDelta = Math.round(delta / 26);
+          const nextLevel = Math.max(0, Math.min(3, startLevel + stepDelta));
+
+          if (nextLevel !== state.concepts[cid].torchLevel) {
+            state.concepts[cid].torchLevel = nextLevel;
+            applyTorchVisuals(cid);
+            playTick(900 + nextLevel * 240, 0.01, 0.032);
+          }
+        };
+
+        const deactivateTorch = (e) => {
+          if (activePointerId === null) return;
+          if (e && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
+          try {
+            if (btn.hasPointerCapture(activePointerId)) {
+              btn.releasePointerCapture(activePointerId);
+            }
+          } catch (_) {}
+
+          activePointerId = null;
+          state.concepts[cid].torchHolding = false;
+          btn.classList.remove('holding');
+          document.getElementById(`screen-${cid}`).classList.remove('torch-active');
+          applyTorchVisuals(cid);
+          playTick(620, 0.012, 0.025);
+        };
+
+        btn.addEventListener('pointerdown', activateTorch);
+        btn.addEventListener('pointermove', moveTorch);
+        btn.addEventListener('pointerup', deactivateTorch);
+        btn.addEventListener('pointercancel', deactivateTorch);
+        btn.addEventListener('lostpointercapture', deactivateTorch);
+        btn.addEventListener('pointerleave', (e) => {
+          // If pointer capture wasn't supported/active, leaving the button turns torch OFF
+          if (activePointerId !== null && !btn.hasPointerCapture?.(activePointerId)) {
+            deactivateTorch(e);
+          }
+        });
+        btn.addEventListener('contextmenu', (e) => e.preventDefault());
+      });
+
+      // Safety net: window blur always releases any held torch
+      window.addEventListener('blur', () => {
+        ['c1', 'c2', 'c3'].forEach((cid) => {
+          if (state.concepts[cid].torchHolding) {
+            state.concepts[cid].torchHolding = false;
+            document.getElementById(`screen-${cid}`).classList.remove('torch-active');
+            document.querySelectorAll(`[data-concept="${cid}"].torch-trigger`).forEach((b) => b.classList.remove('holding'));
+            applyTorchVisuals(cid);
+          }
+        });
+      });
+    }
+
+    function applyTorchVisuals(cid) {
+      const cState = state.concepts[cid];
+      const lvl = TORCH_LEVELS[cState.torchLevel];
+      const screen = document.getElementById(`screen-${cid}`);
+      const beamLayer = screen.querySelector('.torch-beam-layer');
+      beamLayer.style.setProperty('--beam-intensity', String(lvl.intensity));
+
+      // Update floating HUD gauge text & 4 segments
+      const pctEl = document.querySelector(`[data-torch-pct="${cid}"]`);
+      const lumensEl = document.querySelector(`[data-torch-lumens="${cid}"]`);
+      const segsEl = document.querySelector(`[data-torch-segs="${cid}"]`);
+
+      if (pctEl) pctEl.textContent = `${lvl.pct}%`;
+      if (lumensEl) {
+        if (cid === 'c2') {
+          lumensEl.textContent = `${lvl.leds}/12 LEDS · ${lvl.lumens} LM · DESLIZA SIN SOLTAR`;
+        } else {
+          lumensEl.textContent = `${lvl.lumens} LM · DESLIZA ↑↓ O ←→ SIN SOLTAR`;
+        }
+      }
+      if (segsEl) {
+        Array.from(segsEl.children).forEach((seg, idx) => {
+          seg.classList.toggle('lit', idx <= cState.torchLevel);
+        });
+      }
+
+      // Concept 2: 12-LED Radial Ring + Dial Rotation
+      if (cid === 'c2') {
+        const ring = document.querySelector('[data-c2-ring]');
+        const dialCore = document.querySelector('[data-c2-dial-core]');
+        if (ring) {
+          Array.from(ring.children).forEach((led, idx) => {
+            led.classList.toggle('lit', cState.torchHolding && idx < lvl.leds);
+          });
+        }
+        if (dialCore) {
+          dialCore.style.transform = cState.torchHolding ? `rotate(${lvl.deg}deg)` : 'rotate(0deg)';
+        }
+      }
+    }
+
+    /* ========================================================================
+       WORKING CALCULATOR ENGINE
+       ======================================================================== */
+    function handleCalcInput(cid, key) {
+      const calc = state.concepts[cid].calc;
+      playTick(key === '=' ? 1320 : 980, 0.011, 0.025);
+
+      if (key === 'C') {
+        calc.expr = '';
+        calc.current = '0';
+        calc.resetNext = false;
+      } else if (key === 'BACK') {
+        if (calc.resetNext || calc.current === 'ERROR') {
+          calc.current = '0';
+          calc.resetNext = false;
+        } else {
+          calc.current = calc.current.length > 1 ? calc.current.slice(0, -1) : '0';
+        }
+      } else if (key === '%') {
+        const num = parseFloat(calc.current);
+        if (!isNaN(num)) {
+          calc.current = formatNumber(num / 100);
+        }
+      } else if (['+', '−', '×', '÷'].includes(key)) {
+        if (calc.current === 'ERROR') calc.current = '0';
+        if (calc.expr && !calc.resetNext) {
+          const res = safeEval(`${calc.expr} ${calc.current}`);
+          calc.current = res;
+          calc.expr = res === 'ERROR' ? '' : `${res} ${key}`;
+        } else {
+          calc.expr = `${calc.current} ${key}`;
+        }
+        calc.resetNext = true;
+      } else if (key === '=') {
+        if (calc.expr) {
+          const full = `${calc.expr} ${calc.current}`;
+          const res = safeEval(full);
+          calc.expr = `${full} =`;
+          calc.current = res;
+          calc.resetNext = true;
+          if (cid === 'c3') flashC3Bar();
+        }
+      } else if (key === '.') {
+        if (calc.resetNext || calc.current === 'ERROR') {
+          calc.current = '0.';
+          calc.resetNext = false;
+        } else if (!calc.current.includes('.')) {
+          calc.current += '.';
+        }
+      } else {
+        // Digit 0-9
+        if (calc.resetNext || calc.current === '0' || calc.current === 'ERROR') {
+          calc.current = key;
+          calc.resetNext = false;
+        } else if (calc.current.length < 11) {
+          calc.current += key;
+        }
+      }
+
+      updateCalcUI(cid);
+    }
+
+    function safeEval(raw) {
+      try {
+        const tokens = raw.trim().split(/\s+/);
+        if (tokens.length < 3) return tokens[0] || '0';
+        const a = parseFloat(tokens[0]);
+        const op = tokens[1];
+        const b = parseFloat(tokens[2]);
+        if (isNaN(a) || isNaN(b)) return 'ERROR';
+        let res = 0;
+        if (op === '+') res = a + b;
+        else if (op === '−') res = a - b;
+        else if (op === '×') res = a * b;
+        else if (op === '÷') {
+          if (b === 0) return 'ERROR';
+          res = a / b;
+        }
+        if (!isFinite(res)) return 'ERROR';
+        return formatNumber(res);
+      } catch (_) {
+        return 'ERROR';
+      }
+    }
+
+    function formatNumber(n) {
+      const rounded = Math.round(n * 1e6) / 1e6;
+      const str = String(rounded);
+      return str.length > 11 ? rounded.toExponential(4) : str;
+    }
+
+    function updateCalcUI(cid) {
+      const calc = state.concepts[cid].calc;
+      const exprEl = document.querySelector(`[data-calc-expr="${cid}"]`);
+      const valEl = document.querySelector(`[data-calc-val="${cid}"]`);
+      if (exprEl) exprEl.textContent = calc.expr;
+      if (valEl) valEl.textContent = calc.current;
+
+      // Sync Concept 2 embedded LCD readout chip live!
+      if (cid === 'c2') {
+        const lcd = document.querySelector('[data-c2-lcd]');
+        if (lcd) lcd.textContent = calc.current.slice(0, 6);
+      }
+    }
+
+    /* ========================================================================
+       AI INTERACTIONS & LIVE NEURAL DOT-MATRIX ANIMATION LOOP
+       ======================================================================== */
+    function updateVoiceUI(cid) {
+      const btn = document.querySelector(`[data-ai-voice="${cid}"]`);
+      const out = document.querySelector(`[data-ai-output="${cid}"]`);
+      const listening = state.concepts[cid].listening;
+      if (btn) {
+        btn.classList.toggle('listening', listening);
+        btn.querySelector('span').textContent = listening ? 'ESCUCHANDO' : 'VOZ';
+      }
+      if (out && listening) {
+        out.innerHTML = `<strong>Escuchando...</strong> Habla ahora para consultar a ${state.aiProvider}.`;
+      }
+    }
+
+    let c3FlashUntil = 0;
+    function flashC3Bar() {
+      c3FlashUntil = performance.now() + 420;
+    }
+
+    function runAnimationLoop(now) {
+      const t = now * 0.004;
+
+      // 1. Animate AI 5x15 Dot-Matrix Neural Waveforms when open
+      ['c1', 'c2', 'c3'].forEach((cid) => {
+        const cState = state.concepts[cid];
+        if (cState.openPod === 'ai') {
+          const grid = document.querySelector(`[data-ai-matrix="${cid}"]`);
+          if (grid) {
+            const amp = cState.listening ? 2.4 : 1.35;
+            const speed = cState.listening ? 2.1 : 1.0;
+            const cols = grid.children;
+            for (let c = 0; c < cols.length; c++) {
+              const wave = Math.abs(Math.sin(t * speed + c * 0.48) * Math.cos(t * 0.55 - c * 0.22));
+              const height = Math.max(1, Math.min(5, Math.round(wave * amp * 2.4)));
+              const dots = cols[c].children;
+              const center = 2;
+              const half = Math.floor(height / 2);
+              for (let r = 0; r < 5; r++) {
+                const dist = Math.abs(r - center);
+                const isLit = dist <= half;
+                const isPeakRed = isLit && cState.listening && dist === half && (c % 3 === 0);
+                dots[r].classList.toggle('lit', isLit && !isPeakRed);
+                dots[r].classList.toggle('lit-red', isPeakRed || (isLit && !cState.listening && c === 7 && r === 2));
+              }
+            }
+          }
+        }
+      });
+
+      // 2. Animate Concept 3 Internal 24-Dot Red Status Bar
+      const c3Bar = document.querySelector('[data-c3-bar]');
+      if (c3Bar) {
+        const c3 = state.concepts.c3;
+        const dots = c3Bar.children;
+        const count = dots.length;
+
+        if (c3.torchHolding) {
+          const litCount = Math.round(((c3.torchLevel + 1) / 4) * count);
+          for (let i = 0; i < count; i++) {
+            dots[i].classList.toggle('lit', i < litCount);
+            dots[i].classList.remove('lit-white');
+          }
+        } else if (now < c3FlashUntil) {
+          for (let i = 0; i < count; i++) {
+            dots[i].classList.add('lit');
+            dots[i].classList.remove('lit-white');
+          }
+        } else if (c3.openPod === 'ai') {
+          const centerPos = ((Math.sin(t * 1.4) + 1) / 2) * (count - 1);
+          for (let i = 0; i < count; i++) {
+            const d = Math.abs(i - centerPos);
+            dots[i].classList.toggle('lit', d < 2.2);
+            dots[i].classList.toggle('lit-white', d >= 2.2 && d < 4.0);
+          }
+        } else if (c3.openPod === 'calc') {
+          for (let i = 0; i < count; i++) {
+            dots[i].classList.toggle('lit', i >= count - 4);
+            dots[i].classList.toggle('lit-white', i < 4);
+          }
+        } else {
+          // Subtle single breathing Nothing Red heartbeat dot in center
+          const pulse = Math.sin(t * 0.7) > -0.2;
+          for (let i = 0; i < count; i++) {
+            dots[i].classList.toggle('lit', pulse && (i === 11 || i === 12));
+            dots[i].classList.remove('lit-white');
+          }
+        }
+      }
+
+      requestAnimationFrame(runAnimationLoop);
+    }
+
+    /* ========================================================================
+       GLOBAL CONTROLS (THEME, AI PROVIDER, TORCH COLOR TEMP)
+       ======================================================================== */
+    function syncProviderUI() {
+      const p = state.aiProvider;
+      const modelTag = p === 'DeepSeek' ? 'DEEPSEEK R1' : p === 'Gemini' ? 'GEMINI 2.5' : 'CHATGPT 4O';
+      const shortTag = p === 'DeepSeek' ? 'DEEP' : p === 'Gemini' ? 'GEM' : 'GPT';
+
+      ['c1', 'c2', 'c3'].forEach((cid) => {
+        const hdr = document.querySelector(`[data-ai-header="${cid}"]`);
+        const badge = document.querySelector(`[data-ai-badge="${cid}"] span`);
+        if (hdr) hdr.textContent = `ASISTENTE · ${p.toUpperCase()}`;
+        if (badge) badge.textContent = modelTag;
+      });
+
+      const c2Tag = document.querySelector('[data-c2-ai-tag]');
+      if (c2Tag) c2Tag.textContent = shortTag;
+    }
+
+    function syncTorchTempUI() {
+      const label = state.torchTemp === 'warm' ? '3200K' : '6500K';
+      ['c1', 'c2', 'c3'].forEach((cid) => {
+        document.getElementById(`screen-${cid}`).setAttribute('data-torch-temp', state.torchTemp);
+        const lbl = document.querySelector(`[data-temp-label="${cid}"]`);
+        if (lbl) lbl.textContent = label;
+      });
+    }
+
+    function bindGlobalEvents() {
+      // Studio theme buttons
+      document.querySelectorAll('[data-set-theme]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.theme = btn.dataset.setTheme;
+          document.documentElement.setAttribute('data-theme', state.theme);
+          document.querySelectorAll('[data-set-theme]').forEach((b) =>
+            b.setAttribute('aria-pressed', String(b === btn))
+          );
+          playTick(1000, 0.012, 0.025);
+        });
+      });
+
+      // Studio AI provider buttons
+      document.querySelectorAll('[data-set-ai]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.aiProvider = btn.dataset.setAi;
+          document.querySelectorAll('[data-set-ai]').forEach((b) =>
+            b.setAttribute('aria-pressed', String(b === btn))
+          );
+          syncProviderUI();
+          playTick(1150, 0.012, 0.025);
+        });
+      });
+
+      // Studio Torch Temp buttons
+      document.querySelectorAll('[data-set-temp]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.torchTemp = btn.dataset.setTemp;
+          document.querySelectorAll('[data-set-temp]').forEach((b) =>
+            b.setAttribute('aria-pressed', String(b === btn))
+          );
+          syncTorchTempUI();
+          playTick(1250, 0.012, 0.025);
+        });
+      });
+
+      // Delegated clicks for IA, Calc, Close, AI Chips, Voice, Calc Keys
+      document.addEventListener('click', (e) => {
+        const actionBtn = e.target.closest('[data-action]');
+        if (actionBtn && actionBtn.dataset.action !== 'torch') {
+          togglePod(actionBtn.dataset.concept, actionBtn.dataset.action);
+          return;
+        }
+
+        const closeBtn = e.target.closest('[data-close-pod]');
+        if (closeBtn) {
+          setPod(closeBtn.dataset.closePod, null);
+          playTick(720, 0.012, 0.024);
+          return;
+        }
+
+        const chipBtn = e.target.closest('[data-ai-chip]');
+        if (chipBtn) {
+          const cid = chipBtn.dataset.concept;
+          const idx = Number(chipBtn.dataset.aiChip);
+          state.concepts[cid].listening = false;
+          updateVoiceUI(cid);
+          const out = document.querySelector(`[data-ai-output="${cid}"]`);
+          if (out) out.innerHTML = AI_PROMPTS[idx].reply(state.aiProvider);
+          playTick(1180, 0.012, 0.026);
+          return;
+        }
+
+        const voiceBtn = e.target.closest('[data-ai-voice]');
+        if (voiceBtn) {
+          const cid = voiceBtn.dataset.aiVoice;
+          state.concepts[cid].listening = !state.concepts[cid].listening;
+          updateVoiceUI(cid);
+          playTick(state.concepts[cid].listening ? 1420 : 780, 0.015, 0.032);
+          return;
+        }
+
+        const calcBtn = e.target.closest('[data-calc-key]');
+        if (calcBtn) {
+          handleCalcInput(calcBtn.dataset.concept, calcBtn.dataset.calcKey);
+        }
+      });
+    }
+
+    /* ========================================================================
+       BOOTSTRAP
+       ======================================================================== */
+    initHardwareDOM();
+    bindHoldToLight();
+    bindGlobalEvents();
+    syncProviderUI();
+    syncTorchTempUI();
+    requestAnimationFrame(runAnimationLoop);
+  </script>
+</body>
+</html>

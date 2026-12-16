@@ -174,6 +174,7 @@ fun HomeScreen(
     clockScale: Float = 1.0f,
     showMonochromeIcons: Boolean,
     showDotMatrixIcons: Boolean = false,
+    dockPillStyle: String = "GLYPH_CAPSULE",
     swipeDownAction: String,
     swipeUpAction: String,
     doubleTapAction: String,
@@ -1209,8 +1210,9 @@ fun HomeScreen(
                 }
             }
 
-            // Bottom Triple Pill Dock (Idea 01): Official AI Shortcut + Dynamic Torch Intensity + Nothing Calculator
-            BottomAiToolsDock(
+            // Bottom Nothing Phone Pro-Max Dock (3 configurable hardware styles)
+            NothingProMaxDock(
+                style = dockPillStyle,
                 torchHoldOnly = torchHoldOnly,
                 onOpenSearchCalculator = { azOpen = true },
                 modifier = Modifier
@@ -2471,6 +2473,7 @@ private fun NiagaraAppRow(
     dimmed: Boolean = false,
     showMonochromeIcons: Boolean,
     showDotMatrixIcons: Boolean = false,
+    dockPillStyle: String = "GLYPH_CAPSULE",
     cachedIcon: ImageBitmap? = null,
     getIcon: (String) -> Drawable?,
     scrollTiltState: androidx.compose.runtime.State<Float>? = null,

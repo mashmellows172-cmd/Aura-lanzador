@@ -424,6 +424,10 @@ class LauncherViewModel @Inject constructor(
         viewModelScope.launch { prefsRepository.setShowDotMatrixIcons(enabled) }
     }
 
+    fun setDockPillStyle(styleName: String) {
+        viewModelScope.launch { prefsRepository.setDockPillStyle(styleName) }
+    }
+
     fun refreshNotifications() {
         notificationRepository.refreshActive()
         mediaMonitor.refresh()

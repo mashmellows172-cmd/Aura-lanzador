@@ -102,6 +102,7 @@ fun SettingsScreen(
     onUpdateClockScale: (Float) -> Unit = {},
     onToggleMonochromeIcons: (Boolean) -> Unit,
     onToggleDotMatrixIcons: (Boolean) -> Unit = {},
+    onSelectDockPillStyle: (String) -> Unit = {},
     cmfDockEnabled: Boolean = true,
     cmfSplitEnabled: Boolean = true,
     onToggleCmfDock: (Boolean) -> Unit = {},
@@ -337,6 +338,72 @@ fun SettingsScreen(
                     }
 
                     SettingsTab.INICIO -> {
+                        SectionCard(title = "PASTILLA DE ACCESOS RÁPIDOS (DOCK)") {
+                            val dockBodyFont = LocalBodyFontFamily.current
+                            Text(
+                                text = "Elige el diseño hardware Nothing Phone para la pastilla inferior (IA · Linterna · Calculadora).",
+                                color = palette.textSecondary,
+                                fontFamily = dockBodyFont,
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp,
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            val dockStyles = listOf(
+                                Triple("GLYPH_CAPSULE", "GLYPH CAPSULE", "Cristal mecanizado Nothing Phone 3 · 3 teclas empotradas"),
+                                Triple("CMF_DIAL_ISLAND", "CMF DIAL ISLAND", "Gatillo central 12-LED + ecualizador IA + visor LCD"),
+                                Triple("MONOLITH_HUD", "MONOLITH HUD", "Monolito OLED editorial + barra dot-matrix 24 puntos"),
+                            )
+                            dockStyles.forEach { (id, title, desc) ->
+                                val selected = prefs.dockPillStyleName == id
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 4.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(if (selected) palette.accentRed.copy(alpha = 0.14f) else palette.surfaceElevated)
+                                        .border(
+                                            width = 1.dp,
+                                            color = if (selected) palette.accentRed else palette.border,
+                                            shape = RoundedCornerShape(14.dp),
+                                        )
+                                        .clickable { onSelectDockPillStyle(id) }
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = title,
+                                            color = if (selected) palette.accentRed else palette.textPrimary,
+                                            fontFamily = FontFamily.Monospace,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            letterSpacing = 0.8.sp,
+                                        )
+                                        Text(
+                                            text = desc,
+                                            color = palette.textSecondary,
+                                            fontFamily = dockBodyFont,
+                                            fontSize = 11.sp,
+                                            lineHeight = 14.sp,
+                                        )
+                                    }
+                                    if (selected) {
+                                        Text(
+                                            text = "ACTIVO",
+                                            color = palette.accentRed,
+                                            fontFamily = FontFamily.Monospace,
+                                            fontSize = 9.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            letterSpacing = 1.sp,
+                                        )
+                                    }
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            ToggleRow("Linterna solo al mantener pulsado", prefs.torchHoldOnly, onToggleTorchHoldOnly)
+                        }
+
                         SectionCard(title = "WIDGETS CMF (MANTÉN PULSADO PARA EDITAR)") {
                             ToggleRow("Propuesta A: Dock Telemetría CMF", cmfDockEnabled, onToggleCmfDock)
                             ToggleRow("Propuesta B: Tarjetas Cinéticas CMF", cmfSplitEnabled, onToggleCmfSplit)

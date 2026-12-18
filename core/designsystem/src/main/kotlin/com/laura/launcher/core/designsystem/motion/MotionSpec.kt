@@ -57,6 +57,7 @@ data class MotionConfig(
     val dotGridRippleEnabled: Boolean = false,
     val folderStaggerUnfold: Boolean = false,
     val atmosphericDotGridEnabled: Boolean = true,
+    val launchRippleEnabled: Boolean = true,
 ) {
     val isOff: Boolean get() = preset == MotionPreset.OFF
 

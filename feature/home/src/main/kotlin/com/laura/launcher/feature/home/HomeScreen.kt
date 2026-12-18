@@ -313,6 +313,32 @@ fun HomeScreen(
         }
     }
     var azScrollJob by remember { mutableStateOf<Job?>(null) }
+    val launchRippleProgress = remember { Animatable(1f) }
+    var launchRippleOrigin by remember { mutableStateOf<Offset?>(null) }
+    var launchRippleJob by remember { mutableStateOf<Job?>(null) }
+
+    fun triggerLaunch(app: AppEntry, rect: android.graphics.Rect?) {
+        if (!motion.launchRippleEnabled || motion.isOff) {
+            onLaunchApp(app, rect)
+            return
+        }
+        if (motion.hapticsEnabled) {
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        }
+        launchRippleOrigin = rect?.let { Offset(it.exactCenterX(), it.exactCenterY()) }
+        launchRippleJob?.cancel()
+        launchRippleJob = scope.launch {
+            launchRippleProgress.snapTo(0f)
+            launch {
+                launchRippleProgress.animateTo(
+                    targetValue = 1f,
+                    animationSpec = motion.tweenSpec(320),
+                )
+            }
+            delay(75L)
+            onLaunchApp(app, rect)
+        }
+    }
     var lastScrollTargetIdx by remember { mutableIntStateOf(-1) }
     var lastScrollOffsetPx by remember { mutableIntStateOf(-1) }
     val targetFloatIdxState = remember { mutableFloatStateOf(0f) }
@@ -937,7 +963,7 @@ fun HomeScreen(
                             onNext = onMediaNext,
                             onOpenMediaApp = {
                                 allApps.firstOrNull { it.packageName == playingMedia.packageName }
-                                    ?.let { onLaunchApp(it, null) }
+                                    ?.let { triggerLaunch(it, null) }
                             },
                         )
                     }
@@ -998,7 +1024,7 @@ fun HomeScreen(
                             expandedPackage = if (expandedPackage == app.packageName) null else app.packageName
                         },
                         onCollapseExpanded = { expandedPackage = null },
-                        onLaunch = { rect -> onLaunchApp(app, rect) },
+                        onLaunch = { rect -> triggerLaunch(app, rect) },
                         onOpenNotification = onOpenNotification,
                         onDismissNotification = onDismissNotification,
                         onDismissAll = { onDismissAllForPackage(app.packageName) },
@@ -1158,7 +1184,7 @@ fun HomeScreen(
                                 expandedPackage = if (expandedPackage == app.packageName) null else app.packageName
                             },
                             onCollapseExpanded = { expandedPackage = null },
-                            onLaunch = { rect -> onLaunchApp(app, rect) },
+                            onLaunch = { rect -> triggerLaunch(app, rect) },
                             onOpenNotification = onOpenNotification,
                             onDismissNotification = onDismissNotification,
                             onDismissAll = { onDismissAllForPackage(app.packageName) },
@@ -1669,7 +1695,7 @@ fun HomeScreen(
                                             azOpen = false
                                             azDragging = false
                                             azQuery = ""
-                                            onLaunchApp(app, launchRect)
+                                            triggerLaunch(app, launchRect)
                                         },
                                         onLongClick = {
                                             contextMenuTarget = app to isFav
@@ -2029,11 +2055,53 @@ fun HomeScreen(
                 iconCache = iconCache,
                 showMonochromeIcons = showMonochromeIcons,
                 grayscaleFilter = grayscaleFilter,
-                onLaunchApp = { app -> onLaunchApp(app, null) },
+                onLaunchApp = { app -> triggerLaunch(app, null) },
                 onOpenSettings = onOpenSettings,
                 onOpenAiWithPrompt = onOpenGeminiWithPrompt,
                 onClose = { universalSearchOpen = false },
             )
+        }
+
+        // === PROPOSAL 5: DOT-MATRIX LAUNCH RIPPLE OVERLAY (144 HZ) ===
+        val rippleP = launchRippleProgress.value
+        if (motion.launchRippleEnabled && !motion.isOff && rippleP < 0.99f) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val origin = launchRippleOrigin ?: Offset(size.width * 0.5f, size.height * 0.5f)
+                val maxR = kotlin.math.hypot(size.width, size.height)
+                val eased = 1f - (1f - rippleP) * (1f - rippleP) * (1f - rippleP)
+                val curR = maxR * eased
+                val band = 36.dp.toPx()
+                val step = 15.dp.toPx()
+                val fadeOut = (1f - rippleP).coerceIn(0f, 1f)
+                val cols = (size.width / step).toInt() + 1
+                val rows = (size.height / step).toInt() + 1
+                val minC = ((origin.x - curR - band) / step).toInt().coerceAtLeast(0)
+                val maxC = ((origin.x + curR + band) / step).toInt().coerceAtMost(cols)
+                val minR = ((origin.y - curR - band) / step).toInt().coerceAtLeast(0)
+                val maxRIdx = ((origin.y + curR + band) / step).toInt().coerceAtMost(rows)
+                val baseDotR = 1.1.dp.toPx()
+                val boostDotR = 2.0.dp.toPx()
+                for (r in minR..maxRIdx) {
+                    val py = r * step
+                    for (c in minC..maxC) {
+                        val px = c * step
+                        val d = abs(kotlin.math.hypot(px - origin.x, py - origin.y) - curR)
+                        if (d < band) {
+                            val k = (1f - d / band) * fadeOut
+                            val dotColor = if (k > 0.45f) {
+                                palette.accentRed.copy(alpha = k)
+                            } else {
+                                palette.textPrimary.copy(alpha = k * 0.78f)
+                            }
+                            drawCircle(
+                                color = dotColor,
+                                radius = baseDotR + boostDotR * k,
+                                center = Offset(px, py),
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }

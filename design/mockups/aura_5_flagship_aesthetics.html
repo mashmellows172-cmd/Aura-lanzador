@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aura Lanzador — 5 Mejoras Estéticas Flagship (Nothing OS 144 Hz)</title>
+<style>
+  :root {
+    --bg: #070708;
+    --surface: #111114;
+    --surface-2: #18181c;
+    --ink: #f4f4f6;
+    --ink-2: #9a9aa3;
+    --ink-3: #5b5b63;
+    --border: rgba(255, 255, 255, 0.11);
+    --specular: rgba(255, 255, 255, 0.20);
+    --red: #d71921;
+    --red-soft: rgba(215, 25, 33, 0.16);
+    --green: #22c55e;
+    --dot: rgba(255, 255, 255, 0.07);
+    --phone-bg: #000000;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", "SF Mono", "Consolas", monospace;
+  }
+
+  html[data-theme="light"] {
+    --bg: #ececee;
+    --surface: #f7f7f8;
+    --surface-2: #ffffff;
+    --ink: #111113;
+    --ink-2: #5b5b63;
+    --ink-3: #8e8e97;
+    --border: rgba(0, 0, 0, 0.11);
+    --specular: rgba(255, 255, 255, 0.90);
+    --dot: rgba(0, 0, 0, 0.08);
+    --phone-bg: #f2f2f4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    padding: 28px 20px 64px;
+    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+    background-size: 16px 16px;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .header {
+    max-width: 1460px;
+    margin: 0 auto 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-led {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--red); box-shadow: 0 0 12px var(--red);
+  }
+  .brand h1 { font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.13em; text-transform: uppercase; }
+  .brand p { font-size: 12px; color: var(--ink-2); margin-top: 3px; }
+
+  .pill-btn {
+    background: var(--surface-2);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .grid {
+    max-width: 1460px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    gap: 24px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .tag {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--red); background: var(--red-soft); border: 1px solid rgba(215, 25, 33, 0.35);
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  .card h2 { font-size: 16px; font-weight: 600; }
+  .card-desc { font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+
+  .phone {
+    position: relative;
+    width: 100%;
+    height: 500px;
+    background: var(--phone-bg);
+    border: 1px solid var(--border);
+    border-radius: 34px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .clock {
+    font-family: var(--font-mono);
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    z-index: 2;
+  }
+  .clock span { color: var(--red); }
+
+  .sub {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+    margin-top: 6px;
+    z-index: 2;
+  }
+
+  .app-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; z-index: 2; }
+  .app-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; border-radius: 16px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: 13.5px; cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.2s;
+  }
+  .app-row:active { transform: scale(0.98); }
+  .app-left { display: flex; align-items: center; gap: 10px; }
+  .app-ico {
+    width: 28px; height: 28px; border-radius: 9px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: grid; place-items: center;
+    font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+  }
+
+  .action-strip {
+    display: flex; gap: 8px; margin-top: auto; padding-top: 10px; z-index: 5;
+  }
+  .mini-btn {
+    flex: 1; padding: 8px 6px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--ink); font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; text-align: center;
+  }
+  .mini-btn.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+  /* 1. Segmented Pill Status Ribbon */
+  .ribbon { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; z-index: 2; }
+  .r-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 var(--specular);
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums; cursor: pointer;
+    transition: border-color 0.2s, transform 0.12s;
+  }
+  .r-pill:active { transform: scale(0.95); }
+  .r-pill.alert { border-color: rgba(215, 25, 33, 0.55); background: var(--red-soft); }
+  .led-pulse {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--red);
+    animation: pulse 1.5s infinite ease-in-out;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* 2. App-Peek Glass Popover */
+  .blur-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.52); backdrop-filter: blur(10px);
+    z-index: 6; opacity: 0; pointer-events: none;
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+    transition: opacity 0.24s ease;
+  }
+  .phone.peek-open .blur-backdrop { opacity: 1; pointer-events: auto; }
+  .glass-popover {
+    width: 100%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.01) 100%), var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 var(--specular), 0 24px 48px rgba(0,0,0,0.5);
+    border-radius: 24px; padding: 14px;
+    transform: scale(0.92) translateY(10px);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .phone.peek-open .glass-popover { transform: scale(1) translateY(0); }
+  .heat-dots { display: flex; gap: 3px; align-items: center; }
+  .h-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink-3); }
+  .h-dot.on { background: var(--ink); }
+  .h-dot.hot { background: var(--red); }
+  .peek-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+  .peek-key {
+    padding: 9px 8px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 10px; text-align: center; cursor: pointer;
+  }
+
+  /* 3. OLED Edge Telemetry Arc */
+  .edge-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 4;
+  }
+  .edge-track {
+    fill: none; stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round;
+    transition: stroke 0.3s, opacity 0.3s;
+  }
+  .phone[data-edge="idle"] .edge-track { opacity: 0.1; stroke: var(--ink-3); }
+  .phone[data-edge="charge"] .edge-track {
+    opacity: 0.95; stroke: var(--green);
+    stroke-dashoffset: 0;
+    animation: edgeFlow 2.2s linear infinite;
+  }
+  .phone[data-edge="notif"] .edge-track {
+    opacity: 0.95; stroke: var(--red);
+    animation: edgeBreathe 1.6s ease-in-out infinite;
+  }
+  @keyframes edgeFlow { to { stroke-dashoffset: -72; } }
+  @keyframes edgeBreathe { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+  /* 4. 5th Clock Face: Orbital / Linear 60-LED Seconds */
+  .clock-stage {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  }
+  .orbital-clock-wrap {
+    position: relative; width: 210px; height: 210px; display: grid; place-items: center;
+  }
+  .linear-track {
+    width: 100%; display: grid; grid-template-columns: repeat(30, 1fr); gap: 3px;
+    padding: 12px 6px;
+  }
+  .sec-dot {
+    width: 4px; height: 4px; border-radius: 50%; background: var(--ink-3); opacity: 0.25;
+    transition: background 0.1s, transform 0.1s, opacity 0.1s;
+  }
+  .sec-dot.passed { opacity: 0.55; background: var(--ink); }
+  .sec-dot.head { opacity: 1; background: var(--red); transform: scale(1.65); box-shadow: 0 0 8px var(--red); }
+
+  /* 5. Dot-Matrix Launch Ripple */
+  .ripple-canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 7;
+  }
+  .launch-toast {
+    margin-top: 12px; padding: 8px 10px; border-radius: 12px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 10px; color: var(--ink-2);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="brand">
+    <div class="brand-led"></div>
+    <div>
+      <h1>Aura Lanzador // 5 Mejoras Estéticas Flagship</h1>
+      <p>Maquetas interactivas Nothing OS 144 Hz — Prueba cada teléfono en modo OLED Oscuro o Papel Claro</p>
+    </div>
+  </div>
+  <button class="pill-btn" onclick="toggleTheme()">Claro / Oscuro</button>
+</header>
+
+<main class="grid">
+
+  <!-- 1. SEGMENTED PILL STATUS RIBBON -->
+  <section class="card">
+    <div class="card-head">
+      <h2>1. Cinta de Telemetría Segmentada</h2>
+      <span class="tag">Status Ribbon</span>
+    </div>
+    <p class="card-desc">Micro-cápsulas modulares interactivas bajo el reloj con LED rojo de notificaciones, perfil contextual ciclarble y lectura 144 HZ tabular.</p>
+    <div class="phone">
+      <div class="clock" id="c1">20<span>:</span>47</div>
+      <div class="ribbon">
+        <div class="r-pill">JUE 17 DIC</div>
+        <div class="r-pill alert" id="notifPill" onclick="cycleNotif(this)"><span class="led-pulse"></span><span>3 NOTIF</span></div>
+        <div class="r-pill" id="profPill" onclick="cycleProfile(this)">AUTO · NOCHE</div>
+        <div class="r-pill">144 HZ</div>
+      </div>
+      <div class="app-list">
+        <div class="app-row"><div class="app-left"><div class="app-ico">WA</div><span>WhatsApp</span></div><span class="tag">2</span></div>
+        <div class="app-row"><div class="app-left"><div class="app-ico">SP</div><span>Spotify</span></div></div>
+        <div class="app-row"><div class="app-left"><div class="app-ico">GM</div><span>Gmail</span></div><span class="tag">1</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. APP-PEEK GLASS POPOVER -->
+  <section class="card">
+    <div class="card-head">
+      <h2>2. Menú Contextual Nothing Glass</h2>
+      <span class="tag">App-Peek Blur</span>
+    </div>
+    <p class="card-desc">Al mantener pulsada una app, emerge una tarjeta flotante de cristal mecanizado con mapa de calor de uso y teclas hardware concéntricas.</p>
+    <div class="phone" id="phone2">
+      <div class="clock">20<span>:</span>47</div>
+      <div class="sub">TOCA UNA APP PARA ABRIR EL MENÚ GLASS</div>
+      <div class="app-list">
+        <div class="app-row" onclick="openPeek('WhatsApp', 'WA', 4)"><div class="app-left"><div class="app-ico">WA</div><span>WhatsApp</span></div><span class="tag">VER PEEK</span></div>
+        <div class="app-row" onclick="openPeek('Spotify', 'SP', 3)"><div class="app-left"><div class="app-ico">SP</div><span>Spotify</span></div><span class="tag">VER PEEK</span></div>
+        <div class="app-row" onclick="openPeek('DeepSeek', 'DS', 2)"><div class="app-left"><div class="app-ico">DS</div><span>DeepSeek</span></div><span class="tag">VER PEEK</span></div>
+      </div>
+
+      <div class="blur-backdrop" onclick="closePeek()">
+        <div class="glass-popover" onclick="event.stopPropagation()">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="app-ico" id="peekIco" style="width:36px;height:36px;font-size:12px">WA</div>
+              <div>
+                <div id="peekName" style="font-size:15px;font-weight:600">WhatsApp</div>
+                <div style="font-family:var(--font-mono);font-size:9px;color:var(--ink-3)">USO FRECUENTE · FAVORITA</div>
+              </div>
+            </div>
+            <div class="heat-dots" id="peekHeat"></div>
+          </div>
+          <div class="peek-grid">
+            <div class="peek-key" onclick="closePeek()">DESFIJAR</div>
+            <div class="peek-key" onclick="closePeek()">RENOMBRAR</div>
+            <div class="peek-key" onclick="closePeek()">CARPETA</div>
+            <div class="peek-key" onclick="closePeek()">INFO APP</div>
+            <div class="peek-key" onclick="closePeek()">OCULTAR</div>
+            <div class="peek-key" style="color:var(--red);border-color:rgba(215,25,33,0.45)" onclick="closePeek()">CERRAR</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. OLED EDGE TELEMETRY -->
+  <section class="card">
+    <div class="card-head">
+      <h2>3. Arco Perimetral LED (OLED)</h2>
+      <span class="tag">Edge Telemetry</span>
+    </div>
+    <p class="card-desc">Trazo perimetral de micro-puntos en el borde pOLED que indica carga rápida o respira en rojo #D71921 ante notificaciones prioritarias.</p>
+    <div class="phone" id="phone3" data-edge="charge">
+      <svg class="edge-svg" viewBox="0 0 320 500" preserveAspectRatio="none">
+        <rect class="edge-track" x="5" y="5" width="310" height="490" rx="30" ry="30" />
+      </svg>
+      <div class="clock">20<span>:</span>47</div>
+      <div class="sub" id="edgeSub">TURBOPOWER · 84% · 68W</div>
+      <div class="app-list">
+        <div class="app-row"><div class="app-left"><div class="app-ico">BT</div><span>Energía · 14h restantes</span></div><span style="font-family:var(--font-mono);font-size:10px;color:var(--green)">84%</span></div>
+        <div class="app-row"><div class="app-left"><div class="app-ico">WA</div><span>WhatsApp</span></div><span class="tag">PRIORITARIA</span></div>
+      </div>
+      <div class="action-strip">
+        <button class="mini-btn active" onclick="setEdge('charge', 'TURBOPOWER · 84% · 68W', this)">Carga</button>
+        <button class="mini-btn" onclick="setEdge('notif', 'NOTIFICACIÓN PRIORITARIA · GLYPH', this)">Notif</button>
+        <button class="mini-btn" onclick="setEdge('idle', 'REPOSO OLED PURO', this)">Reposo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 5TH CLOCK FACE: ORBITAL SECONDS -->
+  <section class="card">
+    <div class="card-head">
+      <h2>4. 5.ª Cara: Segundos Orbitales 144 Hz</h2>
+      <span class="tag">60-LED Track</span>
+    </div>
+    <p class="card-desc">Nueva cara de reloj donde un único punto rojo #D71921 recorre 60 micro-LEDs en vivo marcando los segundos, en modo Orbital o Pista Lineal.</p>
+    <div class="phone">
+      <div class="sub">RELOJ EN VIVO · 60 MICRO-LEDS</div>
+      <div class="clock-stage" id="clockStage">
+        <div class="orbital-clock-wrap" id="orbitalWrap">
+          <canvas id="orbitalCanvas" width="210" height="210"></canvas>
+          <div style="position:absolute;text-align:center">
+            <div class="clock" id="liveClock" style="font-size:32px">20<span>:</span>47</div>
+            <div id="liveSec" style="font-family:var(--font-mono);font-size:11px;color:var(--red);margin-top:4px;font-variant-numeric:tabular-nums">00 SEC</div>
+          </div>
+        </div>
+        <div class="linear-track" id="linearTrack" style="display:none"></div>
+      </div>
+      <div class="action-strip">
+        <button class="mini-btn active" onclick="setClockMode('orbital', this)">Anillo Orbital</button>
+        <button class="mini-btn" onclick="setClockMode('linear', this)">Pista Lineal</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. DOT-MATRIX LAUNCH RIPPLE -->
+  <section class="card">
+    <div class="card-head">
+      <h2>5. Transición Cinética al Abrir Apps</h2>
+      <span class="tag">Launch Ripple</span>
+    </div>
+    <p class="card-desc">Al tocar cualquier app, dispara una onda rápida de micro-puntos desde la coordenada exacta del toque antes de lanzar la aplicación.</p>
+    <div class="phone" id="phone5">
+      <canvas class="ripple-canvas" id="rippleCanvas"></canvas>
+      <div class="clock">20<span>:</span>47</div>
+      <div class="sub">TOCA CUALQUIER APP PARA DISPARAR LA ONDA</div>
+      <div class="app-list">
+        <div class="app-row" onclick="fireRipple(event, 'WhatsApp')"><div class="app-left"><div class="app-ico">WA</div><span>WhatsApp</span></div><span style="font-family:var(--font-mono);font-size:10px;color:var(--ink-3)">ABRIR ↗</span></div>
+        <div class="app-row" onclick="fireRipple(event, 'Cámara')"><div class="app-left"><div class="app-ico">CM</div><span>Cámara</span></div><span style="font-family:var(--font-mono);font-size:10px;color:var(--ink-3)">ABRIR ↗</span></div>
+        <div class="app-row" onclick="fireRipple(event, 'Spotify')"><div class="app-left"><div class="app-ico">SP</div><span>Spotify</span></div><span style="font-family:var(--font-mono);font-size:10px;color:var(--ink-3)">ABRIR ↗</span></div>
+        <div class="app-row" onclick="fireRipple(event, 'DeepSeek')"><div class="app-left"><div class="app-ico">DS</div><span>DeepSeek</span></div><span style="font-family:var(--font-mono);font-size:10px;color:var(--ink-3)">ABRIR ↗</span></div>
+      </div>
+      <div class="launch-toast" id="launchToast">Esperando toque en una app...</div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  function toggleTheme() {
+    const html = document.documentElement;
+    html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+
+  // 1. Ribbon interactions
+  const profiles = ['AUTO · NOCHE', 'TRABAJO', 'ENFOQUE', 'FINDE'];
+  let profIdx = 0;
+  function cycleProfile(el) {
+    profIdx = (profIdx + 1) % profiles.length;
+    el.textContent = profiles[profIdx];
+  }
+  let notifCount = 3;
+  function cycleNotif(el) {
+    notifCount = (notifCount + 1) % 6;
+    el.querySelector('span:last-child').textContent = notifCount === 0 ? 'SIN NOTIF' : `${notifCount} NOTIF`;
+    el.classList.toggle('alert', notifCount > 0);
+  }
+
+  // 2. App-Peek Glass
+  function openPeek(name, ico, heat) {
+    document.getElementById('peekName').textContent = name;
+    document.getElementById('peekIco').textContent = ico;
+    const h = document.getElementById('peekHeat');
+    h.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+      const d = document.createElement('div');
+      d.className = 'h-dot' + (i < heat ? (heat === 4 && i === 3 ? ' hot' : ' on') : '');
+      h.appendChild(d);
+    }
+    document.getElementById('phone2').classList.add('peek-open');
+  }
+  function closePeek() {
+    document.getElementById('phone2').classList.remove('peek-open');
+  }
+
+  // 3. Edge Telemetry
+  function setEdge(mode, label, btn) {
+    document.getElementById('phone3').setAttribute('data-edge', mode);
+    document.getElementById('edgeSub').textContent = label;
+    btn.parentElement.querySelectorAll('.mini-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // 4. Orbital / Linear 60-LED Clock
+  let clockMode = 'orbital';
+  const linearTrack = document.getElementById('linearTrack');
+  for (let i = 0; i < 60; i++) {
+    const d = document.createElement('div');
+    d.className = 'sec-dot';
+    linearTrack.appendChild(d);
+  }
+  function setClockMode(mode, btn) {
+    clockMode = mode;
+    document.getElementById('orbitalCanvas').style.display = mode === 'orbital' ? 'block' : 'none';
+    linearTrack.style.display = mode === 'linear' ? 'grid' : 'none';
+    btn.parentElement.querySelectorAll('.mini-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  function drawClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = now.getSeconds();
+    document.getElementById('liveClock').innerHTML = `${hh}<span>:</span>${mm}`;
+    document.getElementById('liveSec').textContent = `${String(ss).padStart(2, '0')} SEC`;
+
+    if (clockMode === 'orbital') {
+      const canvas = document.getElementById('orbitalCanvas');
+      const ctx = canvas.getContext('2d');
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      ctx.clearRect(0, 0, 210, 210);
+      const cx = 105, cy = 105, r = 92;
+      for (let i = 0; i < 60; i++) {
+        const angle = (i / 60) * Math.PI * 2 - Math.PI / 2;
+        const x = cx + Math.cos(angle) * r;
+        const y = cy + Math.sin(angle) * r;
+        ctx.beginPath();
+        const isHead = i === ss;
+        ctx.arc(x, y, isHead ? 3.8 : (i % 5 === 0 ? 2.1 : 1.4), 0, Math.PI * 2);
+        if (isHead) {
+          ctx.fillStyle = '#d71921';
+        } else if (i < ss) {
+          ctx.fillStyle = isDark ? 'rgba(244,244,246,0.55)' : 'rgba(17,17,19,0.55)';
+        } else {
+          ctx.fillStyle = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.14)';
+        }
+        ctx.fill();
+      }
+    } else {
+      const dots = linearTrack.children;
+      for (let i = 0; i < 60; i++) {
+        dots[i].className = 'sec-dot' + (i === ss ? ' head' : (i < ss ? ' passed' : ''));
+      }
+    }
+    requestAnimationFrame(drawClock);
+  }
+  requestAnimationFrame(drawClock);
+
+  // 5. Dot-Matrix Launch Ripple
+  function fireRipple(e, appName) {
+    const phone = document.getElementById('phone5');
+    const canvas = document.getElementById('rippleCanvas');
+    const rect = phone.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+    const ox = e.clientX - rect.left;
+    const oy = e.clientY - rect.top;
+    const ctx = canvas.getContext('2d');
+    document.getElementById('launchToast').textContent = `Lanzando ${appName} desde (${Math.round(ox)}, ${Math.round(oy)})...`;
+
+    const start = performance.now();
+    const duration = 420;
+    function frame(now) {
+      const t = Math.min(1, (now - start) / duration);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const maxR = Math.hypot(canvas.width, canvas.height);
+      const curR = maxR * (1 - Math.pow(1 - t, 3));
+      const band = 34;
+      const step = 14;
+      const alphaFade = 1 - t;
+      for (let y = 0; y < canvas.height; y += step) {
+        for (let x = 0; x < canvas.width; x += step) {
+          const d = Math.abs(Math.hypot(x - ox, y - oy) - curR);
+          if (d < band) {
+            const k = (1 - d / band) * alphaFade;
+            ctx.beginPath();
+            ctx.arc(x, y, 1.2 + k * 2.2, 0, Math.PI * 2);
+            ctx.fillStyle = k > 0.45 ? `rgba(215,25,33,${k})` : `rgba(244,244,246,${k * 0.75})`;
+            ctx.fill();
+          }
+        }
+      }
+      if (t < 1) requestAnimationFrame(frame);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    requestAnimationFrame(frame);
+  }
+</script>
+</body>
+</html>

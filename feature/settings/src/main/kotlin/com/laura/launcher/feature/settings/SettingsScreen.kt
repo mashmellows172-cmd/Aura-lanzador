@@ -330,6 +330,9 @@ fun SettingsScreen(
                             ToggleRow("Fondo Dot-Grid atmosférico (Clima/Hora)", motionConfig.atmosphericDotGridEnabled) {
                                 onUpdateMotion(motionConfig.copy(atmosphericDotGridEnabled = it))
                             }
+                            ToggleRow("Onda Dot-Matrix al abrir apps", motionConfig.launchRippleEnabled) {
+                                onUpdateMotion(motionConfig.copy(launchRippleEnabled = it))
+                            }
                             ToggleRow("Despliegue escalonado de carpetas (Opc.)", motionConfig.folderStaggerUnfold) {
                                 onUpdateMotion(motionConfig.copy(folderStaggerUnfold = it))
                             }

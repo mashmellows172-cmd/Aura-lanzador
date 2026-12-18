@@ -46,6 +46,7 @@ class PreferencesRepository @Inject constructor(
         val DOT_GRID_RIPPLE = booleanPreferencesKey("dot_grid_ripple")
         val FOLDER_UNFOLD = booleanPreferencesKey("folder_unfold")
         val ATMOS_DOT_GRID = booleanPreferencesKey("atmos_dot_grid")
+        val LAUNCH_RIPPLE = booleanPreferencesKey("launch_ripple")
         val GLYPH_EDGES = booleanPreferencesKey("glyph_edges")
         val LEFT_HANDED = booleanPreferencesKey("left_handed")
         val TEMP_NOTIF_APPS = booleanPreferencesKey("temp_notif_apps")
@@ -92,6 +93,7 @@ class PreferencesRepository @Inject constructor(
             dotGridRippleEnabled = p[Keys.DOT_GRID_RIPPLE] ?: false,
             folderStaggerUnfold = p[Keys.FOLDER_UNFOLD] ?: false,
             atmosphericDotGridEnabled = p[Keys.ATMOS_DOT_GRID] ?: true,
+            launchRippleEnabled = p[Keys.LAUNCH_RIPPLE] ?: true,
             glyphEdgesEnabled = p[Keys.GLYPH_EDGES] ?: true,
             leftHandedScroller = p[Keys.LEFT_HANDED] ?: false,
             showTempNotificationApps = p[Keys.TEMP_NOTIF_APPS] ?: false,
@@ -157,6 +159,7 @@ class PreferencesRepository @Inject constructor(
         dotGridRippleEnabled: Boolean = false,
         folderStaggerUnfold: Boolean = false,
         atmosphericDotGridEnabled: Boolean = true,
+        launchRippleEnabled: Boolean = true,
     ) {
         context.dataStore.edit {
             it[Keys.MOTION_PRESET] = presetName
@@ -171,6 +174,7 @@ class PreferencesRepository @Inject constructor(
             it[Keys.DOT_GRID_RIPPLE] = dotGridRippleEnabled
             it[Keys.FOLDER_UNFOLD] = folderStaggerUnfold
             it[Keys.ATMOS_DOT_GRID] = atmosphericDotGridEnabled
+            it[Keys.LAUNCH_RIPPLE] = launchRippleEnabled
         }
     }
 

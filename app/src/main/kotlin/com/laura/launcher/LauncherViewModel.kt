@@ -130,6 +130,7 @@ class LauncherViewModel @Inject constructor(
             dotGridRippleEnabled = prefs.dotGridRippleEnabled,
             folderStaggerUnfold = prefs.folderStaggerUnfold,
             atmosphericDotGridEnabled = prefs.atmosphericDotGridEnabled,
+            launchRippleEnabled = prefs.launchRippleEnabled,
         )
         LauncherUiState(
             prefs = prefs,
@@ -360,6 +361,7 @@ class LauncherViewModel @Inject constructor(
                 dotGridRippleEnabled = config.dotGridRippleEnabled,
                 folderStaggerUnfold = config.folderStaggerUnfold,
                 atmosphericDotGridEnabled = config.atmosphericDotGridEnabled,
+                launchRippleEnabled = config.launchRippleEnabled,
             )
         }
     }

@@ -982,7 +982,7 @@ fun HomeScreen(
             ) {
                 if (playingMedia != null) {
                     item(key = "media_inline") {
-                        InlineMediaRow(
+                        VinylMediaCapsuleWidget(
                             media = playingMedia,
                             batteryFleet = batteryFleet,
                             onPlayPause = onMediaPlayPause,

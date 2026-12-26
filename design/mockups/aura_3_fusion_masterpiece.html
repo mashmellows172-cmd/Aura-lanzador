@@ -1,0 +1,3543 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-energy="high" data-icons="led" data-speed="1">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Lanzador — Fusión Studio 3.0 (144 Hz Flagship)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME SYSTEM (better-ui + motion-art-direction)
+       ========================================================================== */
+    :root {
+      /* Locked Easing Curves */
+      --ease-enter: cubic-bezier(0.22, 1, 0.36, 1); /* Calm-Sharp Enter */
+      --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);   /* Zero-Bounce Ease-In Exit */
+      --ease-linear: linear;
+      --speed-mult: 1;
+
+      /* Typography */
+      --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-dot: 'Silkscreen', monospace;
+
+      /* Radii — Exact Concentric Math */
+      --bezel-outer: 48px;
+      --bezel-pad: 8px;
+      --screen-inner: 40px; /* 48 - 8 = 40 */
+      --card-outer: 20px;
+      --card-pad: 8px;
+      --card-inner: 12px;   /* 20 - 8 = 12 */
+      --pill-outer: 24px;
+      --pill-pad: 4px;
+      --pill-inner: 20px;   /* 24 - 4 = 20 */
+
+      /* Studio Palette — OLED Oscuro */
+      --studio-bg: #070709;
+      --studio-surface: #111115;
+      --studio-surface-2: #18181E;
+      --studio-border: rgba(255, 255, 255, 0.09);
+      --studio-text: #F5F5F7;
+      --studio-text-muted: #8E8E98;
+      --studio-accent: #D71921;
+      --cmf-accent: #FF3B1F;
+
+      /* Phone Surface Tokens (OLED Oscuro) */
+      --phone-bg: #000000;
+      --phone-glass: rgba(20, 20, 24, 0.72);
+      --phone-glass-strong: rgba(24, 24, 30, 0.88);
+      --phone-border: rgba(255, 255, 255, 0.11);
+      --phone-border-soft: rgba(255, 255, 255, 0.06);
+      --phone-text: #FFFFFF;
+      --phone-text-dim: rgba(255, 255, 255, 0.58);
+      --phone-text-faint: rgba(255, 255, 255, 0.34);
+      --phone-chip: rgba(255, 255, 255, 0.08);
+      --phone-chip-active: rgba(255, 255, 255, 0.16);
+
+      /* CMF Instrument Tokens */
+      --cmf-bg: #111113;
+      --cmf-panel: #1A1A1E;
+      --cmf-panel-2: #222228;
+      --cmf-border: rgba(255, 255, 255, 0.10);
+
+      /* Hardware Bezel */
+      --titanium-grad: linear-gradient(145deg, #3A3A42 0%, #1C1C21 28%, #101014 54%, #2B2B32 82%, #19191E 100%);
+      --bezel-shadow:
+        0 32px 72px rgba(0, 0, 0, 0.75),
+        0 10px 24px rgba(0, 0, 0, 0.55),
+        inset 0 1px 1px rgba(255, 255, 255, 0.28),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    html[data-theme="paper"] {
+      --studio-bg: #ECEAE4;
+      --studio-surface: #F7F6F2;
+      --studio-surface-2: #E5E2DA;
+      --studio-border: rgba(17, 17, 20, 0.11);
+      --studio-text: #111114;
+      --studio-text-muted: #5F5F68;
+
+      --phone-bg: #F6F5F0;
+      --phone-glass: rgba(255, 255, 255, 0.78);
+      --phone-glass-strong: rgba(255, 255, 255, 0.94);
+      --phone-border: rgba(17, 17, 20, 0.11);
+      --phone-border-soft: rgba(17, 17, 20, 0.06);
+      --phone-text: #111114;
+      --phone-text-dim: rgba(17, 17, 20, 0.62);
+      --phone-text-faint: rgba(17, 17, 20, 0.36);
+      --phone-chip: rgba(17, 17, 20, 0.06);
+      --phone-chip-active: rgba(17, 17, 20, 0.12);
+
+      --cmf-bg: #EAE8E1;
+      --cmf-panel: #F4F3EE;
+      --cmf-panel-2: #E1DED6;
+      --cmf-border: rgba(17, 17, 20, 0.12);
+
+      --titanium-grad: linear-gradient(145deg, #D8D6D0 0%, #B3B0A8 28%, #8F8D86 54%, #C8C5BE 82%, #A6A39B 100%);
+      --bezel-shadow:
+        0 28px 60px rgba(17, 17, 20, 0.18),
+        0 8px 20px rgba(17, 17, 20, 0.10),
+        inset 0 1px 1px rgba(255, 255, 255, 0.72),
+        inset 0 -1px 2px rgba(17, 17, 20, 0.25);
+    }
+
+    html[data-speed="0.35"] {
+      --speed-mult: 2.857;
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE LAYOUT
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-display);
+      background: var(--studio-bg);
+      color: var(--studio-text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background calc(280ms * var(--speed-mult)) var(--ease-enter),
+                  color calc(280ms * var(--speed-mult)) var(--ease-enter);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       3. STUDIO GLOBAL BAR (100% SPANISH)
+       ========================================================================== */
+    .studio-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: color-mix(in srgb, var(--studio-surface) 88%, transparent);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--studio-border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-dot-grid {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--studio-surface-2);
+      border: 1px solid var(--studio-border);
+      display: grid;
+      place-items: center;
+      color: var(--studio-accent);
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hz-live-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: color-mix(in srgb, var(--studio-accent) 16%, transparent);
+      color: var(--studio-accent);
+      border: 1px solid color-mix(in srgb, var(--studio-accent) 32%, transparent);
+      letter-spacing: 0.04em;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--studio-text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .studio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--studio-surface-2);
+      border: 1px solid var(--studio-border);
+      border-radius: 14px; /* concentric: 10px inner + 4px pad */
+      padding: 3px;
+    }
+
+    .ctrl-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--studio-text-muted);
+      padding: 0 4px 0 8px;
+    }
+
+    .seg-btn {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 10px;
+      color: var(--studio-text-muted);
+      transition: background calc(180ms * var(--speed-mult)) var(--ease-enter),
+                  color calc(180ms * var(--speed-mult)) var(--ease-enter),
+                  border-color calc(180ms * var(--speed-mult)) var(--ease-enter);
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: var(--studio-text);
+      color: var(--studio-bg);
+      font-weight: 600;
+    }
+
+    @media (hover: hover) {
+      .seg-btn:not(.active):hover {
+        color: var(--studio-text);
+        background: var(--phone-chip);
+      }
+    }
+
+    /* ==========================================================================
+       4. SHOWCASE STAGE & 3-PHONE GRID
+       ========================================================================== */
+    .stage {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(348px, 1fr));
+      gap: 32px;
+      justify-items: center;
+      align-items: start;
+    }
+
+    @media (max-width: 1160px) {
+      .stage {
+        grid-template-columns: repeat(2, minmax(348px, 1fr));
+      }
+    }
+
+    @media (max-width: 780px) {
+      .stage {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .variant-column {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      width: 368px;
+    }
+
+    .variant-header {
+      width: 100%;
+      padding: 0 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .variant-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--studio-accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .variant-column[data-variant="cmf"] .variant-kicker {
+      color: var(--cmf-accent);
+    }
+
+    .variant-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .variant-desc {
+      font-size: 12px;
+      color: var(--studio-text-muted);
+      line-height: 1.45;
+    }
+
+    /* Ambient Dot-Grid Canvas Behind Each Phone */
+    .phone-stage-wrap {
+      position: relative;
+      padding: 16px;
+      border-radius: 56px;
+    }
+
+    .ambient-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      border-radius: 56px;
+      opacity: 0.85;
+      transition: opacity calc(280ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    html[data-energy="calm"] .ambient-canvas {
+      opacity: 0.22;
+    }
+
+    /* ==========================================================================
+       5. SCULPTED HARDWARE FRAME (MOTO EDGE 50 ULTRA / NOTHING PHONE 3)
+       ========================================================================== */
+    .phone-bezel {
+      position: relative;
+      width: 352px;
+      height: 732px;
+      border-radius: var(--bezel-outer); /* 48px */
+      padding: var(--bezel-pad);         /* 8px */
+      background: var(--titanium-grad);
+      box-shadow: var(--bezel-shadow);
+      z-index: 2;
+    }
+
+    /* Physical Side Hardware Buttons */
+    .hw-btn {
+      position: absolute;
+      right: -3px;
+      width: 3px;
+      border-radius: 0 2px 2px 0;
+      background: linear-gradient(180deg, #52525C, #26262C, #44444D);
+      box-shadow: 1px 0 2px rgba(0, 0, 0, 0.5);
+    }
+    .hw-btn.vol-up { top: 132px; height: 46px; }
+    .hw-btn.vol-down { top: 188px; height: 46px; }
+    .hw-btn.power {
+      top: 258px;
+      height: 58px;
+      background: linear-gradient(180deg, #D71921, #9E1218, #D71921);
+    }
+    .variant-column[data-variant="cmf"] .hw-btn.power {
+      background: linear-gradient(180deg, #FF3B1F, #C92811, #FF3B1F);
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: var(--screen-inner); /* 40px concentric */
+      background: var(--phone-bg);
+      color: var(--phone-text);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: background calc(260ms * var(--speed-mult)) var(--ease-enter),
+                  color calc(260ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    /* Status Bar + Punch-Hole Camera */
+    .status-bar {
+      position: relative;
+      height: 36px;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--phone-text-dim);
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .punch-hole {
+      position: absolute;
+      left: 50%;
+      top: 11px;
+      transform: translateX(-50%);
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%, #2B2D3A 0%, #09090D 58%, #000 100%);
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.12), inset 0 0 2px rgba(90, 130, 255, 0.35);
+      z-index: 40;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Unified 12px Left Alignment Content Area */
+    .screen-body {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 4px 12px 90px 12px; /* 12px unified horizontal padding, 90px room for dock */
+      gap: 10px;
+      overflow: hidden;
+      z-index: 5;
+    }
+
+    /* Volumetric Flashlight Beam Overlay */
+    .beam-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+      opacity: 0;
+      transition: opacity calc(200ms * var(--speed-mult)) var(--ease-enter);
+      mix-blend-mode: screen;
+    }
+
+    html[data-theme="paper"] .beam-overlay {
+      mix-blend-mode: normal;
+    }
+
+    .beam-overlay.active {
+      opacity: 1;
+    }
+
+    .beam-cone {
+      position: absolute;
+      left: 50%;
+      bottom: 70px;
+      transform: translateX(-50%);
+      width: 310px;
+      height: 540px;
+      clip-path: polygon(44% 100%, 56% 100%, 100% 0%, 0% 0%);
+      background: radial-gradient(ellipse at 50% 100%,
+        rgba(255, 252, 236, var(--beam-alpha, 0.55)) 0%,
+        rgba(255, 240, 200, calc(var(--beam-alpha, 0.55) * 0.45)) 42%,
+        rgba(255, 240, 200, 0) 82%);
+      filter: blur(8px);
+    }
+
+    .beam-hud-pill {
+      position: absolute;
+      top: 42px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(15, 15, 18, 0.86);
+      color: #FFF7D6;
+      border: 1px solid rgba(255, 240, 185, 0.35);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ==========================================================================
+       6. SHARED APP ROW & DUAL ICON SYSTEM (5x5 LED MONOGRAM <-> MINIMAL GLASS)
+       ========================================================================== */
+    .apps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+      z-index: 6;
+    }
+
+    .app-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 6px 8px;
+      border-radius: 14px;
+      text-align: left;
+      width: 100%;
+      transition: background calc(160ms * var(--speed-mult)) var(--ease-enter),
+                  transform calc(160ms * var(--speed-mult)) var(--ease-enter);
+      position: relative;
+    }
+
+    @media (hover: hover) {
+      .app-row:hover {
+        background: var(--phone-chip);
+      }
+    }
+
+    .app-row:active {
+      transform: scale(0.985);
+    }
+
+    .app-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+      transition: transform calc(180ms * var(--speed-mult)) var(--ease-enter),
+                  background calc(180ms * var(--speed-mult)) var(--ease-enter),
+                  border-color calc(180ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    /* Mode 1: Monograma 5x5 LED */
+    html[data-icons="led"] .app-icon-box {
+      background: var(--phone-chip);
+      border: 1px solid var(--phone-border);
+      color: var(--phone-text);
+    }
+    html[data-icons="led"] .icon-glass { display: none; }
+    html[data-icons="led"] .icon-led { display: block; }
+
+    /* Mode 2: Minimal Glass */
+    html[data-icons="glass"] .app-icon-box {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03));
+      border: 1px solid var(--phone-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 10px rgba(0, 0, 0, 0.16);
+      color: var(--phone-text);
+    }
+    html[data-theme="paper"][data-icons="glass"] .app-icon-box {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(235, 233, 226, 0.6));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 3px 8px rgba(17, 17, 20, 0.07);
+    }
+    html[data-icons="glass"] .icon-led { display: none; }
+    html[data-icons="glass"] .icon-glass { display: block; }
+
+    .app-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .app-name {
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--phone-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-sub {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--phone-text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .unread-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--studio-accent);
+      flex-shrink: 0;
+    }
+
+    .variant-column[data-variant="cmf"] .unread-dot {
+      background: var(--cmf-accent);
+    }
+
+    /* ==========================================================================
+       7. FUSIÓN 01 — AURA MONOLITH · GLASS HORIZON
+       ========================================================================== */
+    .f1-screen {
+      background:
+        radial-gradient(circle at 82% 14%, rgba(215, 25, 33, 0.14), transparent 44%),
+        radial-gradient(circle at 15% 86%, rgba(255, 255, 255, 0.05), transparent 46%),
+        var(--phone-bg);
+    }
+
+    html[data-energy="calm"] .f1-screen {
+      background: var(--phone-bg);
+    }
+
+    /* Interactive 3-Face Clock */
+    .f1-clock-btn {
+      width: 100%;
+      padding: 6px 4px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      border-radius: 16px;
+      transition: background calc(180ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    @media (hover: hover) {
+      .f1-clock-btn:hover {
+        background: var(--phone-chip);
+      }
+    }
+
+    .f1-clock-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .f1-date-row {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--phone-text-dim);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .f1-clock-face-badge {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: var(--phone-chip);
+      border: 1px solid var(--phone-border-soft);
+      color: var(--phone-text-dim);
+    }
+
+    .f1-time-editorial {
+      font-size: 46px;
+      font-weight: 600;
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .f1-sec-red {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--studio-accent);
+      letter-spacing: 0;
+    }
+
+    .f1-time-dot {
+      font-family: var(--font-dot);
+      font-size: 38px;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+    }
+
+    .f1-time-dot .dot-colon {
+      color: var(--studio-accent);
+      animation: colonPulse calc(1000ms * var(--speed-mult)) steps(2, start) infinite;
+    }
+
+    @keyframes colonPulse {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.25; }
+    }
+
+    .f1-orbital-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .f1-orbital-canvas {
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+    }
+
+    /* 9x7 LED Kinetic Accordion Widget */
+    .f1-accordion {
+      background: var(--phone-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--phone-border);
+      border-radius: var(--card-outer); /* 20px */
+      padding: var(--card-pad);         /* 8px */
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      cursor: pointer;
+      transition: border-color calc(200ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    .f1-acc-top {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .f1-led-tile {
+      background: var(--phone-chip);
+      border: 1px solid var(--phone-border-soft);
+      border-radius: var(--card-inner); /* 12px exact concentric */
+      padding: 8px 9px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .led-matrix-canvas {
+      width: 36px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .f1-tile-data {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .f1-tile-val {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .f1-tile-lbl {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--phone-text-dim);
+      text-transform: uppercase;
+    }
+
+    .f1-acc-expand {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows calc(240ms * var(--speed-mult)) var(--ease-exit),
+                  opacity calc(180ms * var(--speed-mult)) var(--ease-exit),
+                  margin-top calc(220ms * var(--speed-mult)) var(--ease-exit);
+    }
+
+    .f1-accordion.expanded .f1-acc-expand {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 8px;
+      transition: grid-template-rows calc(320ms * var(--speed-mult)) var(--ease-enter),
+                  opacity calc(280ms * var(--speed-mult)) var(--ease-enter),
+                  margin-top calc(280ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    .f1-acc-inner {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .f1-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .f1-metric-box {
+      background: var(--phone-chip);
+      border-radius: 10px;
+      padding: 6px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .f1-metric-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .f1-metric-lbl {
+      font-family: var(--font-mono);
+      font-size: 8px;
+      color: var(--phone-text-dim);
+      text-transform: uppercase;
+    }
+
+    .f1-chart-box {
+      background: var(--phone-chip);
+      border-radius: 12px;
+      padding: 8px 10px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .f1-chart-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      color: var(--phone-text-dim);
+      text-transform: uppercase;
+    }
+
+    .f1-stair-canvas {
+      width: 100%;
+      height: 54px;
+      display: block;
+    }
+
+    .f1-tip-line {
+      font-size: 10.5px;
+      color: var(--phone-text-dim);
+      padding: 0 2px;
+    }
+
+    /* Broadcast Lower-Third Strip */
+    .lower-third-bar {
+      width: 100%;
+      background: var(--phone-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--phone-border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lower-third-bar::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 6px;
+      bottom: 6px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--studio-accent);
+    }
+
+    .lt-content {
+      flex: 1;
+      min-width: 0;
+      padding-left: 3px;
+    }
+
+    .lt-kicker {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--studio-accent);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .lt-msg {
+      font-size: 11.5px;
+      color: var(--phone-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .lt-count-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 99px;
+      background: var(--studio-accent);
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    /* Pro-Max GLYPH_CAPSULE Dock (Optically Centered) */
+    .dock-anchor {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 14px;
+      z-index: 35;
+      display: flex;
+      justify-content: center;
+    }
+
+    .glyph-capsule-dock {
+      width: 100%;
+      background: var(--phone-glass-strong);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--phone-border);
+      border-radius: var(--pill-outer); /* 24px */
+      padding: var(--pill-pad);         /* 4px */
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .dock-pill-btn {
+      height: 44px;
+      border-radius: var(--pill-inner); /* 20px concentric */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--phone-text);
+      background: transparent;
+      transition: background calc(180ms * var(--speed-mult)) var(--ease-enter),
+                  color calc(180ms * var(--speed-mult)) var(--ease-enter),
+                  transform calc(140ms * var(--speed-mult)) var(--ease-enter);
+      touch-action: none;
+    }
+
+    .dock-pill-btn.active {
+      background: var(--phone-text);
+      color: var(--phone-bg);
+    }
+
+    .dock-pill-btn.beam-on {
+      background: #FFF2C2;
+      color: #111114;
+    }
+
+    @media (hover: hover) {
+      .dock-pill-btn:not(.active):not(.beam-on):hover {
+        background: var(--phone-chip);
+      }
+    }
+
+    /* Depth-Blur Floating Overlay Pods & Sheets (Never Crushing Favorites!) */
+    .overlay-pod {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 72px;
+      z-index: 34;
+      background: var(--phone-glass-strong);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--phone-border);
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      overscroll-behavior: contain;
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+      pointer-events: none;
+      transition: opacity calc(180ms * var(--speed-mult)) var(--ease-exit),
+                  transform calc(180ms * var(--speed-mult)) var(--ease-exit);
+    }
+
+    .overlay-pod.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      transition: opacity calc(280ms * var(--speed-mult)) var(--ease-enter),
+                  transform calc(280ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    .pod-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .pod-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--phone-text-dim);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pod-close {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--phone-chip);
+      display: grid;
+      place-items: center;
+      color: var(--phone-text-dim);
+    }
+
+    /* Neural Wave IA Pod */
+    .neural-canvas {
+      width: 100%;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--phone-border-soft);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .ai-chips {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .ai-chip {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      padding: 4px 8px;
+      border-radius: 99px;
+      background: var(--phone-chip);
+      border: 1px solid var(--phone-border-soft);
+      color: var(--phone-text);
+    }
+
+    .ai-reply {
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--phone-text);
+      background: var(--phone-chip);
+      border-radius: 12px;
+      padding: 8px 10px;
+      min-height: 42px;
+    }
+
+    /* Mini Working Calculator Pod */
+    .calc-display {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      text-align: right;
+      padding: 8px 10px;
+      background: var(--phone-chip);
+      border: 1px solid var(--phone-border-soft);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .calc-key {
+      height: 34px;
+      border-radius: 10px;
+      background: var(--phone-chip);
+      border: 1px solid var(--phone-border-soft);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      transition: transform calc(100ms * var(--speed-mult)) var(--ease-enter),
+                  background calc(140ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    .calc-key.op {
+      color: var(--studio-accent);
+      font-weight: 700;
+    }
+
+    .calc-key.eq {
+      background: var(--studio-accent);
+      color: #FFFFFF;
+    }
+
+    .calc-key:active {
+      transform: scale(0.94);
+    }
+
+    /* Light Intensity Pod */
+    .light-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .light-step-btn {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 8px 0;
+      border-radius: 10px;
+      background: var(--phone-chip);
+      border: 1px solid var(--phone-border-soft);
+    }
+
+    .light-step-btn.active {
+      background: #FFF2C2;
+      color: #111114;
+      border-color: #FFF2C2;
+    }
+
+    /* Notification Center Sheet (Fusión 01) */
+    .notif-sheet {
+      position: absolute;
+      inset: 40px 10px 72px 10px;
+      z-index: 36;
+      background: var(--phone-glass-strong);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid var(--phone-border);
+      border-radius: 24px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overscroll-behavior: contain;
+      overflow-y: auto;
+      opacity: 0;
+      transform: translateY(-14px) scale(0.97);
+      pointer-events: none;
+      transition: opacity calc(180ms * var(--speed-mult)) var(--ease-exit),
+                  transform calc(180ms * var(--speed-mult)) var(--ease-exit);
+    }
+
+    .notif-sheet.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      transition: opacity calc(280ms * var(--speed-mult)) var(--ease-enter),
+                  transform calc(280ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    .notif-card {
+      background: var(--phone-chip);
+      border: 1px solid var(--phone-border-soft);
+      border-radius: 14px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .notif-card-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--phone-text-dim);
+      text-transform: uppercase;
+    }
+
+    .notif-card-title {
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .notif-card-body {
+      font-size: 11.5px;
+      color: var(--phone-text-dim);
+      line-height: 1.35;
+    }
+
+    /* ==========================================================================
+       8. FUSIÓN 02 — AURA CMF · KINETIC INSTRUMENT PRO
+       ========================================================================== */
+    .f2-screen {
+      background: var(--cmf-bg);
+    }
+
+    .f2-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 4px 2px 2px;
+    }
+
+    .f2-clock-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .f2-time {
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 0.94;
+      letter-spacing: -0.04em;
+    }
+
+    .f2-date {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      color: var(--phone-text-dim);
+      text-transform: uppercase;
+    }
+
+    .f2-music-toggle {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 6px 10px;
+      border-radius: 99px;
+      background: var(--cmf-panel);
+      border: 1px solid var(--cmf-border);
+      color: var(--phone-text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background calc(200ms * var(--speed-mult)) var(--ease-enter),
+                  border-color calc(200ms * var(--speed-mult)) var(--ease-enter),
+                  color calc(200ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    .f2-music-toggle.on {
+      background: var(--cmf-accent);
+      border-color: var(--cmf-accent);
+      color: #FFFFFF;
+    }
+
+    .f2-music-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Smart Auto-Collapse Weather/Battery Instrument */
+    .f2-instrument-card {
+      background: var(--cmf-panel);
+      border: 1px solid var(--cmf-border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      transition: padding calc(260ms * var(--speed-mult)) var(--ease-enter),
+                  border-radius calc(260ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    .f2-instrument-card.collapsed {
+      padding: 0 12px;
+      height: 34px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .f2-inst-full {
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .f2-inst-divider {
+      height: 30px;
+      background: var(--cmf-border);
+    }
+
+    .f2-inst-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .f2-inst-kicker {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      color: var(--phone-text-dim);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .f2-inst-val {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .f2-inst-val span {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--cmf-accent);
+      font-weight: 600;
+    }
+
+    .f2-inst-compact-line {
+      display: none;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    .f2-instrument-card.collapsed .f2-inst-full { display: none; }
+    .f2-instrument-card.collapsed .f2-inst-compact-line { display: flex; }
+
+    /* 3D-Flippable Vinyl Bluetooth Capsule (0px dead space when OFF) */
+    .f2-vinyl-slot {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin-top: -10px; /* eliminates flex gap so 0px dead space when paused */
+      pointer-events: none;
+      transition: grid-template-rows calc(240ms * var(--speed-mult)) var(--ease-exit),
+                  opacity calc(180ms * var(--speed-mult)) var(--ease-exit),
+                  margin-top calc(240ms * var(--speed-mult)) var(--ease-exit);
+    }
+
+    .f2-vinyl-slot.active {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 0;
+      pointer-events: auto;
+      transition: grid-template-rows calc(340ms * var(--speed-mult)) var(--ease-enter),
+                  opacity calc(280ms * var(--speed-mult)) var(--ease-enter),
+                  margin-top calc(320ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    .f2-vinyl-inner {
+      overflow: hidden;
+      perspective: 900px;
+    }
+
+    .vinyl-card-3d {
+      position: relative;
+      height: 104px;
+      transform-style: preserve-3d;
+      transition: transform calc(520ms * var(--speed-mult)) var(--ease-enter);
+      cursor: pointer;
+    }
+
+    .vinyl-card-3d.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .vinyl-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--cmf-panel);
+      border: 1px solid var(--cmf-border);
+      border-radius: 18px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .vinyl-back {
+      transform: rotateY(180deg);
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .vinyl-canvas {
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+
+    .vinyl-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .bt-chip {
+      align-self: flex-start;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--cmf-accent) 18%, transparent);
+      color: var(--cmf-accent);
+      letter-spacing: 0.05em;
+    }
+
+    .vinyl-track {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vinyl-artist {
+      font-size: 10.5px;
+      color: var(--phone-text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .eq-canvas {
+      width: 100%;
+      height: 46px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.35);
+      display: block;
+    }
+
+    /* Tactile Folder Capsules (40ms stagger inline expand) */
+    .f2-folders-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .folder-capsule {
+      background: var(--cmf-panel);
+      border: 1px solid var(--cmf-border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      transition: border-color calc(180ms * var(--speed-mult)) var(--ease-enter),
+                  background calc(180ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    .folder-capsule.open {
+      border-color: var(--cmf-accent);
+      background: var(--cmf-panel-2);
+    }
+
+    .folder-count {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--cmf-accent);
+      font-weight: 700;
+    }
+
+    .folder-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows calc(240ms * var(--speed-mult)) var(--ease-exit);
+    }
+
+    .folder-drawer.open {
+      grid-template-rows: 1fr;
+      transition: grid-template-rows calc(300ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    .folder-drawer-inner {
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding-top: 0;
+    }
+
+    .folder-drawer.open .folder-drawer-inner {
+      padding-top: 2px;
+      padding-bottom: 4px;
+    }
+
+    .folder-item {
+      background: var(--cmf-panel);
+      border: 1px solid var(--cmf-border);
+      border-radius: 11px;
+      padding: 7px 6px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity calc(220ms * var(--speed-mult)) var(--ease-enter),
+                  transform calc(220ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    .folder-drawer.open .folder-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 45ms Mechanical Icon -> Text Follow-Through on Fusión 02 Apps */
+    .f2-app-row .app-icon-box {
+      transition: transform calc(140ms * var(--speed-mult)) var(--ease-enter);
+    }
+    .f2-app-row .app-meta {
+      transition: transform calc(160ms * var(--speed-mult)) var(--ease-enter) calc(45ms * var(--speed-mult));
+    }
+
+    @media (hover: hover) {
+      .f2-app-row:hover .app-icon-box {
+        transform: translateX(4px) scale(1.04);
+      }
+      .f2-app-row:hover .app-meta {
+        transform: translateX(5px);
+      }
+    }
+
+    .f2-app-row.kicked .app-icon-box {
+      transform: translateX(6px) scale(0.95);
+    }
+    .f2-app-row.kicked .app-meta {
+      transform: translateX(7px);
+    }
+
+    /* Pro-Max CMF_DIAL_ISLAND Dock with 12-LED Radial Ring + Live Calc LCD */
+    .cmf-dock-wrap {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cmf-lcd-chip {
+      align-self: flex-end;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #1C261D;
+      color: #9CEB9E;
+      border: 1px solid rgba(156, 235, 158, 0.28);
+      letter-spacing: 0.06em;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+    }
+
+    .cmf-dial-island {
+      width: 100%;
+      height: 54px;
+      background: var(--cmf-panel);
+      border: 1px solid var(--cmf-border);
+      border-radius: 27px;
+      padding: 4px 6px;
+      display: grid;
+      grid-template-columns: 1fr 56px 1fr;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.36);
+    }
+
+    .cmf-side-btn {
+      height: 44px;
+      border-radius: 22px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--phone-chip);
+      transition: background calc(160ms * var(--speed-mult)) var(--ease-enter),
+                  color calc(160ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    .cmf-side-btn.active {
+      background: var(--cmf-accent);
+      color: #FFFFFF;
+    }
+
+    .cmf-dial-center {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      margin-top: -6px;
+      border-radius: 50%;
+      background: var(--cmf-panel-2);
+      border: 1px solid var(--cmf-border);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+      touch-action: none;
+    }
+
+    .cmf-dial-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .cmf-dial-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      z-index: 2;
+    }
+
+    /* ==========================================================================
+       9. FUSIÓN 03 — AURA SWISS · 2-ZONE EDITORIAL 144 HZ
+       ========================================================================== */
+    .f3-screen {
+      --f3-bg: #000000;
+      --f3-text: #FFFFFF;
+      --f3-dim: rgba(255, 255, 255, 0.62);
+      --f3-line: rgba(255, 255, 255, 0.16);
+      --f3-chip: rgba(255, 255, 255, 0.08);
+      background: var(--f3-bg);
+      color: var(--f3-text);
+    }
+
+    .f3-screen[data-mood="sunset"] {
+      --f3-bg: linear-gradient(165deg, #160A0C 0%, #090608 55%, #1D0B0A 100%);
+      --f3-text: #FFF6F3;
+      --f3-dim: rgba(255, 232, 224, 0.68);
+      --f3-line: rgba(255, 118, 92, 0.25);
+      --f3-chip: rgba(255, 118, 92, 0.12);
+    }
+
+    .f3-screen[data-mood="chrome"] {
+      --f3-bg: linear-gradient(165deg, #F3F4F6 0%, #E7E9EE 100%);
+      --f3-text: #0A0A0D;
+      --f3-dim: rgba(10, 10, 13, 0.62);
+      --f3-line: rgba(10, 10, 13, 0.16);
+      --f3-chip: rgba(10, 10, 13, 0.07);
+    }
+
+    .f3-screen .status-bar {
+      color: var(--f3-dim);
+    }
+
+    .f3-screen .app-name {
+      color: var(--f3-text);
+    }
+
+    .f3-screen .app-sub {
+      color: var(--f3-dim);
+    }
+
+    .f3-screen .app-icon-box {
+      color: var(--f3-text);
+      border-color: var(--f3-line);
+      background: var(--f3-chip);
+    }
+
+    /* Dot-Matrix Launch Ripple Canvas */
+    .ripple-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 28;
+    }
+
+    /* Top Adaptive Contrast & WCAG AAA HUD Row */
+    .f3-hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2px 0;
+      position: relative;
+      z-index: 10;
+    }
+
+    .f3-mood-chip {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 99px;
+      background: var(--f3-chip);
+      border: 1px solid var(--f3-line);
+      color: var(--f3-text);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .f3-wcag-badge {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 99px;
+      background: rgba(22, 163, 74, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.36);
+      color: #4ADE80;
+      letter-spacing: 0.04em;
+    }
+
+    .f3-screen[data-mood="chrome"] .f3-wcag-badge {
+      background: rgba(21, 128, 61, 0.12);
+      border-color: rgba(21, 128, 61, 0.32);
+      color: #15803D;
+    }
+
+    /* Hero Clock -> Corner Bug Match-Cut */
+    .f3-clock-zone {
+      position: relative;
+      min-height: 74px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: min-height calc(260ms * var(--speed-mult)) var(--ease-enter);
+      z-index: 10;
+    }
+
+    .f3-screen.scrubbing .f3-clock-zone {
+      min-height: 28px;
+    }
+
+    .f3-hero-time {
+      font-size: 50px;
+      font-weight: 700;
+      line-height: 0.92;
+      letter-spacing: -0.05em;
+      transform-origin: left top;
+      transition: transform calc(260ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    .f3-screen.scrubbing .f3-hero-time {
+      transform: scale(0.36) translateY(-4px);
+    }
+
+    .f3-hero-sub {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--f3-dim);
+      margin-top: 4px;
+      transition: opacity calc(160ms * var(--speed-mult)) var(--ease-exit),
+                  transform calc(200ms * var(--speed-mult)) var(--ease-exit);
+    }
+
+    .f3-screen.scrubbing .f3-hero-sub {
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+    }
+
+    .f3-corner-bug-tag {
+      position: absolute;
+      left: 56px;
+      top: 4px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--studio-accent);
+      opacity: 0;
+      transform: translateX(-6px);
+      pointer-events: none;
+      transition: opacity calc(180ms * var(--speed-mult)) var(--ease-exit),
+                  transform calc(180ms * var(--speed-mult)) var(--ease-exit);
+    }
+
+    .f3-screen.scrubbing .f3-corner-bug-tag {
+      opacity: 1;
+      transform: translateX(0);
+      transition: opacity calc(240ms * var(--speed-mult)) var(--ease-enter) calc(45ms * var(--speed-mult)),
+                  transform calc(240ms * var(--speed-mult)) var(--ease-enter) calc(45ms * var(--speed-mult));
+    }
+
+    /* 1px Draw-On Swiss Hairline */
+    .swiss-hairline {
+      height: 1px;
+      width: 100%;
+      background: var(--f3-line);
+      transform-origin: left center;
+      animation: drawHairline calc(560ms * var(--speed-mult)) var(--ease-enter) forwards;
+    }
+
+    @keyframes drawHairline {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    /* 2-Zone Editorial Grid: Main Column + Right A-Z Rail */
+    .f3-two-zone {
+      position: relative;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 22px;
+      gap: 6px;
+      min-height: 0;
+    }
+
+    .f3-main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 0;
+      transition: padding-right calc(200ms * var(--speed-mult)) var(--ease-enter);
+      overflow: hidden;
+    }
+
+    .f3-screen.scrubbing .f3-main-col {
+      padding-right: 48px; /* dynamicEndPad: zero overlap with 48px lens bubble */
+    }
+
+    .swiss-section-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--studio-accent);
+      padding: 2px 4px;
+    }
+
+    .swiss-section-head .sec-line {
+      flex: 1;
+      height: 1px;
+      background: var(--f3-line);
+      transform-origin: left center;
+    }
+
+    .cascade-enter {
+      animation: swissCascade calc(260ms * var(--speed-mult)) var(--ease-enter) both;
+    }
+
+    @keyframes swissCascade {
+      from { opacity: 0; transform: translateX(-8px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* A-Z Rail */
+    .az-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-left: 1px solid var(--f3-line);
+      touch-action: none;
+      user-select: none;
+      cursor: ns-resize;
+      position: relative;
+      z-index: 20;
+    }
+
+    .az-letter {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 600;
+      color: var(--f3-dim);
+      width: 18px;
+      height: 15px;
+      display: grid;
+      place-items: center;
+      border-radius: 4px;
+      transition: color calc(120ms * var(--speed-mult)) var(--ease-enter),
+                  transform calc(120ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    .az-letter.active {
+      color: var(--studio-accent);
+      font-weight: 700;
+      transform: scale(1.35);
+    }
+
+    /* Single 48px Scale-Pop Lens Bubble */
+    .az-lens-bubble {
+      position: absolute;
+      right: 30px;
+      top: 0;
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: var(--studio-accent);
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 24px rgba(215, 25, 33, 0.45);
+      pointer-events: none;
+      z-index: 26;
+      opacity: 0;
+      transform: translateY(-24px) scale(0.5);
+      transition: opacity calc(160ms * var(--speed-mult)) var(--ease-exit),
+                  transform calc(160ms * var(--speed-mult)) var(--ease-exit);
+    }
+
+    .az-lens-bubble.visible {
+      opacity: 1;
+      transform: translateY(-24px) scale(1);
+      transition: opacity calc(200ms * var(--speed-mult)) var(--ease-enter),
+                  transform calc(200ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    .f3-launch-toast {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 44px;
+      z-index: 32;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--studio-accent);
+      color: #FFFFFF;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: opacity calc(200ms * var(--speed-mult)) var(--ease-enter),
+                  transform calc(200ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    .f3-launch-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Pro-Max MONOLITH_HUD Dock with Integrated 24-Dot Bottom Status Bar */
+    .monolith-hud-dock {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 35;
+      background: var(--f3-chip);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--f3-line);
+      border-radius: 20px;
+      padding: 6px 6px 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .monolith-hud-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .monolith-btn {
+      height: 36px;
+      border-radius: 14px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      color: var(--f3-text);
+      transition: background calc(160ms * var(--speed-mult)) var(--ease-enter),
+                  color calc(160ms * var(--speed-mult)) var(--ease-enter);
+    }
+
+    .monolith-btn.active {
+      background: var(--f3-text);
+      color: var(--f3-bg);
+    }
+
+    .f3-screen[data-mood="sunset"] .monolith-btn.active {
+      color: #160A0C;
+    }
+
+    .hud-24dot-canvas {
+      width: 100%;
+      height: 8px;
+      display: block;
+    }
+
+    /* Footer Legend */
+    .studio-footer {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 24px 36px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--studio-text-muted);
+      border-top: 1px solid var(--studio-border);
+      padding-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       STUDIO GLOBAL BAR (100% SPANISH)
+       ======================================================================== -->
+  <header class="studio-bar">
+    <div class="studio-brand">
+      <div class="brand-dot-grid" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+          <circle cx="3" cy="3" r="1.4"/><circle cx="8" cy="3" r="1.4"/><circle cx="13" cy="3" r="1.4"/>
+          <circle cx="3" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.8"/><circle cx="13" cy="8" r="1.4"/>
+          <circle cx="3" cy="13" r="1.4"/><circle cx="8" cy="13" r="1.4"/><circle cx="13" cy="13" r="1.4"/>
+        </svg>
+      </div>
+      <div class="brand-titles">
+        <div class="brand-title">
+          Aura Lanzador · Fusión Studio
+          <span class="hz-live-tag tabular" id="studioHzBadge">144 HZ · 1.0×</span>
+        </div>
+        <div class="brand-sub">MOTOROLA EDGE 50 ULTRA · 3 PROPUESTAS INTERACTIVAS · RADIOS CONCÉNTRICOS EXACTOS</div>
+      </div>
+    </div>
+
+    <div class="studio-controls">
+      <div class="ctrl-group" role="group" aria-label="Tema">
+        <span class="ctrl-label">Tema</span>
+        <button class="seg-btn active" data-set-theme="dark">OLED Oscuro</button>
+        <button class="seg-btn" data-set-theme="paper">Galería Papel</button>
+      </div>
+
+      <div class="ctrl-group" role="group" aria-label="Energía Visual">
+        <span class="ctrl-label">Energía</span>
+        <button class="seg-btn" data-set-energy="calm">1 Solo Hero (Calma)</button>
+        <button class="seg-btn active" data-set-energy="high">Hardware LED Alto</button>
+      </div>
+
+      <div class="ctrl-group" role="group" aria-label="Iconos">
+        <span class="ctrl-label">Iconos</span>
+        <button class="seg-btn active" data-set-icons="led">Monograma 5×5 LED</button>
+        <button class="seg-btn" data-set-icons="glass">Minimal Glass</button>
+      </div>
+
+      <div class="ctrl-group" role="group" aria-label="Velocidad">
+        <span class="ctrl-label">Velocidad</span>
+        <button class="seg-btn active" data-set-speed="1">144 Hz (1.0×)</button>
+        <button class="seg-btn" data-set-speed="0.35">Cámara Lenta (0.35×)</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN 3-PHONE SHOWCASE STAGE
+       ======================================================================== -->
+  <main class="stage">
+
+    <!-- ======================================================================
+         FUSIÓN 01 — AURA MONOLITH · GLASS HORIZON
+         ====================================================================== -->
+    <section class="variant-column" data-variant="monolith">
+      <div class="variant-header">
+        <div class="variant-kicker">
+          <span>FUSIÓN 01 · NOTHING OS 4.0</span>
+          <span>GLYPH_CAPSULE</span>
+        </div>
+        <h2 class="variant-title">Aura Monolith · Glass Horizon</h2>
+        <p class="variant-desc">Reloj 3 caras (Editorial, Dot-Matrix y 60-LED Orbital), acordeón LED 9×7 con gráfico escalonado, Lower-Third + Centro de Notificaciones y pods flotantes Depth-Blur.</p>
+      </div>
+
+      <div class="phone-stage-wrap">
+        <canvas class="ambient-canvas" id="ambient1" width="384" height="764"></canvas>
+        <div class="phone-bezel">
+          <div class="hw-btn vol-up"></div>
+          <div class="hw-btn vol-down"></div>
+          <div class="hw-btn power"></div>
+
+          <div class="phone-screen f1-screen" id="f1Screen">
+            <div class="punch-hole"></div>
+            <div class="status-bar tabular">
+              <span>144HZ · 5G</span>
+              <div class="status-right">
+                <svg width="12" height="10" viewBox="0 0 12 10" fill="currentColor"><rect x="0" y="7" width="2" height="3" rx="0.5"/><rect x="3.2" y="5" width="2" height="5" rx="0.5"/><rect x="6.4" y="2.5" width="2" height="7.5" rx="0.5"/><rect x="9.6" y="0" width="2" height="10" rx="0.5"/></svg>
+                <span>84%</span>
+              </div>
+            </div>
+
+            <!-- Volumetric Flashlight Beam -->
+            <div class="beam-overlay" id="f1Beam">
+              <div class="beam-cone"></div>
+              <div class="beam-hud-pill tabular" id="f1BeamHud">HAZ LUZ · 75%</div>
+            </div>
+
+            <div class="screen-body">
+              <!-- Interactive 3-Face Clock -->
+              <button class="f1-clock-btn" id="f1ClockBtn" title="Tocar para cambiar cara del reloj">
+                <div class="f1-clock-left" id="f1ClockContent"></div>
+                <span class="f1-clock-face-badge tabular" id="f1ClockBadge">CARA 1/3</span>
+              </button>
+
+              <!-- 9x7 LED Kinetic Weather / Battery Accordion -->
+              <div class="f1-accordion" id="f1Accordion" role="button" tabindex="0" aria-expanded="false">
+                <div class="f1-acc-top">
+                  <div class="f1-led-tile">
+                    <canvas class="led-matrix-canvas" id="f1WeatherLed" width="72" height="56"></canvas>
+                    <div class="f1-tile-data">
+                      <span class="f1-tile-val tabular" id="f1TempMain">17°</span>
+                      <span class="f1-tile-lbl">LLUVIA</span>
+                    </div>
+                  </div>
+                  <div class="f1-led-tile">
+                    <canvas class="led-matrix-canvas" id="f1BatteryLed" width="72" height="56"></canvas>
+                    <div class="f1-tile-data">
+                      <span class="f1-tile-val tabular" id="f1BatMain">84%</span>
+                      <span class="f1-tile-lbl">EAR (A) 92%</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="f1-acc-expand">
+                  <div class="f1-acc-inner">
+                    <div class="f1-metrics-row tabular">
+                      <div class="f1-metric-box">
+                        <span class="f1-metric-val" id="f1HumVal">78%</span>
+                        <span class="f1-metric-lbl">Humedad</span>
+                      </div>
+                      <div class="f1-metric-box">
+                        <span class="f1-metric-val" id="f1FeelVal">15°</span>
+                        <span class="f1-metric-lbl">Sensación</span>
+                      </div>
+                      <div class="f1-metric-box">
+                        <span class="f1-metric-val" id="f1AutoVal">14h 20m</span>
+                        <span class="f1-metric-lbl">Autonomía</span>
+                      </div>
+                    </div>
+                    <div class="f1-chart-box">
+                      <div class="f1-chart-head tabular">
+                        <span>Pronóstico escalonado · 09h–18h</span>
+                        <span>31°C BAT</span>
+                      </div>
+                      <canvas class="f1-stair-canvas" id="f1StairCanvas" width="280" height="54"></canvas>
+                    </div>
+                    <div class="f1-tip-line">Lluvia ligera hasta las 14:00 · Temperatura estable en 17°.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Broadcast Lower-Third Strip -->
+              <button class="lower-third-bar" id="f1LowerThird">
+                <div class="lt-content">
+                  <div class="lt-kicker">
+                    <span>WHATSAPP · AHORA</span>
+                  </div>
+                  <div class="lt-msg">Laura: "¿Revisamos el prototipo 144 Hz hoy?"</div>
+                </div>
+                <span class="lt-count-pill tabular" id="f1NotifBadge">+2</span>
+              </button>
+
+              <!-- Favorites List (Never crushed by overlay pods) -->
+              <div class="apps-list" id="f1AppsList"></div>
+            </div>
+
+            <!-- Unified Notification Center Sheet -->
+            <div class="notif-sheet" id="f1NotifSheet" aria-hidden="true">
+              <div class="pod-head">
+                <span class="pod-title">CENTRO DE NOTIFICACIONES · 3</span>
+                <button class="pod-close" id="f1NotifClose" aria-label="Cerrar">
+                  <svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M2 2l8 8M10 2l-8 8"/></svg>
+                </button>
+              </div>
+              <div class="notif-card">
+                <div class="notif-card-top"><span>WhatsApp</span><span class="tabular">09:40</span></div>
+                <div class="notif-card-title">Laura</div>
+                <div class="notif-card-body">"¿Revisamos el prototipo 144 Hz hoy? Me encantó la cápsula."</div>
+              </div>
+              <div class="notif-card">
+                <div class="notif-card-top"><span>Calendario</span><span class="tabular">10:30</span></div>
+                <div class="notif-card-title">Revisión Aura Lanzador</div>
+                <div class="notif-card-body">Sala de diseño · En 49 minutos</div>
+              </div>
+              <div class="notif-card">
+                <div class="notif-card-top"><span>Sistema · Bluetooth</span><span class="tabular">09:12</span></div>
+                <div class="notif-card-title">Nothing Ear (a) conectados</div>
+                <div class="notif-card-body">Audio LDAC activo · Batería estuche 92%</div>
+              </div>
+            </div>
+
+            <!-- Floating Depth-Blur Pod: IA (5x15 Neural Wave) -->
+            <div class="overlay-pod" id="f1PodAi">
+              <div class="pod-head">
+                <span class="pod-title">IA NEURAL · ONDA 5×15 EN VIVO</span>
+                <button class="pod-close" data-close-pod="f1"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+              </div>
+              <canvas class="neural-canvas" id="f1NeuralCanvas" width="286" height="44"></canvas>
+              <div class="ai-chips">
+                <button class="ai-chip" data-ai-prompt="f1" data-reply="Resumen: Tienes 1 mensaje de Laura sobre el prototipo y reunión a las 10:30.">Resumir hoy</button>
+                <button class="ai-chip" data-ai-prompt="f1" data-reply="Clima: 17° con lluvia ligera hasta las 14:00. Humedad 78%.">Clima</button>
+                <button class="ai-chip" data-ai-prompt="f1" data-reply="Modo Enfoque listo: silenciando alertas no prioritarias por 45 min.">Enfoque</button>
+              </div>
+              <div class="ai-reply" id="f1AiReply">Escuchando en 144 Hz · Toca un acceso rápido para consultar.</div>
+            </div>
+
+            <!-- Floating Depth-Blur Pod: CALC -->
+            <div class="overlay-pod" id="f1PodCalc">
+              <div class="pod-head">
+                <span class="pod-title">CALCULADORA NOTHING</span>
+                <button class="pod-close" data-close-pod="f1"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+              </div>
+              <div class="calc-display tabular" id="f1CalcDisp">0</div>
+              <div class="calc-grid" data-calc-grid="f1"></div>
+            </div>
+
+            <!-- Floating Depth-Blur Pod: LUZ -->
+            <div class="overlay-pod" id="f1PodLuz">
+              <div class="pod-head">
+                <span class="pod-title">LINTERNA · MANTÉN Y DESLIZA O ELIGE</span>
+                <button class="pod-close" data-close-pod="f1"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+              </div>
+              <div class="light-steps" id="f1LightSteps">
+                <button class="light-step-btn active" data-f1-lux="0">OFF</button>
+                <button class="light-step-btn" data-f1-lux="25">25%</button>
+                <button class="light-step-btn" data-f1-lux="50">50%</button>
+                <button class="light-step-btn" data-f1-lux="75">75%</button>
+                <button class="light-step-btn" data-f1-lux="100">MÁX</button>
+              </div>
+            </div>
+
+            <!-- Pro-Max GLYPH_CAPSULE Dock -->
+            <div class="dock-anchor">
+              <div class="glyph-capsule-dock">
+                <button class="dock-pill-btn" id="f1BtnAi">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 1.5L9.8 6.2L14.5 8L9.8 9.8L8 14.5L6.2 9.8L1.5 8L6.2 6.2Z"/></svg>
+                  <span>IA</span>
+                </button>
+                <button class="dock-pill-btn" id="f1BtnLuz" title="Mantén pulsado y desliza para modular la intensidad">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></svg>
+                  <span id="f1LuzLabel">LUZ</span>
+                </button>
+                <button class="dock-pill-btn" id="f1BtnCalc">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="2" width="11" height="12" rx="2"/><path d="M5 5.5h6M5.5 9h1M8 9h1M10.5 9h0.5M5.5 11.5h1M8 11.5h1"/></svg>
+                  <span>CALC</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         FUSIÓN 02 — AURA CMF · KINETIC INSTRUMENT PRO
+         ====================================================================== -->
+    <section class="variant-column" data-variant="cmf">
+      <div class="variant-header">
+        <div class="variant-kicker">
+          <span>FUSIÓN 02 · TEENAGE ENG / BRAUN CMF</span>
+          <span>CMF_DIAL_ISLAND</span>
+        </div>
+        <h2 class="variant-title">Aura CMF · Kinetic Instrument Pro</h2>
+        <p class="variant-desc">Auto-colapso inteligente con Cápsula Vinilo 3D (gira 180° al tocar para EQ LED 5×15), carpetas táctiles con cascada 40 ms y dial central radial de 12 LEDs + chip LCD.</p>
+      </div>
+
+      <div class="phone-stage-wrap">
+        <canvas class="ambient-canvas" id="ambient2" width="384" height="764"></canvas>
+        <div class="phone-bezel">
+          <div class="hw-btn vol-up"></div>
+          <div class="hw-btn vol-down"></div>
+          <div class="hw-btn power"></div>
+
+          <div class="phone-screen f2-screen" id="f2Screen">
+            <div class="punch-hole"></div>
+            <div class="status-bar tabular">
+              <span>CMF · 144HZ</span>
+              <div class="status-right">
+                <svg width="12" height="10" viewBox="0 0 12 10" fill="currentColor"><rect x="0" y="7" width="2" height="3" rx="0.5"/><rect x="3.2" y="5" width="2" height="5" rx="0.5"/><rect x="6.4" y="2.5" width="2" height="7.5" rx="0.5"/><rect x="9.6" y="0" width="2" height="10" rx="0.5"/></svg>
+                <span>84%</span>
+              </div>
+            </div>
+
+            <!-- Volumetric Flashlight Beam -->
+            <div class="beam-overlay" id="f2Beam">
+              <div class="beam-cone"></div>
+              <div class="beam-hud-pill tabular" id="f2BeamHud">DIAL 12-LED · 0%</div>
+            </div>
+
+            <div class="screen-body" style="padding-bottom: 100px;">
+              <!-- Header + MÚSICA Smart Auto-Collapse Trigger -->
+              <div class="f2-header-row">
+                <div class="f2-clock-block">
+                  <div class="f2-time tabular" id="f2ClockTime">09:41</div>
+                  <div class="f2-date">VIE 26 DIC · BOGOTÁ</div>
+                </div>
+                <button class="f2-music-toggle" id="f2MusicBtn">
+                  <span class="f2-music-dot"></span>
+                  <span id="f2MusicLbl">MÚSICA: OFF</span>
+                </button>
+              </div>
+
+              <!-- Smart Auto-Collapse Weather/Battery Instrument -->
+              <div class="f2-instrument-card" id="f2Instrument">
+                <div class="f2-inst-full">
+                  <div class="f2-inst-col">
+                    <span class="f2-inst-kicker">CLIMA · SENSOR</span>
+                    <div class="f2-inst-val tabular">17° <span>LLUVIA</span></div>
+                  </div>
+                  <div class="f2-inst-divider"></div>
+                  <div class="f2-inst-col">
+                    <span class="f2-inst-kicker">ENERGÍA · BT</span>
+                    <div class="f2-inst-val tabular">84% <span>EAR (A)</span></div>
+                  </div>
+                </div>
+                <div class="f2-inst-compact-line tabular">
+                  <span>17° LLUVIA · 84% BT</span>
+                  <span style="color: var(--cmf-accent);">AUTO-COMPACTO</span>
+                </div>
+              </div>
+
+              <!-- 3D-Flippable Vinyl Bluetooth Capsule (0px dead space when OFF) -->
+              <div class="f2-vinyl-slot" id="f2VinylSlot">
+                <div class="f2-vinyl-inner">
+                  <div class="vinyl-card-3d" id="f2VinylCard" title="Toca para girar 180° y ver ecualizador LED 5×15">
+                    <!-- Front: Vinyl Record + Track -->
+                    <div class="vinyl-face vinyl-front">
+                      <canvas class="vinyl-canvas" id="f2VinylCanvas" width="136" height="136"></canvas>
+                      <div class="vinyl-meta">
+                        <span class="bt-chip tabular">EAR (A) · 92%</span>
+                        <div class="vinyl-track">Midnight City</div>
+                        <div class="vinyl-artist">
+                          <span>M83 · Hurry Up</span>
+                          <span style="font-family: var(--font-mono); font-size: 9px; color: var(--cmf-accent);">GIRAR 180° ↻</span>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Back: Album Badge + Live 5x15 LED EQ -->
+                    <div class="vinyl-face vinyl-back">
+                      <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-family:var(--font-mono); font-size:9px; font-weight:700; letter-spacing:0.08em; color:var(--cmf-accent);">EQ LED 5×15 · EN VIVO</span>
+                        <span style="font-family:var(--font-mono); font-size:9px; color:var(--phone-text-dim);">TOCAR PARA VOLVER</span>
+                      </div>
+                      <canvas class="eq-canvas" id="f2EqCanvas" width="286" height="46"></canvas>
+                      <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:9px; color:var(--phone-text-dim);">
+                        <span>M83 · MIDNIGHT CITY</span>
+                        <span class="tabular">02:14 / 04:03</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tactile Folder Capsules (40ms Stagger Inline Expand) -->
+              <div class="f2-folders-row">
+                <button class="folder-capsule" data-folder="finanzas">
+                  <span>Finanzas</span>
+                  <span class="folder-count tabular">· 3</span>
+                </button>
+                <button class="folder-capsule" data-folder="ia">
+                  <span>IA</span>
+                  <span class="folder-count tabular">· 3</span>
+                </button>
+              </div>
+
+              <div class="folder-drawer" id="f2FolderDrawer">
+                <div class="folder-drawer-inner" id="f2FolderInner"></div>
+              </div>
+
+              <!-- Favorites with 45ms Mechanical Icon -> Text Follow-Through -->
+              <div class="apps-list" id="f2AppsList"></div>
+            </div>
+
+            <!-- CMF Overlay Pod: IA -->
+            <div class="overlay-pod" id="f2PodAi" style="bottom: 92px;">
+              <div class="pod-head">
+                <span class="pod-title">ASISTENTE CMF · COMANDO RÁPIDO</span>
+                <button class="pod-close" data-close-pod="f2"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+              </div>
+              <div class="ai-chips">
+                <button class="ai-chip" data-ai-prompt="f2" data-reply="Batería óptima: 84% restante (14h 20m). Ear (a) al 92%.">Telemetría</button>
+                <button class="ai-chip" data-ai-prompt="f2" data-reply="Audio activo: M83 — Midnight City. Perfil EQ: Punch CMF.">Audio EQ</button>
+              </div>
+              <div class="ai-reply" id="f2AiReply">Instrumento IA listo · Selecciona un comando.</div>
+            </div>
+
+            <!-- CMF Overlay Pod: CALC (syncs to live Dock LCD Chip!) -->
+            <div class="overlay-pod" id="f2PodCalc" style="bottom: 92px;">
+              <div class="pod-head">
+                <span class="pod-title">CALCULADORA CMF · LCD SINCRONIZADO</span>
+                <button class="pod-close" data-close-pod="f2"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+              </div>
+              <div class="calc-display tabular" id="f2CalcDisp">0</div>
+              <div class="calc-grid" data-calc-grid="f2"></div>
+            </div>
+
+            <!-- Pro-Max CMF_DIAL_ISLAND Dock -->
+            <div class="cmf-dock-wrap">
+              <div class="cmf-lcd-chip tabular" id="f2LcdChip">LCD · 0</div>
+              <div class="cmf-dial-island">
+                <button class="cmf-side-btn" id="f2BtnAi">IA</button>
+                <button class="cmf-dial-center" id="f2DialLuz" title="Toca o mantén para iluminar 3/6/9/12 LEDs">
+                  <svg class="cmf-dial-svg" viewBox="0 0 56 56" id="f2DialSvg"></svg>
+                  <span class="cmf-dial-label">LUZ</span>
+                </button>
+                <button class="cmf-side-btn" id="f2BtnCalc">CALC</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         FUSIÓN 03 — AURA SWISS · 2-ZONE EDITORIAL 144 HZ
+         ====================================================================== -->
+    <section class="variant-column" data-variant="swiss">
+      <div class="variant-header">
+        <div class="variant-kicker">
+          <span>FUSIÓN 03 · SWISS EDITORIAL 144 HZ</span>
+          <span>MONOLITH_HUD</span>
+        </div>
+        <h2 class="variant-title">Aura Swiss · 2-Zone Editorial 144 Hz</h2>
+        <p class="variant-desc">Motor OLED Adaptive Contrast + HUD WCAG AAA en vivo, onda Dot-Matrix desde el punto exacto de toque, Match-Cut A–Z (reloj → corner bug) y barra HUD de 24 puntos.</p>
+      </div>
+
+      <div class="phone-stage-wrap">
+        <canvas class="ambient-canvas" id="ambient3" width="384" height="764"></canvas>
+        <div class="phone-bezel">
+          <div class="hw-btn vol-up"></div>
+          <div class="hw-btn vol-down"></div>
+          <div class="hw-btn power"></div>
+
+          <div class="phone-screen f3-screen" id="f3Screen" data-mood="oled">
+            <div class="punch-hole"></div>
+            <canvas class="ripple-canvas" id="f3RippleCanvas" width="336" height="716"></canvas>
+
+            <div class="status-bar tabular">
+              <span>SWISS · 144HZ</span>
+              <div class="status-right">
+                <svg width="12" height="10" viewBox="0 0 12 10" fill="currentColor"><rect x="0" y="7" width="2" height="3" rx="0.5"/><rect x="3.2" y="5" width="2" height="5" rx="0.5"/><rect x="6.4" y="2.5" width="2" height="7.5" rx="0.5"/><rect x="9.6" y="0" width="2" height="10" rx="0.5"/></svg>
+                <span>84%</span>
+              </div>
+            </div>
+
+            <!-- Volumetric Beam -->
+            <div class="beam-overlay" id="f3Beam">
+              <div class="beam-cone"></div>
+              <div class="beam-hud-pill tabular" id="f3BeamHud">LUZ SWISS · 75%</div>
+            </div>
+
+            <!-- Launch Toast -->
+            <div class="f3-launch-toast tabular" id="f3LaunchToast">ABRIENDO APLICACIÓN</div>
+
+            <div class="screen-body" style="padding-bottom: 84px;">
+              <!-- Adaptive Contrast Engine Mood Chip + Live WCAG AAA HUD -->
+              <div class="f3-hud-row">
+                <button class="f3-mood-chip" id="f3MoodBtn" title="Cambiar ambiente OLED Adaptive Contrast">
+                  <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 1a5 5 0 0 1 0 10z"/></svg>
+                  <span id="f3MoodLabel">OLED Puro</span>
+                </button>
+                <div class="f3-wcag-badge tabular" id="f3WcagBadge">21.0:1 AAA</div>
+              </div>
+
+              <!-- Hero Clock -> Top-Left Corner Bug Match-Cut -->
+              <div class="f3-clock-zone">
+                <div class="f3-hero-time tabular" id="f3HeroTime">09:41</div>
+                <div class="f3-hero-sub">VIERNES 26 DICIEMBRE · 17° LLUVIA</div>
+                <div class="f3-corner-bug-tag tabular" id="f3CornerTag">ÍNDICE A–Z · 144 HZ</div>
+              </div>
+
+              <!-- 1px Draw-On Swiss Hairline -->
+              <div class="swiss-hairline"></div>
+
+              <!-- 2-Zone Editorial Grid (Main List + A-Z Rail) -->
+              <div class="f3-two-zone">
+                <div class="f3-main-col" id="f3MainCol"></div>
+                <div class="az-rail" id="f3AzRail" aria-label="Índice alfabético A-Z"></div>
+                <div class="az-lens-bubble tabular" id="f3LensBubble">A</div>
+              </div>
+            </div>
+
+            <!-- Fusión 03 Overlay Pods -->
+            <div class="overlay-pod" id="f3PodAi" style="bottom: 82px;">
+              <div class="pod-head">
+                <span class="pod-title">SWISS IA · CONCISO</span>
+                <button class="pod-close" data-close-pod="f3"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+              </div>
+              <div class="ai-chips">
+                <button class="ai-chip" data-ai-prompt="f3" data-reply="Contraste verificado: cumple WCAG AAA en los 3 ambientes OLED.">Auditar AAA</button>
+                <button class="ai-chip" data-ai-prompt="f3" data-reply="Siguiente evento: Revisión de diseño a las 10:30.">Agenda</button>
+              </div>
+              <div class="ai-reply" id="f3AiReply">Motor editorial listo · Toca una acción.</div>
+            </div>
+
+            <div class="overlay-pod" id="f3PodCalc" style="bottom: 82px;">
+              <div class="pod-head">
+                <span class="pod-title">CALCULADORA MONOLITH</span>
+                <button class="pod-close" data-close-pod="f3"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+              </div>
+              <div class="calc-display tabular" id="f3CalcDisp">0</div>
+              <div class="calc-grid" data-calc-grid="f3"></div>
+            </div>
+
+            <!-- Pro-Max MONOLITH_HUD Dock with Live 24-Dot Bottom Status Bar -->
+            <div class="monolith-hud-dock">
+              <div class="monolith-hud-btns">
+                <button class="monolith-btn" id="f3BtnAi">IA</button>
+                <button class="monolith-btn" id="f3BtnLuz">LUZ</button>
+                <button class="monolith-btn" id="f3BtnCalc">CALC</button>
+              </div>
+              <canvas class="hud-24dot-canvas" id="f3Hud24Canvas" width="300" height="8"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="studio-footer">
+    <span>AURA LANZADOR · PROTOTIPO INTERACTIVO DE FUSIÓN (MOUSE + TÁCTIL)</span>
+    <span>CURVAS BLOQUEADAS: ENTER (0.22, 1, 0.36, 1) · EXIT (0.7, 0, 0.84, 0)</span>
+  </footer>
+
+  <script>
+    /* ==========================================================================
+       1. GLOBAL STUDIO STATE & DETERMINISTIC CLOCK
+       ========================================================================== */
+    const state = {
+      theme: 'dark',
+      energy: 'high',
+      icons: 'led',
+      speed: 1.0,
+      f1ClockFace: 0, // 0: Editorial, 1: Dot-Matrix, 2: 60-LED Orbital
+      f1Expanded: false,
+      f1ExpandAnimStart: 0,
+      f1Lux: 0,
+      f2Music: false,
+      f2VinylFlipped: false,
+      f2FolderOpen: null,
+      f2DialStep: 0, // 0, 1(3), 2(6), 3(9), 4(12 LEDs)
+      f3MoodIdx: 0,
+      f3Lux: 0,
+      f3ScrubLetter: null,
+      ripples: []
+    };
+
+    const MOODS = [
+      { id: 'oled', label: 'OLED Puro', wcag: '21.0:1 AAA' },
+      { id: 'sunset', label: 'Atardecer CMF', wcag: '15.8:1 AAA' },
+      { id: 'chrome', label: 'Cromo Claro', wcag: '19.4:1 AAA' }
+    ];
+
+    /* ==========================================================================
+       2. DUAL ICON ENGINE: 5x5 LED MONOGRAM SVG & MINIMAL GLASS SVG (currentColor)
+       ========================================================================== */
+    const LED_PATTERNS = {
+      W: [1,0,0,0,1, 1,0,0,0,1, 1,0,1,0,1, 1,1,0,1,1, 1,0,0,0,1],
+      S: [0,1,1,1,1, 1,0,0,0,0, 0,1,1,1,0, 0,0,0,0,1, 1,1,1,1,0],
+      C: [0,1,1,1,1, 1,0,0,0,0, 1,0,0,0,0, 1,0,0,0,0, 0,1,1,1,1],
+      M: [1,0,0,0,1, 1,1,0,1,1, 1,0,1,0,1, 1,0,0,0,1, 1,0,0,0,1],
+      N: [1,0,0,0,1, 1,1,0,0,1, 1,0,1,0,1, 1,0,0,1,1, 1,0,0,0,1],
+      G: [0,1,1,1,0, 1,0,0,0,0, 1,0,1,1,1, 1,0,0,0,1, 0,1,1,1,0],
+      A: [0,1,1,1,0, 1,0,0,0,1, 1,1,1,1,1, 1,0,0,0,1, 1,0,0,0,1],
+      B: [1,1,1,1,0, 1,0,0,0,1, 1,1,1,1,0, 1,0,0,0,1, 1,1,1,1,0],
+      D: [1,1,1,1,0, 1,0,0,0,1, 1,0,0,0,1, 1,0,0,0,1, 1,1,1,1,0],
+      F: [1,1,1,1,1, 1,0,0,0,0, 1,1,1,1,0, 1,0,0,0,0, 1,0,0,0,0],
+      L: [1,0,0,0,0, 1,0,0,0,0, 1,0,0,0,0, 1,0,0,0,0, 1,1,1,1,1],
+      P: [1,1,1,1,0, 1,0,0,0,1, 1,1,1,1,0, 1,0,0,0,0, 1,0,0,0,0],
+      R: [1,1,1,1,0, 1,0,0,0,1, 1,1,1,1,0, 1,0,0,1,0, 1,0,0,0,1],
+      T: [1,1,1,1,1, 0,0,1,0,0, 0,0,1,0,0, 0,0,1,0,0, 0,0,1,0,0]
+    };
+
+    const GLASS_PATHS = {
+      chat: '<path d="M3 4.5A2.5 2.5 0 0 1 5.5 2h7A2.5 2.5 0 0 1 15 4.5v5a2.5 2.5 0 0 1-2.5 2.5H7l-3.5 2.5V12A2.5 2.5 0 0 1 3 9.5z" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+      music: '<circle cx="6.5" cy="12.5" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 12.5V4l6-1.2v7.7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12.5" cy="10.5" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+      cam: '<rect x="2.5" y="4.5" width="13" height="9.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="9.2" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+      mail: '<rect x="2.5" y="4" width="13" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 5.2L9 9.5l5.5-4.3" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+      map: '<path d="M9 15s4.5-4.2 4.5-7.6a4.5 4.5 0 1 0-9 0C4.5 10.8 9 15 9 15z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="7.4" r="1.5" fill="currentColor"/>',
+      note: '<rect x="3.5" y="2.5" width="11" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.2 6.5h5.6M6.2 9.5h5.6M6.2 12.2h3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'
+    };
+
+    function buildLedSvg(letter) {
+      const grid = LED_PATTERNS[letter] || LED_PATTERNS.A;
+      let dots = '';
+      for (let i = 0; i < 25; i++) {
+        const x = 2 + (i % 5) * 3.5;
+        const y = 2 + Math.floor(i / 5) * 3.5;
+        const op = grid[i] ? 1 : 0.16;
+        dots += `<circle cx="${x}" cy="${y}" r="1.15" opacity="${op}"/>`;
+      }
+      return `<svg class="icon-led" width="18" height="18" viewBox="0 0 18 18" fill="currentColor">${dots}</svg>`;
+    }
+
+    function buildGlassSvg(type) {
+      return `<svg class="icon-glass" width="18" height="18" viewBox="0 0 18 18">${GLASS_PATHS[type] || GLASS_PATHS.note}</svg>`;
+    }
+
+    const FAVORITE_APPS = [
+      { name: 'WhatsApp', sub: 'Laura · Hace 1 min', led: 'W', glass: 'chat', unread: true },
+      { name: 'Spotify', sub: 'M83 · Midnight City', led: 'S', glass: 'music', unread: false },
+      { name: 'Cámara', sub: 'Pro RAW · 50 MP', led: 'C', glass: 'cam', unread: false },
+      { name: 'Correo', sub: '2 sin leer · Trabajo', led: 'M', glass: 'mail', unread: true },
+      { name: 'Mapas', sub: 'Casa · 18 min', led: 'G', glass: 'map', unread: false },
+      { name: 'Notas', sub: 'Lista de diseño', led: 'N', glass: 'note', unread: false }
+    ];
+
+    const AZ_CATALOG = {
+      '★': FAVORITE_APPS.slice(0, 5),
+      'A': [
+        { name: 'Ajustes', sub: 'Sistema · 144 Hz', led: 'A', glass: 'note' },
+        { name: 'Archivos', sub: 'Almacenamiento 62%', led: 'A', glass: 'note' },
+        { name: 'Agenda', sub: 'Reunión 10:30', led: 'A', glass: 'mail' }
+      ],
+      'B': [
+        { name: 'Bancolombia', sub: 'Finanzas · Seguro', led: 'B', glass: 'note' },
+        { name: 'Browser', sub: '4 pestañas activas', led: 'B', glass: 'map' }
+      ],
+      'C': [
+        { name: 'Cámara', sub: 'Pro RAW · 50 MP', led: 'C', glass: 'cam' },
+        { name: 'Correo', sub: '2 sin leer', led: 'C', glass: 'mail' },
+        { name: 'Calendario', sub: 'Viernes 26 Dic', led: 'C', glass: 'note' }
+      ],
+      'D': [
+        { name: 'DeepSeek', sub: 'IA · Razonamiento', led: 'D', glass: 'chat' },
+        { name: 'Documentos', sub: 'Sincronizado', led: 'D', glass: 'note' }
+      ],
+      'F': [
+        { name: 'Fotos', sub: 'Galería local', led: 'F', glass: 'cam' },
+        { name: 'Finanzas', sub: 'Resumen mensual', led: 'F', glass: 'note' }
+      ],
+      'G': [
+        { name: 'Gemini', sub: 'Asistente IA', led: 'G', glass: 'chat' },
+        { name: 'Galería', sub: 'Recientes', led: 'G', glass: 'cam' }
+      ],
+      'M': [
+        { name: 'Mapas', sub: 'Tráfico fluido', led: 'M', glass: 'map' },
+        { name: 'Música', sub: 'Audio Hi-Res', led: 'M', glass: 'music' }
+      ],
+      'N': [
+        { name: 'Notas', sub: 'Bocetos Aura', led: 'N', glass: 'note' },
+        { name: 'Nequi', sub: 'Bolsillos', led: 'N', glass: 'note' }
+      ],
+      'R': [
+        { name: 'Reloj', sub: 'Alarma 06:30', led: 'R', glass: 'note' },
+        { name: 'Radio FM', sub: 'Señal digital', led: 'R', glass: 'music' }
+      ],
+      'S': [
+        { name: 'Spotify', sub: 'M83 · Midnight City', led: 'S', glass: 'music' },
+        { name: 'Salud', sub: '6.420 pasos', led: 'S', glass: 'note' }
+      ],
+      'W': [
+        { name: 'WhatsApp', sub: 'Laura · Hace 1 min', led: 'W', glass: 'chat', unread: true }
+      ]
+    };
+
+    function createAppRowHTML(app, extraClass = '') {
+      return `
+        <button class="app-row ${extraClass}" data-app-name="${app.name}">
+          <span class="app-icon-box">
+            ${buildLedSvg(app.led)}
+            ${buildGlassSvg(app.glass)}
+          </span>
+          <span class="app-meta">
+            <span class="app-name">${app.name}</span>
+            <span class="app-sub">${app.sub}</span>
+          </span>
+          ${app.unread ? '<span class="unread-dot"></span>' : ''}
+        </button>
+      `;
+    }
+
+    /* ==========================================================================
+       3. STUDIO GLOBAL BAR CONTROLS
+       ========================================================================== */
+    function bindSegmented(attr, stateKey, onChange) {
+      document.querySelectorAll(`[data-set-${attr}]`).forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute(`data-set-${attr}`);
+          document.querySelectorAll(`[data-set-${attr}]`).forEach(b => b.classList.toggle('active', b === btn));
+          document.documentElement.setAttribute(`data-${attr}`, val);
+          state[stateKey] = attr === 'speed' ? parseFloat(val) : val;
+          if (onChange) onChange(val);
+        });
+      });
+    }
+
+    bindSegmented('theme', 'theme');
+    bindSegmented('energy', 'energy');
+    bindSegmented('icons', 'icons');
+    bindSegmented('speed', 'speed', (val) => {
+      document.getElementById('studioHzBadge').textContent = val === '1' ? '144 HZ · 1.0×' : 'LENTO · 0.35×';
+    });
+
+    /* ==========================================================================
+       4. WORKING CALCULATOR ENGINE (FOR ALL 3 PHONES + LIVE CMF LCD)
+       ========================================================================== */
+    const CALC_KEYS = ['C','÷','×','⌫','7','8','9','−','4','5','6','+','1','2','3','=','0','.'];
+    const calcState = { f1: '0', f2: '0', f3: '0' };
+
+    function evalExpr(expr) {
+      try {
+        const safe = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+        if (!/^[0-9+\-*/.() ]+$/.test(safe)) return '0';
+        const res = Function(`"use strict"; return (${safe})`)();
+        if (!isFinite(res)) return 'Error';
+        return String(Math.round(res * 10000) / 10000);
+      } catch {
+        return 'Error';
+      }
+    }
+
+    document.querySelectorAll('[data-calc-grid]').forEach(grid => {
+      const id = grid.getAttribute('data-calc-grid');
+      CALC_KEYS.forEach(k => {
+        const btn = document.createElement('button');
+        btn.className = 'calc-key' + (['÷','×','−','+','C','⌫'].includes(k) ? ' op' : '') + (k === '=' ? ' eq' : '');
+        if (k === '0') btn.style.gridColumn = 'span 2';
+        if (k === '.') btn.style.gridColumn = 'span 2';
+        btn.textContent = k;
+        btn.addEventListener('click', () => {
+          let cur = calcState[id];
+          if (cur === 'Error') cur = '0';
+          if (k === 'C') cur = '0';
+          else if (k === '⌫') cur = cur.length > 1 ? cur.slice(0, -1) : '0';
+          else if (k === '=') cur = evalExpr(cur);
+          else cur = cur === '0' && !['÷','×','−','+','.'].includes(k) ? k : cur + k;
+          calcState[id] = cur;
+          document.getElementById(`${id}CalcDisp`).textContent = cur;
+          if (id === 'f2') {
+            document.getElementById('f2LcdChip').textContent = `LCD · ${cur}`;
+          }
+        });
+        grid.appendChild(btn);
+      });
+    });
+
+    /* ==========================================================================
+       5. FUSIÓN 01 — MONOLITH INTERACTIONS
+       ========================================================================== */
+    // Populate Apps
+    document.getElementById('f1AppsList').innerHTML = FAVORITE_APPS.slice(0, 5).map(a => createAppRowHTML(a)).join('');
+
+    // 3-Face Interactive Clock
+    const f1ClockContent = document.getElementById('f1ClockContent');
+    const f1ClockBadge = document.getElementById('f1ClockBadge');
+
+    function getFormattedTime() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      return { hh, mm, ss, ms: now.getMilliseconds(), secFloat: now.getSeconds() + now.getMilliseconds() / 1000 };
+    }
+
+    function renderF1Clock() {
+      const { hh, mm, ss } = getFormattedTime();
+      if (state.f1ClockFace === 0) {
+        f1ClockBadge.textContent = 'EDITORIAL 1/3';
+        f1ClockContent.innerHTML = `
+          <div class="f1-date-row">VIE 26 DIC · BOGOTÁ</div>
+          <div class="f1-time-editorial tabular">${hh}:${mm}<span class="f1-sec-red" id="f1SecSpan">:${ss}</span></div>
+        `;
+      } else if (state.f1ClockFace === 1) {
+        f1ClockBadge.textContent = 'DOT-MATRIX 2/3';
+        f1ClockContent.innerHTML = `
+          <div class="f1-date-row">SILKSCREEN · LED</div>
+          <div class="f1-time-dot tabular">${hh}<span class="dot-colon">:</span>${mm}</div>
+        `;
+      } else {
+        f1ClockBadge.textContent = '60-LED ORBIT 3/3';
+        f1ClockContent.innerHTML = `
+          <div class="f1-orbital-wrap">
+            <canvas class="f1-orbital-canvas" id="f1OrbitalCanvas" width="128" height="128"></canvas>
+            <div>
+              <div class="f1-date-row">60-LED ORBITAL</div>
+              <div style="font-size:28px;font-weight:700;letter-spacing:-0.03em;" class="tabular" id="f1OrbTime">${hh}:${mm}</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    renderF1Clock();
+    document.getElementById('f1ClockBtn').addEventListener('click', () => {
+      state.f1ClockFace = (state.f1ClockFace + 1) % 3;
+      renderF1Clock();
+    });
+
+    // 9x7 LED Kinetic Accordion + easeOutCubic Count-Up
+    const f1Acc = document.getElementById('f1Accordion');
+    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+    function runF1CountUp() {
+      const start = performance.now();
+      const dur = 520 * (state.speed === 1 ? 1 : 2.857);
+      function step(now) {
+        const p = Math.min(1, (now - start) / dur);
+        const e = easeOutCubic(p);
+        document.getElementById('f1HumVal').textContent = `${Math.round(78 * e)}%`;
+        document.getElementById('f1FeelVal').textContent = `${Math.round(15 * e)}°`;
+        const hrs = Math.round(14 * e);
+        const mins = Math.round(20 * e);
+        document.getElementById('f1AutoVal').textContent = `${hrs}h ${String(mins).padStart(2,'0')}m`;
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function toggleF1Accordion() {
+      state.f1Expanded = !state.f1Expanded;
+      f1Acc.classList.toggle('expanded', state.f1Expanded);
+      f1Acc.setAttribute('aria-expanded', String(state.f1Expanded));
+      if (state.f1Expanded) {
+        state.f1ExpandAnimStart = performance.now();
+        runF1CountUp();
+      }
+    }
+    f1Acc.addEventListener('click', toggleF1Accordion);
+
+    // Lower-Third -> Unified Notification Center Sheet
+    const f1NotifSheet = document.getElementById('f1NotifSheet');
+    document.getElementById('f1LowerThird').addEventListener('click', () => {
+      closePods('f1');
+      f1NotifSheet.classList.toggle('open');
+    });
+    document.getElementById('f1NotifClose').addEventListener('click', () => {
+      f1NotifSheet.classList.remove('open');
+    });
+
+    // Pods Management Helper
+    function closePods(prefix) {
+      ['Ai', 'Calc', 'Luz'].forEach(p => {
+        const el = document.getElementById(`${prefix}Pod${p}`);
+        if (el) el.classList.remove('open');
+        const btn = document.getElementById(`${prefix}Btn${p}`);
+        if (btn) btn.classList.remove('active');
+      });
+    }
+
+    document.querySelectorAll('[data-close-pod]').forEach(btn => {
+      btn.addEventListener('click', () => closePods(btn.getAttribute('data-close-pod')));
+    });
+
+    function togglePod(prefix, podName) {
+      const pod = document.getElementById(`${prefix}Pod${podName}`);
+      const btn = document.getElementById(`${prefix}Btn${podName}`);
+      const isOpen = pod.classList.contains('open');
+      closePods(prefix);
+      if (prefix === 'f1') f1NotifSheet.classList.remove('open');
+      if (!isOpen) {
+        pod.classList.add('open');
+        if (btn) btn.classList.add('active');
+      }
+    }
+
+    document.getElementById('f1BtnAi').addEventListener('click', () => togglePod('f1', 'Ai'));
+    document.getElementById('f1BtnCalc').addEventListener('click', () => togglePod('f1', 'Calc'));
+
+    // F1 Hold-to-Glide + Tap LUZ Volumetric Beam
+    function setF1Lux(val) {
+      state.f1Lux = val;
+      const beam = document.getElementById('f1Beam');
+      const btn = document.getElementById('f1BtnLuz');
+      const lbl = document.getElementById('f1LuzLabel');
+      const hud = document.getElementById('f1BeamHud');
+      beam.classList.toggle('active', val > 0);
+      beam.style.setProperty('--beam-alpha', (val / 100) * 0.72);
+      btn.classList.toggle('beam-on', val > 0);
+      lbl.textContent = val > 0 ? `${val}%` : 'LUZ';
+      hud.textContent = val === 100 ? 'HAZ LUZ · MÁX (100%)' : `HAZ LUZ · ${val}%`;
+      document.querySelectorAll('[data-f1-lux]').forEach(b => {
+        b.classList.toggle('active', Number(b.getAttribute('data-f1-lux')) === val);
+      });
+    }
+
+    document.querySelectorAll('[data-f1-lux]').forEach(b => {
+      b.addEventListener('click', () => setF1Lux(Number(b.getAttribute('data-f1-lux'))));
+    });
+
+    const f1BtnLuz = document.getElementById('f1BtnLuz');
+    let f1HoldTimer = null;
+    let f1Gliding = false;
+    let f1StartY = 0;
+
+    f1BtnLuz.addEventListener('pointerdown', (e) => {
+      f1StartY = e.clientY;
+      f1Gliding = false;
+      f1BtnLuz.setPointerCapture(e.pointerId);
+      f1HoldTimer = setTimeout(() => {
+        f1Gliding = true;
+        closePods('f1');
+        if (state.f1Lux === 0) setF1Lux(50);
+      }, 220);
+    });
+
+    f1BtnLuz.addEventListener('pointermove', (e) => {
+      if (!f1Gliding) return;
+      const dy = f1StartY - e.clientY;
+      const steps = [25, 50, 75, 100];
+      const idx = Math.max(0, Math.min(3, Math.floor((dy + 60) / 35)));
+      setF1Lux(steps[idx]);
+    });
+
+    f1BtnLuz.addEventListener('pointerup', () => {
+      clearTimeout(f1HoldTimer);
+      if (!f1Gliding) {
+        togglePod('f1', 'Luz');
+      }
+      f1Gliding = false;
+    });
+
+    // AI Quick Reply Chips (all 3 phones)
+    document.querySelectorAll('[data-ai-prompt]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const p = chip.getAttribute('data-ai-prompt');
+        document.getElementById(`${p}AiReply`).textContent = chip.getAttribute('data-reply');
+      });
+    });
+
+    /* ==========================================================================
+       6. FUSIÓN 02 — CMF KINETIC INSTRUMENT PRO INTERACTIONS
+       ========================================================================== */
+    const f2AppsList = document.getElementById('f2AppsList');
+    f2AppsList.innerHTML = FAVORITE_APPS.slice(0, 5).map(a => createAppRowHTML(a, 'f2-app-row')).join('');
+
+    f2AppsList.querySelectorAll('.f2-app-row').forEach(row => {
+      row.addEventListener('click', () => {
+        row.classList.add('kicked');
+        setTimeout(() => row.classList.remove('kicked'), 240);
+      });
+    });
+
+    // Smart Auto-Collapse Music Toggle
+    const f2MusicBtn = document.getElementById('f2MusicBtn');
+    const f2Instrument = document.getElementById('f2Instrument');
+    const f2VinylSlot = document.getElementById('f2VinylSlot');
+    const f2VinylCard = document.getElementById('f2VinylCard');
+
+    f2MusicBtn.addEventListener('click', () => {
+      state.f2Music = !state.f2Music;
+      f2MusicBtn.classList.toggle('on', state.f2Music);
+      document.getElementById('f2MusicLbl').textContent = state.f2Music ? 'MÚSICA: ON' : 'MÚSICA: OFF';
+      f2Instrument.classList.toggle('collapsed', state.f2Music);
+      f2VinylSlot.classList.toggle('active', state.f2Music);
+    });
+
+    // 3D Flip on Tap or Horizontal Swipe
+    let vinylDownX = 0;
+    f2VinylCard.addEventListener('pointerdown', e => { vinylDownX = e.clientX; });
+    f2VinylCard.addEventListener('pointerup', e => {
+      const dx = Math.abs(e.clientX - vinylDownX);
+      if (dx > 18 || dx < 8) {
+        state.f2VinylFlipped = !state.f2VinylFlipped;
+        f2VinylCard.classList.toggle('flipped', state.f2VinylFlipped);
+      }
+    });
+
+    // Tactile Folder Capsules (40ms Stagger Inline Expand)
+    const FOLDERS_DATA = {
+      finanzas: ['Nequi', 'Bancolombia', 'Nu Bank'],
+      ia: ['Gemini', 'DeepSeek', 'ChatGPT']
+    };
+
+    const f2FolderDrawer = document.getElementById('f2FolderDrawer');
+    const f2FolderInner = document.getElementById('f2FolderInner');
+
+    document.querySelectorAll('[data-folder]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-folder');
+        if (state.f2FolderOpen === key) {
+          state.f2FolderOpen = null;
+          f2FolderDrawer.classList.remove('open');
+          document.querySelectorAll('[data-folder]').forEach(b => b.classList.remove('open'));
+        } else {
+          state.f2FolderOpen = key;
+          document.querySelectorAll('[data-folder]').forEach(b => b.classList.toggle('open', b === btn));
+          f2FolderInner.innerHTML = FOLDERS_DATA[key].map((item, idx) =>
+            `<button class="folder-item" style="transition-delay: calc(${idx * 40}ms * var(--speed-mult));">${item}</button>`
+          ).join('');
+          f2FolderDrawer.classList.remove('open');
+          void f2FolderDrawer.offsetWidth;
+          f2FolderDrawer.classList.add('open');
+        }
+      });
+    });
+
+    // CMF_DIAL_ISLAND: 12-LED Radial Ring + Beam
+    const f2DialSvg = document.getElementById('f2DialSvg');
+    function renderCmfDial(activeCount) {
+      let dots = '';
+      for (let i = 0; i < 12; i++) {
+        const angle = (i / 12) * Math.PI * 2 - Math.PI / 2;
+        const cx = 28 + Math.cos(angle) * 22;
+        const cy = 28 + Math.sin(angle) * 22;
+        const on = i < activeCount;
+        const fill = on ? '#FF3B1F' : 'currentColor';
+        const op = on ? 1 : 0.22;
+        dots += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${on ? 2.1 : 1.5}" fill="${fill}" opacity="${op}"/>`;
+      }
+      f2DialSvg.innerHTML = dots;
+    }
+    renderCmfDial(0);
+
+    document.getElementById('f2DialLuz').addEventListener('click', () => {
+      state.f2DialStep = (state.f2DialStep + 1) % 5; // 0, 1(3), 2(6), 3(9), 4(12)
+      const leds = state.f2DialStep * 3;
+      const pct = state.f2DialStep * 25;
+      renderCmfDial(leds);
+      const beam = document.getElementById('f2Beam');
+      beam.classList.toggle('active', pct > 0);
+      beam.style.setProperty('--beam-alpha', (pct / 100) * 0.72);
+      document.getElementById('f2BeamHud').textContent = `DIAL ${leds}/12 LED · ${pct}%`;
+    });
+
+    document.getElementById('f2BtnAi').addEventListener('click', () => togglePod('f2', 'Ai'));
+    document.getElementById('f2BtnCalc').addEventListener('click', () => togglePod('f2', 'Calc'));
+
+    /* ==========================================================================
+       7. FUSIÓN 03 — AURA SWISS · 2-ZONE EDITORIAL 144 HZ INTERACTIONS
+       ========================================================================== */
+    const f3Screen = document.getElementById('f3Screen');
+    const f3MainCol = document.getElementById('f3MainCol');
+    const f3AzRail = document.getElementById('f3AzRail');
+    const f3LensBubble = document.getElementById('f3LensBubble');
+    const f3LaunchToast = document.getElementById('f3LaunchToast');
+
+    // OLED Adaptive Contrast Engine Mood Switcher + Live WCAG AAA HUD
+    document.getElementById('f3MoodBtn').addEventListener('click', () => {
+      state.f3MoodIdx = (state.f3MoodIdx + 1) % MOODS.length;
+      const m = MOODS[state.f3MoodIdx];
+      f3Screen.setAttribute('data-mood', m.id);
+      document.getElementById('f3MoodLabel').textContent = m.label;
+      document.getElementById('f3WcagBadge').textContent = m.wcag;
+    });
+
+    // Render Swiss Main Column (Favorites or Scrubbed Letter Cascade)
+    let toastTimer = null;
+    function renderF3List(letter = '★', isCascade = false) {
+      const apps = AZ_CATALOG[letter] || AZ_CATALOG['★'];
+      const title = letter === '★' ? 'FAVORITOS · 01' : `SECCIÓN ${letter} · ÍNDICE`;
+      f3MainCol.innerHTML = `
+        <div class="swiss-section-head ${isCascade ? 'cascade-enter' : ''}">
+          <span>${title}</span>
+          <span class="sec-line"></span>
+        </div>
+        <div class="apps-list">
+          ${apps.map((a, idx) => {
+            const delay = isCascade ? `style="animation-delay: calc(${(idx + 1) * 45}ms * var(--speed-mult));"` : '';
+            return `<div class="${isCascade ? 'cascade-enter' : ''}" ${delay}>${createAppRowHTML(a)}</div>`;
+          }).join('')}
+        </div>
+      `;
+
+      // Bind Dot-Matrix Launch Ripple on exact tap coordinates!
+      f3MainCol.querySelectorAll('.app-row').forEach(row => {
+        row.addEventListener('click', (e) => {
+          const rect = f3Screen.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          state.ripples.push({
+            x, y,
+            radius: 0,
+            maxRadius: 340,
+            alpha: 1,
+            color: f3Screen.getAttribute('data-mood') === 'chrome' ? '#D71921' : '#FFFFFF'
+          });
+          const appName = row.getAttribute('data-app-name');
+          f3LaunchToast.textContent = `ABRIENDO ${appName.toUpperCase()} · 144 HZ`;
+          f3LaunchToast.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => f3LaunchToast.classList.remove('show'), 1400);
+        });
+      });
+    }
+
+    renderF3List('★', false);
+
+    // Build A-Z Rail
+    const RAIL_LETTERS = ['★','A','B','C','D','F','G','M','N','R','S','W'];
+    f3AzRail.innerHTML = RAIL_LETTERS.map(l => `<span class="az-letter" data-az="${l}">${l}</span>`).join('');
+
+    function updateScrubFromY(clientY) {
+      const rect = f3AzRail.getBoundingClientRect();
+      const relY = Math.max(0, Math.min(rect.height - 1, clientY - rect.top));
+      const idx = Math.floor((relY / rect.height) * RAIL_LETTERS.length);
+      const letter = RAIL_LETTERS[Math.min(RAIL_LETTERS.length - 1, idx)];
+
+      f3LensBubble.style.top = `${relY}px`;
+      f3LensBubble.textContent = letter;
+      f3LensBubble.classList.add('visible');
+
+      if (state.f3ScrubLetter !== letter) {
+        state.f3ScrubLetter = letter;
+        f3Screen.classList.toggle('scrubbing', letter !== '★');
+        document.getElementById('f3CornerTag').textContent = `SECCIÓN ${letter} · 144 HZ`;
+        f3AzRail.querySelectorAll('.az-letter').forEach(el => {
+          el.classList.toggle('active', el.getAttribute('data-az') === letter);
+        });
+        renderF3List(letter, true);
+      }
+    }
+
+    let azPointerDown = false;
+    f3AzRail.addEventListener('pointerdown', (e) => {
+      azPointerDown = true;
+      f3AzRail.setPointerCapture(e.pointerId);
+      updateScrubFromY(e.clientY);
+    });
+    f3AzRail.addEventListener('pointermove', (e) => {
+      if (!azPointerDown) return;
+      updateScrubFromY(e.clientY);
+    });
+    f3AzRail.addEventListener('pointerup', () => {
+      azPointerDown = false;
+      f3LensBubble.classList.remove('visible');
+      setTimeout(() => {
+        if (!azPointerDown) {
+          state.f3ScrubLetter = null;
+          f3Screen.classList.remove('scrubbing');
+          f3AzRail.querySelectorAll('.az-letter').forEach(el => el.classList.remove('active'));
+          renderF3List('★', false);
+        }
+      }, 950);
+    });
+
+    // F3 MONOLITH_HUD Dock Buttons
+    document.getElementById('f3BtnAi').addEventListener('click', () => togglePod('f3', 'Ai'));
+    document.getElementById('f3BtnCalc').addEventListener('click', () => togglePod('f3', 'Calc'));
+    document.getElementById('f3BtnLuz').addEventListener('click', () => {
+      state.f3Lux = state.f3Lux === 0 ? 75 : 0;
+      const beam = document.getElementById('f3Beam');
+      beam.classList.toggle('active', state.f3Lux > 0);
+      beam.style.setProperty('--beam-alpha', 0.56);
+      document.getElementById('f3BtnLuz').classList.toggle('active', state.f3Lux > 0);
+    });
+
+    /* ==========================================================================
+       8. DETERMINISTIC CANVAS ANIMATION LOOP (javascript-animation + chart-animation)
+       ========================================================================== */
+    const ambientCanvases = [
+      { el: document.getElementById('ambient1'), accent: [215, 25, 33] },
+      { el: document.getElementById('ambient2'), accent: [255, 59, 31] },
+      { el: document.getElementById('ambient3'), accent: [215, 25, 33] }
+    ];
+
+    const f1WeatherCtx = document.getElementById('f1WeatherLed').getContext('2d');
+    const f1BatteryCtx = document.getElementById('f1BatteryLed').getContext('2d');
+    const f1StairCtx = document.getElementById('f1StairCanvas').getContext('2d');
+    const f1NeuralCtx = document.getElementById('f1NeuralCanvas').getContext('2d');
+    const f2VinylCtx = document.getElementById('f2VinylCanvas').getContext('2d');
+    const f2EqCtx = document.getElementById('f2EqCanvas').getContext('2d');
+    const f3RippleCtx = document.getElementById('f3RippleCanvas').getContext('2d');
+    const f3Hud24Ctx = document.getElementById('f3Hud24Canvas').getContext('2d');
+
+    let simTime = 0;
+    let lastTs = performance.now();
+
+    function drawAmbientDots(ctx, w, h, t, accentRGB) {
+      ctx.clearRect(0, 0, w, h);
+      const isPaper = state.theme === 'paper';
+      const step = 16;
+      for (let y = 10; y < h; y += step) {
+        for (let x = 10; x < w; x += step) {
+          const wave = Math.sin(x * 0.025 + t * 1.1) * Math.cos(y * 0.02 - t * 0.8);
+          const isAccent = wave > 0.72 && state.energy === 'high';
+          const alpha = isAccent ? 0.55 : (isPaper ? 0.14 : 0.12);
+          ctx.fillStyle = isAccent
+            ? `rgba(${accentRGB[0]},${accentRGB[1]},${accentRGB[2]},${alpha})`
+            : (isPaper ? `rgba(17,17,20,${alpha})` : `rgba(255,255,255,${alpha})`);
+          ctx.beginPath();
+          ctx.arc(x, y, isAccent ? 1.6 : 1.0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // 9x7 LED Matrix: Animated Raincloud (Fusión 01)
+    function drawWeatherLed9x7(ctx, t) {
+      ctx.clearRect(0, 0, 72, 56);
+      const isPaper = state.theme === 'paper';
+      const baseOff = isPaper ? 'rgba(17,17,20,0.10)' : 'rgba(255,255,255,0.11)';
+      const onCol = isPaper ? '#111114' : '#FFFFFF';
+      const cloud = [
+        [2,1],[3,1],[4,1],[5,1],
+        [1,2],[2,2],[3,2],[4,2],[5,2],[6,2],
+        [1,3],[2,3],[3,3],[4,3],[5,3],[6,3],[7,3]
+      ];
+      const dropPhase = Math.floor(t * 4) % 3;
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 9; c++) {
+          const isCloud = cloud.some(([cc, rr]) => cc === c && rr === r);
+          const isDrop = (c === 2 || c === 4 || c === 6) && r === (4 + ((dropPhase + c) % 3));
+          ctx.fillStyle = isDrop ? '#D71921' : (isCloud ? onCol : baseOff);
+          ctx.beginPath();
+          ctx.arc(4 + c * 8, 4 + r * 8, isDrop || isCloud ? 2.3 : 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // 9x7 LED Matrix: Animated Battery/BT Meter (Fusión 01)
+    function drawBatteryLed9x7(ctx, t) {
+      ctx.clearRect(0, 0, 72, 56);
+      const isPaper = state.theme === 'paper';
+      const baseOff = isPaper ? 'rgba(17,17,20,0.10)' : 'rgba(255,255,255,0.11)';
+      const onCol = isPaper ? '#111114' : '#FFFFFF';
+      const pulseCol = (Math.floor(t * 2.5) % 6) + 1;
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 9; c++) {
+          const isFrame = (r === 1 || r === 5) && c >= 1 && c <= 7 || (c === 1 || c === 7) && r >= 1 && r <= 5 || (c === 8 && r >= 2 && r <= 4);
+          const isFill = r >= 2 && r <= 4 && c >= 2 && c <= 6;
+          let color = baseOff;
+          if (isFrame) color = onCol;
+          else if (isFill) color = c === pulseCol ? '#D71921' : onCol;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(4 + c * 8, 4 + r * 8, isFrame || isFill ? 2.2 : 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Hourly Staircase Chart (chart-animation)
+    function drawStaircaseChart(ctx, now) {
+      const w = 280, h = 54;
+      ctx.clearRect(0, 0, w, h);
+      const temps = [15, 16, 17, 17, 18, 19, 18, 17, 16, 15];
+      const elapsed = state.f1Expanded ? Math.min(1, (now - state.f1ExpandAnimStart) / (520 * (state.speed === 1 ? 1 : 2.857))) : 0;
+      const prog = easeOutCubic(elapsed);
+      const isPaper = state.theme === 'paper';
+      const stepW = w / temps.length;
+
+      ctx.strokeStyle = '#D71921';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      temps.forEach((temp, i) => {
+        const norm = (temp - 13) / 8;
+        const y = h - 10 - norm * (h - 20) * prog;
+        const x0 = i * stepW;
+        const x1 = (i + 1) * stepW;
+        if (i === 0) ctx.moveTo(x0, y);
+        else ctx.lineTo(x0, y);
+        ctx.lineTo(x1, y);
+
+        // Subtle fill column
+        ctx.fillStyle = i === 2 ? 'rgba(215, 25, 33, 0.28)' : (isPaper ? 'rgba(17,17,20,0.06)' : 'rgba(255,255,255,0.06)');
+        ctx.fillRect(x0 + 2, y, stepW - 4, h - 10 - y);
+      });
+      ctx.stroke();
+
+      // Current hour dot
+      const curY = h - 10 - ((temps[2] - 13) / 8) * (h - 20) * prog;
+      ctx.fillStyle = '#D71921';
+      ctx.beginPath();
+      ctx.arc(2.5 * stepW, curY, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 60-LED Orbital Seconds Clock (Fusión 01 Face 3)
+    function drawOrbitalClock(t) {
+      const canvas = document.getElementById('f1OrbitalCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, 128, 128);
+      const isPaper = state.theme === 'paper';
+      const { secFloat } = getFormattedTime();
+      const activeIdx = Math.floor((secFloat + t * 0.001) % 60);
+
+      for (let i = 0; i < 60; i++) {
+        const angle = (i / 60) * Math.PI * 2 - Math.PI / 2;
+        const r = 54;
+        const x = 64 + Math.cos(angle) * r;
+        const y = 64 + Math.sin(angle) * r;
+        const dist = (activeIdx - i + 60) % 60;
+        const isHead = dist === 0;
+        const isTrail = dist > 0 && dist < 8;
+        ctx.fillStyle = isHead
+          ? '#D71921'
+          : isTrail
+            ? `rgba(215, 25, 33, ${0.75 - dist * 0.09})`
+            : (isPaper ? 'rgba(17,17,20,0.18)' : 'rgba(255,255,255,0.22)');
+        ctx.beginPath();
+        ctx.arc(x, y, isHead ? 3.6 : (i % 5 === 0 ? 2.4 : 1.6), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 5x15 Neural Wave (Fusión 01 IA Pod)
+    function drawNeuralWave(ctx, t) {
+      const w = 286, h = 44;
+      ctx.clearRect(0, 0, w, h);
+      const cols = 15, rows = 5;
+      const gapX = w / (cols + 1), gapY = h / (rows + 1);
+      for (let c = 0; c < cols; c++) {
+        const amp = (Math.sin(t * 4.2 + c * 0.55) + 1) * 0.5;
+        const activeRows = Math.max(1, Math.round(amp * rows));
+        for (let r = 0; r < rows; r++) {
+          const fromCenter = Math.abs(r - 2);
+          const lit = fromCenter <= activeRows * 0.55;
+          ctx.fillStyle = lit ? (r === 2 ? '#D71921' : '#FFFFFF') : 'rgba(255,255,255,0.14)';
+          ctx.beginPath();
+          ctx.arc((c + 1) * gapX, (r + 1) * gapY, lit ? 2.8 : 1.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Spinning Vinyl Record + Progress Ring (Fusión 02)
+    function drawVinyl(ctx, t) {
+      ctx.clearRect(0, 0, 136, 136);
+      const cx = 68, cy = 68;
+      // Outer circular progress track
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 62, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const prog = ((t * 0.04) % 1);
+      ctx.strokeStyle = '#FF3B1F';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 62, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2);
+      ctx.stroke();
+
+      // Rotating vinyl disc
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 1.4);
+      ctx.fillStyle = '#0D0D10';
+      ctx.beginPath();
+      ctx.arc(0, 0, 54, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Grooves
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 1;
+      [44, 36, 28].forEach(r => {
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // Specular highlight notch
+      ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 40, -0.4, 0.4);
+      ctx.stroke();
+
+      // CMF Center Label
+      ctx.fillStyle = '#FF3B1F';
+      ctx.beginPath();
+      ctx.arc(0, 0, 17, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#111113';
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 5x15 LED Equalizer (Fusión 02 Vinyl Back)
+    function drawEq5x15(ctx, t) {
+      const w = 286, h = 46;
+      ctx.clearRect(0, 0, w, h);
+      const cols = 15, rows = 5;
+      const gapX = w / (cols + 1), gapY = h / (rows + 1);
+      for (let c = 0; c < cols; c++) {
+        const energy = (Math.sin(t * 5.8 + c * 0.72) * 0.5 + 0.5) * 0.65 + (Math.cos(t * 3.1 - c * 0.4) * 0.5 + 0.5) * 0.35;
+        const litCount = Math.max(1, Math.round(energy * rows));
+        for (let r = 0; r < rows; r++) {
+          const rowFromBottom = rows - 1 - r;
+          const lit = rowFromBottom < litCount;
+          ctx.fillStyle = lit ? (rowFromBottom === 4 ? '#FF3B1F' : '#FFFFFF') : 'rgba(255,255,255,0.14)';
+          ctx.beginPath();
+          ctx.arc((c + 1) * gapX, (r + 1) * gapY, lit ? 2.7 : 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Dot-Matrix Launch Ripple (Fusión 03)
+    function drawLaunchRipples(ctx, dt) {
+      ctx.clearRect(0, 0, 336, 716);
+      if (!state.ripples.length) return;
+      for (let i = state.ripples.length - 1; i >= 0; i--) {
+        const rp = state.ripples[i];
+        rp.radius += dt * 420;
+        rp.alpha = Math.max(0, 1 - rp.radius / rp.maxRadius);
+
+        const dotCount = 36;
+        for (let d = 0; d < dotCount; d++) {
+          const ang = (d / dotCount) * Math.PI * 2;
+          const px = rp.x + Math.cos(ang) * rp.radius;
+          const py = rp.y + Math.sin(ang) * rp.radius;
+          ctx.fillStyle = d % 2 === 0
+            ? `rgba(215, 25, 33, ${rp.alpha})`
+            : (rp.color === '#FFFFFF' ? `rgba(255,255,255,${rp.alpha * 0.85})` : `rgba(17,17,20,${rp.alpha * 0.75})`);
+          ctx.beginPath();
+          ctx.arc(px, py, 2.2 * rp.alpha + 0.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (rp.radius >= rp.maxRadius) state.ripples.splice(i, 1);
+      }
+    }
+
+    // Live 24-Dot Bottom Status Bar (Fusión 03 MONOLITH_HUD)
+    function drawHud24Dots(ctx, t) {
+      const w = 300, h = 8;
+      ctx.clearRect(0, 0, w, h);
+      const isLight = f3Screen.getAttribute('data-mood') === 'chrome';
+      const scanPos = (t * 8) % 24;
+      for (let i = 0; i < 24; i++) {
+        const x = 8 + i * ((w - 16) / 23);
+        const dist = Math.abs(i - scanPos);
+        const isScan = dist < 1.8 && state.energy === 'high';
+        const isBatteryLit = i < 20; // 84%
+        ctx.fillStyle = isScan
+          ? '#D71921'
+          : isBatteryLit
+            ? (isLight ? 'rgba(10,10,13,0.72)' : 'rgba(255,255,255,0.78)')
+            : (isLight ? 'rgba(10,10,13,0.16)' : 'rgba(255,255,255,0.18)');
+        ctx.beginPath();
+        ctx.arc(x, 4, isScan ? 2.4 : 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Live Clock Sync (1s cadence)
+    setInterval(() => {
+      const { hh, mm, ss } = getFormattedTime();
+      const f1Sec = document.getElementById('f1SecSpan');
+      if (f1Sec) f1Sec.textContent = `:${ss}`;
+      const f1Orb = document.getElementById('f1OrbTime');
+      if (f1Orb) f1Orb.textContent = `${hh}:${mm}`;
+      document.getElementById('f2ClockTime').textContent = `${hh}:${mm}`;
+      document.getElementById('f3HeroTime').textContent = `${hh}:${mm}`;
+    }, 500);
+
+    // Master Deterministic RAF Loop
+    function tick(now) {
+      const rawDt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      const dt = rawDt * state.speed;
+      simTime += dt;
+
+      // Ambient Dot-Grid Canvases
+      ambientCanvases.forEach(({ el, accent }) => {
+        drawAmbientDots(el.getContext('2d'), el.width, el.height, simTime, accent);
+      });
+
+      // Fusión 01 Canvases
+      drawWeatherLed9x7(f1WeatherCtx, simTime);
+      drawBatteryLed9x7(f1BatteryCtx, simTime);
+      if (state.f1Expanded) drawStaircaseChart(f1StairCtx, now);
+      if (state.f1ClockFace === 2) drawOrbitalClock(simTime);
+      if (document.getElementById('f1PodAi').classList.contains('open')) {
+        drawNeuralWave(f1NeuralCtx, simTime);
+      }
+
+      // Fusión 02 Canvases
+      if (state.f2Music) {
+        drawVinyl(f2VinylCtx, simTime);
+        drawEq5x15(f2EqCtx, simTime);
+      }
+
+      // Fusión 03 Canvases
+      drawLaunchRipples(f3RippleCtx, dt);
+      drawHud24Dots(f3Hud24Ctx, simTime);
+
+      requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

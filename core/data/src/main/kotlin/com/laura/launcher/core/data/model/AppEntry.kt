@@ -66,6 +66,7 @@ data class LauncherPreferences(
     val showMonochromeIcons: Boolean = false,
     val showDotMatrixIcons: Boolean = false,
     val dockPillStyleName: String = "GLYPH_CAPSULE",
+    val dockRightTool: String = "CALC",
     val swipeDownAction: String = "NOTIFICACIONES",
     val swipeUpAction: String = "GEMINI",
     val doubleTapAction: String = "AJUSTES",

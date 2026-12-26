@@ -167,6 +167,7 @@ class MainActivity : ComponentActivity() {
                                         showMonochromeIcons = state.prefs.showMonochromeIcons,
                                         showDotMatrixIcons = state.prefs.showDotMatrixIcons,
                                         dockPillStyle = state.prefs.dockPillStyleName,
+                                        dockRightTool = state.prefs.dockRightTool,
                                         swipeDownAction = state.prefs.swipeDownAction,
                                         swipeUpAction = state.prefs.swipeUpAction,
                                         doubleTapAction = state.prefs.doubleTapAction,
@@ -220,6 +221,7 @@ class MainActivity : ComponentActivity() {
                                             }
                                         },
                                         onOpenOfficialGemini = vm::openOfficialGemini,
+                                        onSelectDockRightTool = vm::setDockRightTool,
                                         onOpenSettings = { route = LauncherRoute.SETTINGS },
                                         onOpenNotification = vm::openNotification,
                                         onDismissNotification = vm::dismissNotification,

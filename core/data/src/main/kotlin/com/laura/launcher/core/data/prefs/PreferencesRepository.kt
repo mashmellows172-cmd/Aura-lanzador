@@ -62,6 +62,7 @@ class PreferencesRepository @Inject constructor(
         val MONO_ICONS = booleanPreferencesKey("mono_icons")
         val DOT_MATRIX_ICONS = booleanPreferencesKey("dot_matrix_icons")
         val DOCK_PILL_STYLE = stringPreferencesKey("dock_pill_style")
+        val DOCK_RIGHT_TOOL = stringPreferencesKey("dock_right_tool")
         val SWIPE_DOWN = stringPreferencesKey("swipe_down")
         val SWIPE_UP = stringPreferencesKey("swipe_up")
         val DOUBLE_TAP = stringPreferencesKey("double_tap")
@@ -113,6 +114,7 @@ class PreferencesRepository @Inject constructor(
             showMonochromeIcons = p[Keys.MONO_ICONS] ?: false,
             showDotMatrixIcons = p[Keys.DOT_MATRIX_ICONS] ?: false,
             dockPillStyleName = p[Keys.DOCK_PILL_STYLE] ?: "GLYPH_CAPSULE",
+            dockRightTool = p[Keys.DOCK_RIGHT_TOOL] ?: "CALC",
             swipeDownAction = p[Keys.SWIPE_DOWN] ?: "BUSQUEDA",
             swipeUpAction = p[Keys.SWIPE_UP] ?: "GEMINI",
             doubleTapAction = p[Keys.DOUBLE_TAP] ?: "AJUSTES",
@@ -301,6 +303,10 @@ class PreferencesRepository @Inject constructor(
         context.dataStore.edit { it[Keys.DOCK_PILL_STYLE] = styleName }
     }
 
+    suspend fun setDockRightTool(toolId: String) {
+        context.dataStore.edit { it[Keys.DOCK_RIGHT_TOOL] = toolId }
+    }
+
     suspend fun setGestures(swipeDown: String, swipeUp: String, doubleTap: String) {
         context.dataStore.edit {
             it[Keys.SWIPE_DOWN] = swipeDown
@@ -368,6 +374,7 @@ class PreferencesRepository @Inject constructor(
             prefs[Keys.TEMP_NOTIF_APPS] = imported.showTempNotificationApps
             prefs[Keys.DRAWER_ICONS] = imported.showDrawerIcons
             prefs[Keys.MONO_ICONS] = imported.showMonochromeIcons
+            prefs[Keys.DOCK_RIGHT_TOOL] = imported.dockRightTool
             prefs[Keys.SWIPE_DOWN] = imported.swipeDownAction
             prefs[Keys.SWIPE_UP] = imported.swipeUpAction
             prefs[Keys.DOUBLE_TAP] = imported.doubleTapAction

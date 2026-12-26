@@ -87,6 +87,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -145,6 +146,7 @@ import com.laura.launcher.feature.notifications.NotificationQuickAction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
@@ -169,6 +171,7 @@ data class HomeConfig(
     val showMonochromeIcons: Boolean = false,
     val showDotMatrixIcons: Boolean = false,
     val dockPillStyle: String = "GLYPH_CAPSULE",
+    val dockRightTool: String = "CALC",
     val swipeDownAction: String = "BUSQUEDA",
     val swipeUpAction: String = "GEMINI",
     val doubleTapAction: String = "NADA",
@@ -208,6 +211,7 @@ data class HomeCallbacks(
     val onOpenGeminiWithPrompt: (String) -> Unit = {},
     val onOpenGeminiVoice: () -> Unit = {},
     val onOpenOfficialGemini: () -> Unit = {},
+    val onSelectDockRightTool: (String) -> Unit = {},
     val onOpenSettings: () -> Unit = {},
     val onOpenNotification: (LauncherNotification) -> Unit = {},
     val onDismissNotification: (LauncherNotification) -> Unit = {},
@@ -276,6 +280,8 @@ fun HomeScreen(
     var azOpen by remember { mutableStateOf(false) }
     var universalSearchOpen by remember { mutableStateOf(false) }
     var azDragging by remember { mutableStateOf(false) }
+    var azTapBubbleActive by remember { mutableStateOf(false) }
+    var azTapBubbleJob by remember { mutableStateOf<Job?>(null) }
     val waveActiveState = animateFloatAsState(
         targetValue = if (azDragging) 1f else 0f,
         animationSpec = if (motion.isOff) motion.tweenSpec(0) else spring(dampingRatio = 0.80f, stiffness = 950f),
@@ -299,6 +305,8 @@ fun HomeScreen(
             universalSearchOpen = false
             azOpen = false
             azDragging = false
+            azTapBubbleJob?.cancel()
+            azTapBubbleActive = false
             azQuery = ""
             azDragYState.floatValue = -1f
         }
@@ -325,6 +333,8 @@ fun HomeScreen(
             azOpen -> {
                 azOpen = false
                 azDragging = false
+                azTapBubbleJob?.cancel()
+                azTapBubbleActive = false
                 azQuery = ""
                 azDragYState.floatValue = -1f
             }
@@ -449,21 +459,41 @@ fun HomeScreen(
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             }
         }
-        val targetIdx = letterIndexMap[letter]
-            ?: azFiltered.indexOfFirst { it.sortKey >= letter }.takeIf { it >= 0 }
+        val queryCleared = isTap && azQuery.isNotBlank()
+        if (queryCleared) {
+            azQuery = ""
+        }
+        val targetIdx = if (queryCleared) {
+            allApps.indexOfFirst { it.sortKey >= letter }.takeIf { it >= 0 }
+        } else {
+            letterIndexMap[letter]
+                ?: azFiltered.indexOfFirst { it.sortKey >= letter }.takeIf { it >= 0 }
+        }
         if (targetIdx != null) {
             if (isTap) {
+                azTapBubbleActive = true
+                azTapBubbleJob?.cancel()
+                azTapBubbleJob = scope.launch {
+                    delay(420L)
+                    azTapBubbleActive = false
+                    if (!azDragging) {
+                        azDragYState.floatValue = -1f
+                    }
+                }
                 targetFloatIdxState.floatValue = targetIdx.toFloat()
                 smoothFloatIdxState.floatValue = targetIdx.toFloat()
                 lastScrollTargetIdx = targetIdx
                 lastScrollOffsetPx = 0
                 azScrollJob?.cancel()
                 azScrollJob = scope.launch {
-                    if (wasClosed) {
-                        // Wait one frame so AnimatedVisibility attaches azListState to LazyColumn
-                        kotlinx.coroutines.yield()
+                    if (wasClosed || azListState.layoutInfo.totalItemsCount == 0 || (queryCleared && azListState.layoutInfo.totalItemsCount < allApps.size)) {
+                        snapshotFlow { azListState.layoutInfo.totalItemsCount }
+                            .first { count ->
+                                if (queryCleared) count >= allApps.size && count > 0 else count > 0
+                            }
+                        withFrameNanos {}
                     }
-                    if (animate && !wasClosed && !motion.isOff) {
+                    if (animate && !wasClosed && !queryCleared && !motion.isOff && abs(azListState.firstVisibleItemIndex - targetIdx) <= 16) {
                         azListState.animateScrollToItem(targetIdx, 0)
                     } else {
                         azListState.scrollToItem(targetIdx, 0)
@@ -491,8 +521,11 @@ fun HomeScreen(
                 lastScrollOffsetPx = scrollOffsetPx
                 azScrollJob?.cancel()
                 azScrollJob = scope.launch {
-                    if (wasClosed) kotlinx.coroutines.yield()
-                    if (animate && !motion.isOff) {
+                    if (wasClosed || azListState.layoutInfo.totalItemsCount == 0) {
+                        snapshotFlow { azListState.layoutInfo.totalItemsCount }.first { it > 0 }
+                        withFrameNanos {}
+                    }
+                    if (animate && !wasClosed && !motion.isOff) {
                         azListState.animateScrollToItem(scrollIdx, scrollOffsetPx)
                     } else {
                         azListState.scrollToItem(scrollIdx, scrollOffsetPx)
@@ -1309,6 +1342,8 @@ fun HomeScreen(
             NothingProMaxDock(
                 style = config.dockPillStyle,
                 torchHoldOnly = config.torchHoldOnly,
+                rightToolId = config.dockRightTool,
+                onSelectRightTool = callbacks.onSelectDockRightTool,
                 onOpenSearchCalculator = { azOpen = true },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1321,6 +1356,7 @@ fun HomeScreen(
             azState = AzDrawerState(
                 open = azOpen,
                 dragging = azDragging,
+                tapBubbleActive = azTapBubbleActive,
                 letter = azLetter,
                 query = azQuery,
                 filtered = azFiltered,
@@ -1342,11 +1378,19 @@ fun HomeScreen(
             onClose = {
                 azOpen = false
                 azDragging = false
+                azTapBubbleJob?.cancel()
+                azTapBubbleActive = false
                 azQuery = ""
                 azDragYState.floatValue = -1f
             },
             onQueryChange = { azQuery = it },
-            onDraggingChange = { azDragging = it },
+            onDraggingChange = { dragging ->
+                azDragging = dragging
+                if (dragging) {
+                    azTapBubbleJob?.cancel()
+                    azTapBubbleActive = false
+                }
+            },
             onRailHeightChange = { railHeightPx = it },
         )
 
@@ -1372,6 +1416,8 @@ fun HomeScreen(
             onCloseDrawer = {
                 azOpen = false
                 azDragging = false
+                azTapBubbleJob?.cancel()
+                azTapBubbleActive = false
                 azQuery = ""
             },
             onLaunchShortcut = callbacks.onLaunchShortcut,
@@ -1433,6 +1479,7 @@ fun HomeScreen(
 private data class AzDrawerState(
     val open: Boolean,
     val dragging: Boolean,
+    val tapBubbleActive: Boolean,
     val letter: Char,
     val query: String,
     val filtered: List<AppEntry>,
@@ -2132,7 +2179,7 @@ private fun BoxScope.HomeAzDrawerOverlay(
                             }
                         }
                         currentOnDraggingChange(false)
-                        if (!hasDragged) {
+                        if (hasDragged) {
                             azState.dragYState.floatValue = -1f
                         }
                     }
@@ -2190,7 +2237,7 @@ private fun BoxScope.HomeAzDrawerOverlay(
 
     // === NIAGARA FLOATING LETTER BUBBLE (SINGLE MINIMALIST PILL, NO OVERLAP) ===
     AnimatedVisibility(
-        visible = azState.dragging,
+        visible = azState.dragging || azState.tapBubbleActive,
         enter = fadeIn(motion.tweenSpec(90)) + scaleIn(
             initialScale = 0.76f,
             animationSpec = motion.springSpec(),

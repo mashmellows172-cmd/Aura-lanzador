@@ -442,6 +442,10 @@ class LauncherViewModel @Inject constructor(
         viewModelScope.launch { prefsRepository.setDockPillStyle(styleName) }
     }
 
+    fun setDockRightTool(toolId: String) {
+        viewModelScope.launch { prefsRepository.setDockRightTool(toolId) }
+    }
+
     fun refreshNotifications() {
         notificationRepository.refreshActive()
         mediaMonitor.refresh()

@@ -5,6 +5,8 @@ import android.content.Intent
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.net.Uri
+import android.provider.AlarmClock
+import android.provider.MediaStore
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
@@ -18,9 +20,11 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -51,11 +55,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -76,11 +85,29 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
+enum class DockRightTool(
+    val id: String,
+    val label: String,
+    val shortCode: String,
+) {
+    CALC("CALC", "Calculadora", "CALC"),
+    CAMERA("CAMERA", "Cámara", "CAM"),
+    PHONE("PHONE", "Teléfono", "TEL"),
+    WHATSAPP("WHATSAPP", "WhatsApp", "WA"),
+    CLOCK("CLOCK", "Reloj", "REL");
+
+    companion object {
+        fun fromId(id: String): DockRightTool =
+            entries.firstOrNull { it.id.equals(id, ignoreCase = true) } ?: CALC
+    }
+}
+
 private enum class ProDockPod {
     NONE,
     AI,
     TORCH,
     CALC,
+    RIGHT_TOOL_PICKER,
 }
 
 private data class ProDockAiOption(
@@ -99,11 +126,14 @@ private val PRO_DOCK_AI_OPTIONS = listOf(
 
 private val TORCH_STEP_LEVELS = intArrayOf(25, 50, 75, 100)
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun NothingProMaxDock(
     style: String,
     torchHoldOnly: Boolean,
     onOpenSearchCalculator: () -> Unit,
+    rightToolId: String = "CALC",
+    onSelectRightTool: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalNothingPalette.current
@@ -118,6 +148,7 @@ fun NothingProMaxDock(
     var lastCalcResult by remember { mutableStateOf("0") }
 
     val selectedAi = PRO_DOCK_AI_OPTIONS[selectedAiIndex]
+    val selectedRightTool = remember(rightToolId) { DockRightTool.fromId(rightToolId) }
 
     fun performHaptic(type: HapticFeedbackType) {
         if (motion.hapticsEnabled) {
@@ -196,6 +227,85 @@ fun NothingProMaxDock(
             onOpenSearchCalculator()
         }
     }
+
+    fun launchQuickTool(tool: DockRightTool) {
+        performHaptic(HapticFeedbackType.TextHandleMove)
+        when (tool) {
+            DockRightTool.CALC -> {
+                activePod = if (activePod == ProDockPod.CALC) ProDockPod.NONE else ProDockPod.CALC
+            }
+
+            DockRightTool.CAMERA -> {
+                activePod = ProDockPod.NONE
+                val stillIntent = Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                val launched = runCatching {
+                    context.startActivity(stillIntent)
+                    true
+                }.getOrDefault(false)
+                if (!launched) {
+                    runCatching {
+                        context.startActivity(
+                            Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                    }
+                }
+            }
+
+            DockRightTool.PHONE -> {
+                activePod = ProDockPod.NONE
+                runCatching {
+                    context.startActivity(
+                        Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }
+            }
+
+            DockRightTool.WHATSAPP -> {
+                activePod = ProDockPod.NONE
+                val pm = context.packageManager
+                val waIntent = listOf("com.whatsapp", "com.whatsapp.w4b").firstNotNullOfOrNull { pkg ->
+                    pm.getLaunchIntentForPackage(pkg)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                if (waIntent != null) {
+                    runCatching { context.startActivity(waIntent) }
+                } else {
+                    runCatching {
+                        context.startActivity(
+                            Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me"))
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                    }
+                }
+            }
+
+            DockRightTool.CLOCK -> {
+                activePod = ProDockPod.NONE
+                runCatching {
+                    context.startActivity(
+                        Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }
+            }
+        }
+    }
+
+    val rightToolInteractionModifier = Modifier.combinedClickable(
+        interactionSource = remember { MutableInteractionSource() },
+        indication = null,
+        onClick = { launchQuickTool(selectedRightTool) },
+        onLongClick = {
+            if (motion.hapticsEnabled) {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            }
+            activePod = if (activePod == ProDockPod.RIGHT_TOOL_PICKER) {
+                ProDockPod.NONE
+            } else {
+                ProDockPod.RIGHT_TOOL_PICKER
+            }
+        },
+    )
 
     val latestApplyTorch by rememberUpdatedState(::applyTorchIntensity)
     val latestPerformHaptic by rememberUpdatedState(::performHaptic)
@@ -331,6 +441,17 @@ fun NothingProMaxDock(
                     onClose = { activePod = ProDockPod.NONE },
                 )
 
+                ProDockPod.RIGHT_TOOL_PICKER -> RightToolPickerPod(
+                    palette = palette,
+                    selectedTool = selectedRightTool,
+                    onSelectTool = { tool ->
+                        performHaptic(HapticFeedbackType.TextHandleMove)
+                        onSelectRightTool(tool.id)
+                        activePod = ProDockPod.NONE
+                    },
+                    onClose = { activePod = ProDockPod.NONE },
+                )
+
                 ProDockPod.NONE -> Unit
             }
         }
@@ -342,15 +463,13 @@ fun NothingProMaxDock(
                 activePod = activePod,
                 torchLevelPct = torchLevelPct,
                 lastCalcResult = lastCalcResult,
+                selectedRightTool = selectedRightTool,
                 phaseProvider = { animPhase },
                 torchModifier = torchInteractionModifier,
+                rightToolModifier = rightToolInteractionModifier,
                 onToggleAi = {
                     performHaptic(HapticFeedbackType.TextHandleMove)
                     activePod = if (activePod == ProDockPod.AI) ProDockPod.NONE else ProDockPod.AI
-                },
-                onToggleCalc = {
-                    performHaptic(HapticFeedbackType.TextHandleMove)
-                    activePod = if (activePod == ProDockPod.CALC) ProDockPod.NONE else ProDockPod.CALC
                 },
             )
 
@@ -359,15 +478,13 @@ fun NothingProMaxDock(
                 activePod = activePod,
                 torchLevelPct = torchLevelPct,
                 selectedAiShort = selectedAi.shortLabel,
+                selectedRightTool = selectedRightTool,
                 phaseProvider = { animPhase },
                 torchModifier = torchInteractionModifier,
+                rightToolModifier = rightToolInteractionModifier,
                 onToggleAi = {
                     performHaptic(HapticFeedbackType.TextHandleMove)
                     activePod = if (activePod == ProDockPod.AI) ProDockPod.NONE else ProDockPod.AI
-                },
-                onToggleCalc = {
-                    performHaptic(HapticFeedbackType.TextHandleMove)
-                    activePod = if (activePod == ProDockPod.CALC) ProDockPod.NONE else ProDockPod.CALC
                 },
             )
 
@@ -376,14 +493,12 @@ fun NothingProMaxDock(
                 activePod = activePod,
                 torchLevelPct = torchLevelPct,
                 selectedAiShort = selectedAi.shortLabel,
+                selectedRightTool = selectedRightTool,
                 torchModifier = torchInteractionModifier,
+                rightToolModifier = rightToolInteractionModifier,
                 onToggleAi = {
                     performHaptic(HapticFeedbackType.TextHandleMove)
                     activePod = if (activePod == ProDockPod.AI) ProDockPod.NONE else ProDockPod.AI
-                },
-                onToggleCalc = {
-                    performHaptic(HapticFeedbackType.TextHandleMove)
-                    activePod = if (activePod == ProDockPod.CALC) ProDockPod.NONE else ProDockPod.CALC
                 },
             )
         }
@@ -400,9 +515,10 @@ private fun GlyphCapsuleDock(
     activePod: ProDockPod,
     torchLevelPct: Int,
     selectedAiShort: String,
+    selectedRightTool: DockRightTool,
     torchModifier: Modifier,
+    rightToolModifier: Modifier,
     onToggleAi: () -> Unit,
-    onToggleCalc: () -> Unit,
 ) {
     val outerShape = RoundedCornerShape(30.dp)
     val glassBase = if (palette.isDark) {
@@ -468,18 +584,20 @@ private fun GlyphCapsuleDock(
             )
 
             GlyphRecessedKey(
-                label = "CALC",
-                isActive = activePod == ProDockPod.CALC,
+                label = selectedRightTool.shortCode,
+                isActive = activePod == ProDockPod.CALC || activePod == ProDockPod.RIGHT_TOOL_PICKER,
                 palette = palette,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onToggleCalc,
-                    ),
-                icon = { tint -> MicroDotCalcIcon(tint = tint, modifier = Modifier.size(18.dp)) },
+                    .then(rightToolModifier),
+                icon = { tint ->
+                    DockRightToolGlyph(
+                        tool = selectedRightTool,
+                        tint = tint,
+                        modifier = Modifier.size(18.dp),
+                    )
+                },
             )
         }
     }
@@ -565,10 +683,11 @@ private fun CmfDialIslandDock(
     activePod: ProDockPod,
     torchLevelPct: Int,
     lastCalcResult: String,
+    selectedRightTool: DockRightTool,
     phaseProvider: () -> Float,
     torchModifier: Modifier,
+    rightToolModifier: Modifier,
     onToggleAi: () -> Unit,
-    onToggleCalc: () -> Unit,
 ) {
     val monoFont = LocalMonoFontFamily.current
     val outerShape = RoundedCornerShape(34.dp)
@@ -722,24 +841,20 @@ private fun CmfDialIslandDock(
                 }
             }
 
-            // Right Beveled Paddle: CALC with Live Mini LCD Readout Chip
-            val calcActive = activePod == ProDockPod.CALC
+            // Right Beveled Paddle: Quick-Tool (Live Mini LCD Readout when CALC, or Tool ShortCode Chip)
+            val rightActive = activePod == ProDockPod.CALC || activePod == ProDockPod.RIGHT_TOOL_PICKER
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
                     .clip(paddleShape)
-                    .background(if (calcActive) palette.surfaceElevated else paddleBg)
+                    .background(if (rightActive) palette.surfaceElevated else paddleBg)
                     .border(
                         width = 1.dp,
-                        color = if (calcActive) palette.accentRed.copy(alpha = 0.65f) else palette.border,
+                        color = if (rightActive) palette.accentRed.copy(alpha = 0.65f) else palette.border,
                         shape = paddleShape,
                     )
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onToggleCalc,
-                    )
+                    .then(rightToolModifier)
                     .padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.End,
@@ -751,24 +866,50 @@ private fun CmfDialIslandDock(
                         .background(if (palette.isDark) Color(0xFF070908) else Color(0xFFE1E5DF))
                         .border(1.dp, palette.border, RoundedCornerShape(8.dp))
                         .padding(horizontal = 6.dp, vertical = 2.dp),
-                    contentAlignment = Alignment.CenterEnd,
+                    contentAlignment = if (selectedRightTool == DockRightTool.CALC) {
+                        Alignment.CenterEnd
+                    } else {
+                        Alignment.Center
+                    },
                 ) {
-                    Text(
-                        text = lastCalcResult.take(9),
-                        fontFamily = monoFont,
-                        fontSize = 10.sp,
-                        color = if (calcActive) palette.accentRed else palette.textPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Clip,
-                    )
+                    if (selectedRightTool == DockRightTool.CALC) {
+                        Text(
+                            text = lastCalcResult.take(9),
+                            fontFamily = monoFont,
+                            fontSize = 10.sp,
+                            color = if (rightActive) palette.accentRed else palette.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Clip,
+                        )
+                    } else {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            DockRightToolGlyph(
+                                tool = selectedRightTool,
+                                tint = if (rightActive) palette.accentRed else palette.textPrimary,
+                                modifier = Modifier.size(12.dp),
+                            )
+                            Text(
+                                text = selectedRightTool.shortCode,
+                                fontFamily = monoFont,
+                                fontSize = 10.sp,
+                                letterSpacing = 0.8.sp,
+                                color = if (rightActive) palette.accentRed else palette.textPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Clip,
+                            )
+                        }
+                    }
                 }
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(
-                    text = "CALC",
+                    text = if (selectedRightTool == DockRightTool.CALC) "CALC" else selectedRightTool.shortCode,
                     fontFamily = monoFont,
                     fontSize = 8.sp,
                     letterSpacing = 1.0.sp,
-                    color = if (calcActive) palette.textPrimary else palette.textTertiary,
+                    color = if (rightActive) palette.textPrimary else palette.textTertiary,
                 )
             }
         }
@@ -785,10 +926,11 @@ private fun MonolithHudDock(
     activePod: ProDockPod,
     torchLevelPct: Int,
     selectedAiShort: String,
+    selectedRightTool: DockRightTool,
     phaseProvider: () -> Float,
     torchModifier: Modifier,
+    rightToolModifier: Modifier,
     onToggleAi: () -> Unit,
-    onToggleCalc: () -> Unit,
 ) {
     val outerShape = RoundedCornerShape(24.dp)
     val monolithBg = if (palette.isDark) Color(0xFF060607) else palette.surface
@@ -846,19 +988,22 @@ private fun MonolithHudDock(
                     .background(palette.border),
             )
 
-            // Segment 3: CALC
+            // Segment 3: Configurable Quick-Tool
             MonolithSegment(
-                title = "CALC",
-                isActive = activePod == ProDockPod.CALC,
+                title = selectedRightTool.shortCode,
+                isActive = activePod == ProDockPod.CALC || activePod == ProDockPod.RIGHT_TOOL_PICKER,
                 palette = palette,
+                leadingIcon = { tint ->
+                    DockRightToolGlyph(
+                        tool = selectedRightTool,
+                        tint = tint,
+                        modifier = Modifier.size(13.dp),
+                    )
+                },
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onToggleCalc,
-                    ),
+                    .then(rightToolModifier),
             )
         }
 
@@ -904,7 +1049,7 @@ private fun MonolithHudDock(
                         }
                         c to (baseRadius * (0.85f + 0.45f * wave))
                     }
-                    activePod == ProDockPod.CALC -> {
+                    activePod == ProDockPod.CALC || activePod == ProDockPod.RIGHT_TOOL_PICKER -> {
                         val isRightThird = i >= 16
                         if (isRightThird) {
                             palette.accentRed.copy(alpha = 0.85f) to (baseRadius * 1.1f)
@@ -930,8 +1075,10 @@ private fun MonolithSegment(
     isActive: Boolean,
     palette: NothingPalette,
     modifier: Modifier = Modifier,
+    leadingIcon: (@Composable (Color) -> Unit)? = null,
 ) {
     val monoFont = LocalMonoFontFamily.current
+    val tint = if (isActive) palette.textPrimary else palette.textSecondary
     Row(
         modifier = modifier.padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.Center,
@@ -944,13 +1091,17 @@ private fun MonolithSegment(
                 .background(if (isActive) palette.accentRed else palette.textTertiary.copy(alpha = 0.45f)),
         )
         Spacer(modifier = Modifier.width(6.dp))
+        if (leadingIcon != null) {
+            leadingIcon(tint)
+            Spacer(modifier = Modifier.width(5.dp))
+        }
         Text(
             text = title,
             fontFamily = monoFont,
             fontSize = 11.sp,
             letterSpacing = 1.2.sp,
             fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (isActive) palette.textPrimary else palette.textSecondary,
+            color = tint,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -1275,9 +1426,262 @@ private fun TorchContextualPod(
     }
 }
 
+@Composable
+private fun RightToolPickerPod(
+    palette: NothingPalette,
+    selectedTool: DockRightTool,
+    onSelectTool: (DockRightTool) -> Unit,
+    onClose: () -> Unit,
+) {
+    val monoFont = LocalMonoFontFamily.current
+    val bodyFont = LocalBodyFontFamily.current
+    // Concentric radius: 24.dp outer pod - 12.dp padding = 12.dp inner rows
+    val rowShape = RoundedCornerShape(12.dp)
+    val hardwareOrange = Color(0xFFFF4D00)
+    val activeAccent = if (palette.isDark) hardwareOrange else palette.accentRed
+
+    ContextualPodShell(
+        palette = palette,
+        title = "ACCESO RÁPIDO · MANTÉN PULSADO",
+        onClose = onClose,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            DockRightTool.entries.forEach { tool ->
+                val isSelected = tool == selectedTool
+                val rowBg = when {
+                    isSelected && palette.isDark -> Color(0xFF1D1A19)
+                    isSelected -> palette.surfaceElevated
+                    palette.isDark -> Color(0xFF0A0A0D).copy(alpha = 0.85f)
+                    else -> palette.background.copy(alpha = 0.72f)
+                }
+                val contentTint = if (isSelected) palette.textPrimary else palette.textSecondary
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(rowShape)
+                        .background(rowBg)
+                        .border(
+                            width = 1.dp,
+                            color = if (isSelected) activeAccent.copy(alpha = 0.85f) else palette.border,
+                            shape = rowShape,
+                        )
+                        .clickable { onSelectTool(tool) }
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        DockRightToolGlyph(
+                            tool = tool,
+                            tint = if (isSelected) activeAccent else contentTint,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(
+                            text = tool.label,
+                            fontFamily = bodyFont,
+                            fontSize = 13.sp,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                            color = contentTint,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = tool.shortCode,
+                            fontFamily = monoFont,
+                            fontSize = 10.sp,
+                            letterSpacing = 1.1.sp,
+                            color = if (isSelected) activeAccent else palette.textTertiary,
+                        )
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (isSelected) activeAccent else palette.textTertiary.copy(alpha = 0.35f),
+                                ),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 // =============================================================================
-// CUSTOM CANVAS MICRO-DOT ICONS (ZERO EMOJIS)
+// CUSTOM CANVAS MICRO-DOT & HARDWARE GLYPH ICONS (ZERO EMOJIS)
 // =============================================================================
+
+@Composable
+private fun DockRightToolGlyph(
+    tool: DockRightTool,
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    when (tool) {
+        DockRightTool.CALC -> MicroDotCalcIcon(tint = tint, modifier = modifier)
+
+        DockRightTool.CAMERA -> Canvas(modifier = modifier) {
+            val strokePx = (size.minDimension * 0.10f).coerceAtLeast(1.3.dp.toPx())
+            val stroke = Stroke(width = strokePx, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            val bodyTop = size.height * 0.26f
+            val bodyHeight = size.height * 0.60f
+            val corner = size.minDimension * 0.16f
+
+            // Top viewfinder bump
+            drawRoundRect(
+                color = tint,
+                topLeft = Offset(size.width * 0.32f, size.height * 0.12f),
+                size = Size(size.width * 0.36f, size.height * 0.16f),
+                cornerRadius = CornerRadius(corner * 0.6f, corner * 0.6f),
+                style = stroke,
+            )
+            // Camera chassis
+            drawRoundRect(
+                color = tint,
+                topLeft = Offset(size.width * 0.10f, bodyTop),
+                size = Size(size.width * 0.80f, bodyHeight),
+                cornerRadius = CornerRadius(corner, corner),
+                style = stroke,
+            )
+            // Optical lens ring
+            drawCircle(
+                color = tint,
+                radius = size.minDimension * 0.16f,
+                center = Offset(size.width * 0.50f, bodyTop + bodyHeight * 0.52f),
+                style = stroke,
+            )
+            // Flash dot
+            drawCircle(
+                color = tint,
+                radius = strokePx * 0.65f,
+                center = Offset(size.width * 0.76f, bodyTop + bodyHeight * 0.26f),
+            )
+        }
+
+        DockRightTool.PHONE -> Canvas(modifier = modifier) {
+            val strokePx = (size.minDimension * 0.11f).coerceAtLeast(1.4.dp.toPx())
+            val path = Path().apply {
+                moveTo(size.width * 0.24f, size.height * 0.16f)
+                lineTo(size.width * 0.40f, size.height * 0.16f)
+                lineTo(size.width * 0.44f, size.height * 0.36f)
+                lineTo(size.width * 0.34f, size.height * 0.44f)
+                quadraticTo(
+                    size.width * 0.42f,
+                    size.height * 0.60f,
+                    size.width * 0.56f,
+                    size.height * 0.66f,
+                )
+                lineTo(size.width * 0.64f, size.height * 0.56f)
+                lineTo(size.width * 0.84f, size.height * 0.60f)
+                lineTo(size.width * 0.84f, size.height * 0.76f)
+                quadraticTo(
+                    size.width * 0.82f,
+                    size.height * 0.86f,
+                    size.width * 0.70f,
+                    size.height * 0.84f,
+                )
+                quadraticTo(
+                    size.width * 0.24f,
+                    size.height * 0.74f,
+                    size.width * 0.16f,
+                    size.height * 0.30f,
+                )
+                quadraticTo(
+                    size.width * 0.14f,
+                    size.height * 0.18f,
+                    size.width * 0.24f,
+                    size.height * 0.16f,
+                )
+                close()
+            }
+            drawPath(
+                path = path,
+                color = tint,
+                style = Stroke(width = strokePx, cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+        }
+
+        DockRightTool.WHATSAPP -> Canvas(modifier = modifier) {
+            val strokePx = (size.minDimension * 0.10f).coerceAtLeast(1.3.dp.toPx())
+            val stroke = Stroke(width = strokePx, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            val center = Offset(size.width * 0.52f, size.height * 0.48f)
+            val radius = size.minDimension * 0.36f
+
+            // Speech bubble ring
+            drawCircle(
+                color = tint,
+                radius = radius,
+                center = center,
+                style = stroke,
+            )
+            // Bottom-left bubble tail
+            val tail = Path().apply {
+                moveTo(center.x - radius * 0.62f, center.y + radius * 0.68f)
+                lineTo(size.width * 0.14f, size.height * 0.86f)
+                lineTo(center.x - radius * 0.18f, center.y + radius * 0.86f)
+            }
+            drawPath(path = tail, color = tint, style = stroke)
+
+            // 3 micro-dots inside bubble (Nothing OS motif)
+            val dotR = (size.minDimension * 0.055f).coerceAtLeast(1.1.dp.toPx())
+            val spacing = size.width * 0.15f
+            for (i in -1..1) {
+                drawCircle(
+                    color = tint,
+                    radius = dotR,
+                    center = Offset(center.x + i * spacing, center.y),
+                )
+            }
+        }
+
+        DockRightTool.CLOCK -> Canvas(modifier = modifier) {
+            val strokePx = (size.minDimension * 0.10f).coerceAtLeast(1.3.dp.toPx())
+            val center = Offset(size.width * 0.5f, size.height * 0.5f)
+            val radius = size.minDimension * 0.38f
+
+            drawCircle(
+                color = tint,
+                radius = radius,
+                center = center,
+                style = Stroke(width = strokePx),
+            )
+            // Hour hand (12 o'clock)
+            drawLine(
+                color = tint,
+                start = center,
+                end = Offset(center.x, center.y - radius * 0.56f),
+                strokeWidth = strokePx,
+                cap = StrokeCap.Round,
+            )
+            // Minute hand (3:30 / 4 o'clock optical angle)
+            drawLine(
+                color = tint,
+                start = center,
+                end = Offset(center.x + radius * 0.46f, center.y + radius * 0.24f),
+                strokeWidth = strokePx,
+                cap = StrokeCap.Round,
+            )
+            drawCircle(
+                color = tint,
+                radius = strokePx * 0.65f,
+                center = center,
+            )
+        }
+    }
+}
 
 @Composable
 private fun MicroDotAiIcon(

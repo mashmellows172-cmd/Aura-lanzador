@@ -47,6 +47,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -64,6 +65,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -75,12 +77,15 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableFloatState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -228,62 +233,11 @@ fun HomeScreen(
     callbacks: HomeCallbacks = HomeCallbacks(),
     modifier: Modifier = Modifier,
 ) {
-    val onCycleProfile = callbacks.onCycleProfile
-    val getIcon = callbacks.getIcon
-    val getShortcuts = callbacks.getShortcuts
-    val onLaunchShortcut = callbacks.onLaunchShortcut
-    val onToggleFavorite = callbacks.onToggleFavorite
-    val onMoveFavorite = callbacks.onMoveFavorite
-    val onHideApp = callbacks.onHideApp
-    val onRenameApp = callbacks.onRenameApp
-    val onAddToFolder = callbacks.onAddToFolder
-    val onRemoveFromFolder = callbacks.onRemoveFromFolder
-    val onDeleteFolder = callbacks.onDeleteFolder
-    val onAppInfo = callbacks.onAppInfo
-    val onRefreshWeather = callbacks.onRefreshWeather
-    val onRefreshBattery = callbacks.onRefreshBattery
-    val onResizeWidget = callbacks.onResizeWidget
-    val onMoveWidget = callbacks.onMoveWidget
-    val onHideWidget = callbacks.onHideWidget
-    val onMediaPlayPause = callbacks.onMediaPlayPause
-    val onMediaPrev = callbacks.onMediaPrev
-    val onMediaNext = callbacks.onMediaNext
-    val onLaunchApp = callbacks.onLaunchApp
-    val onOpenGemini = callbacks.onOpenGemini
-    val onOpenGeminiWithPrompt = callbacks.onOpenGeminiWithPrompt
-    val onOpenGeminiVoice = callbacks.onOpenGeminiVoice
-    val onOpenOfficialGemini = callbacks.onOpenOfficialGemini
-    val onOpenSettings = callbacks.onOpenSettings
-    val onOpenNotification = callbacks.onOpenNotification
-    val onDismissNotification = callbacks.onDismissNotification
-    val onDismissAllForPackage = callbacks.onDismissAllForPackage
-    val onDismissAllNotifications = callbacks.onDismissAllNotifications
-    val onNotificationQuickAction = callbacks.onNotificationQuickAction
-    val leftHanded = config.leftHanded
-    val showDrawerIcons = config.showDrawerIcons
-    val showHomeIcons = config.showHomeIcons
-    val showWidgetIcons = config.showWidgetIcons
-    val appTextScale = config.appTextScale
-    val clockScale = config.clockScale
-    val showMonochromeIcons = config.showMonochromeIcons
-    val showDotMatrixIcons = config.showDotMatrixIcons
-    val dockPillStyle = config.dockPillStyle
-    val swipeDownAction = config.swipeDownAction
-    val swipeUpAction = config.swipeUpAction
-    val doubleTapAction = config.doubleTapAction
-    val torchHoldOnly = config.torchHoldOnly
-    val oledNightGuardEnabled = config.oledNightGuardEnabled
-    val appUsageCounts = config.appUsageCounts
-    val azRailHeightFraction = config.azRailHeightFraction
-    val azRailBottomOffsetDp = config.azRailBottomOffsetDp
-    val activeProfileLabel = config.activeProfileLabel
-    val homeReturnSignal = config.homeReturnSignal
     val palette = LocalNothingPalette.current
     val motion = LocalMotionConfig.current
     val bodyFont = LocalBodyFontFamily.current
     val monoFont = LocalMonoFontFamily.current
     val context = LocalContext.current
-    val clipboard = LocalClipboardManager.current
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -300,8 +254,6 @@ fun HomeScreen(
 
     var expandedPackage by remember { mutableStateOf<String?>(null) }
     var notificationCenterOpen by remember { mutableStateOf(false) }
-    var geminiExpanded by remember { mutableStateOf(false) }
-    var geminiQuickActions by remember { mutableStateOf(false) }
     var clockFaceIndex by remember { mutableIntStateOf(0) } // 0: Dot-Matrix, 1: Stacked OS 3.0, 2: Editorial + Seconds, 3: Mono Compact
     var focusModeActive by remember { mutableStateOf(false) }
     var focusRunning by remember { mutableStateOf(true) }
@@ -331,13 +283,12 @@ fun HomeScreen(
     )
     var azLetter by remember { mutableStateOf('A') }
     val azDragYState = remember { mutableFloatStateOf(-1f) }
-    var railTopWindowY by remember { mutableFloatStateOf(0f) }
     var railHeightPx by remember { mutableIntStateOf(1) }
     var azQuery by remember { mutableStateOf("") }
     val azListState = rememberLazyListState()
 
-    LaunchedEffect(homeReturnSignal) {
-        if (homeReturnSignal > 0) {
+    LaunchedEffect(config.homeReturnSignal) {
+        if (config.homeReturnSignal > 0) {
             expandedPackage = null
             notificationCenterOpen = false
             expandedFolderId = null
@@ -388,7 +339,7 @@ fun HomeScreen(
 
     fun triggerLaunch(app: AppEntry, rect: android.graphics.Rect?) {
         if (!motion.launchRippleEnabled || motion.isOff) {
-            onLaunchApp(app, rect)
+            callbacks.onLaunchApp(app, rect)
             return
         }
         if (motion.hapticsEnabled) {
@@ -405,7 +356,7 @@ fun HomeScreen(
                 )
             }
             delay(75L)
-            onLaunchApp(app, rect)
+            callbacks.onLaunchApp(app, rect)
         }
     }
     var lastScrollTargetIdx by remember { mutableIntStateOf(-1) }
@@ -426,7 +377,7 @@ fun HomeScreen(
                 buildMap<String, androidx.compose.ui.graphics.ImageBitmap> {
                     for (pkg in missing) {
                         runCatching {
-                            getIcon(pkg)?.toBitmap(96, 96)?.asImageBitmap()
+                            callbacks.getIcon(pkg)?.toBitmap(96, 96)?.asImageBitmap()
                         }.getOrNull()?.let { put(pkg, it) }
                     }
                 }
@@ -480,9 +431,6 @@ fun HomeScreen(
 
     val activeAlphabet = remember(azFiltered) {
         ALPHABET.filter { ch -> azFiltered.any { it.sortKey == ch } }.ifEmpty { ALPHABET }
-    }
-    val letterCounts = remember(azFiltered) {
-        azFiltered.groupingBy { it.sortKey }.eachCount()
     }
 
     fun selectLetterAt(yPx: Float, isTap: Boolean = false, animate: Boolean = false) {
@@ -573,28 +521,28 @@ fun HomeScreen(
                 azDragging = false
                 universalSearchOpen = true
             }
-            "GEMINI" -> onOpenGemini()
-            "AJUSTES" -> onOpenSettings()
+            "GEMINI" -> callbacks.onOpenGemini()
+            "AJUSTES" -> callbacks.onOpenSettings()
         }
     }
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .pointerInput(azOpen, universalSearchOpen, doubleTapAction) {
-                if (!azOpen && !universalSearchOpen && doubleTapAction != "NADA") {
-                    detectTapGestures(onDoubleTap = { runGestureAction(doubleTapAction) })
+            .pointerInput(azOpen, universalSearchOpen, config.doubleTapAction) {
+                if (!azOpen && !universalSearchOpen && config.doubleTapAction != "NADA") {
+                    detectTapGestures(onDoubleTap = { runGestureAction(config.doubleTapAction) })
                 }
             }
-            .pointerInput(azOpen, universalSearchOpen, swipeUpAction, swipeDownAction) {
+            .pointerInput(azOpen, universalSearchOpen, config.swipeUpAction, config.swipeDownAction) {
                 if (!azOpen && !universalSearchOpen) {
                     var totalDragY = 0f
                     detectVerticalDragGestures(
                         onDragStart = { totalDragY = 0f },
                         onVerticalDrag = { _, dragAmount -> totalDragY += dragAmount },
                         onDragEnd = {
-                            if (totalDragY < -90f) runGestureAction(swipeUpAction)
-                            else if (totalDragY > 90f) runGestureAction(swipeDownAction)
+                            if (totalDragY < -90f) runGestureAction(config.swipeUpAction)
+                            else if (totalDragY > 90f) runGestureAction(config.swipeDownAction)
                         },
                     )
                 }
@@ -637,15 +585,15 @@ fun HomeScreen(
                 }
                 .navigationBarsPadding()
                 .padding(
-                    start = if (leftHanded) 38.dp else 24.dp,
-                    end = if (leftHanded) 24.dp else 38.dp,
+                    start = if (config.leftHanded) 38.dp else 24.dp,
+                    end = if (config.leftHanded) 24.dp else 38.dp,
                     top = 56.dp,
                     bottom = 16.dp,
                 ),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             // Interactive 4-Face Nothing OS Clock (long-press to switch face, tap for alarms)
-            val isNightOledGuardActive = oledNightGuardEnabled && (now.hour >= 22 || now.hour < 7)
+            val isNightOledGuardActive = config.oledNightGuardEnabled && (now.hour >= 22 || now.hour < 7)
             val oledShiftX = if (isNightOledGuardActive) ((rotationTick % 3) - 1) * 1.5f else 0f
             val oledShiftY = if (isNightOledGuardActive) (((rotationTick / 3) % 3) - 1) * 1.5f else 0f
             val hourStr = remember(now) { now.format(DateTimeFormatter.ofPattern("HH")) }
@@ -669,7 +617,7 @@ fun HomeScreen(
                             .graphicsLayer {
                                 if (!focusModeActive) {
                                     transformOrigin = TransformOrigin(0f, 0.5f)
-                                    val s = clockScale.coerceIn(0.75f, 1.30f)
+                                    val s = config.clockScale.coerceIn(0.75f, 1.30f)
                                     scaleX = s
                                     scaleY = s
                                 }
@@ -863,13 +811,13 @@ fun HomeScreen(
                     EditorialStatusRibbon(
                         dateStr = dateStr,
                         totalNotifs = totalNotifs,
-                        activeProfileLabel = activeProfileLabel,
+                        activeProfileLabel = config.activeProfileLabel,
                         is144Hz = motion.lock144Hz,
                         onCycleProfile = {
                             if (motion.hapticsEnabled) {
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             }
-                            onCycleProfile()
+                            callbacks.onCycleProfile()
                         },
                         onNotifChipClick = {
                             if (totalNotifs > 0) {
@@ -888,7 +836,7 @@ fun HomeScreen(
                         .clip(CircleShape)
                         .background(palette.surface)
                         .border(1.dp, palette.border, CircleShape)
-                        .clickable { onOpenSettings() },
+                        .clickable { callbacks.onOpenSettings() },
                     contentAlignment = Alignment.Center,
                 ) {
                     GearGlyphIcon(color = palette.textSecondary)
@@ -986,12 +934,12 @@ fun HomeScreen(
                                 canMoveDown = idx < enabledWidgets.lastIndex,
                                 onEnterEditMode = { editingWidgetId = spec.id },
                                 onExitEditMode = { editingWidgetId = null },
-                                onResize = { hDp, wFrac -> onResizeWidget(spec.id, hDp, wFrac) },
-                                onMoveUp = { onMoveWidget(spec.id, -1) },
-                                onMoveDown = { onMoveWidget(spec.id, 1) },
+                                onResize = { hDp, wFrac -> callbacks.onResizeWidget(spec.id, hDp, wFrac) },
+                                onMoveUp = { callbacks.onMoveWidget(spec.id, -1) },
+                                onMoveDown = { callbacks.onMoveWidget(spec.id, 1) },
                                 onHide = {
                                     if (editingWidgetId == spec.id) editingWidgetId = null
-                                    onHideWidget(spec.id)
+                                    callbacks.onHideWidget(spec.id)
                                 },
                             ) {
                                 when (spec.id) {
@@ -999,21 +947,21 @@ fun HomeScreen(
                                         weather = weather,
                                         batteryFleet = batteryFleet,
                                         isAzDragging = azDragging,
-                                        showIcons = showWidgetIcons,
-                                        onRefreshWeather = onRefreshWeather,
-                                        onRefreshBattery = onRefreshBattery,
+                                        showIcons = config.showWidgetIcons,
+                                        onRefreshWeather = callbacks.onRefreshWeather,
+                                        onRefreshBattery = callbacks.onRefreshBattery,
                                     )
                                     WIDGET_ID_CMF_DOCK -> CmfTelemetryDockWidget(
                                         weather = weather,
                                         batteryFleet = batteryFleet,
-                                        onRefreshWeather = onRefreshWeather,
-                                        onRefreshBattery = onRefreshBattery,
+                                        onRefreshWeather = callbacks.onRefreshWeather,
+                                        onRefreshBattery = callbacks.onRefreshBattery,
                                     )
                                     WIDGET_ID_CMF_SPLIT -> CmfKineticSplitWidget(
                                         weather = weather,
                                         batteryFleet = batteryFleet,
-                                        onRefreshWeather = onRefreshWeather,
-                                        onRefreshBattery = onRefreshBattery,
+                                        onRefreshWeather = callbacks.onRefreshWeather,
+                                        onRefreshBattery = callbacks.onRefreshBattery,
                                     )
                                 }
                             }
@@ -1066,9 +1014,9 @@ fun HomeScreen(
                         VinylMediaCapsuleWidget(
                             media = playingMedia,
                             batteryFleet = batteryFleet,
-                            onPlayPause = onMediaPlayPause,
-                            onPrev = onMediaPrev,
-                            onNext = onMediaNext,
+                            onPlayPause = callbacks.onMediaPlayPause,
+                            onPrev = callbacks.onMediaPrev,
+                            onNext = callbacks.onMediaNext,
                             onOpenMediaApp = {
                                 allApps.firstOrNull { it.packageName == playingMedia.packageName }
                                     ?.let { triggerLaunch(it, null) }
@@ -1115,14 +1063,14 @@ fun HomeScreen(
                         notifications = notifs,
                         rotationTick = rotationTick,
                         isTemp = true,
-                        showHomeIcon = showHomeIcons,
-                        appTextScale = appTextScale,
+                        showHomeIcon = config.showHomeIcons,
+                        appTextScale = config.appTextScale,
                         expanded = expandedPackage == app.packageName,
                         dimmed = expandedPackage != null && expandedPackage != app.packageName,
-                        showMonochromeIcons = showMonochromeIcons,
-                        showDotMatrixIcons = showDotMatrixIcons,
+                        showMonochromeIcons = config.showMonochromeIcons,
+                        showDotMatrixIcons = config.showDotMatrixIcons,
                         cachedIcon = iconCache[app.packageName],
-                        getIcon = getIcon,
+                        getIcon = callbacks.getIcon,
                         scrollTiltState = homeScrollTilt.asState(),
                         modifier = Modifier.animateItem(),
                         onLongClick = {
@@ -1133,10 +1081,10 @@ fun HomeScreen(
                         },
                         onCollapseExpanded = { expandedPackage = null },
                         onLaunch = { rect -> triggerLaunch(app, rect) },
-                        onOpenNotification = onOpenNotification,
-                        onDismissNotification = onDismissNotification,
-                        onDismissAll = { onDismissAllForPackage(app.packageName) },
-                        onNotificationQuickAction = onNotificationQuickAction,
+                        onOpenNotification = callbacks.onOpenNotification,
+                        onDismissNotification = callbacks.onDismissNotification,
+                        onDismissAll = { callbacks.onDismissAllForPackage(app.packageName) },
+                        onNotificationQuickAction = callbacks.onNotificationQuickAction,
                     )
                 }
 
@@ -1194,13 +1142,13 @@ fun HomeScreen(
                                             dragAccumPx += dragAmount
                                             if (dragAccumPx > swapThresholdPx) {
                                                 dragAccumPx = 0f
-                                                onMoveFavorite(app.packageName, 1)
+                                                callbacks.onMoveFavorite(app.packageName, 1)
                                                 if (motion.hapticsEnabled) {
                                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                                 }
                                             } else if (dragAccumPx < -swapThresholdPx) {
                                                 dragAccumPx = 0f
-                                                onMoveFavorite(app.packageName, -1)
+                                                callbacks.onMoveFavorite(app.packageName, -1)
                                                 if (motion.hapticsEnabled) {
                                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                                 }
@@ -1244,7 +1192,7 @@ fun HomeScreen(
                                         .background(palette.surfaceElevated)
                                         .border(1.dp, palette.border, RoundedCornerShape(8.dp))
                                         .clickable(enabled = idx > 0) {
-                                            onMoveFavorite(app.packageName, -1)
+                                            callbacks.onMoveFavorite(app.packageName, -1)
                                             if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         }
                                         .padding(horizontal = 9.dp, vertical = 4.dp),
@@ -1259,7 +1207,7 @@ fun HomeScreen(
                                         .background(palette.surfaceElevated)
                                         .border(1.dp, palette.border, RoundedCornerShape(8.dp))
                                         .clickable(enabled = idx < favoriteApps.lastIndex) {
-                                            onMoveFavorite(app.packageName, 1)
+                                            callbacks.onMoveFavorite(app.packageName, 1)
                                             if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         }
                                         .padding(horizontal = 9.dp, vertical = 4.dp),
@@ -1273,16 +1221,16 @@ fun HomeScreen(
                             notifications = notifs,
                             rotationTick = rotationTick,
                             isTemp = false,
-                            showHomeIcon = showHomeIcons,
-                            appTextScale = appTextScale,
-                            launchCount = appUsageCounts[app.packageName] ?: 0,
+                            showHomeIcon = config.showHomeIcons,
+                            appTextScale = config.appTextScale,
+                            launchCount = config.appUsageCounts[app.packageName] ?: 0,
                             expanded = expandedPackage == app.packageName,
                             dimmed = (expandedPackage != null && expandedPackage != app.packageName) ||
                                 (focusModeActive && focusRunning && isDistractionApp(app)),
-                            showMonochromeIcons = showMonochromeIcons,
-                            showDotMatrixIcons = showDotMatrixIcons,
+                            showMonochromeIcons = config.showMonochromeIcons,
+                            showDotMatrixIcons = config.showDotMatrixIcons,
                             cachedIcon = iconCache[app.packageName],
-                            getIcon = getIcon,
+                            getIcon = callbacks.getIcon,
                             scrollTiltState = homeScrollTilt.asState(),
                             modifier = Modifier.animateItem(),
                             onLongClick = {
@@ -1293,10 +1241,10 @@ fun HomeScreen(
                             },
                             onCollapseExpanded = { expandedPackage = null },
                             onLaunch = { rect -> triggerLaunch(app, rect) },
-                            onOpenNotification = onOpenNotification,
-                            onDismissNotification = onDismissNotification,
-                            onDismissAll = { onDismissAllForPackage(app.packageName) },
-                            onNotificationQuickAction = onNotificationQuickAction,
+                            onOpenNotification = callbacks.onOpenNotification,
+                            onDismissNotification = callbacks.onDismissNotification,
+                            onDismissAll = { callbacks.onDismissAllForPackage(app.packageName) },
+                            onNotificationQuickAction = callbacks.onNotificationQuickAction,
                         )
                     }
                 }
@@ -1314,10 +1262,10 @@ fun HomeScreen(
                         folderApps = folderApps,
                         hasNotification = folderHasNotif,
                         expanded = expandedFolderId == folder.id,
-                        showHomeIcons = showHomeIcons,
-                        showMonochromeIcons = showMonochromeIcons,
-                        showDotMatrixIcons = showDotMatrixIcons,
-                        appTextScale = appTextScale,
+                        showHomeIcons = config.showHomeIcons,
+                        showMonochromeIcons = config.showMonochromeIcons,
+                        showDotMatrixIcons = config.showDotMatrixIcons,
+                        appTextScale = config.appTextScale,
                         iconCache = iconCache,
                         grayscaleFilter = grayscaleFilter,
                         onToggleExpand = {
@@ -1345,8 +1293,8 @@ fun HomeScreen(
             BroadcastNotificationLowerThird(
                 notification = latestBroadcastNotif,
                 totalCount = totalNotifs,
-                onOpen = onOpenNotification,
-                onDismiss = onDismissNotification,
+                onOpen = callbacks.onOpenNotification,
+                onDismiss = callbacks.onDismissNotification,
                 appLabel = latestBroadcastNotif?.let { appLabelsByPackage[it.packageName] },
                 onOpenInbox = {
                     expandedPackage = null
@@ -1359,8 +1307,8 @@ fun HomeScreen(
 
             // Bottom Nothing Phone Pro-Max Dock (3 configurable hardware styles)
             NothingProMaxDock(
-                style = dockPillStyle,
-                torchHoldOnly = torchHoldOnly,
+                style = config.dockPillStyle,
+                torchHoldOnly = config.torchHoldOnly,
                 onOpenSearchCalculator = { azOpen = true },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1368,44 +1316,201 @@ fun HomeScreen(
             )
         }
 
-        // === SCREEN 2: LIVE NIAGARA A-Z DRAWER OVERLAY ===
+        // === SCREEN 2: LIVE NIAGARA A-Z DRAWER OVERLAY + WAVE SCROLLER + FLOATING BUBBLE ===
+        HomeAzDrawerOverlay(
+            azState = AzDrawerState(
+                open = azOpen,
+                dragging = azDragging,
+                letter = azLetter,
+                query = azQuery,
+                filtered = azFiltered,
+                activeAlphabet = activeAlphabet,
+                listState = azListState,
+                dragYState = azDragYState,
+                waveActiveState = waveActiveState,
+            ),
+            favoritePackages = favoritePackages,
+            notificationsByPackage = notificationsByPackage,
+            config = config,
+            callbacks = callbacks,
+            iconCache = iconCache,
+            grayscaleFilter = grayscaleFilter,
+            timeStr = timeStr,
+            onTriggerLaunch = ::triggerLaunch,
+            onSelectLetterAt = ::selectLetterAt,
+            onContextMenu = { app, isFav -> contextMenuTarget = app to isFav },
+            onClose = {
+                azOpen = false
+                azDragging = false
+                azQuery = ""
+                azDragYState.floatValue = -1f
+            },
+            onQueryChange = { azQuery = it },
+            onDraggingChange = { azDragging = it },
+            onRailHeightChange = { railHeightPx = it },
+        )
+
+        // (Duplicate giant dot-matrix bubble removed to prevent overlap with A-Z app tiles)
+
+        HomeDialogs(
+            contextMenuTarget = contextMenuTarget,
+            activeFolder = activeFolder,
+            folderPickApp = folderPickApp,
+            renameTarget = renameTarget,
+            allApps = allApps,
+            folders = folders,
+            notificationsByPackage = notificationsByPackage,
+            getShortcuts = callbacks.getShortcuts,
+            onDismissContextMenu = { contextMenuTarget = null },
+            onStartReorderingFavorites = { reorderingFavorites = true },
+            onMoveFavorite = callbacks.onMoveFavorite,
+            onToggleFavorite = callbacks.onToggleFavorite,
+            onRequestRename = { renameTarget = it },
+            onRequestFolderPick = { folderPickApp = it },
+            onHideApp = callbacks.onHideApp,
+            onAppInfo = callbacks.onAppInfo,
+            onCloseDrawer = {
+                azOpen = false
+                azDragging = false
+                azQuery = ""
+            },
+            onLaunchShortcut = callbacks.onLaunchShortcut,
+            onDismissFolder = { activeFolder = null },
+            onDeleteFolder = callbacks.onDeleteFolder,
+            onLaunchApp = callbacks.onLaunchApp,
+            onRemoveFromFolder = callbacks.onRemoveFromFolder,
+            onDismissFolderPick = { folderPickApp = null },
+            onAddToFolder = callbacks.onAddToFolder,
+            onDismissRename = { renameTarget = null },
+            onRenameApp = callbacks.onRenameApp,
+        )
+
         AnimatedVisibility(
-            visible = azOpen,
-            enter = fadeIn(motion.tweenSpec(200)) + scaleIn(
-                initialScale = 0.96f,
-                animationSpec = motion.springSpec(),
-            ),
-            exit = fadeOut(motion.exitTweenSpec(160)) + scaleOut(
-                targetScale = 0.94f,
-                animationSpec = motion.exitTweenSpec(160),
-            ),
+            visible = universalSearchOpen,
+            enter = fadeIn(motion.tweenSpec(160)) + expandVertically(motion.springSpec()),
+            exit = fadeOut(motion.exitTweenSpec(160)) + shrinkVertically(motion.exitTweenSpec(160)),
         ) {
-            Box(
+            UniversalSearchOverlay(
+                allApps = allApps,
+                iconCache = iconCache,
+                showMonochromeIcons = config.showMonochromeIcons,
+                grayscaleFilter = grayscaleFilter,
+                onLaunchApp = { app -> triggerLaunch(app, null) },
+                onOpenSettings = callbacks.onOpenSettings,
+                onOpenAiWithPrompt = callbacks.onOpenGeminiWithPrompt,
+                onClose = { universalSearchOpen = false },
+            )
+        }
+
+        // === UNIFIED NOTIFICATION CENTER SHEET ===
+        NotificationCenterSheet(
+            visible = notificationCenterOpen,
+            notificationsByPackage = notificationsByPackage,
+            appLabelsByPackage = appLabelsByPackage,
+            onOpenNotification = callbacks.onOpenNotification,
+            onDismissNotification = callbacks.onDismissNotification,
+            onDismissAllForPackage = callbacks.onDismissAllForPackage,
+            onDismissAll = callbacks.onDismissAllNotifications,
+            onNotificationQuickAction = callbacks.onNotificationQuickAction,
+            onOpenSystemShade = {
+                notificationCenterOpen = false
+                expandSystemNotifications(context)
+            },
+            onClose = { notificationCenterOpen = false },
+        )
+
+        // === PROPOSAL 5: DOT-MATRIX LAUNCH RIPPLE OVERLAY (144 HZ) ===
+        val rippleP = launchRippleProgress.value
+        if (motion.launchRippleEnabled && !motion.isOff && rippleP < 0.99f) {
+            DotMatrixLaunchRippleOverlay(
+                progress = rippleP,
+                origin = launchRippleOrigin,
+            )
+        }
+    }
+}
+
+private data class AzDrawerState(
+    val open: Boolean,
+    val dragging: Boolean,
+    val letter: Char,
+    val query: String,
+    val filtered: List<AppEntry>,
+    val activeAlphabet: List<Char>,
+    val listState: LazyListState,
+    val dragYState: MutableFloatState,
+    val waveActiveState: State<Float>,
+)
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun BoxScope.HomeAzDrawerOverlay(
+    azState: AzDrawerState,
+    favoritePackages: Set<String>,
+    notificationsByPackage: Map<String, List<LauncherNotification>>,
+    config: HomeConfig,
+    callbacks: HomeCallbacks,
+    iconCache: Map<String, ImageBitmap>,
+    grayscaleFilter: ColorFilter,
+    timeStr: String,
+    onTriggerLaunch: (AppEntry, android.graphics.Rect?) -> Unit,
+    onSelectLetterAt: (yPx: Float, isTap: Boolean, animate: Boolean) -> Unit,
+    onContextMenu: (AppEntry, Boolean) -> Unit,
+    onClose: () -> Unit,
+    onQueryChange: (String) -> Unit,
+    onDraggingChange: (Boolean) -> Unit,
+    onRailHeightChange: (Int) -> Unit,
+) {
+    val palette = LocalNothingPalette.current
+    val motion = LocalMotionConfig.current
+    val bodyFont = LocalBodyFontFamily.current
+    val monoFont = LocalMonoFontFamily.current
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val density = LocalDensity.current
+
+    var railTopWindowY by remember { mutableFloatStateOf(0f) }
+    var railHeightPx by remember { mutableIntStateOf(1) }
+    val letterCounts = remember(azState.filtered) {
+        azState.filtered.groupingBy { it.sortKey }.eachCount()
+    }
+    val currentAzOpen by rememberUpdatedState(azState.open)
+    val currentOnSelectLetterAt by rememberUpdatedState(onSelectLetterAt)
+    val currentOnDraggingChange by rememberUpdatedState(onDraggingChange)
+
+    // === SCREEN 2: LIVE NIAGARA A-Z DRAWER OVERLAY ===
+    AnimatedVisibility(
+        visible = azState.open,
+        enter = fadeIn(motion.tweenSpec(200)) + scaleIn(
+            initialScale = 0.96f,
+            animationSpec = motion.springSpec(),
+        ),
+        exit = fadeOut(motion.exitTweenSpec(160)) + scaleOut(
+            targetScale = 0.94f,
+            animationSpec = motion.exitTweenSpec(160),
+        ),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(palette.background.copy(alpha = 0.70f)),
+        ) {
+            val drawerStartPad = if (config.leftHanded) 48.dp else 24.dp
+            val drawerEndPad = if (config.leftHanded) 24.dp else 48.dp
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(palette.background.copy(alpha = 0.70f)),
+                    .padding(top = 56.dp),
             ) {
-                val drawerStartPad = if (leftHanded) 48.dp else 24.dp
-                val drawerEndPad = if (leftHanded) 24.dp else 48.dp
                 Column(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(top = 56.dp),
+                        .fillMaxWidth()
+                        .padding(start = drawerStartPad, end = drawerEndPad),
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = drawerStartPad, end = drawerEndPad),
-                    ) {
                     MatchCutClockCornerBug(
                         timeStr = timeStr,
-                        activeLetter = azLetter,
-                        onReturnHome = {
-                            azOpen = false
-                            azDragging = false
-                            azQuery = ""
-                            azDragYState.floatValue = -1f
-                        },
+                        activeLetter = azState.letter,
+                        onReturnHome = onClose,
                         modifier = Modifier.fillMaxWidth(),
                     )
 
@@ -1419,7 +1524,7 @@ fun HomeScreen(
                             .border(1.dp, palette.border, RoundedCornerShape(999.dp))
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                     ) {
-                        if (azQuery.isEmpty()) {
+                        if (azState.query.isEmpty()) {
                             Text(
                                 text = "Buscar aplicación...",
                                 color = palette.textSecondary,
@@ -1428,8 +1533,8 @@ fun HomeScreen(
                             )
                         }
                         BasicTextField(
-                            value = azQuery,
-                            onValueChange = { azQuery = it },
+                            value = azState.query,
+                            onValueChange = onQueryChange,
                             singleLine = true,
                             textStyle = TextStyle(
                                 color = palette.textPrimary,
@@ -1443,7 +1548,7 @@ fun HomeScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    val mathResult = remember(azQuery) { evaluateMathOrNull(azQuery) }
+                    val mathResult = remember(azState.query) { evaluateMathOrNull(azState.query) }
                     if (mathResult != null) {
                         Row(
                             modifier = Modifier
@@ -1474,7 +1579,7 @@ fun HomeScreen(
                         }
                     }
 
-                    if (azQuery.isNotBlank()) {
+                    if (azState.query.isNotBlank()) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1491,9 +1596,8 @@ fun HomeScreen(
                                     .background(palette.surface)
                                     .border(1.dp, palette.border, RoundedCornerShape(999.dp))
                                     .clickable {
-                                        val q = azQuery
-                                        azOpen = false
-                                        azQuery = ""
+                                        val q = azState.query
+                                        onClose()
                                         runCatching {
                                             context.startActivity(
                                                 Intent(Intent.ACTION_WEB_SEARCH)
@@ -1514,447 +1618,442 @@ fun HomeScreen(
                                     .background(palette.surface)
                                     .border(1.dp, palette.border, RoundedCornerShape(999.dp))
                                     .clickable {
-                                        val q = azQuery
-                                        azOpen = false
-                                        azQuery = ""
-                                        onOpenGeminiWithPrompt(q)
+                                        val q = azState.query
+                                        onClose()
+                                        callbacks.onOpenGeminiWithPrompt(q)
                                     }
                                     .padding(horizontal = 12.dp, vertical = 6.dp),
                             )
                         }
                     }
+                }
 
+                val maxRowShiftPx = with(density) {
+                    when (motion.waveStyle) {
+                        WaveAnimationStyle.TYPEWRITER_SNAP -> 14.dp.toPx()
+                        WaveAnimationStyle.GLYPH_INVERSION -> 10.dp.toPx()
+                        WaveAnimationStyle.OSCILLOSCOPE_WAVE -> 22.dp.toPx()
+                        WaveAnimationStyle.HARDWARE_BRACKETS -> 0.dp.toPx()
+                        WaveAnimationStyle.NIAGARA_SILK -> 18.dp.toPx()
+                        WaveAnimationStyle.NOTHING_DOT_MATRIX -> 14.dp.toPx()
+                        WaveAnimationStyle.WINDOWS_METRO -> 16.dp.toPx()
+                        WaveAnimationStyle.MINIMAL_HORIZON -> 0.dp.toPx()
+                        WaveAnimationStyle.GLYPH_SNAP -> 14.dp.toPx()
+                        WaveAnimationStyle.KINETIC_LENS_3D -> 18.dp.toPx()
+                        WaveAnimationStyle.PULSE_RIBBON -> 10.dp.toPx()
+                        WaveAnimationStyle.LASER_TETHER -> 14.dp.toPx()
+                        WaveAnimationStyle.ACCORDION_PUSH -> 10.dp.toPx()
+                        WaveAnimationStyle.DIAL_ARC -> 22.dp.toPx()
+                        WaveAnimationStyle.LED_SPOTLIGHT -> 12.dp.toPx()
+                        WaveAnimationStyle.INERTIA_TILT_3D -> 16.dp.toPx()
                     }
+                }
+                val rowWaveSigmaPx = with(density) { 78.dp.toPx() }
+                val ribbonGapSigmaPx = with(density) { 160.dp.toPx() }
+                val ribbonPushPx = with(density) { 8.dp.toPx() }
 
-                    val maxRowShiftPx = with(density) {
-                        when (motion.waveStyle) {
-                            WaveAnimationStyle.TYPEWRITER_SNAP -> 14.dp.toPx()
-                            WaveAnimationStyle.GLYPH_INVERSION -> 10.dp.toPx()
-                            WaveAnimationStyle.OSCILLOSCOPE_WAVE -> 22.dp.toPx()
-                            WaveAnimationStyle.HARDWARE_BRACKETS -> 0.dp.toPx()
-                            WaveAnimationStyle.NIAGARA_SILK -> 18.dp.toPx()
-                            WaveAnimationStyle.NOTHING_DOT_MATRIX -> 14.dp.toPx()
-                            WaveAnimationStyle.WINDOWS_METRO -> 16.dp.toPx()
-                            WaveAnimationStyle.MINIMAL_HORIZON -> 0.dp.toPx()
-                            WaveAnimationStyle.GLYPH_SNAP -> 14.dp.toPx()
-                            WaveAnimationStyle.KINETIC_LENS_3D -> 18.dp.toPx()
-                            WaveAnimationStyle.PULSE_RIBBON -> 10.dp.toPx()
-                            WaveAnimationStyle.LASER_TETHER -> 14.dp.toPx()
-                            WaveAnimationStyle.ACCORDION_PUSH -> 10.dp.toPx()
-                            WaveAnimationStyle.DIAL_ARC -> 22.dp.toPx()
-                            WaveAnimationStyle.LED_SPOTLIGHT -> 12.dp.toPx()
-                            WaveAnimationStyle.INERTIA_TILT_3D -> 16.dp.toPx()
+                LazyColumn(
+                    state = azState.listState,
+                    contentPadding = PaddingValues(
+                        start = if (config.leftHanded) 88.dp else drawerStartPad,
+                        end = if (config.leftHanded) drawerEndPad else 88.dp,
+                        top = 8.dp,
+                        bottom = 24.dp,
+                    ),
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    itemsIndexed(
+                        items = azState.filtered,
+                        key = { _, app -> "${app.packageName}:${app.activityName}" },
+                        contentType = { idx, app ->
+                            if (idx == 0 || azState.filtered[idx - 1].sortKey != app.sortKey) 1 else 0
+                        },
+                    ) { idx, app ->
+                        val showSectionHeader = idx == 0 || azState.filtered[idx - 1].sortKey != app.sortKey
+                        var rowCoords by remember { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
+                        val rowCenterWindowYState = remember { mutableFloatStateOf(0f) }
+                        val isFav = favoritePackages.contains(app.packageName)
+                        val hasNotif = notificationsByPackage[app.packageName].orEmpty().isNotEmpty()
+                        val interactionSource = remember { MutableInteractionSource() }
+                        val isPressed by interactionSource.collectIsPressedAsState()
+                        val sign = if (config.leftHanded) -1f else 1f
+                        val isLetterActive = azState.open && !azState.dragging && app.sortKey == azState.letter
+
+                        val metroAccent = Color(0xFF00A8E8)
+                        val pillBg = when {
+                            isPressed && (motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP || motion.waveStyle == WaveAnimationStyle.GLYPH_INVERSION) -> palette.invertedSurface
+                            isPressed && motion.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX -> palette.accentRed.copy(alpha = 0.22f)
+                            isPressed && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent.copy(alpha = 0.22f)
+                            isPressed && motion.waveStyle == WaveAnimationStyle.KINETIC_LENS_3D -> palette.surfaceElevated
+                            isPressed && motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON -> palette.accentRed.copy(alpha = 0.18f)
+                            isPressed && (motion.waveStyle == WaveAnimationStyle.LASER_TETHER ||
+                                motion.waveStyle == WaveAnimationStyle.LED_SPOTLIGHT ||
+                                motion.waveStyle == WaveAnimationStyle.INERTIA_TILT_3D) -> palette.accentRed.copy(alpha = 0.18f)
+                            isPressed -> palette.surfaceElevated
+                            isLetterActive && motion.waveStyle == WaveAnimationStyle.GLYPH_INVERSION -> palette.invertedSurface
+                            isLetterActive && motion.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX -> palette.accentRed.copy(alpha = 0.12f)
+                            isLetterActive && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent.copy(alpha = 0.14f)
+                            isLetterActive && motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP -> palette.surfaceElevated
+                            isLetterActive && motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON -> palette.accentRed.copy(alpha = 0.14f)
+                            isLetterActive && (motion.waveStyle == WaveAnimationStyle.LASER_TETHER ||
+                                motion.waveStyle == WaveAnimationStyle.LED_SPOTLIGHT ||
+                                motion.waveStyle == WaveAnimationStyle.INERTIA_TILT_3D) -> palette.accentRed.copy(alpha = 0.12f)
+                            isLetterActive && (motion.waveStyle == WaveAnimationStyle.ACCORDION_PUSH ||
+                                motion.waveStyle == WaveAnimationStyle.DIAL_ARC) -> palette.surfaceElevated
+                            else -> Color.Transparent
                         }
-                    }
-                    val rowWaveSigmaPx = with(density) { 78.dp.toPx() }
-                    val ribbonGapSigmaPx = with(density) { 160.dp.toPx() }
-                    val ribbonPushPx = with(density) { 8.dp.toPx() }
+                        val pillBorder = when {
+                            isPressed && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent
+                            isPressed -> palette.accentRed
+                            isLetterActive && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent
+                            isLetterActive && (motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP ||
+                                motion.waveStyle == WaveAnimationStyle.GLYPH_INVERSION ||
+                                motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON ||
+                                motion.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX ||
+                                motion.waveStyle == WaveAnimationStyle.LASER_TETHER ||
+                                motion.waveStyle == WaveAnimationStyle.ACCORDION_PUSH ||
+                                motion.waveStyle == WaveAnimationStyle.DIAL_ARC ||
+                                motion.waveStyle == WaveAnimationStyle.LED_SPOTLIGHT ||
+                                motion.waveStyle == WaveAnimationStyle.INERTIA_TILT_3D) -> palette.accentRed
+                            else -> Color.Transparent
+                        }
 
-                    LazyColumn(
-                        state = azListState,
-                        contentPadding = PaddingValues(
-                            start = if (leftHanded) 88.dp else drawerStartPad,
-                            end = if (leftHanded) drawerEndPad else 88.dp,
-                            top = 8.dp,
-                            bottom = 24.dp,
-                        ),
-                        modifier = Modifier.fillMaxSize(),
-                    ) {
-                        itemsIndexed(
-                            items = azFiltered,
-                            key = { _, app -> "${app.packageName}:${app.activityName}" },
-                            contentType = { idx, app ->
-                                if (idx == 0 || azFiltered[idx - 1].sortKey != app.sortKey) 1 else 0
-                            },
-                        ) { idx, app ->
-                            val showSectionHeader = idx == 0 || azFiltered[idx - 1].sortKey != app.sortKey
-                            var rowCoords by remember { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
-                            val rowCenterWindowYState = remember { mutableFloatStateOf(0f) }
-                            val isFav = favoritePackages.contains(app.packageName)
-                            val hasNotif = notificationsByPackage[app.packageName].orEmpty().isNotEmpty()
-                            val interactionSource = remember { MutableInteractionSource() }
-                            val isPressed by interactionSource.collectIsPressedAsState()
-                            val sign = if (leftHanded) -1f else 1f
-                            val isLetterActive = azOpen && !azDragging && app.sortKey == azLetter
-
-                            val metroAccent = Color(0xFF00A8E8)
-                            val pillBg = when {
-                                isPressed && (motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP || motion.waveStyle == WaveAnimationStyle.GLYPH_INVERSION) -> palette.invertedSurface
-                                isPressed && motion.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX -> palette.accentRed.copy(alpha = 0.22f)
-                                isPressed && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent.copy(alpha = 0.22f)
-                                isPressed && motion.waveStyle == WaveAnimationStyle.KINETIC_LENS_3D -> palette.surfaceElevated
-                                isPressed && motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON -> palette.accentRed.copy(alpha = 0.18f)
-                                isPressed && (motion.waveStyle == WaveAnimationStyle.LASER_TETHER ||
-                                    motion.waveStyle == WaveAnimationStyle.LED_SPOTLIGHT ||
-                                    motion.waveStyle == WaveAnimationStyle.INERTIA_TILT_3D) -> palette.accentRed.copy(alpha = 0.18f)
-                                isPressed -> palette.surfaceElevated
-                                isLetterActive && motion.waveStyle == WaveAnimationStyle.GLYPH_INVERSION -> palette.invertedSurface
-                                isLetterActive && motion.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX -> palette.accentRed.copy(alpha = 0.12f)
-                                isLetterActive && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent.copy(alpha = 0.14f)
-                                isLetterActive && motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP -> palette.surfaceElevated
-                                isLetterActive && motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON -> palette.accentRed.copy(alpha = 0.14f)
-                                isLetterActive && (motion.waveStyle == WaveAnimationStyle.LASER_TETHER ||
-                                    motion.waveStyle == WaveAnimationStyle.LED_SPOTLIGHT ||
-                                    motion.waveStyle == WaveAnimationStyle.INERTIA_TILT_3D) -> palette.accentRed.copy(alpha = 0.12f)
-                                isLetterActive && (motion.waveStyle == WaveAnimationStyle.ACCORDION_PUSH ||
-                                    motion.waveStyle == WaveAnimationStyle.DIAL_ARC) -> palette.surfaceElevated
-                                else -> Color.Transparent
-                            }
-                            val pillBorder = when {
-                                isPressed && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent
-                                isPressed -> palette.accentRed
-                                isLetterActive && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent
-                                isLetterActive && (motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP ||
-                                    motion.waveStyle == WaveAnimationStyle.GLYPH_INVERSION ||
-                                    motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON ||
-                                    motion.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX ||
-                                    motion.waveStyle == WaveAnimationStyle.LASER_TETHER ||
-                                    motion.waveStyle == WaveAnimationStyle.ACCORDION_PUSH ||
-                                    motion.waveStyle == WaveAnimationStyle.DIAL_ARC ||
-                                    motion.waveStyle == WaveAnimationStyle.LED_SPOTLIGHT ||
-                                    motion.waveStyle == WaveAnimationStyle.INERTIA_TILT_3D) -> palette.accentRed
-                                else -> Color.Transparent
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .graphicsLayer {
-                                        transformOrigin = TransformOrigin(0f, 0.5f)
-                                        val waveActive = waveActiveState.value
-                                        val dragY = azDragYState.floatValue
-                                        val waveOn = waveActive > 0.01f && dragY >= 0f && !motion.isOff
-                                        if (waveOn) {
-                                            val dyPx = rowCenterWindowYState.floatValue - (railTopWindowY + dragY)
-                                            val yFalloff = exp(-(dyPx * dyPx) / (2f * rowWaveSigmaPx * rowWaveSigmaPx))
-                                            when (motion.waveStyle) {
-                                                WaveAnimationStyle.TYPEWRITER_SNAP -> {
-                                                    val snap = if (yFalloff > 0.72f) 1f else 0f
-                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * snap * waveActive
-                                                    val s = if (snap > 0f) 1.06f else 0.97f
-                                                    scaleX = 1f + (s - 1f) * waveActive
-                                                    scaleY = 1f + (s - 1f) * waveActive
-                                                    alpha = if (snap > 0f) 1f else (1f - 0.56f * waveActive)
-                                                }
-                                                WaveAnimationStyle.GLYPH_INVERSION -> {
-                                                    val snap = if (yFalloff > 0.72f) 1f else 0f
-                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * snap * waveActive
-                                                    val s = if (snap > 0f) 1.05f else 0.98f
-                                                    scaleX = 1f + (s - 1f) * waveActive
-                                                    scaleY = 1f + (s - 1f) * waveActive
-                                                    alpha = if (snap > 0f) 1f else (1f - 0.50f * waveActive)
-                                                }
-                                                WaveAnimationStyle.OSCILLOSCOPE_WAVE -> {
-                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
-                                                    rotationZ = (-(dyPx * 0.015f)).coerceIn(-5f, 5f) * (1f - yFalloff * 0.45f) * motion.waveIntensity * waveActive
-                                                    val s = 0.95f + 0.12f * yFalloff
-                                                    scaleX = 1f + (s - 1f) * waveActive
-                                                    scaleY = 1f + (s - 1f) * waveActive
-                                                    alpha = 1f - (0.56f * (1f - yFalloff) * waveActive)
-                                                }
-                                                WaveAnimationStyle.HARDWARE_BRACKETS -> {
-                                                    translationX = 0f
-                                                    val s = 0.96f + 0.10f * motion.waveIntensity * yFalloff
-                                                    scaleX = 1f + (s - 1f) * waveActive
-                                                    scaleY = 1f + (s - 1f) * waveActive
-                                                    alpha = 1f - (0.62f * (1f - yFalloff) * waveActive)
-                                                }
-                                                WaveAnimationStyle.NIAGARA_SILK -> {
-                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
-                                                    val s = 1f + 0.08f * yFalloff
-                                                    scaleX = 1f + (s - 1f) * waveActive
-                                                    scaleY = 1f + (s - 1f) * waveActive
-                                                    alpha = 1f - (0.48f * (1f - yFalloff) * waveActive)
-                                                }
-                                                WaveAnimationStyle.NOTHING_DOT_MATRIX -> {
-                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
-                                                    val s = 0.98f + 0.09f * yFalloff
-                                                    scaleX = 1f + (s - 1f) * waveActive
-                                                    scaleY = 1f + (s - 1f) * waveActive
-                                                    alpha = 1f - (0.50f * (1f - yFalloff) * waveActive)
-                                                }
-                                                WaveAnimationStyle.WINDOWS_METRO -> {
-                                                    cameraDistance = 14f * density.density
-                                                    rotationY = (sign * -10f * (1f - yFalloff)) * waveActive
-                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
-                                                    val s = 0.97f + 0.10f * yFalloff
-                                                    scaleX = 1f + (s - 1f) * waveActive
-                                                    scaleY = 1f + (s - 1f) * waveActive
-                                                    alpha = 1f - (0.52f * (1f - yFalloff) * waveActive)
-                                                }
-                                                WaveAnimationStyle.MINIMAL_HORIZON -> {
-                                                    translationX = 0f
-                                                    val s = 0.96f + 0.12f * yFalloff
-                                                    scaleX = 1f + (s - 1f) * waveActive
-                                                    scaleY = 1f + (s - 1f) * waveActive
-                                                    alpha = 1f - (0.60f * (1f - yFalloff) * waveActive)
-                                                }
-                                                WaveAnimationStyle.GLYPH_SNAP -> {
-                                                    val snap = if (yFalloff > 0.72f) 1f else 0f
-                                                    translationX = sign * maxRowShiftPx * snap * waveActive
-                                                    val s = if (snap > 0f) 1.06f else 0.97f
-                                                    scaleX = 1f + (s - 1f) * waveActive
-                                                    scaleY = 1f + (s - 1f) * waveActive
-                                                    alpha = if (snap > 0f) 1f else (1f - 0.50f * waveActive)
-                                                }
-                                                WaveAnimationStyle.KINETIC_LENS_3D -> {
-                                                    cameraDistance = 14f * density.density
-                                                    rotationX = (-(dyPx * 0.05f)).coerceIn(-14f, 14f) * waveActive
-                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
-                                                    val s = 0.96f + 0.12f * yFalloff
-                                                    scaleX = 1f + (s - 1f) * waveActive
-                                                    scaleY = 1f + (s - 1f) * waveActive
-                                                    alpha = 1f - (0.55f * (1f - yFalloff) * waveActive)
-                                                }
-                                                WaveAnimationStyle.PULSE_RIBBON -> {
-                                                    val dir = if (dyPx > 0f) 1f else if (dyPx < 0f) -1f else 0f
-                                                    val gapDecay = exp(-(dyPx * dyPx) / (2f * ribbonGapSigmaPx * ribbonGapSigmaPx))
-                                                    translationY = dir * ribbonPushPx * (1f - yFalloff) * gapDecay * waveActive
-                                                    val s = 1f + 0.08f * yFalloff
-                                                    scaleX = 1f + (s - 1f) * waveActive
-                                                    scaleY = 1f + (s - 1f) * waveActive
-                                                    alpha = 1f - (0.48f * (1f - yFalloff) * waveActive)
-                                                }
-                                                WaveAnimationStyle.LASER_TETHER -> {
-                                                    val snap = if (yFalloff > 0.65f) 1f else yFalloff * 0.45f
-                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * snap * waveActive
-                                                    val s = 0.97f + 0.09f * yFalloff
-                                                    scaleX = 1f + (s - 1f) * waveActive
-                                                    scaleY = 1f + (s - 1f) * waveActive
-                                                    alpha = 1f - (0.45f * (1f - yFalloff) * waveActive)
-                                                }
-                                                WaveAnimationStyle.ACCORDION_PUSH -> {
-                                                    val dir = if (dyPx > 0f) 1f else if (dyPx < 0f) -1f else 0f
-                                                    translationY = dir * ribbonPushPx * (1f - yFalloff) * motion.waveIntensity * waveActive
-                                                    translationX = sign * maxRowShiftPx * 0.5f * yFalloff * waveActive
-                                                    val s = 0.96f + 0.11f * yFalloff
-                                                    scaleX = 1f + (s - 1f) * waveActive
-                                                    scaleY = 1f + (s - 1f) * waveActive
-                                                    alpha = 1f - (0.46f * (1f - yFalloff) * waveActive)
-                                                }
-                                                WaveAnimationStyle.DIAL_ARC -> {
-                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
-                                                    val s = 0.96f + 0.12f * yFalloff
-                                                    scaleX = 1f + (s - 1f) * waveActive
-                                                    scaleY = 1f + (s - 1f) * waveActive
-                                                    alpha = 1f - (0.50f * (1f - yFalloff) * waveActive)
-                                                }
-                                                WaveAnimationStyle.LED_SPOTLIGHT -> {
-                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
-                                                    val s = 0.94f + 0.14f * yFalloff
-                                                    scaleX = 1f + (s - 1f) * waveActive
-                                                    scaleY = 1f + (s - 1f) * waveActive
-                                                    alpha = 1f - (0.72f * (1f - yFalloff) * waveActive)
-                                                }
-                                                WaveAnimationStyle.INERTIA_TILT_3D -> {
-                                                    cameraDistance = 14f * density.density
-                                                    rotationX = (-(dyPx * 0.045f)).coerceIn(-14f, 14f) * waveActive
-                                                    rotationY = (sign * -8f * yFalloff) * waveActive
-                                                    translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
-                                                    val s = 0.96f + 0.10f * yFalloff
-                                                    scaleX = 1f + (s - 1f) * waveActive
-                                                    scaleY = 1f + (s - 1f) * waveActive
-                                                    alpha = 1f - (0.48f * (1f - yFalloff) * waveActive)
-                                                }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .graphicsLayer {
+                                    transformOrigin = TransformOrigin(0f, 0.5f)
+                                    val waveActive = azState.waveActiveState.value
+                                    val dragY = azState.dragYState.floatValue
+                                    val waveOn = waveActive > 0.01f && dragY >= 0f && !motion.isOff
+                                    if (waveOn) {
+                                        val dyPx = rowCenterWindowYState.floatValue - (railTopWindowY + dragY)
+                                        val yFalloff = exp(-(dyPx * dyPx) / (2f * rowWaveSigmaPx * rowWaveSigmaPx))
+                                        when (motion.waveStyle) {
+                                            WaveAnimationStyle.TYPEWRITER_SNAP -> {
+                                                val snap = if (yFalloff > 0.72f) 1f else 0f
+                                                translationX = sign * maxRowShiftPx * motion.waveIntensity * snap * waveActive
+                                                val s = if (snap > 0f) 1.06f else 0.97f
+                                                scaleX = 1f + (s - 1f) * waveActive
+                                                scaleY = 1f + (s - 1f) * waveActive
+                                                alpha = if (snap > 0f) 1f else (1f - 0.56f * waveActive)
+                                            }
+                                            WaveAnimationStyle.GLYPH_INVERSION -> {
+                                                val snap = if (yFalloff > 0.72f) 1f else 0f
+                                                translationX = sign * maxRowShiftPx * motion.waveIntensity * snap * waveActive
+                                                val s = if (snap > 0f) 1.05f else 0.98f
+                                                scaleX = 1f + (s - 1f) * waveActive
+                                                scaleY = 1f + (s - 1f) * waveActive
+                                                alpha = if (snap > 0f) 1f else (1f - 0.50f * waveActive)
+                                            }
+                                            WaveAnimationStyle.OSCILLOSCOPE_WAVE -> {
+                                                translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
+                                                rotationZ = (-(dyPx * 0.015f)).coerceIn(-5f, 5f) * (1f - yFalloff * 0.45f) * motion.waveIntensity * waveActive
+                                                val s = 0.95f + 0.12f * yFalloff
+                                                scaleX = 1f + (s - 1f) * waveActive
+                                                scaleY = 1f + (s - 1f) * waveActive
+                                                alpha = 1f - (0.56f * (1f - yFalloff) * waveActive)
+                                            }
+                                            WaveAnimationStyle.HARDWARE_BRACKETS -> {
+                                                translationX = 0f
+                                                val s = 0.96f + 0.10f * motion.waveIntensity * yFalloff
+                                                scaleX = 1f + (s - 1f) * waveActive
+                                                scaleY = 1f + (s - 1f) * waveActive
+                                                alpha = 1f - (0.62f * (1f - yFalloff) * waveActive)
+                                            }
+                                            WaveAnimationStyle.NIAGARA_SILK -> {
+                                                translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
+                                                val s = 1f + 0.08f * yFalloff
+                                                scaleX = 1f + (s - 1f) * waveActive
+                                                scaleY = 1f + (s - 1f) * waveActive
+                                                alpha = 1f - (0.48f * (1f - yFalloff) * waveActive)
+                                            }
+                                            WaveAnimationStyle.NOTHING_DOT_MATRIX -> {
+                                                translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
+                                                val s = 0.98f + 0.09f * yFalloff
+                                                scaleX = 1f + (s - 1f) * waveActive
+                                                scaleY = 1f + (s - 1f) * waveActive
+                                                alpha = 1f - (0.50f * (1f - yFalloff) * waveActive)
+                                            }
+                                            WaveAnimationStyle.WINDOWS_METRO -> {
+                                                cameraDistance = 14f * density.density
+                                                rotationY = (sign * -10f * (1f - yFalloff)) * waveActive
+                                                translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
+                                                val s = 0.97f + 0.10f * yFalloff
+                                                scaleX = 1f + (s - 1f) * waveActive
+                                                scaleY = 1f + (s - 1f) * waveActive
+                                                alpha = 1f - (0.52f * (1f - yFalloff) * waveActive)
+                                            }
+                                            WaveAnimationStyle.MINIMAL_HORIZON -> {
+                                                translationX = 0f
+                                                val s = 0.96f + 0.12f * yFalloff
+                                                scaleX = 1f + (s - 1f) * waveActive
+                                                scaleY = 1f + (s - 1f) * waveActive
+                                                alpha = 1f - (0.60f * (1f - yFalloff) * waveActive)
+                                            }
+                                            WaveAnimationStyle.GLYPH_SNAP -> {
+                                                val snap = if (yFalloff > 0.72f) 1f else 0f
+                                                translationX = sign * maxRowShiftPx * snap * waveActive
+                                                val s = if (snap > 0f) 1.06f else 0.97f
+                                                scaleX = 1f + (s - 1f) * waveActive
+                                                scaleY = 1f + (s - 1f) * waveActive
+                                                alpha = if (snap > 0f) 1f else (1f - 0.50f * waveActive)
+                                            }
+                                            WaveAnimationStyle.KINETIC_LENS_3D -> {
+                                                cameraDistance = 14f * density.density
+                                                rotationX = (-(dyPx * 0.05f)).coerceIn(-14f, 14f) * waveActive
+                                                translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
+                                                val s = 0.96f + 0.12f * yFalloff
+                                                scaleX = 1f + (s - 1f) * waveActive
+                                                scaleY = 1f + (s - 1f) * waveActive
+                                                alpha = 1f - (0.55f * (1f - yFalloff) * waveActive)
+                                            }
+                                            WaveAnimationStyle.PULSE_RIBBON -> {
+                                                val dir = if (dyPx > 0f) 1f else if (dyPx < 0f) -1f else 0f
+                                                val gapDecay = exp(-(dyPx * dyPx) / (2f * ribbonGapSigmaPx * ribbonGapSigmaPx))
+                                                translationY = dir * ribbonPushPx * (1f - yFalloff) * gapDecay * waveActive
+                                                val s = 1f + 0.08f * yFalloff
+                                                scaleX = 1f + (s - 1f) * waveActive
+                                                scaleY = 1f + (s - 1f) * waveActive
+                                                alpha = 1f - (0.48f * (1f - yFalloff) * waveActive)
+                                            }
+                                            WaveAnimationStyle.LASER_TETHER -> {
+                                                val snap = if (yFalloff > 0.65f) 1f else yFalloff * 0.45f
+                                                translationX = sign * maxRowShiftPx * motion.waveIntensity * snap * waveActive
+                                                val s = 0.97f + 0.09f * yFalloff
+                                                scaleX = 1f + (s - 1f) * waveActive
+                                                scaleY = 1f + (s - 1f) * waveActive
+                                                alpha = 1f - (0.45f * (1f - yFalloff) * waveActive)
+                                            }
+                                            WaveAnimationStyle.ACCORDION_PUSH -> {
+                                                val dir = if (dyPx > 0f) 1f else if (dyPx < 0f) -1f else 0f
+                                                translationY = dir * ribbonPushPx * (1f - yFalloff) * motion.waveIntensity * waveActive
+                                                translationX = sign * maxRowShiftPx * 0.5f * yFalloff * waveActive
+                                                val s = 0.96f + 0.11f * yFalloff
+                                                scaleX = 1f + (s - 1f) * waveActive
+                                                scaleY = 1f + (s - 1f) * waveActive
+                                                alpha = 1f - (0.46f * (1f - yFalloff) * waveActive)
+                                            }
+                                            WaveAnimationStyle.DIAL_ARC -> {
+                                                translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
+                                                val s = 0.96f + 0.12f * yFalloff
+                                                scaleX = 1f + (s - 1f) * waveActive
+                                                scaleY = 1f + (s - 1f) * waveActive
+                                                alpha = 1f - (0.50f * (1f - yFalloff) * waveActive)
+                                            }
+                                            WaveAnimationStyle.LED_SPOTLIGHT -> {
+                                                translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
+                                                val s = 0.94f + 0.14f * yFalloff
+                                                scaleX = 1f + (s - 1f) * waveActive
+                                                scaleY = 1f + (s - 1f) * waveActive
+                                                alpha = 1f - (0.72f * (1f - yFalloff) * waveActive)
+                                            }
+                                            WaveAnimationStyle.INERTIA_TILT_3D -> {
+                                                cameraDistance = 14f * density.density
+                                                rotationX = (-(dyPx * 0.045f)).coerceIn(-14f, 14f) * waveActive
+                                                rotationY = (sign * -8f * yFalloff) * waveActive
+                                                translationX = sign * maxRowShiftPx * motion.waveIntensity * yFalloff * waveActive
+                                                val s = 0.96f + 0.10f * yFalloff
+                                                scaleX = 1f + (s - 1f) * waveActive
+                                                scaleY = 1f + (s - 1f) * waveActive
+                                                alpha = 1f - (0.48f * (1f - yFalloff) * waveActive)
                                             }
                                         }
-                                        if (isPressed && !motion.isOff) {
-                                            val ps = when (motion.waveStyle) {
-                                                WaveAnimationStyle.TYPEWRITER_SNAP -> 0.98f
-                                                WaveAnimationStyle.GLYPH_INVERSION -> 0.97f
-                                                WaveAnimationStyle.OSCILLOSCOPE_WAVE -> 1.03f
-                                                WaveAnimationStyle.HARDWARE_BRACKETS -> 1.02f
-                                                WaveAnimationStyle.NIAGARA_SILK -> 1.02f
-                                                WaveAnimationStyle.NOTHING_DOT_MATRIX -> 0.98f
-                                                WaveAnimationStyle.WINDOWS_METRO -> 0.96f
-                                                WaveAnimationStyle.MINIMAL_HORIZON -> 1.03f
-                                                WaveAnimationStyle.KINETIC_LENS_3D -> 1.04f
-                                                WaveAnimationStyle.LASER_TETHER,
-                                                WaveAnimationStyle.ACCORDION_PUSH,
-                                                WaveAnimationStyle.DIAL_ARC,
-                                                WaveAnimationStyle.LED_SPOTLIGHT,
-                                                WaveAnimationStyle.INERTIA_TILT_3D -> 1.03f
-                                                WaveAnimationStyle.PULSE_RIBBON -> 0.96f
-                                                WaveAnimationStyle.GLYPH_SNAP -> 0.98f
-                                            }
-                                            scaleX *= ps
-                                            scaleY *= ps
+                                    }
+                                    if (isPressed && !motion.isOff) {
+                                        val ps = when (motion.waveStyle) {
+                                            WaveAnimationStyle.TYPEWRITER_SNAP -> 0.98f
+                                            WaveAnimationStyle.GLYPH_INVERSION -> 0.97f
+                                            WaveAnimationStyle.OSCILLOSCOPE_WAVE -> 1.03f
+                                            WaveAnimationStyle.HARDWARE_BRACKETS -> 1.02f
+                                            WaveAnimationStyle.NIAGARA_SILK -> 1.02f
+                                            WaveAnimationStyle.NOTHING_DOT_MATRIX -> 0.98f
+                                            WaveAnimationStyle.WINDOWS_METRO -> 0.96f
+                                            WaveAnimationStyle.MINIMAL_HORIZON -> 1.03f
+                                            WaveAnimationStyle.KINETIC_LENS_3D -> 1.04f
+                                            WaveAnimationStyle.LASER_TETHER,
+                                            WaveAnimationStyle.ACCORDION_PUSH,
+                                            WaveAnimationStyle.DIAL_ARC,
+                                            WaveAnimationStyle.LED_SPOTLIGHT,
+                                            WaveAnimationStyle.INERTIA_TILT_3D -> 1.03f
+                                            WaveAnimationStyle.PULSE_RIBBON -> 0.96f
+                                            WaveAnimationStyle.GLYPH_SNAP -> 0.98f
                                         }
+                                        scaleX *= ps
+                                        scaleY *= ps
                                     }
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(pillBg)
-                                    .border(1.dp, pillBorder, RoundedCornerShape(14.dp))
-                                    .onGloballyPositioned { coords ->
-                                        rowCoords = coords
-                                        rowCenterWindowYState.floatValue = coords.positionInWindow().y + coords.size.height / 2f
-                                    }
-                                    .combinedClickable(
-                                        interactionSource = interactionSource,
-                                        indication = null,
-                                        onClick = {
-                                            val launchRect = rowCoords?.takeIf { it.isAttached }?.boundsInWindow()?.toAndroidIntRect()
-                                            azOpen = false
-                                            azDragging = false
-                                            azQuery = ""
-                                            triggerLaunch(app, launchRect)
-                                        },
-                                        onLongClick = {
-                                            contextMenuTarget = app to isFav
-                                        },
-                                    )
-                                    .padding(horizontal = 14.dp, vertical = 14.dp),
-                            ) {
-                                Column(modifier = Modifier.fillMaxWidth()) {
-                                    if (showSectionHeader) {
-                                        val sectionActive = app.sortKey == azLetter
-                                        val secCount = letterCounts[app.sortKey] ?: 0
-                                        Row(
+                                }
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(pillBg)
+                                .border(1.dp, pillBorder, RoundedCornerShape(14.dp))
+                                .onGloballyPositioned { coords ->
+                                    rowCoords = coords
+                                    rowCenterWindowYState.floatValue = coords.positionInWindow().y + coords.size.height / 2f
+                                }
+                                .combinedClickable(
+                                    interactionSource = interactionSource,
+                                    indication = null,
+                                    onClick = {
+                                        val launchRect = rowCoords?.takeIf { it.isAttached }?.boundsInWindow()?.toAndroidIntRect()
+                                        onClose()
+                                        onTriggerLaunch(app, launchRect)
+                                    },
+                                    onLongClick = {
+                                        onContextMenu(app, isFav)
+                                    },
+                                )
+                                .padding(horizontal = 14.dp, vertical = 14.dp),
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                if (showSectionHeader) {
+                                    val sectionActive = app.sortKey == azState.letter
+                                    val secCount = letterCounts[app.sortKey] ?: 0
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(start = 4.dp, bottom = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    ) {
+                                        Text(
+                                            text = app.sortKey.toString(),
+                                            color = if (sectionActive) palette.accentRed else palette.textPrimary.copy(alpha = 0.48f),
+                                            fontFamily = monoFont,
+                                            fontSize = 18.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            lineHeight = 18.sp,
+                                        )
+                                        Box(
                                             modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(start = 4.dp, bottom = 10.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                        ) {
-                                            Text(
-                                                text = app.sortKey.toString(),
-                                                color = if (sectionActive) palette.accentRed else palette.textPrimary.copy(alpha = 0.48f),
-                                                fontFamily = monoFont,
-                                                fontSize = 18.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                lineHeight = 18.sp,
-                                            )
-                                            Box(
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .height(1.dp)
-                                                    .background(
-                                                        Brush.horizontalGradient(
-                                                            colors = listOf(
-                                                                if (sectionActive) palette.accentRed.copy(alpha = 0.75f) else palette.border,
-                                                                Color.Transparent,
-                                                            ),
+                                                .weight(1f)
+                                                .height(1.dp)
+                                                .background(
+                                                    Brush.horizontalGradient(
+                                                        colors = listOf(
+                                                            if (sectionActive) palette.accentRed.copy(alpha = 0.75f) else palette.border,
+                                                            Color.Transparent,
                                                         ),
                                                     ),
-                                            )
-                                            Text(
-                                                text = String.format("%02d", secCount),
-                                                color = if (sectionActive) palette.accentRed else palette.textTertiary,
-                                                fontFamily = monoFont,
-                                                fontSize = 10.sp,
-                                                letterSpacing = 1.sp,
-                                            )
-                                        }
+                                                ),
+                                        )
+                                        Text(
+                                            text = String.format("%02d", secCount),
+                                            color = if (sectionActive) palette.accentRed else palette.textTertiary,
+                                            fontFamily = monoFont,
+                                            fontSize = 10.sp,
+                                            letterSpacing = 1.sp,
+                                        )
                                     }
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(18.dp),
-                                    ) {
-                                        if (showDrawerIcons) {
-                                            if (showDotMatrixIcons) {
-                                                DotMatrixMonogramIcon(
-                                                    label = app.label,
-                                                    hasNotification = hasNotif,
-                                                    size = 46.dp,
-                                                )
-                                            } else {
-                                                val bmp = iconCache[app.packageName]
+                                }
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(18.dp),
+                                ) {
+                                    if (config.showDrawerIcons) {
+                                        if (config.showDotMatrixIcons) {
+                                            DotMatrixMonogramIcon(
+                                                label = app.label,
+                                                hasNotification = hasNotif,
+                                                size = 46.dp,
+                                            )
+                                        } else {
+                                            val bmp = iconCache[app.packageName]
+                                            Box(
+                                                modifier = Modifier.size(46.dp),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
                                                 Box(
-                                                    modifier = Modifier.size(46.dp),
+                                                    modifier = Modifier
+                                                        .size(46.dp)
+                                                        .clip(CircleShape)
+                                                        .background(palette.surfaceElevated)
+                                                        .border(
+                                                            1.dp,
+                                                            if (hasNotif) palette.accentRed.copy(alpha = 0.7f) else palette.border,
+                                                            CircleShape,
+                                                        ),
                                                     contentAlignment = Alignment.Center,
                                                 ) {
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .size(46.dp)
-                                                            .clip(CircleShape)
-                                                            .background(palette.surfaceElevated)
-                                                            .border(
-                                                                1.dp,
-                                                                if (hasNotif) palette.accentRed.copy(alpha = 0.7f) else palette.border,
-                                                                CircleShape,
-                                                            ),
-                                                        contentAlignment = Alignment.Center,
-                                                    ) {
-                                                        if (bmp != null) {
-                                                            Image(
-                                                                bitmap = bmp,
-                                                                contentDescription = null,
-                                                                colorFilter = if (showMonochromeIcons) grayscaleFilter else null,
-                                                                modifier = Modifier.size(30.dp).clip(CircleShape),
-                                                            )
-                                                        } else {
-                                                            Text(
-                                                                text = app.label.take(1).uppercase(),
-                                                                color = palette.textSecondary,
-                                                                fontFamily = monoFont,
-                                                                fontSize = 14.sp,
-                                                                fontWeight = FontWeight.Bold,
-                                                            )
-                                                        }
-                                                    }
-                                                    if (hasNotif) {
-                                                        Box(
-                                                            modifier = Modifier
-                                                                .align(Alignment.TopEnd)
-                                                                .size(10.dp)
-                                                                .clip(CircleShape)
-                                                                .background(palette.accentRed)
-                                                                .border(1.5.dp, palette.background, CircleShape),
+                                                    if (bmp != null) {
+                                                        Image(
+                                                            bitmap = bmp,
+                                                            contentDescription = null,
+                                                            colorFilter = if (config.showMonochromeIcons) grayscaleFilter else null,
+                                                            modifier = Modifier.size(30.dp).clip(CircleShape),
+                                                        )
+                                                    } else {
+                                                        Text(
+                                                            text = app.label.take(1).uppercase(),
+                                                            color = palette.textSecondary,
+                                                            fontFamily = monoFont,
+                                                            fontSize = 14.sp,
+                                                            fontWeight = FontWeight.Bold,
                                                         )
                                                     }
                                                 }
+                                                if (hasNotif) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .align(Alignment.TopEnd)
+                                                            .size(10.dp)
+                                                            .clip(CircleShape)
+                                                            .background(palette.accentRed)
+                                                            .border(1.5.dp, palette.background, CircleShape),
+                                                    )
+                                                }
                                             }
                                         }
-                                        val showBrackets = isLetterActive && azDragging && motion.waveStyle == WaveAnimationStyle.HARDWARE_BRACKETS
-                                        val showCursor = isLetterActive && azDragging && motion.waveStyle == WaveAnimationStyle.TYPEWRITER_SNAP
-                                        val invertedText = (isPressed && motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP) ||
-                                            ((isPressed || isLetterActive) && motion.waveStyle == WaveAnimationStyle.GLYPH_INVERSION)
-                                        if (showBrackets) {
-                                            Text(
-                                                text = "[",
-                                                color = palette.accentRed,
-                                                fontFamily = monoFont,
-                                                fontSize = 22.sp,
-                                                fontWeight = FontWeight.Bold,
-                                            )
-                                        }
+                                    }
+                                    val showBrackets = isLetterActive && azState.dragging && motion.waveStyle == WaveAnimationStyle.HARDWARE_BRACKETS
+                                    val showCursor = isLetterActive && azState.dragging && motion.waveStyle == WaveAnimationStyle.TYPEWRITER_SNAP
+                                    val invertedText = (isPressed && motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP) ||
+                                        ((isPressed || isLetterActive) && motion.waveStyle == WaveAnimationStyle.GLYPH_INVERSION)
+                                    if (showBrackets) {
                                         Text(
-                                            text = app.label,
-                                            color = if (invertedText) palette.invertedOnSurface else palette.textPrimary,
-                                            fontFamily = bodyFont,
-                                            fontSize = 25.sp * appTextScale,
-                                            lineHeight = 29.sp * appTextScale,
-                                            letterSpacing = (-0.3).sp,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = if (showBrackets || showCursor) Modifier else Modifier.weight(1f),
+                                            text = "[",
+                                            color = palette.accentRed,
+                                            fontFamily = monoFont,
+                                            fontSize = 22.sp,
+                                            fontWeight = FontWeight.Bold,
                                         )
-                                        if (showCursor) {
-                                            Text(
-                                                text = "_",
-                                                color = palette.accentRed,
-                                                fontFamily = monoFont,
-                                                fontSize = 24.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                modifier = Modifier.weight(1f),
-                                            )
-                                        } else if (showBrackets) {
-                                            Text(
-                                                text = "]",
-                                                color = palette.accentRed,
-                                                fontFamily = monoFont,
-                                                fontSize = 22.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                modifier = Modifier.weight(1f),
-                                            )
-                                        }
-                                        if (isFav) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(5.dp)
-                                                    .clip(CircleShape)
-                                                    .background(palette.accentRed),
-                                            )
-                                        }
+                                    }
+                                    Text(
+                                        text = app.label,
+                                        color = if (invertedText) palette.invertedOnSurface else palette.textPrimary,
+                                        fontFamily = bodyFont,
+                                        fontSize = 25.sp * config.appTextScale,
+                                        lineHeight = 29.sp * config.appTextScale,
+                                        letterSpacing = (-0.3).sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = if (showBrackets || showCursor) Modifier else Modifier.weight(1f),
+                                    )
+                                    if (showCursor) {
+                                        Text(
+                                            text = "_",
+                                            color = palette.accentRed,
+                                            fontFamily = monoFont,
+                                            fontSize = 24.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    } else if (showBrackets) {
+                                        Text(
+                                            text = "]",
+                                            color = palette.accentRed,
+                                            fontFamily = monoFont,
+                                            fontSize = 22.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    }
+                                    if (isFav) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(5.dp)
+                                                .clip(CircleShape)
+                                                .background(palette.accentRed),
+                                        )
                                     }
                                 }
                             }
@@ -1963,268 +2062,193 @@ fun HomeScreen(
                 }
             }
         }
+    }
 
-        // === CUSTOMIZABLE THUMB-POSTURE A-Z WAVE SCROLLER (ONLY ACTIVE LETTERS) ===
-        Box(
-            modifier = Modifier
-                .align(if (leftHanded) Alignment.BottomStart else Alignment.BottomEnd)
-                .navigationBarsPadding()
-                .padding(bottom = azRailBottomOffsetDp.coerceIn(64, 220).dp, start = 2.dp, end = 4.dp)
-                .fillMaxHeight(azRailHeightFraction.coerceIn(0.38f, 0.84f))
-                .width(40.dp),
-        ) {
-            Canvas(modifier = Modifier.matchParentSize()) {
-                val stepPx = 10.dp.toPx()
-                val shortLen = 4.dp.toPx()
-                val longLen = 8.dp.toPx()
-                val strokePx = 1.dp.toPx()
-                val minorColor = palette.border.copy(alpha = 0.45f)
-                val majorColor = palette.textSecondary.copy(alpha = 0.38f)
-                var y = stepPx * 0.5f
-                var tickIndex = 0
-                while (y < size.height) {
-                    val isMajor = tickIndex % 5 == 0
-                    val len = if (isMajor) longLen else shortLen
-                    val startX = if (leftHanded) 0f else size.width - len
-                    val endX = if (leftHanded) len else size.width
-                    drawLine(
-                        color = if (isMajor) majorColor else minorColor,
-                        start = Offset(startX, y),
-                        end = Offset(endX, y),
-                        strokeWidth = strokePx,
-                        cap = StrokeCap.Round,
-                    )
-                    y += stepPx
-                    tickIndex++
-                }
+    // === CUSTOMIZABLE THUMB-POSTURE A-Z WAVE SCROLLER (ONLY ACTIVE LETTERS) ===
+    Box(
+        modifier = Modifier
+            .align(if (config.leftHanded) Alignment.BottomStart else Alignment.BottomEnd)
+            .navigationBarsPadding()
+            .padding(bottom = config.azRailBottomOffsetDp.coerceIn(64, 220).dp, start = 2.dp, end = 4.dp)
+            .fillMaxHeight(config.azRailHeightFraction.coerceIn(0.38f, 0.84f))
+            .width(40.dp),
+    ) {
+        Canvas(modifier = Modifier.matchParentSize()) {
+            val stepPx = 10.dp.toPx()
+            val shortLen = 4.dp.toPx()
+            val longLen = 8.dp.toPx()
+            val strokePx = 1.dp.toPx()
+            val minorColor = palette.border.copy(alpha = 0.45f)
+            val majorColor = palette.textSecondary.copy(alpha = 0.38f)
+            var y = stepPx * 0.5f
+            var tickIndex = 0
+            while (y < size.height) {
+                val isMajor = tickIndex % 5 == 0
+                val len = if (isMajor) longLen else shortLen
+                val startX = if (config.leftHanded) 0f else size.width - len
+                val endX = if (config.leftHanded) len else size.width
+                drawLine(
+                    color = if (isMajor) majorColor else minorColor,
+                    start = Offset(startX, y),
+                    end = Offset(endX, y),
+                    strokeWidth = strokePx,
+                    cap = StrokeCap.Round,
+                )
+                y += stepPx
+                tickIndex++
             }
+        }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .onGloballyPositioned { railTopWindowY = it.positionInWindow().y }
-                    .onSizeChanged { railHeightPx = it.height }
-                    .pointerInput(azFiltered, activeAlphabet) {
-                        val touchSlop = viewConfiguration.touchSlop
-                        awaitEachGesture {
-                            val down = awaitFirstDown(requireUnconsumed = false)
-                            down.consume()
-                            val wasAlreadyOpen = azOpen
-                            var hasDragged = false
-                            selectLetterAt(down.position.y, isTap = true, animate = wasAlreadyOpen)
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                if (!change.pressed) {
-                                    change.consume()
-                                    break
-                                }
-                                if (!hasDragged && kotlin.math.abs(change.position.y - down.position.y) > touchSlop) {
-                                    hasDragged = true
-                                    azDragging = true
-                                }
-                                if (hasDragged) {
-                                    change.consume()
-                                    selectLetterAt(change.position.y, isTap = false, animate = false)
-                                }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .onGloballyPositioned { railTopWindowY = it.positionInWindow().y }
+                .onSizeChanged {
+                    railHeightPx = it.height
+                    onRailHeightChange(it.height)
+                }
+                .pointerInput(azState.filtered, azState.activeAlphabet) {
+                    val touchSlop = viewConfiguration.touchSlop
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        down.consume()
+                        val wasAlreadyOpen = currentAzOpen
+                        var hasDragged = false
+                        currentOnSelectLetterAt(down.position.y, true, wasAlreadyOpen)
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (!change.pressed) {
+                                change.consume()
+                                break
                             }
-                            azDragging = false
-                            if (!hasDragged) {
-                                azDragYState.floatValue = -1f
+                            if (!hasDragged && kotlin.math.abs(change.position.y - down.position.y) > touchSlop) {
+                                hasDragged = true
+                                currentOnDraggingChange(true)
+                            }
+                            if (hasDragged) {
+                                change.consume()
+                                currentOnSelectLetterAt(change.position.y, false, false)
                             }
                         }
-                    },
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                val sigmaPx = with(density) { 52.dp.toPx() }
-                val maxShiftPx = with(density) { 22.dp.toPx() }
-
-                activeAlphabet.forEachIndexed { idx, ch ->
-                    val isSelected = azOpen && azLetter == ch
-
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = ch.toString(),
-                            color = if (isSelected) palette.accentRed else palette.textSecondary,
-                            fontFamily = monoFont,
-                            fontSize = 11.sp,
-                            lineHeight = 11.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            modifier = Modifier.graphicsLayer {
-                                val dragY = azDragYState.floatValue
-                                val waveActive = waveActiveState.value
-                                val itemY = ((idx + 0.5f) / activeAlphabet.size) * railHeightPx.coerceAtLeast(1)
-                                val gaussian = if (dragY >= 0f && !motion.isOff) {
-                                    gaussianRailFalloff(dy = itemY - dragY, sigmaPx = sigmaPx)
-                                } else {
-                                    0f
-                                }
-                                translationX = computeWaveShiftX(
-                                    maxShiftPx = maxShiftPx,
-                                    waveIntensity = motion.waveIntensity,
-                                    falloff = gaussian,
-                                    waveActive = waveActive,
-                                    leftHanded = leftHanded,
-                                )
-                                val scale = computeRailWaveScale(
-                                    waveIntensity = motion.waveIntensity,
-                                    falloff = gaussian,
-                                    waveActive = waveActive,
-                                )
-                                scaleX = scale
-                                scaleY = scale
-                            },
-                        )
+                        currentOnDraggingChange(false)
+                        if (!hasDragged) {
+                            azState.dragYState.floatValue = -1f
+                        }
                     }
+                },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            val sigmaPx = with(density) { 52.dp.toPx() }
+            val maxShiftPx = with(density) { 22.dp.toPx() }
+
+            azState.activeAlphabet.forEachIndexed { idx, ch ->
+                val isSelected = azState.open && azState.letter == ch
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = ch.toString(),
+                        color = if (isSelected) palette.accentRed else palette.textSecondary,
+                        fontFamily = monoFont,
+                        fontSize = 11.sp,
+                        lineHeight = 11.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        modifier = Modifier.graphicsLayer {
+                            val dragY = azState.dragYState.floatValue
+                            val waveActive = azState.waveActiveState.value
+                            val itemY = ((idx + 0.5f) / azState.activeAlphabet.size) * railHeightPx.coerceAtLeast(1)
+                            val gaussian = if (dragY >= 0f && !motion.isOff) {
+                                gaussianRailFalloff(dy = itemY - dragY, sigmaPx = sigmaPx)
+                            } else {
+                                0f
+                            }
+                            translationX = computeWaveShiftX(
+                                maxShiftPx = maxShiftPx,
+                                waveIntensity = motion.waveIntensity,
+                                falloff = gaussian,
+                                waveActive = waveActive,
+                                leftHanded = config.leftHanded,
+                            )
+                            val scale = computeRailWaveScale(
+                                waveIntensity = motion.waveIntensity,
+                                falloff = gaussian,
+                                waveActive = waveActive,
+                            )
+                            scaleX = scale
+                            scaleY = scale
+                        },
+                    )
                 }
             }
         }
+    }
 
-        // === NIAGARA FLOATING LETTER BUBBLE (SINGLE MINIMALIST PILL, NO OVERLAP) ===
-        AnimatedVisibility(
-            visible = azDragging,
-            enter = fadeIn(motion.tweenSpec(90)) + scaleIn(
-                initialScale = 0.76f,
-                animationSpec = motion.springSpec(),
-            ),
-            exit = fadeOut(motion.exitTweenSpec(110)) + scaleOut(
-                targetScale = 0.82f,
-                animationSpec = motion.exitTweenSpec(110),
-            ),
+    // === NIAGARA FLOATING LETTER BUBBLE (SINGLE MINIMALIST PILL, NO OVERLAP) ===
+    AnimatedVisibility(
+        visible = azState.dragging,
+        enter = fadeIn(motion.tweenSpec(90)) + scaleIn(
+            initialScale = 0.76f,
+            animationSpec = motion.springSpec(),
+        ),
+        exit = fadeOut(motion.exitTweenSpec(110)) + scaleOut(
+            targetScale = 0.82f,
+            animationSpec = motion.exitTweenSpec(110),
+        ),
+        modifier = Modifier
+            .align(if (config.leftHanded) Alignment.TopStart else Alignment.TopEnd)
+            .padding(horizontal = 52.dp)
+            .graphicsLayer {
+                val bubbleY = (railTopWindowY + azState.dragYState.floatValue - with(density) { 24.dp.toPx() })
+                    .coerceAtLeast(with(density) { 72.dp.toPx() })
+                translationY = bubbleY
+            },
+    ) {
+        Box(
             modifier = Modifier
-                .align(if (leftHanded) Alignment.TopStart else Alignment.TopEnd)
-                .padding(horizontal = 52.dp)
-                .graphicsLayer {
-                    val bubbleY = (railTopWindowY + azDragYState.floatValue - with(density) { 24.dp.toPx() })
-                        .coerceAtLeast(with(density) { 72.dp.toPx() })
-                    translationY = bubbleY
-                },
+                .size(48.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(palette.accentRed),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(palette.accentRed),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = azLetter.toString(),
-                    color = Color.White,
-                    fontFamily = monoFont,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
+            Text(
+                text = azState.letter.toString(),
+                color = Color.White,
+                fontFamily = monoFont,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+            )
         }
+    }
 
-        // === PULSE RIBBON EDGE LIGHT (Style 5) ===
-        if (azDragging && motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON && !motion.isOff) {
-            Box(
-                modifier = Modifier
-                    .align(if (leftHanded) Alignment.TopStart else Alignment.TopEnd)
-                    .offset {
-                        val y = (railTopWindowY + azDragYState.floatValue - with(density) { 48.dp.toPx() }).roundToInt()
-                        IntOffset(0, y)
-                    }
-                    .padding(horizontal = 3.dp)
-                    .size(width = 4.dp, height = 96.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Transparent,
-                                palette.textPrimary.copy(alpha = 0.85f),
-                                palette.accentRed,
-                                palette.textPrimary.copy(alpha = 0.85f),
-                                Color.Transparent,
-                            ),
+    // === PULSE RIBBON EDGE LIGHT (Style 5) ===
+    if (azState.dragging && motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON && !motion.isOff) {
+        Box(
+            modifier = Modifier
+                .align(if (config.leftHanded) Alignment.TopStart else Alignment.TopEnd)
+                .offset {
+                    val y = (railTopWindowY + azState.dragYState.floatValue - with(density) { 48.dp.toPx() }).roundToInt()
+                    IntOffset(0, y)
+                }
+                .padding(horizontal = 3.dp)
+                .size(width = 4.dp, height = 96.dp)
+                .clip(RoundedCornerShape(999.dp))
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color.Transparent,
+                            palette.textPrimary.copy(alpha = 0.85f),
+                            palette.accentRed,
+                            palette.textPrimary.copy(alpha = 0.85f),
+                            Color.Transparent,
                         ),
                     ),
-            )
-        }
-
-        // (Duplicate giant dot-matrix bubble removed to prevent overlap with A-Z app tiles)
-
-        HomeDialogs(
-            contextMenuTarget = contextMenuTarget,
-            activeFolder = activeFolder,
-            folderPickApp = folderPickApp,
-            renameTarget = renameTarget,
-            allApps = allApps,
-            folders = folders,
-            notificationsByPackage = notificationsByPackage,
-            getShortcuts = getShortcuts,
-            onDismissContextMenu = { contextMenuTarget = null },
-            onStartReorderingFavorites = { reorderingFavorites = true },
-            onMoveFavorite = onMoveFavorite,
-            onToggleFavorite = onToggleFavorite,
-            onRequestRename = { renameTarget = it },
-            onRequestFolderPick = { folderPickApp = it },
-            onHideApp = onHideApp,
-            onAppInfo = onAppInfo,
-            onCloseDrawer = {
-                azOpen = false
-                azDragging = false
-                azQuery = ""
-            },
-            onLaunchShortcut = onLaunchShortcut,
-            onDismissFolder = { activeFolder = null },
-            onDeleteFolder = onDeleteFolder,
-            onLaunchApp = onLaunchApp,
-            onRemoveFromFolder = onRemoveFromFolder,
-            onDismissFolderPick = { folderPickApp = null },
-            onAddToFolder = onAddToFolder,
-            onDismissRename = { renameTarget = null },
-            onRenameApp = onRenameApp,
+                ),
         )
-
-        AnimatedVisibility(
-            visible = universalSearchOpen,
-            enter = fadeIn(motion.tweenSpec(160)) + expandVertically(motion.springSpec()),
-            exit = fadeOut(motion.exitTweenSpec(160)) + shrinkVertically(motion.exitTweenSpec(160)),
-        ) {
-            UniversalSearchOverlay(
-                allApps = allApps,
-                iconCache = iconCache,
-                showMonochromeIcons = showMonochromeIcons,
-                grayscaleFilter = grayscaleFilter,
-                onLaunchApp = { app -> triggerLaunch(app, null) },
-                onOpenSettings = onOpenSettings,
-                onOpenAiWithPrompt = onOpenGeminiWithPrompt,
-                onClose = { universalSearchOpen = false },
-            )
-        }
-
-        // === UNIFIED NOTIFICATION CENTER SHEET ===
-        NotificationCenterSheet(
-            visible = notificationCenterOpen,
-            notificationsByPackage = notificationsByPackage,
-            appLabelsByPackage = appLabelsByPackage,
-            onOpenNotification = onOpenNotification,
-            onDismissNotification = onDismissNotification,
-            onDismissAllForPackage = onDismissAllForPackage,
-            onDismissAll = onDismissAllNotifications,
-            onNotificationQuickAction = onNotificationQuickAction,
-            onOpenSystemShade = {
-                notificationCenterOpen = false
-                expandSystemNotifications(context)
-            },
-            onClose = { notificationCenterOpen = false },
-        )
-
-        // === PROPOSAL 5: DOT-MATRIX LAUNCH RIPPLE OVERLAY (144 HZ) ===
-        val rippleP = launchRippleProgress.value
-        if (motion.launchRippleEnabled && !motion.isOff && rippleP < 0.99f) {
-            DotMatrixLaunchRippleOverlay(
-                progress = rippleP,
-                origin = launchRippleOrigin,
-            )
-        }
     }
 }
 

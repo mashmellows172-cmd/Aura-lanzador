@@ -95,7 +95,11 @@ class LauncherViewModel @Inject constructor(
             .filter { favMap.containsKey(it.packageName) }
             .sortedBy { favMap[it.packageName] ?: Int.MAX_VALUE }
         val tempApps = if (prefs.showTempNotificationApps) {
-            visibleApps.filter { !favMap.containsKey(it.packageName) && notifs.containsKey(it.packageName) }
+            visibleApps
+                .filter { !favMap.containsKey(it.packageName) && notifs.containsKey(it.packageName) }
+                .sortedByDescending { app ->
+                    notifs[app.packageName]?.maxOfOrNull { n -> n.timestamp } ?: 0L
+                }
         } else {
             emptyList()
         }
@@ -450,7 +454,14 @@ class LauncherViewModel @Inject constructor(
     }
 
     fun openNotification(notif: LauncherNotification) {
-        notificationRepository.open(notif)
+        if (!notificationRepository.open(notif)) {
+            runCatching {
+                context.packageManager
+                    .getLaunchIntentForPackage(notif.packageName)
+                    ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    ?.let { context.startActivity(it) }
+            }
+        }
     }
 
     fun dismissNotification(notif: LauncherNotification) {
@@ -459,6 +470,10 @@ class LauncherViewModel @Inject constructor(
 
     fun dismissAllForPackage(packageName: String) {
         notificationRepository.dismissAllForPackage(packageName)
+    }
+
+    fun dismissAllNotifications() {
+        notificationRepository.dismissAllClearable()
     }
 
     fun sendNotificationQuickAction(

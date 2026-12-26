@@ -1,10 +1,12 @@
 package com.laura.launcher.feature.notifications
 
+import android.app.ActivityOptions
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.RemoteInput
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -48,6 +50,9 @@ class NotificationRepository @Inject constructor(
     fun setConnected(connected: Boolean, service: NiagaraNotificationListener?) {
         _listenerConnected.value = connected
         serviceRef = service
+        if (!connected) {
+            _byPackage.value = emptyMap()
+        }
     }
 
     fun updateFromStatusBar(notifications: Array<StatusBarNotification>?) {
@@ -55,18 +60,27 @@ class NotificationRepository @Inject constructor(
             _byPackage.value = emptyMap()
             return
         }
+        val selfPackage = serviceRef?.packageName ?: context.packageName
         val grouped = notifications
             .asSequence()
             .filter { sbn ->
-                val flags = sbn.notification.flags
-                val isGroupSummary = (flags and Notification.FLAG_GROUP_SUMMARY) != 0
-                val isForeground = (flags and Notification.FLAG_FOREGROUND_SERVICE) != 0
-                !isGroupSummary && !isForeground
+                if (sbn.packageName == selfPackage) return@filter false
+                val n = sbn.notification
+                val flags = n.flags
+                val excludedFlags = Notification.FLAG_GROUP_SUMMARY or
+                    Notification.FLAG_FOREGROUND_SERVICE or
+                    Notification.FLAG_ONGOING_EVENT or
+                    Notification.FLAG_LOCAL_ONLY
+                if ((flags and excludedFlags) != 0) return@filter false
+                val extras = n.extras
+                val isMedia = extras.containsKey(Notification.EXTRA_MEDIA_SESSION) ||
+                    n.category == Notification.CATEGORY_TRANSPORT
+                !isMedia
             }
             .mapNotNull { sbn ->
                 val extras = sbn.notification.extras
-                val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
-                val body = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
+                val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
+                val body = extractBodyText(extras)
                 if (title.isBlank() && body.isBlank()) return@mapNotNull null
                 LauncherNotification(
                     key = sbn.key,
@@ -85,23 +99,77 @@ class NotificationRepository @Inject constructor(
         _byPackage.value = grouped
     }
 
+    private fun extractBodyText(extras: Bundle): String {
+        extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.trim()
+            ?.takeIf { it.isNotEmpty() }?.let { return it }
+        extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
+            ?.asSequence()
+            ?.map { it.toString().trim() }
+            ?.filter { it.isNotEmpty() }
+            ?.take(4)
+            ?.joinToString("\n")
+            ?.takeIf { it.isNotEmpty() }?.let { return it }
+        extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim()
+            ?.takeIf { it.isNotEmpty() }?.let { return it }
+        return extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()?.trim().orEmpty()
+    }
+
     fun refreshActive() {
         val svc = serviceRef ?: return
         runCatching { updateFromStatusBar(svc.activeNotifications) }
     }
 
     fun dismiss(key: String) {
-        serviceRef?.cancelNotification(key)
+        _byPackage.value = _byPackage.value.mapValues { (_, list) ->
+            list.filterNot { it.key == key }
+        }.filterValues { it.isNotEmpty() }
+        runCatching { serviceRef?.cancelNotification(key) }
     }
 
     fun dismissAllForPackage(packageName: String) {
-        val keys = _byPackage.value[packageName]?.filter { it.isClearable }?.map { it.key }.orEmpty()
-        keys.forEach { serviceRef?.cancelNotification(it) }
+        val current = _byPackage.value
+        val pkgList = current[packageName] ?: return
+        val clearableKeys = pkgList.filter { it.isClearable }.map { it.key }
+        if (clearableKeys.isEmpty()) return
+        val remaining = pkgList.filterNot { it.isClearable }
+        _byPackage.value = if (remaining.isEmpty()) {
+            current - packageName
+        } else {
+            current + (packageName to remaining)
+        }
+        runCatching { serviceRef?.cancelNotifications(clearableKeys.toTypedArray()) }
+    }
+
+    fun dismissAllClearable() {
+        val current = _byPackage.value
+        val keys = current.values.flatten().filter { it.isClearable }.map { it.key }
+        if (keys.isEmpty()) return
+        _byPackage.value = current.mapValues { (_, list) ->
+            list.filterNot { it.isClearable }
+        }.filterValues { it.isNotEmpty() }
+        runCatching { serviceRef?.cancelNotifications(keys.toTypedArray()) }
+    }
+
+    private fun balOptionsBundle(): Bundle? {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ActivityOptions.makeBasic()
+                .setPendingIntentBackgroundActivityStartMode(
+                    ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED,
+                )
+                .toBundle()
+        } else {
+            null
+        }
     }
 
     fun open(notification: LauncherNotification): Boolean {
+        val intent = notification.contentIntent ?: return false
         return runCatching {
-            notification.contentIntent?.send()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                intent.send(null, 0, null, null, null, null, balOptionsBundle())
+            } else {
+                intent.send()
+            }
             true
         }.getOrDefault(false)
     }
@@ -120,9 +188,18 @@ class NotificationRepository @Inject constructor(
                     putCharSequence(action.remoteInput.resultKey, reply)
                 }
                 RemoteInput.addResultsToIntent(arrayOf(action.remoteInput), intent, results)
-                action.actionIntent.send(context, 0, intent)
+                RemoteInput.setResultsSource(intent, RemoteInput.SOURCE_FREE_FORM_INPUT)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    action.actionIntent.send(context, 0, intent, null, null, null, balOptionsBundle())
+                } else {
+                    action.actionIntent.send(context, 0, intent)
+                }
             } else {
-                action.actionIntent.send()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    action.actionIntent.send(context, 0, null, null, null, null, balOptionsBundle())
+                } else {
+                    action.actionIntent.send()
+                }
             }
             true
         }.getOrDefault(false)
@@ -139,14 +216,21 @@ class NotificationRepository @Inject constructor(
                 if (title.isBlank()) return@mapNotNull null
                 val remoteInput = action.remoteInputs?.firstOrNull { it.allowFreeFormInput }
                     ?: action.remoteInputs?.firstOrNull()
-                NotificationQuickAction(
+                val priority = when {
+                    remoteInput != null || action.semanticAction == Notification.Action.SEMANTIC_ACTION_REPLY -> 0
+                    action.semanticAction == Notification.Action.SEMANTIC_ACTION_MARK_AS_READ -> 1
+                    else -> 2
+                }
+                priority to NotificationQuickAction(
                     title = title,
                     actionIntent = intent,
                     hasRemoteInput = remoteInput != null,
                     remoteInput = remoteInput,
                 )
             }
-            .take(2)
+            .sortedBy { it.first }
+            .map { it.second }
+            .take(3)
             .toList()
     }
 
@@ -175,11 +259,14 @@ class NotificationRepository @Inject constructor(
 }
 
 class NiagaraNotificationListener : NotificationListenerService() {
+    private fun safeActiveNotifications(): Array<StatusBarNotification> =
+        runCatching { activeNotifications }.getOrNull() ?: emptyArray()
+
     override fun onListenerConnected() {
         super.onListenerConnected()
         NotificationBridge.repository?.let { repo ->
             repo.setConnected(true, this)
-            repo.updateFromStatusBar(activeNotifications)
+            repo.updateFromStatusBar(safeActiveNotifications())
         }
         NotificationBridge.mediaMonitor?.refresh()
     }
@@ -190,12 +277,12 @@ class NiagaraNotificationListener : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
-        NotificationBridge.repository?.updateFromStatusBar(activeNotifications)
+        NotificationBridge.repository?.updateFromStatusBar(safeActiveNotifications())
         NotificationBridge.mediaMonitor?.refresh()
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
-        NotificationBridge.repository?.updateFromStatusBar(activeNotifications)
+        NotificationBridge.repository?.updateFromStatusBar(safeActiveNotifications())
         NotificationBridge.mediaMonitor?.refresh()
     }
 }

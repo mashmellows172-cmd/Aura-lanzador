@@ -333,6 +333,8 @@ fun BroadcastNotificationLowerThird(
     totalCount: Int,
     onOpen: (LauncherNotification) -> Unit,
     onDismiss: (LauncherNotification) -> Unit,
+    appLabel: String? = null,
+    onOpenInbox: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalNothingPalette.current
@@ -392,10 +394,9 @@ fun BroadcastNotificationLowerThird(
             )
         }
 
-        val sourceLabel = remember(activeNotif.packageName) {
-            activeNotif.packageName
-                .substringAfterLast('.')
-                .ifBlank { "AVISO" }
+        val sourceLabel = remember(appLabel, activeNotif.packageName) {
+            (appLabel?.takeIf { it.isNotBlank() }
+                ?: activeNotif.packageName.substringAfterLast('.').ifBlank { "AVISO" })
                 .uppercase()
         }
         val extraCount = (totalCount - 1).coerceAtLeast(0)
@@ -408,66 +409,72 @@ fun BroadcastNotificationLowerThird(
                     translationX = dx
                     alpha = (1f - (abs(dx) / 300f)).coerceIn(0.25f, 1f)
                 }
-                .pointerInput(activeNotif.key) {
-                    detectHorizontalDragGestures(
-                        onHorizontalDrag = { change, dragAmount ->
-                            change.consume()
-                            scope.launch {
-                                dragOffsetX.snapTo(dragOffsetX.value + dragAmount)
-                            }
-                        },
-                        onDragEnd = {
-                            val currentOffset = dragOffsetX.value
-                            if (abs(currentOffset) > 85f) {
-                                if (motion.hapticsEnabled) {
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                }
-                                scope.launch {
-                                    val target = if (currentOffset > 0f) 420f else -420f
-                                    if (!motion.isOff) {
+                .then(
+                    if (activeNotif.isClearable) {
+                        Modifier.pointerInput(activeNotif.key) {
+                            detectHorizontalDragGestures(
+                                onHorizontalDrag = { change, dragAmount ->
+                                    change.consume()
+                                    scope.launch {
+                                        dragOffsetX.snapTo(dragOffsetX.value + dragAmount)
+                                    }
+                                },
+                                onDragEnd = {
+                                    val currentOffset = dragOffsetX.value
+                                    if (abs(currentOffset) > 85f) {
+                                        if (motion.hapticsEnabled) {
+                                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        }
+                                        scope.launch {
+                                            val target = if (currentOffset > 0f) 600f else -600f
+                                            if (!motion.isOff) {
+                                                dragOffsetX.animateTo(
+                                                    targetValue = target,
+                                                    animationSpec = tween(
+                                                        durationMillis = motion.scaledMs(140),
+                                                        easing = CalmSharpExitEasing,
+                                                    ),
+                                                )
+                                            }
+                                            onDismiss(activeNotif)
+                                        }
+                                    } else {
+                                        scope.launch {
+                                            dragOffsetX.animateTo(
+                                                targetValue = 0f,
+                                                animationSpec = if (motion.isOff) {
+                                                    snap()
+                                                } else {
+                                                    tween(
+                                                        durationMillis = motion.scaledMs(200),
+                                                        easing = CalmSharpEnterEasing,
+                                                    )
+                                                },
+                                            )
+                                        }
+                                    }
+                                },
+                                onDragCancel = {
+                                    scope.launch {
                                         dragOffsetX.animateTo(
-                                            targetValue = target,
-                                            animationSpec = tween(
-                                                durationMillis = motion.scaledMs(160),
-                                                easing = CalmSharpExitEasing,
-                                            ),
+                                            targetValue = 0f,
+                                            animationSpec = if (motion.isOff) {
+                                                snap()
+                                            } else {
+                                                tween(
+                                                    durationMillis = motion.scaledMs(200),
+                                                    easing = CalmSharpEnterEasing,
+                                                )
+                                            },
                                         )
                                     }
-                                    onDismiss(activeNotif)
-                                }
-                            } else {
-                                scope.launch {
-                                    dragOffsetX.animateTo(
-                                        targetValue = 0f,
-                                        animationSpec = if (motion.isOff) {
-                                            snap()
-                                        } else {
-                                            tween(
-                                                durationMillis = motion.scaledMs(200),
-                                                easing = CalmSharpEnterEasing,
-                                            )
-                                        },
-                                    )
-                                }
-                            }
-                        },
-                        onDragCancel = {
-                            scope.launch {
-                                dragOffsetX.animateTo(
-                                    targetValue = 0f,
-                                    animationSpec = if (motion.isOff) {
-                                        snap()
-                                    } else {
-                                        tween(
-                                            durationMillis = motion.scaledMs(200),
-                                            easing = CalmSharpEnterEasing,
-                                        )
-                                    },
-                                )
-                            }
-                        },
-                    )
-                }
+                                },
+                            )
+                        }
+                    } else {
+                        Modifier
+                    },
+                )
                 .clip(LowerThirdOuterShape)
                 .background(palette.surface)
                 .background(specularBrush)
@@ -496,7 +503,12 @@ fun BroadcastNotificationLowerThird(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 12.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+                        .padding(
+                            start = 12.dp,
+                            end = if (activeNotif.isClearable) 8.dp else 12.dp,
+                            top = 10.dp,
+                            bottom = 10.dp,
+                        ),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -510,6 +522,7 @@ fun BroadcastNotificationLowerThird(
                         ) {
                             Text(
                                 text = sourceLabel,
+                                modifier = Modifier.weight(1f, fill = false),
                                 style = TabularNumsTextStyle.copy(
                                     fontFamily = monoFont,
                                     fontSize = 9.sp,
@@ -520,13 +533,31 @@ fun BroadcastNotificationLowerThird(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
+                            Text(
+                                text = formatRelativeTimeEs(activeNotif.timestamp),
+                                style = TabularNumsTextStyle.copy(
+                                    fontFamily = monoFont,
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    letterSpacing = 0.7.sp,
+                                    color = palette.textSecondary,
+                                ),
+                                maxLines = 1,
+                                softWrap = false,
+                            )
                             if (extraCount > 0) {
                                 Box(
                                     modifier = Modifier
                                         .clip(PillShape)
                                         .background(palette.surfaceElevated)
                                         .border(1.dp, palette.border, PillShape)
-                                        .padding(horizontal = 6.dp, vertical = 1.dp),
+                                        .clickable {
+                                            if (motion.hapticsEnabled) {
+                                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            }
+                                            onOpenInbox()
+                                        }
+                                        .padding(horizontal = 6.dp, vertical = 2.dp),
                                 ) {
                                     Text(
                                         text = "+$extraCount",
@@ -571,29 +602,31 @@ fun BroadcastNotificationLowerThird(
                     }
 
                     // Botón de descarte concéntrico (outer 16dp - padding 6dp = 10dp)
-                    Box(
-                        modifier = Modifier
-                            .size(32.dp)
-                            .clip(LowerThirdInnerShape)
-                            .background(palette.surfaceElevated)
-                            .border(1.dp, palette.border, LowerThirdInnerShape)
-                            .clickable {
-                                if (motion.hapticsEnabled) {
-                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                }
-                                onDismiss(activeNotif)
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = "✕",
-                            style = TextStyle(
-                                fontFamily = monoFont,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = palette.textSecondary,
-                            ),
-                        )
+                    if (activeNotif.isClearable) {
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(LowerThirdInnerShape)
+                                .background(palette.surfaceElevated)
+                                .border(1.dp, palette.border, LowerThirdInnerShape)
+                                .clickable {
+                                    if (motion.hapticsEnabled) {
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    }
+                                    onDismiss(activeNotif)
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "✕",
+                                style = TextStyle(
+                                    fontFamily = monoFont,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = palette.textSecondary,
+                                ),
+                            )
+                        }
                     }
                 }
             }

@@ -222,6 +222,7 @@ class MainActivity : ComponentActivity() {
                                     onOpenNotification = vm::openNotification,
                                     onDismissNotification = vm::dismissNotification,
                                     onDismissAllForPackage = vm::dismissAllForPackage,
+                                    onDismissAllNotifications = vm::dismissAllNotifications,
                                     onNotificationQuickAction = vm::sendNotificationQuickAction,
                                 )
                                 LauncherRoute.SETTINGS -> SettingsScreen(

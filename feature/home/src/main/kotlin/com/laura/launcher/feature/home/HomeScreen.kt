@@ -219,6 +219,7 @@ fun HomeScreen(
     onOpenNotification: (LauncherNotification) -> Unit,
     onDismissNotification: (LauncherNotification) -> Unit,
     onDismissAllForPackage: (String) -> Unit,
+    onDismissAllNotifications: () -> Unit = {},
     onNotificationQuickAction: (LauncherNotification, NotificationQuickAction, String?) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier,
 ) {
@@ -262,6 +263,7 @@ fun HomeScreen(
     }
 
     var expandedPackage by remember { mutableStateOf<String?>(null) }
+    var notificationCenterOpen by remember { mutableStateOf(false) }
     var geminiExpanded by remember { mutableStateOf(false) }
     var geminiQuickActions by remember { mutableStateOf(false) }
     var clockFaceIndex by remember { mutableIntStateOf(0) } // 0: Dot-Matrix, 1: Stacked OS 3.0, 2: Editorial + Seconds, 3: Mono Compact
@@ -301,6 +303,7 @@ fun HomeScreen(
     LaunchedEffect(homeReturnSignal) {
         if (homeReturnSignal > 0) {
             expandedPackage = null
+            notificationCenterOpen = false
             expandedFolderId = null
             contextMenuTarget = null
             editingWidgetId = null
@@ -322,7 +325,8 @@ fun HomeScreen(
             universalSearchOpen ||
             azOpen ||
             expandedPackage != null ||
-            expandedFolderId != null,
+            expandedFolderId != null ||
+            notificationCenterOpen,
     ) {
         when {
             contextMenuTarget != null -> contextMenuTarget = null
@@ -330,6 +334,7 @@ fun HomeScreen(
             reorderingFavorites -> reorderingFavorites = false
             focusModeActive -> focusModeActive = false
             universalSearchOpen -> universalSearchOpen = false
+            notificationCenterOpen -> notificationCenterOpen = false
             azOpen -> {
                 azOpen = false
                 azDragging = false
@@ -519,6 +524,9 @@ fun HomeScreen(
     }
     val totalNotifs = remember(notificationsByPackage) {
         notificationsByPackage.values.sumOf { it.size }
+    }
+    val appLabelsByPackage = remember(allApps) {
+        allApps.associate { it.packageName to it.label }
     }
 
     fun runGestureAction(action: String) {
@@ -828,9 +836,9 @@ fun HomeScreen(
                             onCycleProfile()
                         },
                         onNotifChipClick = {
-                            val firstPkg = notificationsByPackage.entries.firstOrNull { it.value.isNotEmpty() }?.key
-                            if (firstPkg != null) {
-                                expandedPackage = if (expandedPackage == firstPkg) null else firstPkg
+                            if (totalNotifs > 0) {
+                                expandedPackage = null
+                                notificationCenterOpen = true
                             } else {
                                 expandSystemNotifications(context)
                             }
@@ -1205,16 +1213,28 @@ fun HomeScreen(
                 }
             }
 
-            // Proposal 2: Broadcast Lower-Third Notification Deck (visible only when notifications exist & none expanded)
-            val latestBroadcastNotif = remember(notificationsByPackage, expandedPackage) {
-                if (expandedPackage != null) null
-                else notificationsByPackage.values.asSequence().flatten().firstOrNull()
+            // Proposal 2: Broadcast Lower-Third Notification Deck (deduplicated: non-favorite apps only)
+            val latestBroadcastNotif = remember(notificationsByPackage, favoritePackages, expandedPackage, notificationCenterOpen) {
+                if (expandedPackage != null || notificationCenterOpen) {
+                    null
+                } else {
+                    notificationsByPackage.entries
+                        .asSequence()
+                        .filter { (pkg, _) -> !favoritePackages.contains(pkg) }
+                        .flatMap { it.value.asSequence() }
+                        .maxByOrNull { it.timestamp }
+                }
             }
             BroadcastNotificationLowerThird(
                 notification = latestBroadcastNotif,
                 totalCount = totalNotifs,
                 onOpen = onOpenNotification,
                 onDismiss = onDismissNotification,
+                appLabel = latestBroadcastNotif?.let { appLabelsByPackage[it.packageName] },
+                onOpenInbox = {
+                    expandedPackage = null
+                    notificationCenterOpen = true
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp),
@@ -2025,6 +2045,23 @@ fun HomeScreen(
                 onClose = { universalSearchOpen = false },
             )
         }
+
+        // === UNIFIED NOTIFICATION CENTER SHEET ===
+        NotificationCenterSheet(
+            visible = notificationCenterOpen,
+            notificationsByPackage = notificationsByPackage,
+            appLabelsByPackage = appLabelsByPackage,
+            onOpenNotification = onOpenNotification,
+            onDismissNotification = onDismissNotification,
+            onDismissAllForPackage = onDismissAllForPackage,
+            onDismissAll = onDismissAllNotifications,
+            onNotificationQuickAction = onNotificationQuickAction,
+            onOpenSystemShade = {
+                notificationCenterOpen = false
+                expandSystemNotifications(context)
+            },
+            onClose = { notificationCenterOpen = false },
+        )
 
         // === PROPOSAL 5: DOT-MATRIX LAUNCH RIPPLE OVERLAY (144 HZ) ===
         val rippleP = launchRippleProgress.value
@@ -2840,63 +2877,66 @@ private fun NiagaraAppRow(
             enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(160)),
             exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
         ) {
-            val trayHaptics = LocalHapticFeedback.current
+            val cardScope = rememberCoroutineScope()
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 18.dp, top = 8.dp)
-                    .pointerInput(app.packageName, expanded) {
-                        var totalDragY = 0f
-                        detectVerticalDragGestures(
-                            onDragStart = { totalDragY = 0f },
-                            onVerticalDrag = { _, delta -> totalDragY += delta },
-                            onDragEnd = {
-                                if (totalDragY < -42f) {
-                                    if (motion.hapticsEnabled) {
-                                        trayHaptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    }
-                                    onToggleExpand()
-                                }
-                            },
-                        )
-                    },
+                    .padding(start = 18.dp, top = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 val haptics = LocalHapticFeedback.current
                 notifications.forEach { notif ->
-                    var cardOffsetX by remember(notif.key) { mutableFloatStateOf(0f) }
+                    val dragOffsetX = remember(notif.key) { Animatable(0f) }
                     var activeReplyAction by remember(notif.key) { mutableStateOf<NotificationQuickAction?>(null) }
                     var replyText by remember(notif.key) { mutableStateOf("") }
-                    val animOffsetX by animateFloatAsState(
-                        targetValue = cardOffsetX,
-                        animationSpec = motion.springSpec(),
-                        label = "notif_swipe",
-                    )
 
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .graphicsLayer {
-                                translationX = animOffsetX
-                                alpha = (1f - (abs(animOffsetX) / 260f)).coerceIn(0.22f, 1f)
+                                val ox = dragOffsetX.value
+                                translationX = ox
+                                alpha = (1f - (abs(ox) / 320f)).coerceIn(0.20f, 1f)
                             }
-                            .pointerInput(notif.key) {
-                                detectHorizontalDragGestures(
-                                    onHorizontalDrag = { _, delta ->
-                                        cardOffsetX += delta
-                                    },
-                                    onDragEnd = {
-                                        if (abs(cardOffsetX) > 90f) {
-                                            if (motion.hapticsEnabled) {
-                                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            }
-                                            onDismissNotification(notif)
-                                        }
-                                        cardOffsetX = 0f
-                                    },
-                                    onDragCancel = { cardOffsetX = 0f },
-                                )
-                            }
+                            .then(
+                                if (notif.isClearable) {
+                                    Modifier.pointerInput(notif.key) {
+                                        detectHorizontalDragGestures(
+                                            onHorizontalDrag = { _, delta ->
+                                                cardScope.launch {
+                                                    dragOffsetX.snapTo(dragOffsetX.value + delta)
+                                                }
+                                            },
+                                            onDragEnd = {
+                                                val cur = dragOffsetX.value
+                                                if (abs(cur) > 85f) {
+                                                    if (motion.hapticsEnabled) {
+                                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                    }
+                                                    cardScope.launch {
+                                                        dragOffsetX.animateTo(
+                                                            targetValue = if (cur > 0f) 600f else -600f,
+                                                            animationSpec = motion.tweenSpec(140),
+                                                        )
+                                                        onDismissNotification(notif)
+                                                    }
+                                                } else {
+                                                    cardScope.launch {
+                                                        dragOffsetX.animateTo(0f, motion.springSpec())
+                                                    }
+                                                }
+                                            },
+                                            onDragCancel = {
+                                                cardScope.launch {
+                                                    dragOffsetX.animateTo(0f, motion.springSpec())
+                                                }
+                                            },
+                                        )
+                                    }
+                                } else {
+                                    Modifier
+                                },
+                            )
                             .clip(RoundedCornerShape(16.dp))
                             .background(palette.surface)
                             .background(
@@ -2935,36 +2975,47 @@ private fun NiagaraAppRow(
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                )
+                                Text(
+                                    text = formatRelativeTimeEs(notif.timestamp),
+                                    color = palette.textTertiary,
+                                    fontFamily = monoFont,
+                                    fontSize = 9.sp,
                                 )
                             }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "✕",
-                                color = palette.accentRed,
-                                fontFamily = monoFont,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .background(palette.surfaceElevated)
-                                    .border(1.dp, palette.border, CircleShape)
-                                    .clickable {
-                                        if (motion.hapticsEnabled) {
-                                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            if (notif.isClearable) {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "✕",
+                                    color = palette.accentRed,
+                                    fontFamily = monoFont,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier
+                                        .clip(CircleShape)
+                                        .background(palette.surfaceElevated)
+                                        .border(1.dp, palette.border, CircleShape)
+                                        .clickable {
+                                            if (motion.hapticsEnabled) {
+                                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            }
+                                            onDismissNotification(notif)
                                         }
-                                        onDismissNotification(notif)
-                                    }
-                                    .padding(horizontal = 7.dp, vertical = 2.dp),
-                            )
+                                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                                )
+                            }
                         }
                         if (notif.text.isNotBlank()) {
                             Text(
                                 text = notif.text,
                                 color = palette.textSecondary,
                                 fontFamily = bodyFont,
-                                fontSize = 12.sp,
-                                maxLines = 2,
+                                fontSize = 12.5.sp,
+                                lineHeight = 17.sp,
+                                maxLines = 6,
                                 overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(top = 4.dp),
                             )
                         }
                         FlowRow(

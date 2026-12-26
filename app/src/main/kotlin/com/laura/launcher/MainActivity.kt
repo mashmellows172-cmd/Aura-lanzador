@@ -31,6 +31,7 @@ import com.laura.launcher.core.designsystem.components.DotGridSurface
 import com.laura.launcher.core.designsystem.components.GlyphEdgeOverlay
 import com.laura.launcher.core.designsystem.theme.NothingNiagaraTheme
 import com.laura.launcher.feature.gemini.GeminiChatScreen
+import com.laura.launcher.feature.home.HomeCallbacks
 import com.laura.launcher.feature.home.HomeConfig
 import com.laura.launcher.feature.home.HomeScreen
 import com.laura.launcher.feature.settings.SettingsScreen
@@ -177,53 +178,55 @@ class MainActivity : ComponentActivity() {
                                         activeProfileLabel = if (state.prefs.profileMode == "AUTO") "AUTO · ${state.activeProfileLabel}" else state.activeProfileLabel,
                                         homeReturnSignal = homeReturnSignal,
                                     ),
-                                    onCycleProfile = vm::cycleProfileMode,
-                                    getIcon = vm::getAppIcon,
-                                    getShortcuts = vm::getShortcuts,
-                                    onLaunchShortcut = vm::launchShortcut,
-                                    onToggleFavorite = vm::toggleFavorite,
-                                    onMoveFavorite = vm::moveFavorite,
-                                    onHideApp = vm::hideApp,
-                                    onRenameApp = vm::renameApp,
-                                    onAddToFolder = vm::addAppToFolder,
-                                    onRemoveFromFolder = vm::removeAppFromFolder,
-                                    onDeleteFolder = vm::deleteFolder,
-                                    onAppInfo = vm::openAppInfo,
-                                    onRefreshWeather = vm::refreshWeather,
-                                    onRefreshBattery = vm::refreshBattery,
-                                    onResizeWidget = vm::updateWidgetSpec,
-                                    onMoveWidget = vm::moveWidget,
-                                    onHideWidget = { id -> vm.setWidgetEnabled(id, false) },
-                                    onMediaPlayPause = vm::mediaPlayPause,
-                                    onMediaPrev = vm::mediaPrev,
-                                    onMediaNext = vm::mediaNext,
-                                    onLaunchApp = vm::launchApp,
-                                    onOpenGemini = {
-                                        geminiVoice = false
-                                        geminiPrompt = null
-                                        geminiOpen = true
-                                    },
-                                    onOpenGeminiWithPrompt = { prompt ->
-                                        geminiVoice = false
-                                        geminiPrompt = prompt
-                                        geminiOpen = true
-                                    },
-                                    onOpenGeminiVoice = {
-                                        if (state.hasGeminiKey) {
-                                            geminiVoice = true
+                                    callbacks = HomeCallbacks(
+                                        onCycleProfile = vm::cycleProfileMode,
+                                        getIcon = vm::getAppIcon,
+                                        getShortcuts = vm::getShortcuts,
+                                        onLaunchShortcut = vm::launchShortcut,
+                                        onToggleFavorite = vm::toggleFavorite,
+                                        onMoveFavorite = vm::moveFavorite,
+                                        onHideApp = vm::hideApp,
+                                        onRenameApp = vm::renameApp,
+                                        onAddToFolder = vm::addAppToFolder,
+                                        onRemoveFromFolder = vm::removeAppFromFolder,
+                                        onDeleteFolder = vm::deleteFolder,
+                                        onAppInfo = vm::openAppInfo,
+                                        onRefreshWeather = vm::refreshWeather,
+                                        onRefreshBattery = vm::refreshBattery,
+                                        onResizeWidget = vm::updateWidgetSpec,
+                                        onMoveWidget = vm::moveWidget,
+                                        onHideWidget = { id -> vm.setWidgetEnabled(id, false) },
+                                        onMediaPlayPause = vm::mediaPlayPause,
+                                        onMediaPrev = vm::mediaPrev,
+                                        onMediaNext = vm::mediaNext,
+                                        onLaunchApp = vm::launchApp,
+                                        onOpenGemini = {
+                                            geminiVoice = false
                                             geminiPrompt = null
                                             geminiOpen = true
-                                        } else {
-                                            vm.openOfficialGeminiVoice()
-                                        }
-                                    },
-                                    onOpenOfficialGemini = vm::openOfficialGemini,
-                                    onOpenSettings = { route = LauncherRoute.SETTINGS },
-                                    onOpenNotification = vm::openNotification,
-                                    onDismissNotification = vm::dismissNotification,
-                                    onDismissAllForPackage = vm::dismissAllForPackage,
-                                    onDismissAllNotifications = vm::dismissAllNotifications,
-                                    onNotificationQuickAction = vm::sendNotificationQuickAction,
+                                        },
+                                        onOpenGeminiWithPrompt = { prompt ->
+                                            geminiVoice = false
+                                            geminiPrompt = prompt
+                                            geminiOpen = true
+                                        },
+                                        onOpenGeminiVoice = {
+                                            if (state.hasGeminiKey) {
+                                                geminiVoice = true
+                                                geminiPrompt = null
+                                                geminiOpen = true
+                                            } else {
+                                                vm.openOfficialGeminiVoice()
+                                            }
+                                        },
+                                        onOpenOfficialGemini = vm::openOfficialGemini,
+                                        onOpenSettings = { route = LauncherRoute.SETTINGS },
+                                        onOpenNotification = vm::openNotification,
+                                        onDismissNotification = vm::dismissNotification,
+                                        onDismissAllForPackage = vm::dismissAllForPackage,
+                                        onDismissAllNotifications = vm::dismissAllNotifications,
+                                        onNotificationQuickAction = vm::sendNotificationQuickAction,
+                                    ),
                                 )
                                 LauncherRoute.SETTINGS -> SettingsScreen(
                                     prefs = state.prefs,

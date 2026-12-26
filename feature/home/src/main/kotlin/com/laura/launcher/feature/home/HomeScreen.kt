@@ -176,6 +176,41 @@ data class HomeConfig(
     val homeReturnSignal: Int = 0,
 )
 
+@androidx.compose.runtime.Immutable
+data class HomeCallbacks(
+    val onCycleProfile: () -> Unit = {},
+    val getIcon: (String) -> Drawable? = { null },
+    val getShortcuts: (AppEntry) -> List<ShortcutInfo> = { emptyList() },
+    val onLaunchShortcut: (ShortcutInfo) -> Unit = {},
+    val onToggleFavorite: (AppEntry) -> Unit = {},
+    val onMoveFavorite: (String, Int) -> Unit = { _, _ -> },
+    val onHideApp: (AppEntry) -> Unit = {},
+    val onRenameApp: (AppEntry, String) -> Unit = { _, _ -> },
+    val onAddToFolder: (String, String) -> Unit = { _, _ -> },
+    val onRemoveFromFolder: (String, String) -> Unit = { _, _ -> },
+    val onDeleteFolder: (String) -> Unit = {},
+    val onAppInfo: (AppEntry) -> Unit = {},
+    val onRefreshWeather: () -> Unit = {},
+    val onRefreshBattery: () -> Unit = {},
+    val onResizeWidget: (id: String, heightDp: Int, widthFraction: Float) -> Unit = { _, _, _ -> },
+    val onMoveWidget: (id: String, direction: Int) -> Unit = { _, _ -> },
+    val onHideWidget: (id: String) -> Unit = {},
+    val onMediaPlayPause: () -> Unit = {},
+    val onMediaPrev: () -> Unit = {},
+    val onMediaNext: () -> Unit = {},
+    val onLaunchApp: (AppEntry, android.graphics.Rect?) -> Unit = { _, _ -> },
+    val onOpenGemini: () -> Unit = {},
+    val onOpenGeminiWithPrompt: (String) -> Unit = {},
+    val onOpenGeminiVoice: () -> Unit = {},
+    val onOpenOfficialGemini: () -> Unit = {},
+    val onOpenSettings: () -> Unit = {},
+    val onOpenNotification: (LauncherNotification) -> Unit = {},
+    val onDismissNotification: (LauncherNotification) -> Unit = {},
+    val onDismissAllForPackage: (String) -> Unit = {},
+    val onDismissAllNotifications: () -> Unit = {},
+    val onNotificationQuickAction: (LauncherNotification, NotificationQuickAction, String?) -> Unit = { _, _, _ -> },
+)
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
@@ -190,39 +225,40 @@ fun HomeScreen(
     batteryFleet: BatteryFleetState = BatteryFleetState(),
     widgetSpecs: List<HomeWidgetSpec> = defaultHomeWidgetSpecs(),
     config: HomeConfig = HomeConfig(),
-    onCycleProfile: () -> Unit = {},
-    getIcon: (String) -> Drawable?,
-    getShortcuts: (AppEntry) -> List<ShortcutInfo>,
-    onLaunchShortcut: (ShortcutInfo) -> Unit,
-    onToggleFavorite: (AppEntry) -> Unit,
-    onMoveFavorite: (String, Int) -> Unit = { _, _ -> },
-    onHideApp: (AppEntry) -> Unit,
-    onRenameApp: (AppEntry, String) -> Unit = { _, _ -> },
-    onAddToFolder: (String, String) -> Unit = { _, _ -> },
-    onRemoveFromFolder: (String, String) -> Unit = { _, _ -> },
-    onDeleteFolder: (String) -> Unit = {},
-    onAppInfo: (AppEntry) -> Unit,
-    onRefreshWeather: () -> Unit,
-    onRefreshBattery: () -> Unit = {},
-    onResizeWidget: (id: String, heightDp: Int, widthFraction: Float) -> Unit = { _, _, _ -> },
-    onMoveWidget: (id: String, direction: Int) -> Unit = { _, _ -> },
-    onHideWidget: (id: String) -> Unit = {},
-    onMediaPlayPause: () -> Unit,
-    onMediaPrev: () -> Unit,
-    onMediaNext: () -> Unit,
-    onLaunchApp: (AppEntry, android.graphics.Rect?) -> Unit,
-    onOpenGemini: () -> Unit,
-    onOpenGeminiWithPrompt: (String) -> Unit,
-    onOpenGeminiVoice: () -> Unit,
-    onOpenOfficialGemini: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onOpenNotification: (LauncherNotification) -> Unit,
-    onDismissNotification: (LauncherNotification) -> Unit,
-    onDismissAllForPackage: (String) -> Unit,
-    onDismissAllNotifications: () -> Unit = {},
-    onNotificationQuickAction: (LauncherNotification, NotificationQuickAction, String?) -> Unit = { _, _, _ -> },
+    callbacks: HomeCallbacks = HomeCallbacks(),
     modifier: Modifier = Modifier,
 ) {
+    val onCycleProfile = callbacks.onCycleProfile
+    val getIcon = callbacks.getIcon
+    val getShortcuts = callbacks.getShortcuts
+    val onLaunchShortcut = callbacks.onLaunchShortcut
+    val onToggleFavorite = callbacks.onToggleFavorite
+    val onMoveFavorite = callbacks.onMoveFavorite
+    val onHideApp = callbacks.onHideApp
+    val onRenameApp = callbacks.onRenameApp
+    val onAddToFolder = callbacks.onAddToFolder
+    val onRemoveFromFolder = callbacks.onRemoveFromFolder
+    val onDeleteFolder = callbacks.onDeleteFolder
+    val onAppInfo = callbacks.onAppInfo
+    val onRefreshWeather = callbacks.onRefreshWeather
+    val onRefreshBattery = callbacks.onRefreshBattery
+    val onResizeWidget = callbacks.onResizeWidget
+    val onMoveWidget = callbacks.onMoveWidget
+    val onHideWidget = callbacks.onHideWidget
+    val onMediaPlayPause = callbacks.onMediaPlayPause
+    val onMediaPrev = callbacks.onMediaPrev
+    val onMediaNext = callbacks.onMediaNext
+    val onLaunchApp = callbacks.onLaunchApp
+    val onOpenGemini = callbacks.onOpenGemini
+    val onOpenGeminiWithPrompt = callbacks.onOpenGeminiWithPrompt
+    val onOpenGeminiVoice = callbacks.onOpenGeminiVoice
+    val onOpenOfficialGemini = callbacks.onOpenOfficialGemini
+    val onOpenSettings = callbacks.onOpenSettings
+    val onOpenNotification = callbacks.onOpenNotification
+    val onDismissNotification = callbacks.onDismissNotification
+    val onDismissAllForPackage = callbacks.onDismissAllForPackage
+    val onDismissAllNotifications = callbacks.onDismissAllNotifications
+    val onNotificationQuickAction = callbacks.onNotificationQuickAction
     val leftHanded = config.leftHanded
     val showDrawerIcons = config.showDrawerIcons
     val showHomeIcons = config.showHomeIcons

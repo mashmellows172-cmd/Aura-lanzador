@@ -31,6 +31,7 @@ import com.laura.launcher.core.designsystem.components.DotGridSurface
 import com.laura.launcher.core.designsystem.components.GlyphEdgeOverlay
 import com.laura.launcher.core.designsystem.theme.NothingNiagaraTheme
 import com.laura.launcher.feature.gemini.GeminiChatScreen
+import com.laura.launcher.feature.home.HomeConfig
 import com.laura.launcher.feature.home.HomeScreen
 import com.laura.launcher.feature.settings.SettingsScreen
 import dagger.hilt.android.AndroidEntryPoint
@@ -145,7 +146,6 @@ class MainActivity : ComponentActivity() {
                         ) { target ->
                             when (target) {
                                 LauncherRoute.HOME -> HomeScreen(
-                                    homeReturnSignal = homeReturnSignal,
                                     allApps = state.allApps,
                                     favoriteApps = state.favoriteApps,
                                     folders = state.folders,
@@ -156,25 +156,28 @@ class MainActivity : ComponentActivity() {
                                     weather = state.weather,
                                     batteryFleet = state.batteryFleet,
                                     widgetSpecs = state.widgetSpecs,
-                                    activeProfileLabel = if (state.prefs.profileMode == "AUTO") "AUTO · ${state.activeProfileLabel}" else state.activeProfileLabel,
+                                    config = HomeConfig(
+                                        leftHanded = state.prefs.leftHandedScroller,
+                                        showDrawerIcons = state.prefs.showDrawerIcons,
+                                        showHomeIcons = state.prefs.showHomeIcons,
+                                        showWidgetIcons = state.prefs.showWidgetIcons,
+                                        appTextScale = state.prefs.appTextScale,
+                                        clockScale = state.prefs.clockScale,
+                                        showMonochromeIcons = state.prefs.showMonochromeIcons,
+                                        showDotMatrixIcons = state.prefs.showDotMatrixIcons,
+                                        dockPillStyle = state.prefs.dockPillStyleName,
+                                        swipeDownAction = state.prefs.swipeDownAction,
+                                        swipeUpAction = state.prefs.swipeUpAction,
+                                        doubleTapAction = state.prefs.doubleTapAction,
+                                        torchHoldOnly = state.prefs.torchHoldOnly,
+                                        oledNightGuardEnabled = state.prefs.oledNightGuardEnabled,
+                                        appUsageCounts = state.prefs.appUsageCounts,
+                                        azRailHeightFraction = state.prefs.azRailHeightFraction,
+                                        azRailBottomOffsetDp = state.prefs.azRailBottomOffsetDp,
+                                        activeProfileLabel = if (state.prefs.profileMode == "AUTO") "AUTO · ${state.activeProfileLabel}" else state.activeProfileLabel,
+                                        homeReturnSignal = homeReturnSignal,
+                                    ),
                                     onCycleProfile = vm::cycleProfileMode,
-                                    leftHanded = state.prefs.leftHandedScroller,
-                                    showDrawerIcons = state.prefs.showDrawerIcons,
-                                    showHomeIcons = state.prefs.showHomeIcons,
-                                    showWidgetIcons = state.prefs.showWidgetIcons,
-                                    appTextScale = state.prefs.appTextScale,
-                                    clockScale = state.prefs.clockScale,
-                                    showMonochromeIcons = state.prefs.showMonochromeIcons,
-                                    showDotMatrixIcons = state.prefs.showDotMatrixIcons,
-                                    dockPillStyle = state.prefs.dockPillStyleName,
-                                    swipeDownAction = state.prefs.swipeDownAction,
-                                    swipeUpAction = state.prefs.swipeUpAction,
-                                    doubleTapAction = state.prefs.doubleTapAction,
-                                    torchHoldOnly = state.prefs.torchHoldOnly,
-                                    oledNightGuardEnabled = state.prefs.oledNightGuardEnabled,
-                                    appUsageCounts = state.prefs.appUsageCounts,
-                                    azRailHeightFraction = state.prefs.azRailHeightFraction,
-                                    azRailBottomOffsetDp = state.prefs.azRailBottomOffsetDp,
                                     getIcon = vm::getAppIcon,
                                     getShortcuts = vm::getShortcuts,
                                     onLaunchShortcut = vm::launchShortcut,

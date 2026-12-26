@@ -153,6 +153,29 @@ import kotlin.math.sin
 
 private val ALPHABET = ('A'..'Z').toList()
 
+@androidx.compose.runtime.Immutable
+data class HomeConfig(
+    val leftHanded: Boolean = false,
+    val showDrawerIcons: Boolean = true,
+    val showHomeIcons: Boolean = true,
+    val showWidgetIcons: Boolean = true,
+    val appTextScale: Float = 1.0f,
+    val clockScale: Float = 1.0f,
+    val showMonochromeIcons: Boolean = false,
+    val showDotMatrixIcons: Boolean = false,
+    val dockPillStyle: String = "GLYPH_CAPSULE",
+    val swipeDownAction: String = "BUSQUEDA",
+    val swipeUpAction: String = "GEMINI",
+    val doubleTapAction: String = "NADA",
+    val torchHoldOnly: Boolean = false,
+    val oledNightGuardEnabled: Boolean = true,
+    val appUsageCounts: Map<String, Int> = emptyMap(),
+    val azRailHeightFraction: Float = 0.62f,
+    val azRailBottomOffsetDp: Int = 92,
+    val activeProfileLabel: String = "AUTO",
+    val homeReturnSignal: Int = 0,
+)
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
@@ -166,24 +189,7 @@ fun HomeScreen(
     weather: WeatherState,
     batteryFleet: BatteryFleetState = BatteryFleetState(),
     widgetSpecs: List<HomeWidgetSpec> = defaultHomeWidgetSpecs(),
-    leftHanded: Boolean,
-    showDrawerIcons: Boolean,
-    showHomeIcons: Boolean = true,
-    showWidgetIcons: Boolean = true,
-    appTextScale: Float = 1.0f,
-    clockScale: Float = 1.0f,
-    showMonochromeIcons: Boolean,
-    showDotMatrixIcons: Boolean = false,
-    dockPillStyle: String = "GLYPH_CAPSULE",
-    swipeDownAction: String,
-    swipeUpAction: String,
-    doubleTapAction: String,
-    torchHoldOnly: Boolean = false,
-    oledNightGuardEnabled: Boolean = true,
-    appUsageCounts: Map<String, Int> = emptyMap(),
-    azRailHeightFraction: Float = 0.62f,
-    azRailBottomOffsetDp: Int = 92,
-    activeProfileLabel: String = "AUTO",
+    config: HomeConfig = HomeConfig(),
     onCycleProfile: () -> Unit = {},
     getIcon: (String) -> Drawable?,
     getShortcuts: (AppEntry) -> List<ShortcutInfo>,
@@ -214,9 +220,27 @@ fun HomeScreen(
     onDismissNotification: (LauncherNotification) -> Unit,
     onDismissAllForPackage: (String) -> Unit,
     onNotificationQuickAction: (LauncherNotification, NotificationQuickAction, String?) -> Unit = { _, _, _ -> },
-    homeReturnSignal: Int = 0,
     modifier: Modifier = Modifier,
 ) {
+    val leftHanded = config.leftHanded
+    val showDrawerIcons = config.showDrawerIcons
+    val showHomeIcons = config.showHomeIcons
+    val showWidgetIcons = config.showWidgetIcons
+    val appTextScale = config.appTextScale
+    val clockScale = config.clockScale
+    val showMonochromeIcons = config.showMonochromeIcons
+    val showDotMatrixIcons = config.showDotMatrixIcons
+    val dockPillStyle = config.dockPillStyle
+    val swipeDownAction = config.swipeDownAction
+    val swipeUpAction = config.swipeUpAction
+    val doubleTapAction = config.doubleTapAction
+    val torchHoldOnly = config.torchHoldOnly
+    val oledNightGuardEnabled = config.oledNightGuardEnabled
+    val appUsageCounts = config.appUsageCounts
+    val azRailHeightFraction = config.azRailHeightFraction
+    val azRailBottomOffsetDp = config.azRailBottomOffsetDp
+    val activeProfileLabel = config.activeProfileLabel
+    val homeReturnSignal = config.homeReturnSignal
     val palette = LocalNothingPalette.current
     val motion = LocalMotionConfig.current
     val bodyFont = LocalBodyFontFamily.current
@@ -2005,41 +2029,53 @@ fun HomeScreen(
         // === PROPOSAL 5: DOT-MATRIX LAUNCH RIPPLE OVERLAY (144 HZ) ===
         val rippleP = launchRippleProgress.value
         if (motion.launchRippleEnabled && !motion.isOff && rippleP < 0.99f) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val origin = launchRippleOrigin ?: Offset(size.width * 0.5f, size.height * 0.5f)
-                val maxR = kotlin.math.hypot(size.width, size.height)
-                val eased = 1f - (1f - rippleP) * (1f - rippleP) * (1f - rippleP)
-                val curR = maxR * eased
-                val band = 36.dp.toPx()
-                val step = 15.dp.toPx()
-                val fadeOut = (1f - rippleP).coerceIn(0f, 1f)
-                val cols = (size.width / step).toInt() + 1
-                val rows = (size.height / step).toInt() + 1
-                val minC = ((origin.x - curR - band) / step).toInt().coerceAtLeast(0)
-                val maxC = ((origin.x + curR + band) / step).toInt().coerceAtMost(cols)
-                val minR = ((origin.y - curR - band) / step).toInt().coerceAtLeast(0)
-                val maxRIdx = ((origin.y + curR + band) / step).toInt().coerceAtMost(rows)
-                val baseDotR = 1.1.dp.toPx()
-                val boostDotR = 2.0.dp.toPx()
-                for (r in minR..maxRIdx) {
-                    val py = r * step
-                    for (c in minC..maxC) {
-                        val px = c * step
-                        val d = abs(kotlin.math.hypot(px - origin.x, py - origin.y) - curR)
-                        if (d < band) {
-                            val k = (1f - d / band) * fadeOut
-                            val dotColor = if (k > 0.45f) {
-                                palette.accentRed.copy(alpha = k)
-                            } else {
-                                palette.textPrimary.copy(alpha = k * 0.78f)
-                            }
-                            drawCircle(
-                                color = dotColor,
-                                radius = baseDotR + boostDotR * k,
-                                center = Offset(px, py),
-                            )
-                        }
+            DotMatrixLaunchRippleOverlay(
+                progress = rippleP,
+                origin = launchRippleOrigin,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DotMatrixLaunchRippleOverlay(
+    progress: Float,
+    origin: Offset?,
+) {
+    val palette = LocalNothingPalette.current
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        val center = origin ?: Offset(size.width * 0.5f, size.height * 0.5f)
+        val maxR = kotlin.math.hypot(size.width, size.height)
+        val eased = 1f - (1f - progress) * (1f - progress) * (1f - progress)
+        val curR = maxR * eased
+        val band = 36.dp.toPx()
+        val step = 15.dp.toPx()
+        val fadeOut = (1f - progress).coerceIn(0f, 1f)
+        val cols = (size.width / step).toInt() + 1
+        val rows = (size.height / step).toInt() + 1
+        val minC = ((center.x - curR - band) / step).toInt().coerceAtLeast(0)
+        val maxC = ((center.x + curR + band) / step).toInt().coerceAtMost(cols)
+        val minR = ((center.y - curR - band) / step).toInt().coerceAtLeast(0)
+        val maxRIdx = ((center.y + curR + band) / step).toInt().coerceAtMost(rows)
+        val baseDotR = 1.1.dp.toPx()
+        val boostDotR = 2.0.dp.toPx()
+        for (r in minR..maxRIdx) {
+            val py = r * step
+            for (c in minC..maxC) {
+                val px = c * step
+                val d = abs(kotlin.math.hypot(px - center.x, py - center.y) - curR)
+                if (d < band) {
+                    val k = (1f - d / band) * fadeOut
+                    val dotColor = if (k > 0.45f) {
+                        palette.accentRed.copy(alpha = k)
+                    } else {
+                        palette.textPrimary.copy(alpha = k * 0.78f)
                     }
+                    drawCircle(
+                        color = dotColor,
+                        radius = baseDotR + boostDotR * k,
+                        center = Offset(px, py),
+                    )
                 }
             }
         }

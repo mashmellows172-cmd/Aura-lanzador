@@ -61,7 +61,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -99,13 +98,6 @@ private val PRO_DOCK_AI_OPTIONS = listOf(
 )
 
 private val TORCH_STEP_LEVELS = intArrayOf(25, 50, 75, 100)
-
-private val CALC_GRID_ROWS = listOf(
-    listOf("7", "8", "9", "/"),
-    listOf("4", "5", "6", "*"),
-    listOf("1", "2", "3", "-"),
-    listOf("C", "0", "=", "+"),
-)
 
 @Composable
 fun NothingProMaxDock(
@@ -202,45 +194,6 @@ fun NothingProMaxDock(
             runCatching { context.startActivity(pkgIntent) }
         } else {
             onOpenSearchCalculator()
-        }
-    }
-
-    fun onCalcKey(key: String) {
-        performHaptic(HapticFeedbackType.TextHandleMove)
-        when (key) {
-            "C" -> {
-                calcExpression = ""
-                lastCalcResult = "0"
-            }
-            "=" -> {
-                val evaluated = evaluateMathOrNull(calcExpression)
-                if (evaluated != null) {
-                    lastCalcResult = evaluated
-                    calcExpression = evaluated
-                }
-            }
-            "+", "-", "*", "/" -> {
-                if (calcExpression.isEmpty()) {
-                    if (lastCalcResult != "0") {
-                        calcExpression = lastCalcResult + key
-                    } else if (key == "-") {
-                        calcExpression = "-"
-                    }
-                } else {
-                    val lastChar = calcExpression.last()
-                    calcExpression = if (lastChar in charArrayOf('+', '-', '*', '/')) {
-                        calcExpression.dropLast(1) + key
-                    } else {
-                        calcExpression + key
-                    }
-                }
-            }
-            else -> {
-                if (calcExpression.length < 22) {
-                    calcExpression += key
-                    evaluateMathOrNull(calcExpression)?.let { lastCalcResult = it }
-                }
-            }
         }
     }
 
@@ -355,11 +308,21 @@ fun NothingProMaxDock(
                     onClose = { activePod = ProDockPod.NONE },
                 )
 
-                ProDockPod.CALC -> CalculatorContextualPod(
-                    palette = palette,
+                ProDockPod.CALC -> NothingCalculatorPod(
                     expression = calcExpression,
-                    result = lastCalcResult,
-                    onKeyPress = ::onCalcKey,
+                    resultPreview = lastCalcResult,
+                    onExpressionChange = { expr ->
+                        calcExpression = expr
+                        if (expr.isEmpty()) {
+                            lastCalcResult = "0"
+                        } else {
+                            evaluateMathOrNull(expr)?.let { lastCalcResult = it }
+                        }
+                    },
+                    onResultCommitted = { res ->
+                        lastCalcResult = res
+                        calcExpression = res
+                    },
                     onOpenSystemApp = {
                         performHaptic(HapticFeedbackType.LongPress)
                         launchCalculator()
@@ -1305,121 +1268,6 @@ private fun TorchContextualPod(
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                             color = if (isSelected) Color.White else palette.textPrimary,
                         )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CalculatorContextualPod(
-    palette: NothingPalette,
-    expression: String,
-    result: String,
-    onKeyPress: (String) -> Unit,
-    onOpenSystemApp: () -> Unit,
-    onClose: () -> Unit,
-) {
-    val monoFont = LocalMonoFontFamily.current
-    val dotFont = LocalDotFontFamily.current
-    val innerShape = RoundedCornerShape(12.dp)
-
-    ContextualPodShell(
-        palette = palette,
-        title = "CALCULADORA",
-        trailingActionLabel = "APP ↗",
-        onTrailingAction = onOpenSystemApp,
-        onClose = onClose,
-    ) {
-        // LCD Readout
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(innerShape)
-                .background(if (palette.isDark) Color(0xFF070808) else palette.background)
-                .border(1.dp, palette.border, innerShape)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                text = expression.ifEmpty { "0" }
-                    .replace("*", "×")
-                    .replace("/", "÷")
-                    .replace("-", "−"),
-                fontFamily = monoFont,
-                fontSize = 12.sp,
-                color = palette.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.End,
-            )
-            Text(
-                text = result,
-                fontFamily = dotFont,
-                fontSize = 24.sp,
-                letterSpacing = 1.sp,
-                color = palette.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Clip,
-                textAlign = TextAlign.End,
-            )
-        }
-
-        // 4x4 Key Grid
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            CALC_GRID_ROWS.forEach { rowKeys ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    rowKeys.forEach { key ->
-                        val isEquals = key == "="
-                        val isClear = key == "C"
-                        val isOperator = key in listOf("/", "*", "-", "+")
-                        val displaySymbol = when (key) {
-                            "/" -> "÷"
-                            "*" -> "×"
-                            "-" -> "−"
-                            else -> key
-                        }
-                        val keyBg = when {
-                            isEquals -> palette.accentRed
-                            isClear -> palette.surfaceElevated
-                            isOperator -> palette.surfaceElevated
-                            palette.isDark -> Color(0xFF151518)
-                            else -> palette.background
-                        }
-                        val keyTextColor = when {
-                            isEquals -> Color.White
-                            isClear -> palette.accentRed
-                            isOperator -> palette.textPrimary
-                            else -> palette.textPrimary
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(40.dp)
-                                .clip(innerShape)
-                                .background(keyBg)
-                                .border(
-                                    width = 1.dp,
-                                    color = if (isEquals) palette.accentRed else palette.border,
-                                    shape = innerShape,
-                                )
-                                .clickable { onKeyPress(key) },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = displaySymbol,
-                                fontFamily = monoFont,
-                                fontSize = 15.sp,
-                                fontWeight = if (isEquals || isOperator) FontWeight.SemiBold else FontWeight.Normal,
-                                color = keyTextColor,
-                            )
-                        }
                     }
                 }
             }

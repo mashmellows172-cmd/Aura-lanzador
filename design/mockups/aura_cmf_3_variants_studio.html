@@ -1,0 +1,3970 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-energy="calm" data-icons="led" data-speed="1">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>AURA CMF — Estudio de 3 Variantes Industriales (144 Hz)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* ==========================================================================
+     AURA CMF STUDIO — TOKENS & MOTION SYSTEM
+     Applies: better-ui, motion-art-direction, animation-principles,
+              animated-infographic, chart-animation, lower-thirds, javascript-animation
+     ========================================================================== */
+  :root {
+    --speed: 1;
+    --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-dot: 'Silkscreen', monospace;
+
+    /* Studio dark (OLED Oscuro) */
+    --studio-bg: #070709;
+    --studio-surface: #111215;
+    --studio-surface-2: #181A1F;
+    --studio-border: rgba(255, 255, 255, 0.08);
+    --studio-border-strong: rgba(255, 255, 255, 0.14);
+    --studio-text: #F2F3F5;
+    --studio-muted: #8C919B;
+    --studio-dot: rgba(255, 255, 255, 0.055);
+
+    /* Variant signature accents */
+    --c1-accent: #FF4D00;
+    --c1-accent-dim: rgba(255, 77, 0, 0.16);
+    --c2-accent: #D71921;
+    --c2-accent-dim: rgba(215, 25, 33, 0.14);
+    --c3-accent: #FF2A2A;
+    --c3-accent-dim: rgba(255, 42, 42, 0.16);
+
+    /* Easing vocabulary (3 distinct motion personalities) */
+    --ease-c1-enter: cubic-bezier(0.34, 1.38, 0.64, 1); /* Mechanical overshoot */
+    --ease-c1-exit: cubic-bezier(0.7, 0, 0.84, 0);
+    --ease-c2-enter: cubic-bezier(0.22, 1, 0.36, 1);   /* Precision hydraulic zero-overshoot */
+    --ease-c2-exit: cubic-bezier(0.7, 0, 0.84, 0);
+    --ease-c3-enter: cubic-bezier(0.16, 1, 0.3, 1);    /* Avionics expo snap */
+    --ease-c3-exit: cubic-bezier(0.7, 0, 0.84, 0);
+
+    /* Phone geometry (Concentric: 48px outer - 8px bezel = 40px screen) */
+    --phone-w: 364px;
+    --phone-h: 760px;
+    --bezel-pad: 8px;
+    --phone-outer-r: 48px;
+    --phone-inner-r: 40px;
+  }
+
+  html[data-theme="light"] {
+    --studio-bg: #EAE7E1;
+    --studio-surface: #F5F3EE;
+    --studio-surface-2: #E4E0D8;
+    --studio-border: rgba(20, 20, 18, 0.1);
+    --studio-border-strong: rgba(20, 20, 18, 0.18);
+    --studio-text: #161614;
+    --studio-muted: #5F5E58;
+    --studio-dot: rgba(20, 20, 18, 0.065);
+  }
+
+  html[data-speed="0.3"] {
+    --speed: 3.3333;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background-color: var(--studio-bg);
+    background-image: radial-gradient(var(--studio-dot) 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: var(--studio-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color calc(280ms * var(--speed)) var(--ease-c2-enter),
+                color calc(280ms * var(--speed)) var(--ease-c2-enter);
+  }
+
+  button {
+    font-family: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ==========================================================================
+     STUDIO HEADER & GLOBAL CONTROL BAR
+     ========================================================================== */
+  .studio-header {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 28px 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .studio-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .studio-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--studio-muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .studio-kicker-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--c1-accent);
+    box-shadow: 0 0 10px var(--c1-accent);
+  }
+
+  .studio-title {
+    margin: 0;
+    font-size: clamp(22px, 2.6vw, 32px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+  }
+
+  .studio-subtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--studio-muted);
+    max-width: 680px;
+  }
+
+  .studio-badge-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .spec-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--studio-surface);
+    border: 1px solid var(--studio-border);
+    color: var(--studio-muted);
+  }
+
+  .control-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 20px;
+    background: var(--studio-surface);
+    border: 1px solid var(--studio-border);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+  }
+
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px 4px 10px;
+    border-radius: 14px;
+    background: var(--studio-surface-2);
+    border: 1px solid var(--studio-border);
+  }
+
+  .ctrl-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--studio-muted);
+    white-space: nowrap;
+  }
+
+  .seg-wrap {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.18);
+  }
+
+  html[data-theme="light"] .seg-wrap {
+    background: rgba(20, 20, 18, 0.07);
+  }
+
+  .seg-btn {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 8px;
+    color: var(--studio-muted);
+    transition: background-color calc(180ms * var(--speed)) var(--ease-c2-enter),
+                color calc(180ms * var(--speed)) var(--ease-c2-enter);
+    white-space: nowrap;
+  }
+
+  .seg-btn.active {
+    background: var(--studio-text);
+    color: var(--studio-bg);
+    font-weight: 600;
+  }
+
+  @media (hover: hover) {
+    .seg-btn:not(.active):hover {
+      color: var(--studio-text);
+    }
+  }
+
+  .demo-btn {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 12px;
+    background: var(--c1-accent);
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 1px solid transparent;
+    box-shadow: 0 4px 18px rgba(255, 77, 0, 0.32);
+    transition: transform calc(140ms * var(--speed)) var(--ease-c1-enter),
+                box-shadow calc(180ms * var(--speed)) var(--ease-c2-enter),
+                background-color calc(180ms * var(--speed)) var(--ease-c2-enter);
+  }
+
+  .demo-btn.running {
+    background: #D71921;
+    box-shadow: 0 4px 20px rgba(215, 25, 33, 0.4);
+  }
+
+  .demo-btn:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) {
+    .demo-btn:hover {
+      box-shadow: 0 6px 24px rgba(255, 77, 0, 0.46);
+    }
+  }
+
+  .demo-status-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: var(--studio-surface);
+    border: 1px solid var(--studio-border-strong);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .demo-status-bar.visible {
+    display: flex;
+  }
+
+  .demo-progress-track {
+    flex: 1;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--studio-border);
+    overflow: hidden;
+  }
+
+  .demo-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--c1-accent);
+    transition: width 320ms linear;
+  }
+
+  /* ==========================================================================
+     STAGE GRID — 3 MUSEUM CARDS
+     ========================================================================== */
+  .studio-stage {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 12px 24px 56px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(364px, 1fr));
+    gap: 28px;
+    align-items: start;
+    justify-items: center;
+  }
+
+  @media (max-width: 1220px) {
+    .studio-stage {
+      grid-template-columns: repeat(auto-fit, minmax(364px, 1fr));
+    }
+  }
+
+  .variant-card {
+    width: 100%;
+    max-width: 404px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .variant-meta {
+    width: 100%;
+    max-width: var(--phone-w);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0 4px;
+  }
+
+  .variant-meta-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .variant-code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .v1-code { background: var(--c1-accent-dim); color: var(--c1-accent); }
+  .v2-code { background: var(--c2-accent-dim); color: var(--c2-accent); }
+  .v3-code { background: var(--c3-accent-dim); color: var(--c3-accent); }
+
+  .variant-personality {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--studio-muted);
+    letter-spacing: 0.05em;
+  }
+
+  .variant-name {
+    margin: 2px 0 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .variant-desc {
+    margin: 0;
+    font-size: 12px;
+    color: var(--studio-muted);
+    line-height: 1.4;
+  }
+
+  /* ==========================================================================
+     SCULPTED HARDWARE PHONE CHASSIS (48px outer -> 8px inset -> 40px OLED)
+     ========================================================================== */
+  .phone-chassis {
+    position: relative;
+    width: var(--phone-w);
+    height: var(--phone-h);
+    border-radius: var(--phone-outer-r);
+    padding: var(--bezel-pad);
+    background: linear-gradient(145deg, #2D3036 0%, #17191D 38%, #101114 70%, #262930 100%);
+    box-shadow:
+      0 32px 72px rgba(0, 0, 0, 0.56),
+      0 8px 20px rgba(0, 0, 0, 0.34),
+      inset 0 1px 1px rgba(255, 255, 255, 0.24),
+      inset 0 -1px 1px rgba(0, 0, 0, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: box-shadow calc(300ms * var(--speed)) var(--ease-c2-enter),
+                transform calc(300ms * var(--speed)) var(--ease-c2-enter);
+  }
+
+  .phone-chassis.demo-focus {
+    box-shadow:
+      0 36px 84px rgba(0, 0, 0, 0.68),
+      0 0 0 2px var(--chassis-glow, #FF4D00),
+      inset 0 1px 1px rgba(255, 255, 255, 0.3);
+  }
+
+  html[data-theme="light"] .phone-chassis {
+    box-shadow:
+      0 26px 58px rgba(20, 20, 18, 0.22),
+      0 6px 16px rgba(20, 20, 18, 0.12),
+      inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  }
+
+  /* Physical side hardware buttons */
+  .hw-btn {
+    position: absolute;
+    right: -3.5px;
+    width: 3.5px;
+    border-radius: 0 3px 3px 0;
+    background: linear-gradient(180deg, #3A3D45, #1E2025);
+    box-shadow: 1px 0 2px rgba(0, 0, 0, 0.5);
+  }
+  .hw-vol-up { top: 152px; height: 48px; }
+  .hw-vol-dn { top: 210px; height: 48px; }
+  .hw-pwr { top: 286px; height: 64px; }
+  .phone-v1 .hw-pwr { background: linear-gradient(180deg, #FF6A2B, #CC3D00); }
+  .phone-v2 .hw-pwr { background: linear-gradient(180deg, #E83138, #A81219); }
+  .phone-v3 .hw-pwr { background: linear-gradient(180deg, #FF3B3B, #B81414); }
+
+  /* Inner OLED Screen (exact 40px concentric radius) */
+  .phone-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--phone-inner-r);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    isolation: isolate;
+    user-select: none;
+  }
+
+  /* Punch-hole camera */
+  .punch-hole {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 38%, #1F2633 0%, #050608 62%, #000 100%);
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.08);
+    z-index: 60;
+    pointer-events: none;
+  }
+
+  /* Status bar */
+  .status-bar {
+    height: 36px;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    z-index: 30;
+    flex-shrink: 0;
+  }
+
+  .status-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Volumetric Flashlight Cone Overlay */
+  .torch-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 45;
+    opacity: 0;
+    transition: opacity calc(160ms * var(--speed)) var(--ease-c2-enter);
+  }
+
+  .torch-hud {
+    position: absolute;
+    top: 46px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-6px);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    background: rgba(12, 12, 14, 0.88);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 55;
+    transition: opacity calc(140ms * var(--speed)) ease, transform calc(180ms * var(--speed)) var(--ease-c3-enter);
+    white-space: nowrap;
+  }
+
+  .torch-hud.active {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Shared Home Gesture Pill */
+  .home-indicator {
+    position: absolute;
+    bottom: 7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 104px;
+    height: 3.5px;
+    border-radius: 999px;
+    opacity: 0.34;
+    z-index: 60;
+    pointer-events: none;
+  }
+
+  /* ==========================================================================
+     LIVE MOTION TELEMETRY PILL (Outside each phone frame)
+     ========================================================================== */
+  .telemetry-pill {
+    width: 100%;
+    max-width: var(--phone-w);
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: var(--studio-surface);
+    border: 1px solid var(--studio-border);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: border-color calc(220ms * var(--speed)) ease;
+  }
+
+  .telemetry-pill.flash-v1 { border-color: var(--c1-accent); }
+  .telemetry-pill.flash-v2 { border-color: var(--c2-accent); }
+  .telemetry-pill.flash-v3 { border-color: var(--c3-accent); }
+
+  .tel-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  .tel-event-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .tel-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: transform 180ms ease;
+  }
+
+  .tel-event {
+    font-weight: 600;
+    color: var(--studio-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tel-dur {
+    font-weight: 700;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .tel-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 10px;
+    color: var(--studio-muted);
+  }
+
+  .tel-curve {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ==========================================================================
+     SHARED APP ICON RENDERER (Monograma 5x5 LED <-> Minimal Glass)
+     ========================================================================== */
+  .app-icon-box {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    position: relative;
+    transition: transform calc(200ms * var(--speed)) var(--ease-c1-enter),
+                background-color calc(180ms * var(--speed)) ease;
+  }
+
+  .icon-led-svg { display: block; width: 20px; height: 20px; }
+  .icon-glass-svg { display: none; width: 18px; height: 18px; }
+
+  html[data-icons="glass"] .icon-led-svg { display: none; }
+  html[data-icons="glass"] .icon-glass-svg { display: block; }
+
+  /* ==========================================================================
+     SHARED FLOATING A-Z LENS & SCROLL CONTAINMENT
+     ========================================================================== */
+  .az-lens {
+    position: absolute;
+    right: 46px;
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-dot);
+    font-size: 20px;
+    font-weight: 700;
+    pointer-events: none;
+    z-index: 48;
+    opacity: 0;
+    transform: translateY(-50%) scale(0.76);
+    transition: opacity calc(140ms * var(--speed)) ease,
+                transform calc(180ms * var(--speed)) var(--ease-c1-enter);
+  }
+
+  .az-lens.active {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+
+  /* ==========================================================================
+     VARIANT 1 — CMF-01: ANODIZED TACTILE (OP-1 / CMF Phone 2 Pro)
+     ========================================================================== */
+  .v1-screen {
+    --bg: #121316;
+    --surf: #1B1D22;
+    --surf-2: #23262D;
+    --line: rgba(255, 255, 255, 0.085);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --fg: #F4F5F7;
+    --muted: #8E94A0;
+    --accent: #FF4D00;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(255, 77, 0, 0.05) 0%, transparent 24%);
+    background-size: 12px 12px, 100% 100%;
+    color: var(--fg);
+  }
+
+  html[data-theme="light"] .v1-screen {
+    --bg: #E7E5DF;
+    --surf: #F2F0EB;
+    --surf-2: #DDDAD2;
+    --line: rgba(18, 19, 22, 0.1);
+    --line-strong: rgba(18, 19, 22, 0.18);
+    --fg: #151619;
+    --muted: #61646C;
+    background-image:
+      radial-gradient(rgba(18, 19, 22, 0.06) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(255, 77, 0, 0.06) 0%, transparent 22%);
+  }
+
+  .v1-top-strip {
+    padding: 2px 20px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+  }
+
+  .v1-clock-block {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .v1-time {
+    font-family: var(--font-dot);
+    font-size: 32px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+  }
+
+  .v1-colon {
+    color: var(--accent);
+    margin: 0 1px;
+    animation: blinkPulse calc(1200ms * var(--speed)) steps(2, end) infinite;
+  }
+
+  html[data-energy="calm"] .v1-colon {
+    animation-duration: calc(2200ms * var(--speed));
+    opacity: 0.85;
+  }
+
+  @keyframes blinkPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
+
+  .v1-date {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .v1-music-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--surf);
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    transition: background-color calc(180ms * var(--speed)) var(--ease-c1-enter),
+                color calc(180ms * var(--speed)) ease,
+                border-color calc(180ms * var(--speed)) ease,
+                transform calc(140ms * var(--speed)) var(--ease-c1-enter);
+  }
+
+  .v1-music-toggle.active {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: transparent;
+    box-shadow: 0 0 16px rgba(255, 77, 0, 0.35);
+  }
+
+  .v1-music-toggle:active { transform: scale(0.95); }
+
+  .v1-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 36px 12px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scrollbar-width: none;
+  }
+  .v1-scroll::-webkit-scrollbar { display: none; }
+
+  /* Smart Auto-Collapse Weather/Battery -> 34px Instrument Bar */
+  .v1-telemetry-shell {
+    border-radius: 20px;
+    background: var(--surf);
+    border: 1px solid var(--line);
+    padding: 10px;
+    overflow: hidden;
+    transition: padding calc(260ms * var(--speed)) var(--ease-c1-enter),
+                border-radius calc(260ms * var(--speed)) var(--ease-c1-enter);
+  }
+
+  .v1-telemetry-shell.collapsed {
+    padding: 0 12px;
+    height: 34px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+  }
+
+  .v1-tel-expanded {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    transition: opacity calc(160ms * var(--speed)) var(--ease-c1-exit);
+  }
+
+  .v1-telemetry-shell.collapsed .v1-tel-expanded {
+    display: none;
+  }
+
+  .v1-tel-compact {
+    display: none;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .v1-telemetry-shell.collapsed .v1-tel-compact {
+    display: flex;
+  }
+
+  .v1-matrix-card {
+    border-radius: 12px; /* Concentric: 20px - 8px */
+    background: var(--surf-2);
+    border: 1px solid var(--line);
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .v1-matrix-val {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .v1-matrix-sub {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Vinyl Bluetooth Capsule (0px when paused -> expands smoothly when playing) */
+  .v1-vinyl-slot {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transform: translateY(-8px) scale(0.96);
+    transition: max-height calc(300ms * var(--speed)) var(--ease-c1-enter),
+                opacity calc(220ms * var(--speed)) ease,
+                transform calc(280ms * var(--speed)) var(--ease-c1-enter);
+  }
+
+  .v1-vinyl-slot.open {
+    max-height: 144px;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .v1-vinyl-scene {
+    perspective: 900px;
+    height: 132px;
+    cursor: pointer;
+  }
+
+  .v1-vinyl-card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform calc(420ms * var(--speed)) var(--ease-c1-enter);
+  }
+
+  .v1-vinyl-card.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .v1-vinyl-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--surf) 0%, var(--surf-2) 100%);
+    border: 1px solid var(--line-strong);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .v1-vinyl-back {
+    transform: rotateY(180deg);
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+  }
+
+  .v1-bt-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--c1-accent-dim);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .v1-track-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .v1-track-artist {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .v1-flip-hint {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 6px;
+    letter-spacing: 0.04em;
+  }
+
+  /* Tactile Folder Capsules */
+  .v1-folders-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .v1-folder-pill {
+    border-radius: 16px;
+    background: var(--surf);
+    border: 1px solid var(--line);
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    transition: border-color calc(160ms * var(--speed)) ease,
+                background-color calc(160ms * var(--speed)) ease,
+                transform calc(180ms * var(--speed)) var(--ease-c1-enter);
+  }
+
+  .v1-folder-pill.open {
+    border-color: var(--accent);
+    background: var(--c1-accent-dim);
+  }
+
+  .v1-folder-pill:active { transform: scale(0.97); }
+
+  .v1-folder-count {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .v1-folder-drawer {
+    display: none;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 8px;
+    border-radius: 16px;
+    background: var(--surf);
+    border: 1px solid var(--line-strong);
+  }
+
+  .v1-folder-drawer.open {
+    display: grid;
+  }
+
+  .v1-folder-item {
+    border-radius: 10px;
+    background: var(--surf-2);
+    padding: 8px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+
+  .v1-folder-drawer.open .v1-folder-item {
+    animation: v1CascadeIn calc(260ms * var(--speed)) var(--ease-c1-enter) forwards;
+    animation-delay: calc(var(--i) * 40ms * var(--speed));
+  }
+
+  @keyframes v1CascadeIn {
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Favorites with 45ms Follow-Through (Icon leads text) */
+  .v1-fav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .v1-app-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 6px 8px;
+    border-radius: 14px;
+    transition: background-color calc(160ms * var(--speed)) ease;
+  }
+
+  @media (hover: hover) {
+    .v1-app-row:hover {
+      background: var(--surf);
+    }
+    .v1-app-row:hover .app-icon-box {
+      transform: translateX(4px) scale(1.06);
+    }
+    .v1-app-row:hover .v1-app-text {
+      transform: translateX(4px);
+    }
+  }
+
+  .v1-app-row .app-icon-box {
+    background: var(--surf-2);
+    border: 1px solid var(--line);
+    color: var(--fg);
+    transition: transform calc(220ms * var(--speed)) var(--ease-c1-enter),
+                border-color calc(160ms * var(--speed)) ease;
+  }
+
+  .v1-app-text {
+    display: flex;
+    flex-direction: column;
+    transition: transform calc(220ms * var(--speed)) var(--ease-c1-enter);
+    transition-delay: calc(45ms * var(--speed)); /* 45ms follow-through */
+  }
+
+  .v1-app-row.tapped .app-icon-box {
+    transform: translateX(7px) scale(1.08);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .v1-app-row.tapped .v1-app-text {
+    transform: translateX(7px);
+  }
+
+  .v1-app-name {
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .v1-app-sub {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--muted);
+  }
+
+  /* Engraved Millimeter A-Z Rail */
+  .v1-az-rail {
+    position: absolute;
+    right: 6px;
+    top: 102px;
+    bottom: 108px;
+    width: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 6px 4px;
+    touch-action: none;
+    z-index: 28;
+    cursor: ns-resize;
+  }
+
+  .v1-az-tick {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-family: var(--font-mono);
+    font-size: 8px;
+    color: var(--muted);
+    line-height: 1;
+    pointer-events: none;
+    transition: color calc(120ms * var(--speed)) ease, transform calc(140ms * var(--speed)) var(--ease-c1-enter);
+  }
+
+  .v1-az-tick::after {
+    content: '';
+    width: 5px;
+    height: 1px;
+    background: var(--line-strong);
+    transition: width calc(120ms * var(--speed)) ease, background-color calc(120ms * var(--speed)) ease;
+  }
+
+  .v1-az-tick.major::after { width: 9px; }
+  .v1-az-tick.active {
+    color: var(--accent);
+    font-weight: 700;
+    transform: translateX(-3px);
+  }
+  .v1-az-tick.active::after {
+    width: 12px;
+    background: var(--accent);
+  }
+
+  .v1-az-lens {
+    background: var(--accent);
+    color: #FFFFFF;
+    box-shadow: 0 8px 24px rgba(255, 77, 0, 0.42);
+  }
+
+  /* CMF Dial Island Dock */
+  .v1-dock-wrap {
+    padding: 8px 16px 20px;
+    z-index: 35;
+    flex-shrink: 0;
+  }
+
+  .v1-dock {
+    height: 64px;
+    border-radius: 26px;
+    background: var(--surf);
+    border: 1px solid var(--line-strong);
+    padding: 6px 8px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  }
+
+  .v1-dock-btn {
+    height: 48px;
+    border-radius: 20px; /* Concentric: 26 - 6 */
+    background: var(--surf-2);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 0 10px;
+    transition: border-color calc(150ms * var(--speed)) ease,
+                transform calc(160ms * var(--speed)) var(--ease-c1-enter);
+  }
+
+  .v1-dock-btn:active { transform: scale(0.95); }
+  .v1-dock-btn.active { border-color: var(--accent); color: var(--accent); }
+
+  .v1-dial-btn {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    touch-action: none;
+    cursor: ns-resize;
+    background: radial-gradient(circle at 35% 30%, #2B2E36, #14161B);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.08), 0 4px 12px rgba(0, 0, 0, 0.45);
+  }
+
+  .v1-dial-canvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .v1-dial-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #FFFFFF;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .v1-calc-lcd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    max-width: 78px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ==========================================================================
+     VARIANT 2 — CMF-02: BRAUN GALLERY (Dieter Rams / ET66)
+     ========================================================================== */
+  .v2-screen {
+    --bg: #191816;
+    --surf: #23211E;
+    --surf-2: #2C2A26;
+    --line: rgba(244, 240, 232, 0.09);
+    --line-strong: rgba(244, 240, 232, 0.17);
+    --fg: #F4F1EA;
+    --muted: #9D988E;
+    --accent: #D71921;
+    background-color: var(--bg);
+    color: var(--fg);
+  }
+
+  html[data-theme="light"] .v2-screen {
+    --bg: #F3EFE7;
+    --surf: #EAE5DB;
+    --surf-2: #DFD9CD;
+    --line: rgba(28, 26, 23, 0.1);
+    --line-strong: rgba(28, 26, 23, 0.2);
+    --fg: #1C1A17;
+    --muted: #6C6860;
+  }
+
+  /* Perforated Braun Speaker Grille Accent */
+  .v2-grille {
+    height: 10px;
+    margin: 0 22px 6px;
+    background-image: radial-gradient(var(--line-strong) 1.1px, transparent 1.1px);
+    background-size: 6px 5px;
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  /* Dual-Dial Instrument Header + Match-Cut Corner Bug */
+  .v2-header {
+    padding: 4px 20px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transform-origin: top left;
+    transition: transform calc(240ms * var(--speed)) var(--ease-c2-enter),
+                padding calc(240ms * var(--speed)) var(--ease-c2-enter);
+    z-index: 25;
+  }
+
+  .v2-screen.az-active .v2-header {
+    transform: scale(0.68) translateY(-6px);
+    padding-bottom: 0;
+  }
+
+  .v2-clock-col {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .v2-time {
+    font-family: var(--font-sans);
+    font-size: 46px;
+    font-weight: 300;
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+    display: flex;
+    align-items: baseline;
+  }
+
+  .v2-sec-pin {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-left: 4px;
+  }
+
+  .v2-date-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .v2-date {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .v2-notif-trigger {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--surf);
+    border: 1px solid var(--line-strong);
+    color: var(--fg);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background-color calc(180ms * var(--speed)) var(--ease-c2-enter),
+                color calc(180ms * var(--speed)) ease;
+  }
+
+  .v2-notif-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .v2-dials {
+    display: flex;
+    gap: 8px;
+  }
+
+  .v2-dial-gauge {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: var(--surf);
+    border: 1px solid var(--line);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.22);
+    position: relative;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: border-color calc(180ms * var(--speed)) var(--ease-c2-enter);
+  }
+
+  html[data-theme="light"] .v2-dial-gauge {
+    box-shadow: inset 0 2px 5px rgba(28, 26, 23, 0.12);
+  }
+
+  .v2-dial-gauge canvas {
+    position: absolute;
+    inset: 0;
+  }
+
+  .v2-dial-readout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    z-index: 2;
+  }
+
+  .v2-dial-num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .v2-dial-lbl {
+    font-family: var(--font-mono);
+    font-size: 7.5px;
+    color: var(--muted);
+    margin-top: 2px;
+    letter-spacing: 0.06em;
+  }
+
+  /* Broadcast Lower-Third Notification Strap */
+  .v2-lower-third {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 92px;
+    z-index: 42;
+    border-radius: 14px;
+    background: var(--surf);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+    overflow: hidden;
+    display: flex;
+    align-items: stretch;
+    transform: translateX(-112%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform calc(160ms * var(--speed)) var(--ease-c2-exit),
+                opacity calc(140ms * var(--speed)) var(--ease-c2-exit);
+  }
+
+  .v2-lower-third.visible {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+    transition: transform calc(220ms * var(--speed)) var(--ease-c2-enter),
+                opacity calc(180ms * var(--speed)) var(--ease-c2-enter);
+  }
+
+  .v2-lt-pin {
+    width: 4px;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .v2-lt-body {
+    flex: 1;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .v2-lt-kicker {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .v2-lt-title {
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .v2-lt-sub {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .v2-lt-close {
+    width: 38px;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    border-left: 1px solid var(--line);
+  }
+
+  /* Braun Main Area & Match-Cut Editorial A-Z Overlay */
+  .v2-body {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .v2-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px 38px 12px 20px;
+    display: flex;
+    flex-direction: column;
+    transition: opacity calc(180ms * var(--speed)) var(--ease-c2-exit);
+    scrollbar-width: none;
+  }
+  .v2-scroll::-webkit-scrollbar { display: none; }
+
+  .v2-screen.az-active .v2-scroll {
+    opacity: 0.12;
+    pointer-events: none;
+  }
+
+  .v2-section-hd {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 6px 0 8px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .v2-app-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 6px;
+    border-bottom: 1px solid var(--line);
+    transition: background-color calc(160ms * var(--speed)) var(--ease-c2-enter);
+  }
+
+  .v2-app-row .app-icon-box {
+    background: var(--surf);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--fg);
+  }
+
+  .v2-app-row.active-pin .app-icon-box {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .v2-app-name {
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    flex: 1;
+  }
+
+  .v2-app-meta {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--muted);
+  }
+
+  /* Editorial Match-Cut A-Z Overlay */
+  .v2-az-editorial {
+    position: absolute;
+    inset: 0 38px 0 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity calc(160ms * var(--speed)) var(--ease-c2-exit);
+    z-index: 22;
+  }
+
+  .v2-screen.az-active .v2-az-editorial {
+    opacity: 1;
+    transition: opacity calc(220ms * var(--speed)) var(--ease-c2-enter);
+  }
+
+  .v2-az-letter-hd {
+    font-family: var(--font-sans);
+    font-size: 38px;
+    font-weight: 300;
+    color: var(--accent);
+    line-height: 1;
+    border-bottom: 1px solid var(--accent);
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+  }
+
+  .v2-az-entry {
+    font-size: 15px;
+    font-weight: 500;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  .v2-screen.az-active .v2-az-entry {
+    animation: v2DrawOn calc(240ms * var(--speed)) var(--ease-c2-enter) forwards;
+    animation-delay: calc(var(--i) * 45ms * var(--speed));
+  }
+
+  @keyframes v2DrawOn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .v2-az-rail {
+    position: absolute;
+    right: 7px;
+    top: 120px;
+    bottom: 100px;
+    width: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    touch-action: none;
+    z-index: 28;
+    cursor: ns-resize;
+  }
+
+  .v2-az-char {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 600;
+    color: var(--muted);
+    pointer-events: none;
+    transition: color calc(120ms * var(--speed)) ease, transform calc(140ms * var(--speed)) var(--ease-c2-enter);
+  }
+
+  .v2-az-char.active {
+    color: var(--accent);
+    transform: scale(1.45);
+  }
+
+  .v2-az-lens {
+    border-radius: 50%;
+    background: var(--fg);
+    color: var(--bg);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    border: 2px solid var(--accent);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+  }
+
+  /* ET66 Concave Hardware Dock */
+  .v2-dock-wrap {
+    padding: 8px 18px 20px;
+    z-index: 35;
+    flex-shrink: 0;
+  }
+
+  .v2-dock {
+    height: 60px;
+    border-radius: 22px;
+    background: var(--surf);
+    border: 1px solid var(--line-strong);
+    padding: 6px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .v2-et-key {
+    border-radius: 16px; /* Concentric: 22 - 6 */
+    border: 1px solid var(--line);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    transition: transform calc(140ms * var(--speed)) var(--ease-c2-enter),
+                box-shadow calc(160ms * var(--speed)) ease;
+  }
+
+  .v2-et-key:active {
+    transform: scale(0.96);
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.42);
+  }
+
+  .v2-key-ia {
+    background: linear-gradient(180deg, #C88A2E 0%, #A97120 100%);
+    color: #FFFFFF;
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  .v2-key-luz {
+    background: var(--surf-2);
+    color: var(--fg);
+    touch-action: none;
+    cursor: ns-resize;
+    position: relative;
+  }
+
+  .v2-key-luz.lit {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(215, 25, 33, 0.25), inset 0 2px 5px rgba(0, 0, 0, 0.25);
+  }
+
+  .v2-key-calc {
+    background: linear-gradient(180deg, #3D5A47 0%, #2D4536 100%);
+    color: #F4F1EA;
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  /* ==========================================================================
+     VARIANT 3 — CMF-03: STEALTH AVIONICS (Pure #000000 OLED + #FF2A2A)
+     ========================================================================== */
+  .v3-screen {
+    --bg: #000000;
+    --surf: #0B0B0D;
+    --surf-2: #141418;
+    --line: rgba(255, 255, 255, 0.11);
+    --line-strong: rgba(255, 255, 255, 0.22);
+    --fg: #FFFFFF;
+    --muted: #868A94;
+    --accent: #FF2A2A;
+    background-color: var(--bg);
+    color: var(--fg);
+    transition: background-color calc(280ms * var(--speed)) var(--ease-c3-enter);
+  }
+
+  .v3-screen[data-mood="sunset"] {
+    --bg: #080404;
+    --surf: #140908;
+    --surf-2: #1E0E0B;
+    --accent: #FF5A1F;
+  }
+
+  .v3-screen[data-mood="chrome"] {
+    --bg: #05070A;
+    --surf: #0D1117;
+    --surf-2: #161C26;
+    --accent: #E2E8F0;
+  }
+
+  html[data-theme="light"] .v3-screen {
+    --bg: #F8F8F6;
+    --surf: #FFFFFF;
+    --surf-2: #ECECE8;
+    --line: rgba(12, 12, 14, 0.12);
+    --line-strong: rgba(12, 12, 14, 0.24);
+    --fg: #0A0A0C;
+    --muted: #5A5D66;
+    --accent: #D91E1E;
+  }
+
+  .v3-ripple-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 46;
+  }
+
+  .v3-hud-bar {
+    padding: 0 18px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    z-index: 20;
+  }
+
+  .v3-mood-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surf);
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    transition: border-color calc(160ms * var(--speed)) var(--ease-c3-enter);
+  }
+
+  .v3-mood-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .v3-wcag-hud {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surf);
+  }
+
+  .v3-wcag-hud span {
+    color: var(--accent);
+  }
+
+  /* Dual-Face Clock (Silkscreen Dot-Matrix <-> 60-LED Orbital Seconds) */
+  .v3-clock-zone {
+    margin: 2px 18px 8px;
+    height: 118px;
+    border-radius: 20px;
+    background: var(--surf);
+    border: 1px solid var(--line);
+    position: relative;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    overflow: hidden;
+    flex-shrink: 0;
+    transition: border-color calc(180ms * var(--speed)) var(--ease-c3-enter);
+  }
+
+  @media (hover: hover) {
+    .v3-clock-zone:hover {
+      border-color: var(--line-strong);
+    }
+  }
+
+  .v3-face-digital, .v3-face-orbital {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity calc(240ms * var(--speed)) var(--ease-c3-enter),
+                transform calc(260ms * var(--speed)) var(--ease-c3-enter);
+  }
+
+  .v3-face-digital {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .v3-face-orbital {
+    opacity: 0;
+    transform: scale(0.86);
+    pointer-events: none;
+  }
+
+  .v3-clock-zone.orbital .v3-face-digital {
+    opacity: 0;
+    transform: scale(1.1);
+    pointer-events: none;
+  }
+
+  .v3-clock-zone.orbital .v3-face-orbital {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+
+  .v3-dot-time {
+    font-family: var(--font-dot);
+    font-size: 40px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+
+  .v3-clock-sub {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-top: 6px;
+    text-transform: uppercase;
+  }
+
+  /* 4-Tier Expandable Infographic Telemetry */
+  .v3-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 34px 10px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scrollbar-width: none;
+  }
+  .v3-scroll::-webkit-scrollbar { display: none; }
+
+  .v3-infographic-card {
+    border-radius: 18px;
+    background: var(--surf);
+    border: 1px solid var(--line);
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: border-color calc(180ms * var(--speed)) var(--ease-c3-enter);
+  }
+
+  .v3-infographic-card.expanded {
+    border-color: var(--accent);
+  }
+
+  .v3-info-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .v3-info-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .v3-tier1-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--surf-2);
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    transition: transform calc(220ms * var(--speed)) var(--ease-c3-enter);
+  }
+
+  .v3-infographic-card.expanded .v3-tier1-icon {
+    transform: scale(1.12);
+  }
+
+  .v3-info-nums {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .v3-info-tag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .v3-info-drawer {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height calc(300ms * var(--speed)) var(--ease-c3-enter),
+                opacity calc(220ms * var(--speed)) ease,
+                margin-top calc(240ms * var(--speed)) var(--ease-c3-enter);
+  }
+
+  .v3-infographic-card.expanded .v3-info-drawer {
+    max-height: 150px;
+    opacity: 1;
+    margin-top: 12px;
+  }
+
+  .v3-chart-row {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    align-items: end;
+    gap: 6px;
+    height: 54px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .v3-bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .v3-bar-fill {
+    width: 100%;
+    border-radius: 3px 3px 1px 1px;
+    background: var(--fg);
+    transform-origin: bottom;
+    transform: scaleY(0);
+    transition: transform calc(280ms * var(--speed)) var(--ease-c3-enter);
+    transition-delay: calc((160ms + var(--i) * 40ms) * var(--speed));
+  }
+
+  .v3-bar-col.peak .v3-bar-fill { background: var(--accent); }
+
+  .v3-infographic-card.expanded .v3-bar-fill {
+    transform: scaleY(1);
+  }
+
+  .v3-bar-lbl {
+    font-family: var(--font-mono);
+    font-size: 8px;
+    color: var(--muted);
+  }
+
+  .v3-power-row {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .v3-power-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--muted);
+  }
+
+  .v3-power-cells {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 3px;
+  }
+
+  .v3-pcell {
+    height: 7px;
+    border-radius: 2px;
+    background: var(--surf-2);
+    border: 1px solid var(--line);
+    opacity: 0.25;
+    transition: opacity calc(180ms * var(--speed)) var(--ease-c3-enter),
+                background-color calc(180ms * var(--speed)) ease;
+    transition-delay: calc((240ms + var(--i) * 24ms) * var(--speed));
+  }
+
+  .v3-infographic-card.expanded .v3-pcell.lit {
+    opacity: 1;
+    background: var(--fg);
+  }
+
+  .v3-infographic-card.expanded .v3-pcell.lit.hot {
+    background: var(--accent);
+  }
+
+  /* V3 App Rows (Exact-Coordinate Launch Ripple) */
+  .v3-app-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 7px 9px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    transition: border-color calc(140ms * var(--speed)) var(--ease-c3-enter),
+                background-color calc(140ms * var(--speed)) ease;
+  }
+
+  @media (hover: hover) {
+    .v3-app-row:hover {
+      background: var(--surf);
+      border-color: var(--line);
+    }
+  }
+
+  .v3-app-row .app-icon-box {
+    background: var(--surf);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    color: var(--fg);
+  }
+
+  .v3-app-name {
+    font-size: 13.5px;
+    font-weight: 500;
+    flex: 1;
+  }
+
+  .v3-app-code {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  /* V3 A-Z Rail */
+  .v3-az-rail {
+    position: absolute;
+    right: 6px;
+    top: 162px;
+    bottom: 108px;
+    width: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    touch-action: none;
+    z-index: 28;
+    cursor: ns-resize;
+  }
+
+  .v3-az-dot {
+    font-family: var(--font-mono);
+    font-size: 8px;
+    color: var(--muted);
+    pointer-events: none;
+    transition: color calc(100ms * var(--speed)) ease, transform calc(120ms * var(--speed)) var(--ease-c3-enter);
+  }
+
+  .v3-az-dot.active {
+    color: var(--accent);
+    transform: translateX(-4px) scale(1.4);
+    font-weight: 700;
+  }
+
+  .v3-az-lens {
+    background: #000000;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 22px rgba(255, 42, 42, 0.36);
+  }
+
+  /* Monolith CMF Dock + 24-dot Live Strip */
+  .v3-dock-wrap {
+    padding: 6px 16px 18px;
+    z-index: 35;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .v3-monolith {
+    border-radius: 20px;
+    background: var(--surf);
+    border: 1px solid var(--line-strong);
+    padding: 6px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .v3-mono-btn {
+    height: 44px;
+    border-radius: 14px; /* Concentric: 20 - 6 */
+    background: var(--surf-2);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    transition: border-color calc(150ms * var(--speed)) var(--ease-c3-enter),
+                color calc(150ms * var(--speed)) ease,
+                transform calc(140ms * var(--speed)) var(--ease-c3-enter);
+  }
+
+  .v3-mono-btn:active { transform: scale(0.96); }
+  .v3-mono-btn.active { border-color: var(--accent); color: var(--accent); }
+  .v3-mono-luz { touch-action: none; cursor: ns-resize; }
+
+  .v3-status-strip-canvas {
+    width: 100%;
+    height: 10px;
+    display: block;
+  }
+
+  /* ==========================================================================
+     FLOATING DEPTH-BLUR PODS (IA & WORKING CALCULATOR across all 3 variants)
+     ========================================================================== */
+  .pod-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.46);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 44;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 16px 14px 88px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity calc(180ms * var(--speed)) ease;
+  }
+
+  .pod-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .pod-sheet {
+    border-radius: 22px;
+    padding: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    transform: translateY(18px) scale(0.96);
+    transition: transform calc(240ms * var(--speed)) var(--ease-c3-enter);
+    overscroll-behavior: contain;
+  }
+
+  .pod-backdrop.open .pod-sheet {
+    transform: translateY(0) scale(1);
+  }
+
+  .v1-screen .pod-sheet { background: var(--surf); border-color: var(--line-strong); }
+  .v2-screen .pod-sheet { background: var(--surf); border-color: var(--line-strong); }
+  .v3-screen .pod-sheet { background: rgba(12, 12, 15, 0.94); border-color: var(--line-strong); }
+  html[data-theme="light"] .v3-screen .pod-sheet { background: rgba(255, 255, 255, 0.94); }
+
+  .pod-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .pod-close {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: rgba(128, 128, 128, 0.16);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  /* Working Calculator Grid */
+  .calc-display {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  html[data-theme="light"] .calc-display {
+    background: rgba(0, 0, 0, 0.06);
+    border-color: rgba(0, 0, 0, 0.1);
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .calc-key {
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(128, 128, 128, 0.14);
+    border: 1px solid rgba(128, 128, 128, 0.18);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+    transition: transform 100ms ease, background-color 120ms ease;
+  }
+
+  .calc-key:active { transform: scale(0.93); }
+  .calc-key.op { font-weight: 700; }
+  .v1-screen .calc-key.eq { background: var(--c1-accent); color: #FFF; border-color: transparent; }
+  .v2-screen .calc-key.eq { background: var(--c2-accent); color: #FFF; border-color: transparent; }
+  .v3-screen .calc-key.eq { background: var(--c3-accent); color: #FFF; border-color: transparent; }
+
+  /* IA Pod */
+  .ia-prompts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .ia-chip {
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(128, 128, 128, 0.12);
+    border: 1px solid rgba(128, 128, 128, 0.16);
+    font-size: 11.5px;
+    font-family: var(--font-mono);
+  }
+
+  .ia-reply {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    line-height: 1.4;
+    background: rgba(128, 128, 128, 0.08);
+    border-left: 2px solid var(--c1-accent);
+    display: none;
+  }
+
+  .v2-screen .ia-reply { border-left-color: var(--c2-accent); }
+  .v3-screen .ia-reply { border-left-color: var(--c3-accent); }
+  .ia-reply.show { display: block; }
+</style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       STUDIO GLOBAL CONTROL BAR (100% Español, Cero Emojis)
+       ====================================================================== -->
+  <header class="studio-header">
+    <div class="studio-title-row">
+      <div>
+        <div class="studio-kicker">
+          <span class="studio-kicker-dot"></span>
+          <span>AURA LANZADOR · ESTUDIO INDUSTRIAL CMF</span>
+          <span>·</span>
+          <span>144 HZ pOLED · 7 SKILLS ACTIVAS</span>
+        </div>
+        <h1 class="studio-title">Estudio Comparativo AURA CMF — 3 Variantes de Precisión</h1>
+        <p class="studio-subtitle">
+          Diseño táctil Nothing / CMF / Teenage Engineering / Braun. Interactúa con cada teléfono (ratón o táctil), activa Cámara Lenta (0.3×) para inspeccionar curvas o lanza la Demo Coreografía.
+        </p>
+      </div>
+      <div class="studio-badge-strip">
+        <span class="spec-badge">48PX → 40PX CONCÉNTRICO</span>
+        <span class="spec-badge">MOTOR 144 HZ</span>
+        <span class="spec-badge">TELEMETRÍA EN VIVO</span>
+      </div>
+    </div>
+
+    <div class="control-bar" role="toolbar" aria-label="Controles globales del estudio">
+      <div class="ctrl-group">
+        <span class="ctrl-label">Tema</span>
+        <div class="seg-wrap" data-ctrl="theme">
+          <button class="seg-btn active" data-val="dark">OLED Oscuro</button>
+          <button class="seg-btn" data-val="light">Papel Galería</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Energía Visual</span>
+        <div class="seg-wrap" data-ctrl="energy">
+          <button class="seg-btn active" data-val="calm">1 Solo Hero (Calma)</button>
+          <button class="seg-btn" data-val="high">Hardware LED Alto</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Iconos</span>
+        <div class="seg-wrap" data-ctrl="icons">
+          <button class="seg-btn active" data-val="led">Monograma 5×5 LED</button>
+          <button class="seg-btn" data-val="glass">Minimal Glass</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Velocidad</span>
+        <div class="seg-wrap" data-ctrl="speed">
+          <button class="seg-btn active" data-val="1">144 Hz (1.0×)</button>
+          <button class="seg-btn" data-val="0.3">Cámara Lenta (0.3×)</button>
+        </div>
+      </div>
+
+      <button class="demo-btn" id="btnDemoChoreo" type="button">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M4 2.5L13.5 8L4 13.5V2.5Z"/>
+        </svg>
+        <span id="demoBtnLabel">Demo Coreografía</span>
+      </button>
+    </div>
+
+    <div class="demo-status-bar" id="demoStatusBar">
+      <span id="demoStepText">COREOGRAFÍA · INICIANDO...</span>
+      <div class="demo-progress-track"><div class="demo-progress-fill" id="demoProgressFill"></div></div>
+      <span id="demoStepCount">0 / 9</span>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       3-VARIANT STUDIO STAGE
+       ====================================================================== -->
+  <main class="studio-stage">
+
+    <!-- ====================================================================
+         VARIANT 1: CMF-01 — ANODIZED TACTILE
+         ==================================================================== -->
+    <section class="variant-card" aria-label="Variante CMF-01 Anodized Tactile">
+      <div class="variant-meta">
+        <div class="variant-meta-top">
+          <span class="variant-code v1-code">CMF-01</span>
+          <span class="variant-personality">MECÁNICO · OVERSHOOT 1.38</span>
+        </div>
+        <h2 class="variant-name">AURA CMF · ANODIZED TACTILE</h2>
+        <p class="variant-desc">OP-1 / CMF Phone 2 Pro. Grafito anodizado, regla milimétrica A–Z, Vinyl 3D 180°, dial radial 12-LED y carpetas con cascada de 40ms.</p>
+      </div>
+
+      <div class="phone-chassis phone-v1" id="chassis-v1" style="--chassis-glow:#FF4D00">
+        <div class="hw-btn hw-vol-up"></div>
+        <div class="hw-btn hw-vol-dn"></div>
+        <div class="hw-btn hw-pwr"></div>
+
+        <div class="phone-screen v1-screen" id="screen-v1">
+          <div class="punch-hole"></div>
+          <div class="torch-overlay" id="v1-torch-overlay"></div>
+          <div class="torch-hud" id="v1-torch-hud">LINTERNA · 0% · 0/12 LED</div>
+
+          <!-- Status Bar -->
+          <div class="status-bar">
+            <span>5G · 144HZ</span>
+            <div class="status-right">
+              <span>EAR (A)</span>
+              <span>84%</span>
+            </div>
+          </div>
+
+          <!-- Top Clock + Música Toggle -->
+          <div class="v1-top-strip">
+            <div class="v1-clock-block">
+              <div class="v1-time"><span id="v1-hr">14</span><span class="v1-colon">:</span><span id="v1-min">28</span></div>
+              <div class="v1-date">SÁB 26 DIC · BOGOTÁ</div>
+            </div>
+            <button class="v1-music-toggle" id="v1-music-btn" type="button">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/>
+              </svg>
+              <span>MÚSICA</span>
+            </button>
+          </div>
+
+          <!-- Main Scrollable Content -->
+          <div class="v1-scroll" id="v1-scroll">
+            <!-- Smart Auto-Collapse Weather & Battery -->
+            <div class="v1-telemetry-shell" id="v1-tel-shell">
+              <div class="v1-tel-expanded">
+                <div class="v1-matrix-card">
+                  <canvas id="v1-weather-canvas" width="38" height="30"></canvas>
+                  <div>
+                    <div class="v1-matrix-val">17°C</div>
+                    <div class="v1-matrix-sub">NUBLADO · 64%</div>
+                  </div>
+                </div>
+                <div class="v1-matrix-card">
+                  <canvas id="v1-batt-canvas" width="38" height="30"></canvas>
+                  <div>
+                    <div class="v1-matrix-val">84%</div>
+                    <div class="v1-matrix-sub">14H · 31°C</div>
+                  </div>
+                </div>
+              </div>
+              <div class="v1-tel-compact">
+                <span>17°C NUBLADO</span>
+                <span style="color:var(--accent)">●</span>
+                <span>84% · 14H REST.</span>
+              </div>
+            </div>
+
+            <!-- 3D-Flippable Vinyl Bluetooth Capsule -->
+            <div class="v1-vinyl-slot" id="v1-vinyl-slot">
+              <div class="v1-vinyl-scene" id="v1-vinyl-scene" title="Toca o desliza para girar 180°">
+                <div class="v1-vinyl-card" id="v1-vinyl-card">
+                  <!-- Front: Spinning Vinyl -->
+                  <div class="v1-vinyl-face">
+                    <canvas id="v1-vinyl-canvas" width="94" height="94" style="flex-shrink:0"></canvas>
+                    <div style="min-width:0;flex:1">
+                      <span class="v1-bt-chip">EAR (A) · 92%</span>
+                      <div class="v1-track-title">Midnight City (2026)</div>
+                      <div class="v1-track-artist">M83 · FLAC 96KHZ</div>
+                      <div class="v1-flip-hint">TOCA / DESLIZA → EQ 5×15</div>
+                    </div>
+                  </div>
+                  <!-- Back: 5x15 Orange-Peak LED EQ -->
+                  <div class="v1-vinyl-face v1-vinyl-back">
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                      <span class="v1-bt-chip">EQ LED 5×15 · ACTIVO</span>
+                      <span class="mono" style="font-size:9px;color:var(--muted)">02:14 / 04:03</span>
+                    </div>
+                    <canvas id="v1-eq-canvas" width="276" height="58" style="width:100%;height:58px"></canvas>
+                    <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:9px;color:var(--muted)">
+                      <span>LDAC · 990 KBPS</span>
+                      <span>TOCA → VINILO</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tactile Folder Capsules -->
+            <div class="v1-folders-row">
+              <button class="v1-folder-pill" id="v1-fold-fin" type="button">
+                <span>Finanzas</span>
+                <span class="v1-folder-count">· 3</span>
+              </button>
+              <button class="v1-folder-pill" id="v1-fold-ia" type="button">
+                <span>IA</span>
+                <span class="v1-folder-count">· 3</span>
+              </button>
+            </div>
+
+            <div class="v1-folder-drawer" id="v1-drawer-fin">
+              <button class="v1-folder-item" style="--i:0" data-app-launch="Nequi"><span class="app-icon-slot" data-icon="nequi"></span><span>Nequi</span></button>
+              <button class="v1-folder-item" style="--i:1" data-app-launch="Bancolombia"><span class="app-icon-slot" data-icon="banco"></span><span>Banco</span></button>
+              <button class="v1-folder-item" style="--i:2" data-app-launch="Nu"><span class="app-icon-slot" data-icon="nu"></span><span>Nu</span></button>
+            </div>
+
+            <div class="v1-folder-drawer" id="v1-drawer-ia">
+              <button class="v1-folder-item" style="--i:0" data-app-launch="Gemini"><span class="app-icon-slot" data-icon="gemini"></span><span>Gemini</span></button>
+              <button class="v1-folder-item" style="--i:1" data-app-launch="DeepSeek"><span class="app-icon-slot" data-icon="deepseek"></span><span>DeepSeek</span></button>
+              <button class="v1-folder-item" style="--i:2" data-app-launch="ChatGPT"><span class="app-icon-slot" data-icon="chatgpt"></span><span>ChatGPT</span></button>
+            </div>
+
+            <!-- Favorites (45ms Icon-Leads-Text Follow-Through) -->
+            <div class="v1-fav-list" id="v1-fav-list">
+              <button class="v1-app-row" type="button" data-v1-app="WhatsApp">
+                <div class="app-icon-box" data-icon="whatsapp"></div>
+                <div class="v1-app-text">
+                  <span class="v1-app-name">WhatsApp</span>
+                  <span class="v1-app-sub">2 MENSAJES SIN LEER</span>
+                </div>
+              </button>
+              <button class="v1-app-row" type="button" data-v1-app="Spotify">
+                <div class="app-icon-box" data-icon="spotify"></div>
+                <div class="v1-app-text">
+                  <span class="v1-app-name">Spotify</span>
+                  <span class="v1-app-sub">LISTA · SYNTHWAVE</span>
+                </div>
+              </button>
+              <button class="v1-app-row" type="button" data-v1-app="Cámara">
+                <div class="app-icon-box" data-icon="camera"></div>
+                <div class="v1-app-text">
+                  <span class="v1-app-name">Cámara</span>
+                  <span class="v1-app-sub">50MP RAW · PRO</span>
+                </div>
+              </button>
+              <button class="v1-app-row" type="button" data-v1-app="Notas">
+                <div class="app-icon-box" data-icon="notes"></div>
+                <div class="v1-app-text">
+                  <span class="v1-app-name">Notas</span>
+                  <span class="v1-app-sub">SINCRONIZADO · HOY</span>
+                </div>
+              </button>
+              <button class="v1-app-row" type="button" data-v1-app="Ajustes">
+                <div class="app-icon-box" data-icon="settings"></div>
+                <div class="v1-app-text">
+                  <span class="v1-app-name">Ajustes Aura</span>
+                  <span class="v1-app-sub">144 HZ · PERFIL CMF</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Engraved Millimeter A-Z Rail -->
+          <div class="v1-az-rail" id="v1-az-rail" aria-label="Índice alfabético A-Z"></div>
+          <div class="az-lens v1-az-lens" id="v1-az-lens">A</div>
+
+          <!-- Floating Pods (IA & Calc) -->
+          <div class="pod-backdrop" id="v1-pod-backdrop">
+            <div class="pod-sheet" id="v1-pod-ia" style="display:none">
+              <div class="pod-head">
+                <span>ASISTENTE IA · CMF-01</span>
+                <button class="pod-close" data-close-pod="v1" type="button">✕</button>
+              </div>
+              <canvas id="v1-ia-canvas" width="280" height="44" style="width:100%;height:44px"></canvas>
+              <div class="ia-prompts">
+                <button class="ia-chip" data-ia-ask="v1" data-ans="Autonomía estimada: 14h 20m al 84%. Temperatura óptima de batería: 31°C.">Resumir telemetría de energía</button>
+                <button class="ia-chip" data-ia-ask="v1" data-ans="Reunión de diseño a las 15:00 y revisión de prototipos AURA a las 17:30.">¿Qué sigue en mi agenda hoy?</button>
+              </div>
+              <div class="ia-reply" id="v1-ia-reply"></div>
+            </div>
+            <div class="pod-sheet" id="v1-pod-calc" style="display:none">
+              <div class="pod-head">
+                <span>CALCULADORA CMF · LCD SYNC</span>
+                <button class="pod-close" data-close-pod="v1" type="button">✕</button>
+              </div>
+              <div class="calc-display" id="v1-calc-disp">0</div>
+              <div class="calc-grid" data-calc="v1"></div>
+            </div>
+          </div>
+
+          <!-- CMF Dial Island Dock -->
+          <div class="v1-dock-wrap">
+            <div class="v1-dock">
+              <button class="v1-dock-btn" id="v1-btn-ia" type="button">
+                <canvas id="v1-ia-mini" width="16" height="16"></canvas>
+                <span>IA</span>
+              </button>
+
+              <button class="v1-dial-btn" id="v1-btn-luz" type="button" title="Mantén pulsado y desliza arriba/abajo">
+                <canvas class="v1-dial-canvas" id="v1-dial-canvas" width="56" height="56"></canvas>
+                <span class="v1-dial-label">LUZ</span>
+              </button>
+
+              <button class="v1-dock-btn" id="v1-btn-calc" type="button">
+                <span class="v1-calc-lcd" id="v1-dock-lcd">CALC</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="home-indicator" style="background:var(--fg)"></div>
+        </div>
+      </div>
+
+      <!-- Live Motion Telemetry Pill -->
+      <div class="telemetry-pill" id="tel-v1">
+        <div class="tel-top">
+          <div class="tel-event-wrap">
+            <span class="tel-dot" style="background:var(--c1-accent)"></span>
+            <span class="tel-event" id="tel-v1-event">En reposo · Listo</span>
+          </div>
+          <span class="tel-dur" id="tel-v1-dur" style="color:var(--c1-accent)">260ms</span>
+        </div>
+        <div class="tel-bottom">
+          <span class="tel-curve" id="tel-v1-curve">cubic-bezier(0.34, 1.38, 0.64, 1)</span>
+          <span id="tel-v1-fps">144 HZ</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VARIANT 2: CMF-02 — BRAUN GALLERY
+         ==================================================================== -->
+    <section class="variant-card" aria-label="Variante CMF-02 Braun Gallery">
+      <div class="variant-meta">
+        <div class="variant-meta-top">
+          <span class="variant-code v2-code">CMF-02</span>
+          <span class="variant-personality">HIDRÁULICO · 0% OVERSHOOT</span>
+        </div>
+        <h2 class="variant-name">AURA CMF · BRAUN GALLERY</h2>
+        <p class="variant-desc">Dieter Rams / ET66. Cerámica mate, diales duales con count-up, Lower-Third broadcast, Match-Cut A–Z y teclas cóncavas.</p>
+      </div>
+
+      <div class="phone-chassis phone-v2" id="chassis-v2" style="--chassis-glow:#D71921">
+        <div class="hw-btn hw-vol-up"></div>
+        <div class="hw-btn hw-vol-dn"></div>
+        <div class="hw-btn hw-pwr"></div>
+
+        <div class="phone-screen v2-screen" id="screen-v2">
+          <div class="punch-hole"></div>
+          <div class="torch-overlay" id="v2-torch-overlay"></div>
+          <div class="torch-hud" id="v2-torch-hud">HALO CERÁMICO · 0%</div>
+
+          <!-- Status Bar -->
+          <div class="status-bar">
+            <span>ET66 · GALERÍA</span>
+            <div class="status-right">
+              <span>5G</span>
+              <span>84%</span>
+            </div>
+          </div>
+
+          <div class="v2-grille" aria-hidden="true"></div>
+
+          <!-- Dual-Dial Instrument Header (Match-Cuts to corner bug on A-Z scrub) -->
+          <div class="v2-header" id="v2-header">
+            <div class="v2-clock-col">
+              <div class="v2-time">
+                <span id="v2-hm">14:28</span>
+                <span class="v2-sec-pin" id="v2-sec">42</span>
+              </div>
+              <div class="v2-date-row">
+                <span class="v2-date">SÁB 26 DIC</span>
+                <button class="v2-notif-trigger" id="v2-notif-btn" type="button">
+                  <span class="v2-notif-dot"></span>
+                  <span>NOTIF</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="v2-dials">
+              <button class="v2-dial-gauge" id="v2-gauge-weather" type="button" title="Toca para animar count-up">
+                <canvas id="v2-canvas-weather" width="58" height="58"></canvas>
+                <div class="v2-dial-readout">
+                  <span class="v2-dial-num" id="v2-val-weather">17°</span>
+                  <span class="v2-dial-lbl">CLIMA</span>
+                </div>
+              </button>
+              <button class="v2-dial-gauge" id="v2-gauge-batt" type="button" title="Toca para animar count-up">
+                <canvas id="v2-canvas-batt" width="58" height="58"></canvas>
+                <div class="v2-dial-readout">
+                  <span class="v2-dial-num" id="v2-val-batt">84%</span>
+                  <span class="v2-dial-lbl">ENERGÍA</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Body + Match-Cut Editorial A-Z -->
+          <div class="v2-body">
+            <div class="v2-scroll" id="v2-scroll">
+              <div class="v2-section-hd">
+                <span>FAVORITOS · ESENCIALES</span>
+                <span>06</span>
+              </div>
+              <button class="v2-app-row" type="button" data-v2-app="Teléfono">
+                <div class="app-icon-box" data-icon="phone"></div>
+                <span class="v2-app-name">Teléfono</span>
+                <span class="v2-app-meta">01</span>
+              </button>
+              <button class="v2-app-row" type="button" data-v2-app="WhatsApp">
+                <div class="app-icon-box" data-icon="whatsapp"></div>
+                <span class="v2-app-name">WhatsApp</span>
+                <span class="v2-app-meta">02</span>
+              </button>
+              <button class="v2-app-row" type="button" data-v2-app="Spotify">
+                <div class="app-icon-box" data-icon="spotify"></div>
+                <span class="v2-app-name">Spotify</span>
+                <span class="v2-app-meta">03</span>
+              </button>
+              <button class="v2-app-row" type="button" data-v2-app="Calendario">
+                <div class="app-icon-box" data-icon="calendar"></div>
+                <span class="v2-app-name">Calendario</span>
+                <span class="v2-app-meta">15:00</span>
+              </button>
+              <button class="v2-app-row" type="button" data-v2-app="Cámara">
+                <div class="app-icon-box" data-icon="camera"></div>
+                <span class="v2-app-name">Cámara</span>
+                <span class="v2-app-meta">05</span>
+              </button>
+              <button class="v2-app-row" type="button" data-v2-app="Notas">
+                <div class="app-icon-box" data-icon="notes"></div>
+                <span class="v2-app-name">Notas</span>
+                <span class="v2-app-meta">06</span>
+              </button>
+            </div>
+
+            <!-- Editorial Match-Cut A-Z Overlay -->
+            <div class="v2-az-editorial" id="v2-az-editorial">
+              <div class="v2-az-letter-hd" id="v2-az-letter-hd">A</div>
+              <div id="v2-az-entries"></div>
+            </div>
+          </div>
+
+          <!-- Broadcast Lower-Third Notification Strap -->
+          <div class="v2-lower-third" id="v2-lower-third" role="status">
+            <div class="v2-lt-pin"></div>
+            <div class="v2-lt-body">
+              <span class="v2-lt-kicker">CALENDARIO · EN 32 MIN</span>
+              <span class="v2-lt-title">Revisión Industrial AURA CMF</span>
+              <span class="v2-lt-sub">Sala Galería 02 · Desliza o pulsa ✕</span>
+            </div>
+            <button class="v2-lt-close" id="v2-lt-close" type="button" aria-label="Cerrar notificación">✕</button>
+          </div>
+
+          <!-- V2 A-Z Rail -->
+          <div class="v2-az-rail" id="v2-az-rail" aria-label="Índice alfabético Match-Cut"></div>
+          <div class="az-lens v2-az-lens" id="v2-az-lens">A</div>
+
+          <!-- Floating Pods (IA & Braun ET66 Calc) -->
+          <div class="pod-backdrop" id="v2-pod-backdrop">
+            <div class="pod-sheet" id="v2-pod-ia" style="display:none">
+              <div class="pod-head">
+                <span>CONSOLA IA · BRAUN GALLERY</span>
+                <button class="pod-close" data-close-pod="v2" type="button">✕</button>
+              </div>
+              <div class="ia-prompts">
+                <button class="ia-chip" data-ia-ask="v2" data-ans="Clima estable en 17°C. Sin precipitaciones previstas hasta las 20:00.">Pronóstico arquitectónico</button>
+                <button class="ia-chip" data-ia-ask="v2" data-ans="Tienes 1 evento confirmado hoy: Revisión Industrial AURA CMF a las 15:00.">Resumen editorial del día</button>
+              </div>
+              <div class="ia-reply" id="v2-ia-reply"></div>
+            </div>
+            <div class="pod-sheet" id="v2-pod-calc" style="display:none">
+              <div class="pod-head">
+                <span>ET66 · CALCULADORA DE PRECISIÓN</span>
+                <button class="pod-close" data-close-pod="v2" type="button">✕</button>
+              </div>
+              <div class="calc-display" id="v2-calc-disp">0</div>
+              <div class="calc-grid" data-calc="v2"></div>
+            </div>
+          </div>
+
+          <!-- ET66 Concave Hardware Dock -->
+          <div class="v2-dock-wrap">
+            <div class="v2-dock">
+              <button class="v2-et-key v2-key-ia" id="v2-btn-ia" type="button">IA</button>
+              <button class="v2-et-key v2-key-luz" id="v2-btn-luz" type="button" title="Mantén pulsado y desliza arriba/abajo">LUZ</button>
+              <button class="v2-et-key v2-key-calc" id="v2-btn-calc" type="button">CALC</button>
+            </div>
+          </div>
+
+          <div class="home-indicator" style="background:var(--fg)"></div>
+        </div>
+      </div>
+
+      <!-- Live Motion Telemetry Pill -->
+      <div class="telemetry-pill" id="tel-v2">
+        <div class="tel-top">
+          <div class="tel-event-wrap">
+            <span class="tel-dot" style="background:var(--c2-accent)"></span>
+            <span class="tel-event" id="tel-v2-event">En reposo · Calma-Precisión</span>
+          </div>
+          <span class="tel-dur" id="tel-v2-dur" style="color:var(--c2-accent)">240ms</span>
+        </div>
+        <div class="tel-bottom">
+          <span class="tel-curve" id="tel-v2-curve">cubic-bezier(0.22, 1, 0.36, 1)</span>
+          <span id="tel-v2-fps">144 HZ</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VARIANT 3: CMF-03 — STEALTH AVIONICS
+         ==================================================================== -->
+    <section class="variant-card" aria-label="Variante CMF-03 Stealth Avionics">
+      <div class="variant-meta">
+        <div class="variant-meta-top">
+          <span class="variant-code v3-code">CMF-03</span>
+          <span class="variant-personality">AVIÓNICA · EXPO SNAP 144HZ</span>
+        </div>
+        <h2 class="variant-name">AURA CMF · STEALTH AVIONICS</h2>
+        <p class="variant-desc">OLED negro puro #000000, chip WCAG AAA, reloj orbital 60-LED, infografía de 4 niveles y onda Dot-Matrix desde la coordenada exacta.</p>
+      </div>
+
+      <div class="phone-chassis phone-v3" id="chassis-v3" style="--chassis-glow:#FF2A2A">
+        <div class="hw-btn hw-vol-up"></div>
+        <div class="hw-btn hw-vol-dn"></div>
+        <div class="hw-btn hw-pwr"></div>
+
+        <div class="phone-screen v3-screen" id="screen-v3" data-mood="oled">
+          <div class="punch-hole"></div>
+          <canvas class="v3-ripple-canvas" id="v3-ripple-canvas" width="348" height="744"></canvas>
+          <div class="torch-overlay" id="v3-torch-overlay"></div>
+          <div class="torch-hud" id="v3-torch-hud">HAZ VOLUMÉTRICO · 0%</div>
+
+          <!-- Status Bar -->
+          <div class="status-bar">
+            <span>OLED · 144HZ</span>
+            <div class="status-right">
+              <span>3.92V</span>
+              <span>84%</span>
+            </div>
+          </div>
+
+          <!-- OLED Contrast Mood Chip + Live WCAG AAA HUD -->
+          <div class="v3-hud-bar">
+            <button class="v3-mood-chip" id="v3-mood-btn" type="button">
+              <span class="v3-mood-dot"></span>
+              <span id="v3-mood-label">OLED Puro</span>
+            </button>
+            <div class="v3-wcag-hud" id="v3-wcag-hud">WCAG <span>21.0:1 AAA</span></div>
+          </div>
+
+          <!-- Dual-Face Interactive Clock (Silkscreen <-> 60-LED Orbital) -->
+          <button class="v3-clock-zone" id="v3-clock-zone" type="button" title="Toca para alternar reloj Dot-Matrix / Orbital 60-LED">
+            <div class="v3-face-digital">
+              <div class="v3-dot-time" id="v3-dot-time">14:28</div>
+              <div class="v3-clock-sub">TOCA → ORBITAL 60-LED</div>
+            </div>
+            <div class="v3-face-orbital">
+              <canvas id="v3-orbital-canvas" width="106" height="106"></canvas>
+            </div>
+          </button>
+
+          <!-- Scrollable Content -->
+          <div class="v3-scroll" id="v3-scroll">
+            <!-- 4-Tier Expandable Infographic Telemetry -->
+            <div class="v3-infographic-card" id="v3-info-card" role="button" tabindex="0">
+              <div class="v3-info-head">
+                <div class="v3-info-left">
+                  <div class="v3-tier1-icon">
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="M2 11h12M4 8V5m4 3V3m4 5V6"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="v3-info-nums"><span id="v3-info-temp">17</span>°C · <span id="v3-info-batt">84</span>%</div>
+                    <div class="v3-info-tag">TELEMETRÍA · TOCA PARA INFOGRAFÍA</div>
+                  </div>
+                </div>
+                <span class="mono" style="font-size:10px;color:var(--accent)" id="v3-info-arrow">+</span>
+              </div>
+
+              <div class="v3-info-drawer">
+                <!-- Tier 3: Staircase Hourly Temperature Bar Chart -->
+                <div class="v3-chart-row">
+                  <div class="v3-bar-col" style="--i:0"><div class="v3-bar-fill" style="height:52%"></div><span class="v3-bar-lbl">14H</span></div>
+                  <div class="v3-bar-col" style="--i:1"><div class="v3-bar-fill" style="height:68%"></div><span class="v3-bar-lbl">15H</span></div>
+                  <div class="v3-bar-col peak" style="--i:2"><div class="v3-bar-fill" style="height:92%"></div><span class="v3-bar-lbl">16H</span></div>
+                  <div class="v3-bar-col" style="--i:3"><div class="v3-bar-fill" style="height:76%"></div><span class="v3-bar-lbl">17H</span></div>
+                  <div class="v3-bar-col" style="--i:4"><div class="v3-bar-fill" style="height:60%"></div><span class="v3-bar-lbl">18H</span></div>
+                  <div class="v3-bar-col" style="--i:5"><div class="v3-bar-fill" style="height:44%"></div><span class="v3-bar-lbl">19H</span></div>
+                </div>
+                <!-- Tier 4: 10-Cell Segmented Power Bar -->
+                <div class="v3-power-row">
+                  <div class="v3-power-meta">
+                    <span>CELDAS DE ENERGÍA · 8/10</span>
+                    <span>3.92V · 31°C</span>
+                  </div>
+                  <div class="v3-power-cells" id="v3-power-cells"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Favorites (Exact-Coordinate Dot-Matrix Launch Ripple) -->
+            <button class="v3-app-row" type="button" data-v3-app="WhatsApp">
+              <div class="app-icon-box" data-icon="whatsapp"></div>
+              <span class="v3-app-name">WhatsApp</span>
+              <span class="v3-app-code">MSG · 02</span>
+            </button>
+            <button class="v3-app-row" type="button" data-v3-app="Spotify">
+              <div class="app-icon-box" data-icon="spotify"></div>
+              <span class="v3-app-name">Spotify</span>
+              <span class="v3-app-code">AUD · 96K</span>
+            </button>
+            <button class="v3-app-row" type="button" data-v3-app="Cámara">
+              <div class="app-icon-box" data-icon="camera"></div>
+              <span class="v3-app-name">Cámara</span>
+              <span class="v3-app-code">RAW · 50M</span>
+            </button>
+            <button class="v3-app-row" type="button" data-v3-app="DeepSeek">
+              <div class="app-icon-box" data-icon="deepseek"></div>
+              <span class="v3-app-name">DeepSeek</span>
+              <span class="v3-app-code">LLM · R1</span>
+            </button>
+            <button class="v3-app-row" type="button" data-v3-app="Notas">
+              <div class="app-icon-box" data-icon="notes"></div>
+              <span class="v3-app-name">Notas</span>
+              <span class="v3-app-code">SYNC · OK</span>
+            </button>
+          </div>
+
+          <!-- V3 A-Z Rail -->
+          <div class="v3-az-rail" id="v3-az-rail" aria-label="Índice alfabético Avionics"></div>
+          <div class="az-lens v3-az-lens" id="v3-az-lens">A</div>
+
+          <!-- Floating Depth-Blur Pods (IA 5x15 Neural Wave & Calc) -->
+          <div class="pod-backdrop" id="v3-pod-backdrop">
+            <div class="pod-sheet" id="v3-pod-ia" style="display:none">
+              <div class="pod-head">
+                <span>NÚCLEO NEURONAL · ONDA 5×15</span>
+                <button class="pod-close" data-close-pod="v3" type="button">✕</button>
+              </div>
+              <canvas id="v3-neural-canvas" width="280" height="58" style="width:100%;height:58px"></canvas>
+              <div class="ia-prompts">
+                <button class="ia-chip" data-ia-ask="v3" data-ans="Contraste verificado WCAG AAA (21.0:1). Frecuencia de refresco bloqueada a 144 Hz.">Verificar telemetría OLED</button>
+                <button class="ia-chip" data-ia-ask="v3" data-ans="Consumo en reposo: 0.4W. 8 de 10 celdas activas, autonomía de 14.3 horas.">Diagnóstico de energía</button>
+              </div>
+              <div class="ia-reply" id="v3-ia-reply"></div>
+            </div>
+            <div class="pod-sheet" id="v3-pod-calc" style="display:none">
+              <div class="pod-head">
+                <span>CALCULADORA AVIÓNICA</span>
+                <button class="pod-close" data-close-pod="v3" type="button">✕</button>
+              </div>
+              <div class="calc-display" id="v3-calc-disp">0</div>
+              <div class="calc-grid" data-calc="v3"></div>
+            </div>
+          </div>
+
+          <!-- Monolith CMF Dock + Live 24-Dot Status Strip -->
+          <div class="v3-dock-wrap">
+            <div class="v3-monolith">
+              <button class="v3-mono-btn" id="v3-btn-ia" type="button">IA</button>
+              <button class="v3-mono-btn v3-mono-luz" id="v3-btn-luz" type="button" title="Mantén pulsado y desliza arriba/abajo">LUZ</button>
+              <button class="v3-mono-btn" id="v3-btn-calc" type="button">CALC</button>
+            </div>
+            <canvas class="v3-status-strip-canvas" id="v3-strip-canvas" width="316" height="10"></canvas>
+          </div>
+
+          <div class="home-indicator" style="background:var(--fg)"></div>
+        </div>
+      </div>
+
+      <!-- Live Motion Telemetry Pill -->
+      <div class="telemetry-pill" id="tel-v3">
+        <div class="tel-top">
+          <div class="tel-event-wrap">
+            <span class="tel-dot" style="background:var(--c3-accent)"></span>
+            <span class="tel-event" id="tel-v3-event">En reposo · Aviónica 144Hz</span>
+          </div>
+          <span class="tel-dur" id="tel-v3-dur" style="color:var(--c3-accent)">180ms</span>
+        </div>
+        <div class="tel-bottom">
+          <span class="tel-curve" id="tel-v3-curve">cubic-bezier(0.16, 1, 0.3, 1)</span>
+          <span id="tel-v3-fps">144 HZ</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==========================================================================
+     GLOBAL STUDIO STATE & SPEED SCALING (1.0x vs 0.3x Slow-Mo)
+     ========================================================================== */
+  const state = {
+    theme: 'dark',
+    energy: 'calm',
+    icons: 'led',
+    speedRate: 1.0, // 1.0 or 0.3 (multiplies canvas dt & counter speeds)
+    demoRunning: false,
+    demoTimers: []
+  };
+
+  function cssDurationLabel(baseMs) {
+    if (state.speedRate === 1.0) return `${baseMs}ms`;
+    const slowMs = Math.round(baseMs / state.speedRate);
+    return `${baseMs}ms → ${slowMs}ms (0.3×)`;
+  }
+
+  function updateTelemetry(variant, eventName, curve, baseMs) {
+    const pill = document.getElementById(`tel-${variant}`);
+    const ev = document.getElementById(`tel-${variant}-event`);
+    const dur = document.getElementById(`tel-${variant}-dur`);
+    const crv = document.getElementById(`tel-${variant}-curve`);
+    if (!pill) return;
+    ev.textContent = eventName;
+    dur.textContent = cssDurationLabel(baseMs);
+    crv.textContent = curve;
+    const cls = `flash-${variant}`;
+    pill.classList.remove(cls);
+    void pill.offsetWidth;
+    pill.classList.add(cls);
+    clearTimeout(pill._t);
+    pill._t = setTimeout(() => pill.classList.remove(cls), 900);
+  }
+
+  /* Global Segmented Controls */
+  document.querySelectorAll('.seg-wrap').forEach(group => {
+    const ctrl = group.dataset.ctrl;
+    group.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        group.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const val = btn.dataset.val;
+        document.documentElement.setAttribute(`data-${ctrl}`, val);
+        if (ctrl === 'theme') state.theme = val;
+        if (ctrl === 'energy') state.energy = val;
+        if (ctrl === 'icons') state.icons = val;
+        if (ctrl === 'speed') {
+          state.speedRate = parseFloat(val);
+          ['v1', 'v2', 'v3'].forEach(v => {
+            const fpsEl = document.getElementById(`tel-${v}-fps`);
+            if (fpsEl) fpsEl.textContent = state.speedRate < 1 ? '43 HZ (0.3×)' : '144 HZ';
+          });
+        }
+        drawV2Gauges();
+      });
+    });
+  });
+
+  /* ==========================================================================
+     DETERMINISTIC 5x5 LED MONOGRAMS + MINIMAL GLASS SVGS (currentColor)
+     ========================================================================== */
+  const LED_MAPS = {
+    whatsapp: ['01110','10001','10101','10011','01101'],
+    spotify:  ['01110','11111','01110','11110','01100'],
+    camera:   ['01110','11111','10101','10101','11111'],
+    notes:    ['11110','10011','11101','10001','11111'],
+    settings: ['01010','11111','01010','11111','01010'],
+    phone:    ['11000','11100','01110','00111','00011'],
+    calendar: ['10101','11111','10001','10101','11111'],
+    nequi:    ['10001','11001','10101','10011','10001'],
+    banco:    ['11110','10001','11110','10001','11110'],
+    nu:       ['10001','11001','10101','10011','10001'],
+    gemini:   ['00100','01110','11111','01110','00100'],
+    deepseek: ['11100','10010','10001','10010','11100'],
+    chatgpt:  ['01110','10101','11011','10101','01110']
+  };
+
+  const GLASS_PATHS = {
+    whatsapp: '<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/>',
+    spotify:  '<circle cx="12" cy="12" r="9"/><path d="M8 10.5c2.5-.8 5.5-.6 8 .5M8.5 13.5c2-.6 4.5-.4 6.5.4"/>',
+    camera:   '<rect x="3" y="6" width="18" height="13" rx="3"/><circle cx="12" cy="12.5" r="3.2"/><path d="M8.5 6L10 4h4l1.5 2"/>',
+    notes:    '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    settings: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+    phone:    '<path d="M6.5 4h3l1.2 4-2 1.5a11 11 0 0 0 5.8 5.8l1.5-2 4 1.2v3a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.5 6.2 2 2 0 0 1 6.5 4Z"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    nequi:    '<path d="M5 19V5l14 14V5"/>',
+    banco:    '<path d="M3 10h18M5 10v8M10 10v8M14 10v8M19 10v8M3 18h18M12 3l9 7H3l9-7Z"/>',
+    nu:       '<path d="M5 18V8a4 4 0 0 1 8 0v10M13 8a4 4 0 0 1 6 0v10"/>',
+    gemini:   '<path d="M12 3c1.2 5.2 3.8 7.8 9 9-5.2 1.2-7.8 3.8-9 9-1.2-5.2-3.8-7.8-9-9 5.2-1.2 7.8-3.8 9-9Z"/>',
+    deepseek: '<circle cx="12" cy="12" r="8"/><path d="M9 12h6M12 9v6"/>',
+    chatgpt:  '<polygon points="12,3 19.5,7.5 19.5,16.5 12,21 4.5,16.5 4.5,7.5"/>'
+  };
+
+  function buildLedSvg(key) {
+    const grid = LED_MAPS[key] || LED_MAPS.gemini;
+    let circles = '';
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 5; c++) {
+        const on = grid[r][c] === '1';
+        circles += `<circle cx="${2.5 + c * 3.75}" cy="${2.5 + r * 3.75}" r="${on ? 1.35 : 0.75}" fill="currentColor" opacity="${on ? 1 : 0.16}"/>`;
+      }
+    }
+    return `<svg class="icon-led-svg" viewBox="0 0 20 20" aria-hidden="true">${circles}</svg>`;
+  }
+
+  function buildGlassSvg(key) {
+    const p = GLASS_PATHS[key] || GLASS_PATHS.gemini;
+    return `<svg class="icon-glass-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  }
+
+  document.querySelectorAll('[data-icon]').forEach(el => {
+    const key = el.dataset.icon;
+    el.innerHTML = buildLedSvg(key) + buildGlassSvg(key);
+  });
+
+  /* ==========================================================================
+     REAL-TIME CLOCK SYNC (All 3 Variants)
+     ========================================================================== */
+  function updateClocks() {
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const ss = String(d.getSeconds()).padStart(2, '0');
+    document.getElementById('v1-hr').textContent = hh;
+    document.getElementById('v1-min').textContent = mm;
+    document.getElementById('v2-hm').textContent = `${hh}:${mm}`;
+    document.getElementById('v2-sec').textContent = ss;
+    document.getElementById('v3-dot-time').textContent = `${hh}:${mm}`;
+  }
+  updateClocks();
+  setInterval(updateClocks, 1000);
+
+  /* ==========================================================================
+     WORKING CALCULATOR ENGINE (Shared across V1, V2, V3 + V1 LCD Sync)
+     ========================================================================== */
+  const CALC_KEYS = ['C','÷','×','⌫','7','8','9','-','4','5','6','+','1','2','3','=','0','.'];
+  const calcState = { v1: '0', v2: '0', v3: '0' };
+
+  function evalExpr(expr) {
+    try {
+      const clean = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/[^0-9+\-*/.]/g, '');
+      if (!clean) return '0';
+      const val = Function(`"use strict"; return (${clean})`)();
+      if (!isFinite(val)) return 'ERR';
+      return String(Math.round(val * 10000) / 10000);
+    } catch { return 'ERR'; }
+  }
+
+  document.querySelectorAll('.calc-grid').forEach(grid => {
+    const v = grid.dataset.calc;
+    CALC_KEYS.forEach(k => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'calc-key' + (['÷','×','-','+'].includes(k) ? ' op' : '') + (k === '=' ? ' eq' : '');
+      if (k === '0') btn.style.gridColumn = 'span 2';
+      if (k === '=') btn.style.gridRow = 'span 2';
+      if (k === '=') btn.style.height = 'auto';
+      btn.textContent = k;
+      btn.addEventListener('click', () => {
+        let cur = calcState[v];
+        if (k === 'C') cur = '0';
+        else if (k === '⌫') cur = cur.length > 1 ? cur.slice(0, -1) : '0';
+        else if (k === '=') cur = evalExpr(cur);
+        else cur = (cur === '0' || cur === 'ERR') && !'.÷×-+'.includes(k) ? k : cur + k;
+        calcState[v] = cur;
+        document.getElementById(`${v}-calc-disp`).textContent = cur;
+        if (v === 'v1') {
+          document.getElementById('v1-dock-lcd').textContent = cur === '0' ? 'CALC' : cur;
+          updateTelemetry('v1', `Calc LCD Sync (${cur})`, 'cubic-bezier(0.34, 1.38, 0.64, 1)', 140);
+        } else if (v === 'v2') {
+          updateTelemetry('v2', `ET66 Tecla (${k})`, 'cubic-bezier(0.22, 1, 0.36, 1)', 140);
+        } else {
+          updateTelemetry('v3', `Aviónica Calc (${k})`, 'cubic-bezier(0.16, 1, 0.3, 1)', 140);
+        }
+      });
+      grid.appendChild(btn);
+    });
+  });
+
+  /* Pod Open/Close Helpers */
+  function openPod(v, which) {
+    const bd = document.getElementById(`${v}-pod-backdrop`);
+    const ia = document.getElementById(`${v}-pod-ia`);
+    const calc = document.getElementById(`${v}-pod-calc`);
+    const isAlreadyOpen = bd.classList.contains('open') && (which === 'ia' ? ia.style.display !== 'none' : calc.style.display !== 'none');
+    if (isAlreadyOpen) { closePod(v); return; }
+    ia.style.display = which === 'ia' ? 'block' : 'none';
+    calc.style.display = which === 'calc' ? 'block' : 'none';
+    bd.classList.add('open');
+    const curves = { v1: 'cubic-bezier(0.34, 1.38, 0.64, 1)', v2: 'cubic-bezier(0.22, 1, 0.36, 1)', v3: 'cubic-bezier(0.16, 1, 0.3, 1)' };
+    updateTelemetry(v, `Depth-Blur Pod · ${which.toUpperCase()}`, curves[v], 240);
+  }
+
+  function closePod(v) {
+    document.getElementById(`${v}-pod-backdrop`).classList.remove('open');
+  }
+
+  document.querySelectorAll('[data-close-pod]').forEach(btn => {
+    btn.addEventListener('click', () => closePod(btn.dataset.closePod));
+  });
+
+  document.querySelectorAll('.pod-backdrop').forEach(bd => {
+    bd.addEventListener('click', e => {
+      if (e.target === bd) bd.classList.remove('open');
+    });
+  });
+
+  document.querySelectorAll('[data-ia-ask]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = btn.dataset.iaAsk;
+      const rep = document.getElementById(`${v}-ia-reply`);
+      rep.textContent = btn.dataset.ans;
+      rep.classList.add('show');
+    });
+  });
+
+  /* ==========================================================================
+     VARIANT 1 INTERACTIONS: Smart Auto-Collapse, Vinyl 3D Flip, Folders,
+                             Follow-Through, A-Z Ruler, 12-LED Hold-to-Glide
+     ========================================================================== */
+  let v1MusicOn = false;
+  let v1VinylFlipped = false;
+  let v1TorchLevel = 0; // 0..4 (0, 3, 6, 9, 12 LEDs)
+
+  const v1MusicBtn = document.getElementById('v1-music-btn');
+  const v1TelShell = document.getElementById('v1-tel-shell');
+  const v1VinylSlot = document.getElementById('v1-vinyl-slot');
+  const v1VinylCard = document.getElementById('v1-vinyl-card');
+
+  function toggleV1Music(force) {
+    v1MusicOn = typeof force === 'boolean' ? force : !v1MusicOn;
+    v1MusicBtn.classList.toggle('active', v1MusicOn);
+    v1TelShell.classList.toggle('collapsed', v1MusicOn);
+    v1VinylSlot.classList.toggle('open', v1MusicOn);
+    updateTelemetry(
+      'v1',
+      v1MusicOn ? 'Smart Auto-Collapse → 34px + Vinyl' : 'Expandir Telemetría 9×7',
+      'cubic-bezier(0.34, 1.38, 0.64, 1)',
+      280
+    );
+  }
+  v1MusicBtn.addEventListener('click', () => toggleV1Music());
+
+  /* Vinyl Tap or Horizontal Swipe to Flip 180deg */
+  const v1VinylScene = document.getElementById('v1-vinyl-scene');
+  let vinylStartX = 0;
+  function flipV1Vinyl(force) {
+    v1VinylFlipped = typeof force === 'boolean' ? force : !v1VinylFlipped;
+    v1VinylCard.classList.toggle('flipped', v1VinylFlipped);
+    updateTelemetry(
+      'v1',
+      v1VinylFlipped ? 'Vinyl 3D Flip 180° → EQ 5×15' : 'Vinyl 3D Flip 0° → Micro-Surcos',
+      'cubic-bezier(0.34, 1.38, 0.64, 1)',
+      420
+    );
+  }
+  v1VinylScene.addEventListener('pointerdown', e => { vinylStartX = e.clientX; });
+  v1VinylScene.addEventListener('pointerup', e => {
+    const dx = Math.abs(e.clientX - vinylStartX);
+    if (dx > 24 || dx < 10) flipV1Vinyl();
+  });
+
+  /* Tactile Folders (40ms mechanical overshoot cascade) */
+  function toggleV1Folder(which) {
+    const btnFin = document.getElementById('v1-fold-fin');
+    const btnIa = document.getElementById('v1-fold-ia');
+    const drFin = document.getElementById('v1-drawer-fin');
+    const drIa = document.getElementById('v1-drawer-ia');
+    const isFin = which === 'fin';
+    const targetDr = isFin ? drFin : drIa;
+    const otherDr = isFin ? drIa : drFin;
+    const targetBtn = isFin ? btnFin : btnIa;
+    const otherBtn = isFin ? btnIa : btnFin;
+    const willOpen = !targetDr.classList.contains('open');
+    otherDr.classList.remove('open');
+    otherBtn.classList.remove('open');
+    targetDr.classList.toggle('open', willOpen);
+    targetBtn.classList.toggle('open', willOpen);
+    updateTelemetry(
+      'v1',
+      willOpen ? `Carpeta ${isFin ? 'Finanzas' : 'IA'} · Cascada 40ms` : 'Cerrar Carpeta',
+      willOpen ? 'cubic-bezier(0.34, 1.38, 0.64, 1)' : 'cubic-bezier(0.7, 0, 0.84, 0)',
+      willOpen ? 260 : 160
+    );
+  }
+  document.getElementById('v1-fold-fin').addEventListener('click', () => toggleV1Folder('fin'));
+  document.getElementById('v1-fold-ia').addEventListener('click', () => toggleV1Folder('ia'));
+
+  /* Favorites 45ms Follow-Through */
+  document.querySelectorAll('[data-v1-app]').forEach(row => {
+    row.addEventListener('click', () => {
+      document.querySelectorAll('[data-v1-app]').forEach(r => r.classList.remove('tapped'));
+      row.classList.add('tapped');
+      updateTelemetry('v1', `Follow-Through 45ms · ${row.dataset.v1App}`, 'cubic-bezier(0.34, 1.38, 0.64, 1)', 220);
+      setTimeout(() => row.classList.remove('tapped'), 520);
+    });
+  });
+
+  document.getElementById('v1-btn-ia').addEventListener('click', () => openPod('v1', 'ia'));
+  document.getElementById('v1-btn-calc').addEventListener('click', () => openPod('v1', 'calc'));
+
+  /* V1 Engraved Millimeter A-Z Rail */
+  const ALPHABET = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('');
+  const V1_TICKS = ['A','C','E','G','I','K','M','O','Q','S','U','W','Z'];
+  const v1AzRail = document.getElementById('v1-az-rail');
+  const v1AzLens = document.getElementById('v1-az-lens');
+  V1_TICKS.forEach((ch, idx) => {
+    const el = document.createElement('div');
+    el.className = 'v1-az-tick' + (idx % 3 === 0 ? ' major' : '');
+    el.textContent = ch;
+    v1AzRail.appendChild(el);
+  });
+
+  function setupAzRail(rail, lens, letters, onLetter, onEnd) {
+    let dragging = false;
+    function handle(clientY) {
+      const rect = rail.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+      const idx = Math.min(letters.length - 1, Math.floor(ratio * letters.length));
+      const ch = letters[idx];
+      const screenRect = rail.parentElement.getBoundingClientRect();
+      lens.style.top = `${rect.top - screenRect.top + ratio * rect.height}px`;
+      lens.textContent = ch;
+      lens.classList.add('active');
+      onLetter(ch, idx);
+    }
+    rail.addEventListener('pointerdown', e => {
+      dragging = true;
+      rail.setPointerCapture(e.pointerId);
+      handle(e.clientY);
+    });
+    rail.addEventListener('pointermove', e => { if (dragging) handle(e.clientY); });
+    const stop = () => {
+      if (!dragging) return;
+      dragging = false;
+      lens.classList.remove('active');
+      if (onEnd) onEnd();
+    };
+    rail.addEventListener('pointerup', stop);
+    rail.addEventListener('pointercancel', stop);
+  }
+
+  setupAzRail(v1AzRail, v1AzLens, V1_TICKS, (ch, idx) => {
+    v1AzRail.querySelectorAll('.v1-az-tick').forEach((t, i) => t.classList.toggle('active', i === idx));
+    updateTelemetry('v1', `Regla A–Z · Índice ${ch}`, 'cubic-bezier(0.34, 1.38, 0.64, 1)', 140);
+  }, () => {
+    v1AzRail.querySelectorAll('.v1-az-tick').forEach(t => t.classList.remove('active'));
+  });
+
+  /* Hold-to-Glide Flashlight Helper (All 3 Variants) */
+  function setupHoldToGlideTorch(btn, onLevelChange) {
+    let active = false;
+    let startY = 0;
+    function calcLevel(y) {
+      const dy = startY - y; // drag up increases intensity
+      if (dy < 18) return 1;
+      if (dy < 52) return 2;
+      if (dy < 88) return 3;
+      return 4;
+    }
+    btn.addEventListener('pointerdown', e => {
+      active = true;
+      startY = e.clientY;
+      btn.setPointerCapture(e.pointerId);
+      onLevelChange(1);
+    });
+    btn.addEventListener('pointermove', e => {
+      if (!active) return;
+      onLevelChange(calcLevel(e.clientY));
+    });
+    const release = () => {
+      if (!active) return;
+      active = false;
+      onLevelChange(0);
+    };
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointercancel', release);
+  }
+
+  function setV1Torch(lvl) {
+    v1TorchLevel = lvl;
+    const ov = document.getElementById('v1-torch-overlay');
+    const hud = document.getElementById('v1-torch-hud');
+    const pct = lvl * 25;
+    const leds = lvl * 3;
+    if (lvl === 0) {
+      ov.style.opacity = '0';
+      hud.classList.remove('active');
+    } else {
+      const a = 0.14 + lvl * 0.11;
+      ov.style.background = `radial-gradient(ellipse 90% 72% at 50% 88%, rgba(255, 198, 130, ${a}) 0%, rgba(255, 77, 0, ${a * 0.45}) 48%, transparent 82%)`;
+      ov.style.opacity = '1';
+      hud.textContent = `LINTERNA · ${pct === 100 ? 'MÁX' : pct + '%'} · ${leds}/12 LED`;
+      hud.classList.add('active');
+      updateTelemetry('v1', `Hold-to-Glide 12-LED (${leds}/12)`, 'cubic-bezier(0.34, 1.38, 0.64, 1)', 160);
+    }
+  }
+  setupHoldToGlideTorch(document.getElementById('v1-btn-luz'), setV1Torch);
+
+  /* ==========================================================================
+     VARIANT 2 INTERACTIONS: Dual-Dial Count-Up, Lower-Third Strap,
+                             Match-Cut A-Z, ET66 Concave Dock
+     ========================================================================== */
+  const v2DialState = { weather: 17, batt: 84 };
+
+  function drawV2Gauges() {
+    const isLight = state.theme === 'light';
+    const track = isLight ? 'rgba(28,26,23,0.14)' : 'rgba(244,240,232,0.14)';
+    const fg = isLight ? '#1C1A17' : '#F4F1EA';
+    const drawArc = (id, frac, color) => {
+      const c = document.getElementById(id);
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 58, 58);
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.strokeStyle = track;
+      ctx.arc(29, 29, 23, Math.PI * 0.75, Math.PI * 2.25);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.arc(29, 29, 23, Math.PI * 0.75, Math.PI * 0.75 + Math.PI * 1.5 * Math.max(0, Math.min(1, frac)));
+      ctx.stroke();
+    };
+    drawArc('v2-canvas-weather', v2DialState.weather / 35, '#D71921');
+    drawArc('v2-canvas-batt', v2DialState.batt / 100, fg);
+  }
+  drawV2Gauges();
+
+  function animateV2CountUp(which) {
+    const target = which === 'weather' ? 17 : 84;
+    const suffix = which === 'weather' ? '°' : '%';
+    const el = document.getElementById(`v2-val-${which}`);
+    const baseDur = 480;
+    const dur = baseDur / state.speedRate;
+    const start = performance.now();
+    updateTelemetry('v2', `Dual-Dial Count-Up (${which === 'weather' ? '17°' : '84%'})`, 'easeOutCubic · (0.22, 1, 0.36, 1)', baseDur);
+    function tick(now) {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - t, 3); // easeOutCubic
+      const val = Math.round(target * eased);
+      v2DialState[which] = target * eased;
+      el.textContent = `${val}${suffix}`;
+      drawV2Gauges();
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  document.getElementById('v2-gauge-weather').addEventListener('click', () => animateV2CountUp('weather'));
+  document.getElementById('v2-gauge-batt').addEventListener('click', () => animateV2CountUp('batt'));
+
+  /* Broadcast Lower-Third Notification Strap */
+  const v2LT = document.getElementById('v2-lower-third');
+  function showV2LowerThird(show) {
+    v2LT.classList.toggle('visible', show);
+    updateTelemetry(
+      'v2',
+      show ? 'Broadcast Lower-Third · Entrada' : 'Broadcast Lower-Third · Salida',
+      show ? 'cubic-bezier(0.22, 1, 0.36, 1)' : 'cubic-bezier(0.7, 0, 0.84, 0)',
+      show ? 220 : 160
+    );
+  }
+  document.getElementById('v2-notif-btn').addEventListener('click', () => {
+    showV2LowerThird(!v2LT.classList.contains('visible'));
+  });
+  document.getElementById('v2-lt-close').addEventListener('click', () => showV2LowerThird(false));
+
+  /* Swipe to dismiss Lower-Third */
+  let ltStartX = 0;
+  v2LT.addEventListener('pointerdown', e => { ltStartX = e.clientX; });
+  v2LT.addEventListener('pointerup', e => {
+    if (Math.abs(e.clientX - ltStartX) > 40) showV2LowerThird(false);
+  });
+
+  /* V2 Favorites active pin */
+  document.querySelectorAll('[data-v2-app]').forEach(row => {
+    row.addEventListener('click', () => {
+      document.querySelectorAll('[data-v2-app]').forEach(r => r.classList.remove('active-pin'));
+      row.classList.add('active-pin');
+      updateTelemetry('v2', `Selección Braun · ${row.dataset.v2App}`, 'cubic-bezier(0.22, 1, 0.36, 1)', 180);
+    });
+  });
+
+  /* Match-Cut A-Z Rail */
+  const V2_CATALOG = {
+    A: ['Ajustes Aura', 'Archivos', 'Alarma'],
+    C: ['Calendario', 'Cámara', 'Calculadora'],
+    D: ['DeepSeek', 'Documentos', 'Drive'],
+    G: ['Galería', 'Gemini', 'Gmail'],
+    M: ['Mapas', 'Mensajes', 'Música'],
+    N: ['Nequi', 'Notas', 'Noticias'],
+    S: ['Spotify', 'Salud', 'Seguridad'],
+    W: ['WhatsApp', 'Weather', 'Wallet']
+  };
+  const V2_LETTERS = Object.keys(V2_CATALOG);
+  const v2AzRail = document.getElementById('v2-az-rail');
+  const v2AzLens = document.getElementById('v2-az-lens');
+  const v2Screen = document.getElementById('screen-v2');
+  const v2AzEntries = document.getElementById('v2-az-entries');
+  const v2AzLetterHd = document.getElementById('v2-az-letter-hd');
+
+  V2_LETTERS.forEach(ch => {
+    const el = document.createElement('div');
+    el.className = 'v2-az-char';
+    el.textContent = ch;
+    v2AzRail.appendChild(el);
+  });
+
+  function renderV2Editorial(ch) {
+    v2AzLetterHd.textContent = ch;
+    const list = V2_CATALOG[ch] || [];
+    v2AzEntries.innerHTML = list.map((name, i) =>
+      `<div class="v2-az-entry" style="--i:${i}"><span>${name}</span><span class="mono" style="font-size:10px;color:var(--muted)">0${i + 1}</span></div>`
+    ).join('');
+  }
+
+  let v2LastChar = '';
+  setupAzRail(v2AzRail, v2AzLens, V2_LETTERS, (ch, idx) => {
+    v2Screen.classList.add('az-active');
+    v2AzRail.querySelectorAll('.v2-az-char').forEach((el, i) => el.classList.toggle('active', i === idx));
+    if (ch !== v2LastChar) {
+      v2LastChar = ch;
+      renderV2Editorial(ch);
+      updateTelemetry('v2', `Match-Cut A–Z · Sección ${ch} (45ms)`, 'cubic-bezier(0.22, 1, 0.36, 1)', 240);
+    }
+  }, () => {
+    v2Screen.classList.remove('az-active');
+    v2AzRail.querySelectorAll('.v2-az-char').forEach(el => el.classList.remove('active'));
+    v2LastChar = '';
+    updateTelemetry('v2', 'Match-Cut A–Z · Retorno', 'cubic-bezier(0.7, 0, 0.84, 0)', 160);
+  });
+
+  /* V2 ET66 Dock */
+  document.getElementById('v2-btn-ia').addEventListener('click', () => openPod('v2', 'ia'));
+  document.getElementById('v2-btn-calc').addEventListener('click', () => openPod('v2', 'calc'));
+  setupHoldToGlideTorch(document.getElementById('v2-btn-luz'), lvl => {
+    const ov = document.getElementById('v2-torch-overlay');
+    const hud = document.getElementById('v2-torch-hud');
+    const btn = document.getElementById('v2-btn-luz');
+    btn.classList.toggle('lit', lvl > 0);
+    if (lvl === 0) {
+      ov.style.opacity = '0';
+      hud.classList.remove('active');
+    } else {
+      const a = 0.14 + lvl * 0.1;
+      ov.style.background = `radial-gradient(circle at 50% 88%, rgba(255, 245, 224, ${a}) 0%, rgba(215, 25, 33, ${a * 0.2}) 48%, transparent 78%)`;
+      ov.style.opacity = '1';
+      hud.textContent = `HALO CERÁMICO · ${lvl * 25}%`;
+      hud.classList.add('active');
+      updateTelemetry('v2', `Halo Cerámico · ${lvl * 25}%`, 'cubic-bezier(0.22, 1, 0.36, 1)', 160);
+    }
+  });
+
+  /* ==========================================================================
+     VARIANT 3 INTERACTIONS: OLED Mood Chip + WCAG AAA, Dual-Face 60-LED Clock,
+                             4-Tier Infographic, Exact-Coordinate Launch Ripple
+     ========================================================================== */
+  const V3_MOODS = [
+    { key: 'oled',   label: 'OLED Puro',     wcag: '21.0:1 AAA' },
+    { key: 'sunset', label: 'Atardecer CMF', wcag: '18.4:1 AAA' },
+    { key: 'chrome', label: 'Cromo',         wcag: '19.2:1 AAA' }
+  ];
+  let v3MoodIdx = 0;
+  document.getElementById('v3-mood-btn').addEventListener('click', () => {
+    v3MoodIdx = (v3MoodIdx + 1) % V3_MOODS.length;
+    const m = V3_MOODS[v3MoodIdx];
+    document.getElementById('screen-v3').setAttribute('data-mood', m.key);
+    document.getElementById('v3-mood-label').textContent = m.label;
+    document.getElementById('v3-wcag-hud').innerHTML = `WCAG <span>${m.wcag}</span>`;
+    updateTelemetry('v3', `Mood OLED · ${m.label} (${m.wcag})`, 'cubic-bezier(0.16, 1, 0.3, 1)', 220);
+  });
+
+  /* Dual-Face Clock Morph (Silkscreen <-> 60-LED Orbital) */
+  const v3ClockZone = document.getElementById('v3-clock-zone');
+  function toggleV3Clock(force) {
+    const isOrb = typeof force === 'boolean' ? force : !v3ClockZone.classList.contains('orbital');
+    v3ClockZone.classList.toggle('orbital', isOrb);
+    updateTelemetry(
+      'v3',
+      isOrb ? 'Clock Morph → Orbital 60-LED' : 'Clock Morph → Dot-Matrix',
+      'cubic-bezier(0.16, 1, 0.3, 1)',
+      260
+    );
+  }
+  v3ClockZone.addEventListener('click', () => toggleV3Clock());
+
+  /* Populate 10-Cell Power Bar */
+  const v3PowerCells = document.getElementById('v3-power-cells');
+  for (let i = 0; i < 10; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'v3-pcell' + (i < 8 ? ' lit' : '') + (i === 7 ? ' hot' : '');
+    cell.style.setProperty('--i', i);
+    v3PowerCells.appendChild(cell);
+  }
+
+  /* 4-Tier Expandable Infographic Telemetry */
+  const v3InfoCard = document.getElementById('v3-info-card');
+  function toggleV3Info(force) {
+    const exp = typeof force === 'boolean' ? force : !v3InfoCard.classList.contains('expanded');
+    v3InfoCard.classList.toggle('expanded', exp);
+    document.getElementById('v3-info-arrow').textContent = exp ? '−' : '+';
+    if (exp) {
+      // Tier 2 easeOutCubic count-up
+      const start = performance.now();
+      const dur = 420 / state.speedRate;
+      const tEl = document.getElementById('v3-info-temp');
+      const bEl = document.getElementById('v3-info-batt');
+      function step(now) {
+        const p = Math.min(1, (now - start) / dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        tEl.textContent = Math.round(17 * e);
+        bEl.textContent = Math.round(84 * e);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+      updateTelemetry('v3', 'Infografía 4-Tiers · Count-Up + Barras', 'cubic-bezier(0.16, 1, 0.3, 1)', 320);
+    } else {
+      updateTelemetry('v3', 'Infografía · Colapsar', 'cubic-bezier(0.7, 0, 0.84, 0)', 180);
+    }
+  }
+  v3InfoCard.addEventListener('click', () => toggleV3Info());
+
+  /* Exact-Coordinate Dot-Matrix Launch Ripple */
+  const v3RippleCanvas = document.getElementById('v3-ripple-canvas');
+  const v3RippleCtx = v3RippleCanvas.getContext('2d');
+  const v3Ripples = [];
+
+  function fireV3Ripple(x, y, appName) {
+    v3Ripples.push({ x, y, r: 4, maxR: 390, alpha: 1 });
+    updateTelemetry('v3', `Launch Ripple (${Math.round(x)},${Math.round(y)}) · ${appName}`, 'cubic-bezier(0.16, 1, 0.3, 1)', 360);
+  }
+
+  document.querySelectorAll('[data-v3-app]').forEach(row => {
+    row.addEventListener('click', e => {
+      const screenRect = document.getElementById('screen-v3').getBoundingClientRect();
+      const x = e.clientX ? (e.clientX - screenRect.left) : screenRect.width * 0.42;
+      const y = e.clientY ? (e.clientY - screenRect.top) : (row.getBoundingClientRect().top - screenRect.top + 20);
+      fireV3Ripple(x, y, row.dataset.v3App);
+    });
+  });
+
+  /* V3 A-Z Rail */
+  const V3_CHARS = ['A','D','G','J','M','P','S','V','Z'];
+  const v3AzRail = document.getElementById('v3-az-rail');
+  const v3AzLens = document.getElementById('v3-az-lens');
+  V3_CHARS.forEach(ch => {
+    const el = document.createElement('div');
+    el.className = 'v3-az-dot';
+    el.textContent = ch;
+    v3AzRail.appendChild(el);
+  });
+  setupAzRail(v3AzRail, v3AzLens, V3_CHARS, (ch, idx) => {
+    v3AzRail.querySelectorAll('.v3-az-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+    updateTelemetry('v3', `Aviónica A–Z · Salto ${ch}`, 'cubic-bezier(0.16, 1, 0.3, 1)', 120);
+  }, () => {
+    v3AzRail.querySelectorAll('.v3-az-dot').forEach(d => d.classList.remove('active'));
+  });
+
+  /* V3 Monolith Dock */
+  document.getElementById('v3-btn-ia').addEventListener('click', () => openPod('v3', 'ia'));
+  document.getElementById('v3-btn-calc').addEventListener('click', () => openPod('v3', 'calc'));
+  setupHoldToGlideTorch(document.getElementById('v3-btn-luz'), lvl => {
+    const ov = document.getElementById('v3-torch-overlay');
+    const hud = document.getElementById('v3-torch-hud');
+    const btn = document.getElementById('v3-btn-luz');
+    btn.classList.toggle('active', lvl > 0);
+    if (lvl === 0) {
+      ov.style.opacity = '0';
+      hud.classList.remove('active');
+    } else {
+      const a = 0.16 + lvl * 0.11;
+      ov.style.background = `conic-gradient(from 155deg at 50% 92%, transparent 0deg, rgba(255, 255, 255, ${a}) 25deg, rgba(255, 42, 42, ${a * 0.45}) 50deg, transparent 70deg)`;
+      ov.style.opacity = '1';
+      hud.textContent = `HAZ VOLUMÉTRICO · ${lvl * 25}%`;
+      hud.classList.add('active');
+      updateTelemetry('v3', `Haz Volumétrico · ${lvl * 25}%`, 'cubic-bezier(0.16, 1, 0.3, 1)', 150);
+    }
+  });
+
+  /* ==========================================================================
+     DETERMINISTIC 144 HZ REQUESTANIMATIONFRAME CANVAS LOOP
+     Scales smoothly with state.speedRate (1.0x or 0.3x) & state.energy
+     ========================================================================== */
+  let simTime = 0;
+  let lastFrame = performance.now();
+
+  const cWeather = document.getElementById('v1-weather-canvas').getContext('2d');
+  const cBatt = document.getElementById('v1-batt-canvas').getContext('2d');
+  const cVinyl = document.getElementById('v1-vinyl-canvas').getContext('2d');
+  const cEq = document.getElementById('v1-eq-canvas').getContext('2d');
+  const cDial = document.getElementById('v1-dial-canvas').getContext('2d');
+  const cIaMini = document.getElementById('v1-ia-mini').getContext('2d');
+  const cV1Ia = document.getElementById('v1-ia-canvas').getContext('2d');
+  const cOrbital = document.getElementById('v3-orbital-canvas').getContext('2d');
+  const cNeural = document.getElementById('v3-neural-canvas').getContext('2d');
+  const cStrip = document.getElementById('v3-strip-canvas').getContext('2d');
+
+  // 9x7 LED Weather Cloud+Sun Pattern
+  const WEATHER_9X7 = [
+    '000100000',
+    '001110000',
+    '000101110',
+    '001111111',
+    '011111111',
+    '000000000',
+    '001010100'
+  ];
+
+  function renderFrame(now) {
+    const dt = Math.min(0.05, (now - lastFrame) / 1000) * state.speedRate;
+    lastFrame = now;
+    simTime += dt;
+
+    const isLight = state.theme === 'light';
+    const highEnergy = state.energy === 'high';
+    const baseFg = isLight ? '#151619' : '#F4F5F7';
+    const dimDot = isLight ? 'rgba(21,22,25,0.14)' : 'rgba(255,255,255,0.14)';
+
+    /* 1. V1 9x7 Weather Matrix */
+    cWeather.clearRect(0, 0, 38, 30);
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 9; c++) {
+        const on = WEATHER_9X7[r][c] === '1';
+        let col = dimDot;
+        if (on) {
+          if (r <= 2 && c <= 4) col = '#FF4D00';
+          else if (r === 6) col = (Math.sin(simTime * (highEnergy ? 5 : 2) + c) > 0) ? '#FF4D00' : dimDot;
+          else col = baseFg;
+        }
+        cWeather.fillStyle = col;
+        cWeather.beginPath();
+        cWeather.arc(3 + c * 4, 3 + r * 4, on ? 1.35 : 0.8, 0, Math.PI * 2);
+        cWeather.fill();
+      }
+    }
+
+    /* 2. V1 9x7 Battery Matrix */
+    cBatt.clearRect(0, 0, 38, 30);
+    const pulseCol = highEnergy ? Math.floor((simTime * 6) % 7) : -1;
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 9; c++) {
+        const border = (r === 1 || r === 5) && c < 8 || (c === 0 || c === 7) && r >= 1 && r <= 5 || (c === 8 && r >= 2 && r <= 4);
+        const fill = r >= 2 && r <= 4 && c >= 1 && c <= 5;
+        let col = dimDot;
+        if (border) col = baseFg;
+        else if (fill) col = (c === 5 || c === pulseCol) ? '#FF4D00' : baseFg;
+        cBatt.fillStyle = col;
+        cBatt.beginPath();
+        cBatt.arc(3 + c * 4, 3 + r * 4, (border || fill) ? 1.3 : 0.75, 0, Math.PI * 2);
+        cBatt.fill();
+      }
+    }
+
+    /* 3. V1 Spinning Vinyl with Micro-Grooves & Progress Ring */
+    if (v1MusicOn) {
+      cVinyl.clearRect(0, 0, 94, 94);
+      const cx = 47, cy = 47;
+      // Outer progress ring
+      cVinyl.lineWidth = 2.5;
+      cVinyl.strokeStyle = dimDot;
+      cVinyl.beginPath(); cVinyl.arc(cx, cy, 44, 0, Math.PI * 2); cVinyl.stroke();
+      const prog = (0.52 + (simTime * 0.015) % 0.48);
+      cVinyl.strokeStyle = '#FF4D00';
+      cVinyl.beginPath(); cVinyl.arc(cx, cy, 44, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog); cVinyl.stroke();
+
+      // Vinyl disc
+      cVinyl.save();
+      cVinyl.translate(cx, cy);
+      cVinyl.rotate(simTime * 1.6);
+      cVinyl.fillStyle = '#0D0E11';
+      cVinyl.beginPath(); cVinyl.arc(0, 0, 38, 0, Math.PI * 2); cVinyl.fill();
+      // Micro-grooves
+      cVinyl.strokeStyle = 'rgba(255,255,255,0.11)';
+      cVinyl.lineWidth = 0.8;
+      for (let r = 16; r <= 34; r += 4) {
+        cVinyl.beginPath(); cVinyl.arc(0, 0, r, 0.2, Math.PI * 1.7); cVinyl.stroke();
+      }
+      // Specular highlight arc
+      cVinyl.strokeStyle = 'rgba(255,255,255,0.22)';
+      cVinyl.lineWidth = 1.6;
+      cVinyl.beginPath(); cVinyl.arc(0, 0, 28, -0.5, 0.45); cVinyl.stroke();
+      // Center CMF Orange Label
+      cVinyl.fillStyle = '#FF4D00';
+      cVinyl.beginPath(); cVinyl.arc(0, 0, 12, 0, Math.PI * 2); cVinyl.fill();
+      cVinyl.fillStyle = '#121316';
+      cVinyl.beginPath(); cVinyl.arc(0, 0, 3.2, 0, Math.PI * 2); cVinyl.fill();
+      cVinyl.restore();
+
+      /* 4. V1 5x15 Orange-Peak LED EQ */
+      cEq.clearRect(0, 0, 276, 58);
+      const cols = 15, rows = 5;
+      for (let c = 0; c < cols; c++) {
+        const wave = 0.5 + 0.5 * Math.sin(simTime * 6.5 + c * 0.7) * Math.cos(simTime * 3.1 + c * 0.35);
+        const lit = Math.max(1, Math.round(wave * rows));
+        for (let r = 0; r < rows; r++) {
+          const fromBot = rows - 1 - r;
+          const on = fromBot < lit;
+          cEq.fillStyle = !on ? dimDot : (fromBot === rows - 1 ? '#FF4D00' : baseFg);
+          cEq.beginPath();
+          cEq.arc(10 + c * 18.2, 8 + r * 10.5, on ? 3.2 : 1.9, 0, Math.PI * 2);
+          cEq.fill();
+        }
+      }
+    }
+
+    /* 5. V1 12-LED Radial Ring around LUZ Dial */
+    cDial.clearRect(0, 0, 56, 56);
+    const activeLeds = v1TorchLevel * 3;
+    for (let i = 0; i < 12; i++) {
+      const ang = -Math.PI / 2 + (i / 12) * Math.PI * 2;
+      const x = 28 + Math.cos(ang) * 23;
+      const y = 28 + Math.sin(ang) * 23;
+      const on = i < activeLeds;
+      const ambient = highEnergy && v1TorchLevel === 0 && i === Math.floor((simTime * 8) % 12);
+      cDial.fillStyle = on ? '#FF4D00' : (ambient ? 'rgba(255,77,0,0.65)' : 'rgba(255,255,255,0.2)');
+      cDial.beginPath();
+      cDial.arc(x, y, on ? 2.2 : 1.35, 0, Math.PI * 2);
+      cDial.fill();
+    }
+
+    /* 6. V1 Mini 3x3 IA Equalizer */
+    cIaMini.clearRect(0, 0, 16, 16);
+    for (let c = 0; c < 3; c++) {
+      const h = highEnergy ? Math.ceil((0.5 + 0.5 * Math.sin(simTime * 7 + c * 1.4)) * 3) : (c === 1 ? 3 : 2);
+      for (let r = 0; r < 3; r++) {
+        const on = (2 - r) < h;
+        cIaMini.fillStyle = on ? '#FF4D00' : dimDot;
+        cIaMini.beginPath();
+        cIaMini.arc(3 + c * 5, 3 + r * 5, 1.5, 0, Math.PI * 2);
+        cIaMini.fill();
+      }
+    }
+
+    /* 7. V1 IA Pod Waveform */
+    cV1Ia.clearRect(0, 0, 280, 44);
+    for (let i = 0; i < 24; i++) {
+      const amp = 6 + 14 * Math.abs(Math.sin(simTime * 5 + i * 0.45));
+      cV1Ia.fillStyle = i % 4 === 0 ? '#FF4D00' : baseFg;
+      cV1Ia.fillRect(6 + i * 11.4, 22 - amp / 2, 4, amp);
+    }
+
+    /* 8. V3 60-LED Orbital Seconds Ring (144 Hz smooth) */
+    cOrbital.clearRect(0, 0, 106, 106);
+    const dNow = new Date();
+    const secFrac = (dNow.getSeconds() + dNow.getMilliseconds() / 1000);
+    const activeSec = Math.floor(secFrac);
+    const v3Accent = getComputedStyle(document.getElementById('screen-v3')).getPropertyValue('--accent').trim() || '#FF2A2A';
+    for (let i = 0; i < 60; i++) {
+      const ang = -Math.PI / 2 + (i / 60) * Math.PI * 2;
+      const x = 53 + Math.cos(ang) * 45;
+      const y = 53 + Math.sin(ang) * 45;
+      const dist = (activeSec - i + 60) % 60;
+      let col = dimDot;
+      let rad = (i % 5 === 0) ? 1.6 : 1.0;
+      if (dist === 0) { col = v3Accent; rad = 2.6; }
+      else if (dist < 10) { col = isLight ? `rgba(10,10,12,${1 - dist / 11})` : `rgba(255,255,255,${1 - dist / 11})`; rad = 1.5; }
+      cOrbital.fillStyle = col;
+      cOrbital.beginPath();
+      cOrbital.arc(x, y, rad, 0, Math.PI * 2);
+      cOrbital.fill();
+    }
+    cOrbital.fillStyle = baseFg;
+    cOrbital.font = '700 18px "JetBrains Mono", monospace';
+    cOrbital.textAlign = 'center';
+    cOrbital.textBaseline = 'middle';
+    cOrbital.fillText(`${String(dNow.getHours()).padStart(2,'0')}:${String(dNow.getMinutes()).padStart(2,'0')}`, 53, 50);
+    cOrbital.fillStyle = v3Accent;
+    cOrbital.font = '700 9px "JetBrains Mono", monospace';
+    cOrbital.fillText(`${String(activeSec).padStart(2,'0')} SEG`, 53, 66);
+
+    /* 9. V3 5x15 Neural Wave (IA Pod) */
+    cNeural.clearRect(0, 0, 280, 58);
+    for (let c = 0; c < 15; c++) {
+      for (let r = 0; r < 5; r++) {
+        const v = Math.sin(simTime * 5.2 + c * 0.55 - r * 0.6);
+        const on = v > 0.15;
+        cNeural.fillStyle = on ? (v > 0.72 ? v3Accent : baseFg) : dimDot;
+        cNeural.beginPath();
+        cNeural.arc(10 + c * 18.5, 9 + r * 10, on ? 2.8 : 1.5, 0, Math.PI * 2);
+        cNeural.fill();
+      }
+    }
+
+    /* 10. V3 24-Dot Bottom Status Strip */
+    cStrip.clearRect(0, 0, 316, 10);
+    const scanPos = (simTime * (highEnergy ? 14 : 6)) % 24;
+    for (let i = 0; i < 24; i++) {
+      const d = Math.abs(i - scanPos);
+      const hot = d < 1.6;
+      cStrip.fillStyle = hot ? v3Accent : dimDot;
+      cStrip.beginPath();
+      cStrip.arc(8 + i * 13, 5, hot ? 2.1 : 1.25, 0, Math.PI * 2);
+      cStrip.fill();
+    }
+
+    /* 11. V3 Exact-Coordinate Dot-Matrix Launch Ripple */
+    if (v3Ripples.length > 0) {
+      v3RippleCtx.clearRect(0, 0, 348, 744);
+      for (let i = v3Ripples.length - 1; i >= 0; i--) {
+        const rp = v3Ripples[i];
+        rp.r += 560 * dt;
+        rp.alpha = Math.max(0, 1 - rp.r / rp.maxR);
+        // Dot-matrix ring
+        const dots = 36;
+        for (let k = 0; k < dots; k++) {
+          const a = (k / dots) * Math.PI * 2;
+          const px = rp.x + Math.cos(a) * rp.r;
+          const py = rp.y + Math.sin(a) * rp.r;
+          v3RippleCtx.fillStyle = (k % 2 === 0)
+            ? `rgba(255, 42, 42, ${rp.alpha})`
+            : `rgba(255, 255, 255, ${rp.alpha * 0.85})`;
+          v3RippleCtx.beginPath();
+          v3RippleCtx.arc(px, py, 2.2 * rp.alpha + 0.6, 0, Math.PI * 2);
+          v3RippleCtx.fill();
+        }
+        if (rp.r >= rp.maxR) v3Ripples.splice(i, 1);
+      }
+    } else {
+      v3RippleCtx.clearRect(0, 0, 348, 744);
+    }
+
+    requestAnimationFrame(renderFrame);
+  }
+  requestAnimationFrame(renderFrame);
+
+  /* ==========================================================================
+     DEMO COREOGRAFÍA — SEQUENCED SHOWCASE ACROSS ALL 3 PHONES
+     ========================================================================== */
+  const btnDemo = document.getElementById('btnDemoChoreo');
+  const demoLabel = document.getElementById('demoBtnLabel');
+  const demoBar = document.getElementById('demoStatusBar');
+  const demoText = document.getElementById('demoStepText');
+  const demoCount = document.getElementById('demoStepCount');
+  const demoFill = document.getElementById('demoProgressFill');
+
+  function clearDemoFocus() {
+    ['chassis-v1', 'chassis-v2', 'chassis-v3'].forEach(id =>
+      document.getElementById(id).classList.remove('demo-focus')
+    );
+  }
+
+  function stopDemo() {
+    state.demoRunning = false;
+    state.demoTimers.forEach(t => clearTimeout(t));
+    state.demoTimers = [];
+    clearDemoFocus();
+    btnDemo.classList.remove('running');
+    demoLabel.textContent = 'Demo Coreografía';
+    demoBar.classList.remove('visible');
+    setV1Torch(0);
+    v2Screen.classList.remove('az-active');
+    v2AzLens.classList.remove('active');
+  }
+
+  function runDemo() {
+    if (state.demoRunning) { stopDemo(); return; }
+    state.demoRunning = true;
+    btnDemo.classList.add('running');
+    demoLabel.textContent = 'Detener Demo';
+    demoBar.classList.add('visible');
+
+    const steps = [
+      { phone: 'chassis-v1', label: 'CMF-01 · Smart Auto-Collapse + Vinyl Capsule', fn: () => { toggleV1Music(true); flipV1Vinyl(false); } },
+      { phone: 'chassis-v1', label: 'CMF-01 · Vinyl 3D Flip 180° → EQ 5×15 LED', fn: () => { flipV1Vinyl(true); } },
+      { phone: 'chassis-v1', label: 'CMF-01 · Carpeta Finanzas (Cascada 40ms) + Dial 12-LED', fn: () => { toggleV1Folder('fin'); setV1Torch(3); } },
+      { phone: 'chassis-v2', label: 'CMF-02 · Dual-Dial Count-Up (easeOutCubic)', fn: () => { setV1Torch(0); animateV2CountUp('weather'); animateV2CountUp('batt'); } },
+      { phone: 'chassis-v2', label: 'CMF-02 · Broadcast Lower-Third Notification Strap', fn: () => { showV2LowerThird(true); } },
+      { phone: 'chassis-v2', label: 'CMF-02 · Match-Cut A–Z (Reloj → Esquina + Cascada 45ms)', fn: () => { showV2LowerThird(false); renderV2Editorial('C'); v2Screen.classList.add('az-active'); v2AzLens.textContent = 'C'; v2AzLens.style.top = '260px'; v2AzLens.classList.add('active'); updateTelemetry('v2', 'Match-Cut A–Z · Sección C (45ms)', 'cubic-bezier(0.22, 1, 0.36, 1)', 240); } },
+      { phone: 'chassis-v3', label: 'CMF-03 · Clock Morph → Orbital 60-LED (144 Hz)', fn: () => { v2Screen.classList.remove('az-active'); v2AzLens.classList.remove('active'); toggleV3Clock(true); } },
+      { phone: 'chassis-v3', label: 'CMF-03 · Infografía 4-Tiers (Count-Up + Barras + Celdas)', fn: () => { toggleV3Info(true); } },
+      { phone: 'chassis-v3', label: 'CMF-03 · Dot-Matrix Launch Ripple desde Coordenada Exacta', fn: () => { fireV3Ripple(140, 480, 'WhatsApp'); } }
+    ];
+
+    const stepDelay = Math.round(1700 / state.speedRate);
+    steps.forEach((s, idx) => {
+      const t = setTimeout(() => {
+        if (!state.demoRunning) return;
+        clearDemoFocus();
+        document.getElementById(s.phone).classList.add('demo-focus');
+        demoText.textContent = s.label;
+        demoCount.textContent = `${idx + 1} / ${steps.length}`;
+        demoFill.style.width = `${((idx + 1) / steps.length) * 100}%`;
+        s.fn();
+      }, idx * stepDelay);
+      state.demoTimers.push(t);
+    });
+
+    const endT = setTimeout(() => {
+      if (!state.demoRunning) return;
+      clearDemoFocus();
+      demoText.textContent = 'COREOGRAFÍA COMPLETADA · EXPLORA CADA TELÉFONO LIBREMENTE';
+      btnDemo.classList.remove('running');
+      demoLabel.textContent = 'Repetir Demo';
+      state.demoRunning = false;
+    }, steps.length * stepDelay + 1200);
+    state.demoTimers.push(endT);
+  }
+
+  btnDemo.addEventListener('click', runDemo);
+})();
+</script>
+</body>
+</html>

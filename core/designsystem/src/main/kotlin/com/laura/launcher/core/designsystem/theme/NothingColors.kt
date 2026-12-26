@@ -21,6 +21,7 @@ data class NothingPalette(
 )
 
 val NothingRed = Color(0xFFD71921)
+val CmfSignalOrange = Color(0xFFFF4D00)
 
 val DarkNothingPalette = NothingPalette(
     background = Color(0xFF000000),
@@ -52,6 +53,38 @@ val LightNothingPalette = NothingPalette(
     isDark = false,
 )
 
+val CmfAnodizedDarkPalette = NothingPalette(
+    background = Color(0xFF09090B),
+    surface = Color(0xFF141416),
+    surfaceElevated = Color(0xFF1C1C20),
+    invertedSurface = Color(0xFF141416),
+    invertedOnSurface = Color(0xFFF4F4F6),
+    textPrimary = Color(0xFFF4F4F6),
+    textSecondary = Color(0xFF9A9AA2),
+    textTertiary = Color(0xFF56565E),
+    border = Color(0xFF2B2B31),
+    dotGrid = Color(0x22F4F4F6),
+    scrim = Color(0xA809090B),
+    accentRed = CmfSignalOrange,
+    isDark = true,
+)
+
+val CmfAnodizedLightPalette = NothingPalette(
+    background = Color(0xFFEFECE6),
+    surface = Color(0xFFFAF9F6),
+    surfaceElevated = Color(0xFFFFFFFF),
+    invertedSurface = Color(0xFF141416),
+    invertedOnSurface = Color(0xFFF4F4F6),
+    textPrimary = Color(0xFF111113),
+    textSecondary = Color(0xFF63636A),
+    textTertiary = Color(0xFFA0A0A8),
+    border = Color(0x24111113),
+    dotGrid = Color(0x20111113),
+    scrim = Color(0x47111113),
+    accentRed = CmfSignalOrange,
+    isDark = false,
+)
+
 enum class ThemeMode(val label: String) {
     LIGHT("Claro"),
     DARK("Oscuro"),
@@ -60,7 +93,7 @@ enum class ThemeMode(val label: String) {
 }
 
 /**
- * 13 curated Nothing OS x Niagara visual skins.
+ * 14 curated Nothing OS x CMF x Niagara visual skins.
  */
 enum class NothingSkin(
     val label: String,
@@ -68,6 +101,8 @@ enum class NothingSkin(
     val dotAlphaMultiplier: Float = 1f,
     val bgTint: Color? = null,
     val forceDark: Boolean? = null,
+    val darkPaletteOverride: NothingPalette? = null,
+    val lightPaletteOverride: NothingPalette? = null,
 ) {
     NOTHING_PURE_DARK("Nothing Puro Oscuro", forceDark = true),
     NOTHING_PURE_LIGHT("Nothing Puro Claro", forceDark = false),
@@ -82,4 +117,10 @@ enum class NothingSkin(
     BRUMA_NOCTURNA("Bruma Nocturna", bgTint = Color(0xFF080A0F), accentOverride = Color(0xFFFF3B30), forceDark = true),
     ESTUDIO_GRIS("Estudio Gris", bgTint = Color(0xFFE9E9EC), forceDark = false),
     NUCLEO_MONOCROMO("Núcleo Monocromo", accentOverride = Color(0xFF9E9E9E)),
+    CMF_ANODIZED_TACTILE(
+        label = "CMF Anodizado",
+        accentOverride = CmfSignalOrange,
+        darkPaletteOverride = CmfAnodizedDarkPalette,
+        lightPaletteOverride = CmfAnodizedLightPalette,
+    ),
 }

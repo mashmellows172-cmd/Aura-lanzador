@@ -63,7 +63,11 @@ fun NothingNiagaraTheme(
     content: @Composable () -> Unit,
 ) {
     val isDark = skin.forceDark ?: resolveIsDark(themeMode)
-    val base = if (isDark) DarkNothingPalette else LightNothingPalette
+    val base = if (isDark) {
+        skin.darkPaletteOverride ?: DarkNothingPalette
+    } else {
+        skin.lightPaletteOverride ?: LightNothingPalette
+    }
     val targetPalette = base.copy(
         background = skin.bgTint ?: base.background,
         accentRed = skin.accentOverride ?: base.accentRed,

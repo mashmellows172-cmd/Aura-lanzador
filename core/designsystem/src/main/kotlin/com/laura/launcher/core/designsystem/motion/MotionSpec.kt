@@ -1,5 +1,6 @@
 package com.laura.launcher.core.designsystem.motion
 
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.snap
@@ -82,7 +83,15 @@ data class MotionConfig(
     fun <T> tweenSpec(baseMs: Int = 220): FiniteAnimationSpec<T> =
         if (isOff) snap() else tween(durationMillis = scaledMs(baseMs))
 
+    fun <T> enterTweenSpec(baseMs: Int = 240): FiniteAnimationSpec<T> =
+        if (isOff) snap() else tween(durationMillis = scaledMs(baseMs), easing = EnterEasing)
+
+    fun <T> exitTweenSpec(baseMs: Int = 160): FiniteAnimationSpec<T> =
+        if (isOff) snap() else tween(durationMillis = scaledMs(baseMs), easing = ExitEasing)
+
     companion object {
+        private val EnterEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+        private val ExitEasing = CubicBezierEasing(0.7f, 0f, 0.84f, 0f)
         fun fromPreset(preset: MotionPreset): MotionConfig = when (preset) {
             MotionPreset.CALM -> MotionConfig(
                 preset = preset,

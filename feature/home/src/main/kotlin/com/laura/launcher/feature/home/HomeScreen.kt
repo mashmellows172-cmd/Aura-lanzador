@@ -896,51 +896,126 @@ fun HomeScreen(
             }
 
             // CMF Widgets A & B rendered below the clock with Pixel Edit Mode support
+            val playingMedia = activeMedia?.takeIf { it.isPlaying }
+            var forceExpandWidgetsWithMedia by remember { mutableStateOf(false) }
+            LaunchedEffect(playingMedia == null) {
+                if (playingMedia == null) forceExpandWidgetsWithMedia = false
+            }
+
             val enabledWidgets = remember(widgetSpecs) { widgetSpecs.filter { it.enabled } }
             if (enabledWidgets.isNotEmpty()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    enabledWidgets.forEachIndexed { idx, spec ->
-                        PixelResizableWidgetContainer(
-                            spec = spec,
-                            editing = editingWidgetId == spec.id,
-                            canMoveUp = idx > 0,
-                            canMoveDown = idx < enabledWidgets.lastIndex,
-                            onEnterEditMode = { editingWidgetId = spec.id },
-                            onExitEditMode = { editingWidgetId = null },
-                            onResize = { hDp, wFrac -> onResizeWidget(spec.id, hDp, wFrac) },
-                            onMoveUp = { onMoveWidget(spec.id, -1) },
-                            onMoveDown = { onMoveWidget(spec.id, 1) },
-                            onHide = {
-                                if (editingWidgetId == spec.id) editingWidgetId = null
-                                onHideWidget(spec.id)
-                            },
+                if (playingMedia != null && !forceExpandWidgetsWithMedia) {
+                    val barShape = RoundedCornerShape(14.dp)
+                    val pillShape = RoundedCornerShape(9.dp)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 10.dp)
+                            .height(36.dp)
+                            .clip(barShape)
+                            .background(palette.surface)
+                            .border(1.dp, palette.border, barShape),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .fillMaxWidth()
+                                .height(1.dp)
+                                .background(
+                                    Brush.horizontalGradient(
+                                        colors = listOf(
+                                            Color.Transparent,
+                                            Color.White.copy(alpha = 0.16f),
+                                            Color.Transparent,
+                                        ),
+                                    ),
+                                ),
+                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            when (spec.id) {
-                                WIDGET_ID_KINETIC_ACCORDION -> NothingKineticAccordionWidget(
-                                    weather = weather,
-                                    batteryFleet = batteryFleet,
-                                    isAzDragging = azDragging,
-                                    showIcons = showWidgetIcons,
-                                    onRefreshWeather = onRefreshWeather,
-                                    onRefreshBattery = onRefreshBattery,
+                            Text(
+                                text = "${weather.tempC}° ${weather.conditionLabel}  ·  ${batteryFleet.phonePct}% BT",
+                                color = palette.textPrimary,
+                                fontFamily = monoFont,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                style = TextStyle(fontFeatureSettings = "tnum"),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 8.dp),
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .clip(pillShape)
+                                    .background(palette.surfaceElevated)
+                                    .border(1.dp, palette.border, pillShape)
+                                    .clickable { forceExpandWidgetsWithMedia = true }
+                                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = "EXPANDIR ▾",
+                                    color = palette.textSecondary,
+                                    fontFamily = monoFont,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 0.6.sp,
                                 )
-                                WIDGET_ID_CMF_DOCK -> CmfTelemetryDockWidget(
-                                    weather = weather,
-                                    batteryFleet = batteryFleet,
-                                    onRefreshWeather = onRefreshWeather,
-                                    onRefreshBattery = onRefreshBattery,
-                                )
-                                WIDGET_ID_CMF_SPLIT -> CmfKineticSplitWidget(
-                                    weather = weather,
-                                    batteryFleet = batteryFleet,
-                                    onRefreshWeather = onRefreshWeather,
-                                    onRefreshBattery = onRefreshBattery,
-                                )
+                            }
+                        }
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        enabledWidgets.forEachIndexed { idx, spec ->
+                            PixelResizableWidgetContainer(
+                                spec = spec,
+                                editing = editingWidgetId == spec.id,
+                                canMoveUp = idx > 0,
+                                canMoveDown = idx < enabledWidgets.lastIndex,
+                                onEnterEditMode = { editingWidgetId = spec.id },
+                                onExitEditMode = { editingWidgetId = null },
+                                onResize = { hDp, wFrac -> onResizeWidget(spec.id, hDp, wFrac) },
+                                onMoveUp = { onMoveWidget(spec.id, -1) },
+                                onMoveDown = { onMoveWidget(spec.id, 1) },
+                                onHide = {
+                                    if (editingWidgetId == spec.id) editingWidgetId = null
+                                    onHideWidget(spec.id)
+                                },
+                            ) {
+                                when (spec.id) {
+                                    WIDGET_ID_KINETIC_ACCORDION -> NothingKineticAccordionWidget(
+                                        weather = weather,
+                                        batteryFleet = batteryFleet,
+                                        isAzDragging = azDragging,
+                                        showIcons = showWidgetIcons,
+                                        onRefreshWeather = onRefreshWeather,
+                                        onRefreshBattery = onRefreshBattery,
+                                    )
+                                    WIDGET_ID_CMF_DOCK -> CmfTelemetryDockWidget(
+                                        weather = weather,
+                                        batteryFleet = batteryFleet,
+                                        onRefreshWeather = onRefreshWeather,
+                                        onRefreshBattery = onRefreshBattery,
+                                    )
+                                    WIDGET_ID_CMF_SPLIT -> CmfKineticSplitWidget(
+                                        weather = weather,
+                                        batteryFleet = batteryFleet,
+                                        onRefreshWeather = onRefreshWeather,
+                                        onRefreshBattery = onRefreshBattery,
+                                    )
+                                }
                             }
                         }
                     }
@@ -948,8 +1023,13 @@ fun HomeScreen(
             }
 
             // Niagara Favorites + Dynamic Media Player (only occupies space when actively playing)
-            val playingMedia = activeMedia?.takeIf { it.isPlaying }
+            val homeListState = rememberLazyListState()
             val homeScrollTilt = remember { Animatable(0f) }
+            LaunchedEffect(homeListState.isScrollInProgress) {
+                if (!homeListState.isScrollInProgress && kotlin.math.abs(homeScrollTilt.value) > 0.01f) {
+                    homeScrollTilt.animateTo(0f, motion.springSpec())
+                }
+            }
             val tiltNestedScroll = remember(motion.isOff) {
                 object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
                     override fun onPreScroll(
@@ -973,6 +1053,7 @@ fun HomeScreen(
                 }
             }
             LazyColumn(
+                state = homeListState,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
@@ -1294,9 +1375,9 @@ fun HomeScreen(
                 initialScale = 0.96f,
                 animationSpec = motion.springSpec(),
             ),
-            exit = fadeOut(motion.tweenSpec(180)) + scaleOut(
+            exit = fadeOut(motion.exitTweenSpec(160)) + scaleOut(
                 targetScale = 0.94f,
-                animationSpec = motion.springSpec(),
+                animationSpec = motion.exitTweenSpec(160),
             ),
         ) {
             Box(
@@ -1884,91 +1965,122 @@ fun HomeScreen(
         }
 
         // === CUSTOMIZABLE THUMB-POSTURE A-Z WAVE SCROLLER (ONLY ACTIVE LETTERS) ===
-        Column(
+        Box(
             modifier = Modifier
                 .align(if (leftHanded) Alignment.BottomStart else Alignment.BottomEnd)
                 .navigationBarsPadding()
                 .padding(bottom = azRailBottomOffsetDp.coerceIn(64, 220).dp, start = 2.dp, end = 4.dp)
                 .fillMaxHeight(azRailHeightFraction.coerceIn(0.38f, 0.84f))
-                .width(40.dp)
-                .onGloballyPositioned { railTopWindowY = it.positionInWindow().y }
-                .onSizeChanged { railHeightPx = it.height }
-                .pointerInput(azFiltered, activeAlphabet) {
-                    val touchSlop = viewConfiguration.touchSlop
-                    awaitEachGesture {
-                        val down = awaitFirstDown(requireUnconsumed = false)
-                        down.consume()
-                        val wasAlreadyOpen = azOpen
-                        var hasDragged = false
-                        selectLetterAt(down.position.y, isTap = true, animate = wasAlreadyOpen)
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                            if (!change.pressed) {
-                                change.consume()
-                                break
-                            }
-                            if (!hasDragged && kotlin.math.abs(change.position.y - down.position.y) > touchSlop) {
-                                hasDragged = true
-                                azDragging = true
-                            }
-                            if (hasDragged) {
-                                change.consume()
-                                selectLetterAt(change.position.y, isTap = false, animate = false)
-                            }
-                        }
-                        azDragging = false
-                        if (!hasDragged) {
-                            azDragYState.floatValue = -1f
-                        }
-                    }
-                },
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .width(40.dp),
         ) {
-            val sigmaPx = with(density) { 52.dp.toPx() }
-            val maxShiftPx = with(density) { 22.dp.toPx() }
-
-            activeAlphabet.forEachIndexed { idx, ch ->
-                val isSelected = azOpen && azLetter == ch
-
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = ch.toString(),
-                        color = if (isSelected) palette.accentRed else palette.textSecondary,
-                        fontFamily = monoFont,
-                        fontSize = 11.sp,
-                        lineHeight = 11.sp,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        modifier = Modifier.graphicsLayer {
-                            val dragY = azDragYState.floatValue
-                            val waveActive = waveActiveState.value
-                            val itemY = ((idx + 0.5f) / activeAlphabet.size) * railHeightPx.coerceAtLeast(1)
-                            val gaussian = if (dragY >= 0f && !motion.isOff) {
-                                gaussianRailFalloff(dy = itemY - dragY, sigmaPx = sigmaPx)
-                            } else {
-                                0f
-                            }
-                            translationX = computeWaveShiftX(
-                                maxShiftPx = maxShiftPx,
-                                waveIntensity = motion.waveIntensity,
-                                falloff = gaussian,
-                                waveActive = waveActive,
-                                leftHanded = leftHanded,
-                            )
-                            val scale = computeRailWaveScale(
-                                waveIntensity = motion.waveIntensity,
-                                falloff = gaussian,
-                                waveActive = waveActive,
-                            )
-                            scaleX = scale
-                            scaleY = scale
-                        },
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val stepPx = 10.dp.toPx()
+                val shortLen = 4.dp.toPx()
+                val longLen = 8.dp.toPx()
+                val strokePx = 1.dp.toPx()
+                val minorColor = palette.border.copy(alpha = 0.45f)
+                val majorColor = palette.textSecondary.copy(alpha = 0.38f)
+                var y = stepPx * 0.5f
+                var tickIndex = 0
+                while (y < size.height) {
+                    val isMajor = tickIndex % 5 == 0
+                    val len = if (isMajor) longLen else shortLen
+                    val startX = if (leftHanded) 0f else size.width - len
+                    val endX = if (leftHanded) len else size.width
+                    drawLine(
+                        color = if (isMajor) majorColor else minorColor,
+                        start = Offset(startX, y),
+                        end = Offset(endX, y),
+                        strokeWidth = strokePx,
+                        cap = StrokeCap.Round,
                     )
+                    y += stepPx
+                    tickIndex++
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .onGloballyPositioned { railTopWindowY = it.positionInWindow().y }
+                    .onSizeChanged { railHeightPx = it.height }
+                    .pointerInput(azFiltered, activeAlphabet) {
+                        val touchSlop = viewConfiguration.touchSlop
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            down.consume()
+                            val wasAlreadyOpen = azOpen
+                            var hasDragged = false
+                            selectLetterAt(down.position.y, isTap = true, animate = wasAlreadyOpen)
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                if (!change.pressed) {
+                                    change.consume()
+                                    break
+                                }
+                                if (!hasDragged && kotlin.math.abs(change.position.y - down.position.y) > touchSlop) {
+                                    hasDragged = true
+                                    azDragging = true
+                                }
+                                if (hasDragged) {
+                                    change.consume()
+                                    selectLetterAt(change.position.y, isTap = false, animate = false)
+                                }
+                            }
+                            azDragging = false
+                            if (!hasDragged) {
+                                azDragYState.floatValue = -1f
+                            }
+                        }
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                val sigmaPx = with(density) { 52.dp.toPx() }
+                val maxShiftPx = with(density) { 22.dp.toPx() }
+
+                activeAlphabet.forEachIndexed { idx, ch ->
+                    val isSelected = azOpen && azLetter == ch
+
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = ch.toString(),
+                            color = if (isSelected) palette.accentRed else palette.textSecondary,
+                            fontFamily = monoFont,
+                            fontSize = 11.sp,
+                            lineHeight = 11.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            modifier = Modifier.graphicsLayer {
+                                val dragY = azDragYState.floatValue
+                                val waveActive = waveActiveState.value
+                                val itemY = ((idx + 0.5f) / activeAlphabet.size) * railHeightPx.coerceAtLeast(1)
+                                val gaussian = if (dragY >= 0f && !motion.isOff) {
+                                    gaussianRailFalloff(dy = itemY - dragY, sigmaPx = sigmaPx)
+                                } else {
+                                    0f
+                                }
+                                translationX = computeWaveShiftX(
+                                    maxShiftPx = maxShiftPx,
+                                    waveIntensity = motion.waveIntensity,
+                                    falloff = gaussian,
+                                    waveActive = waveActive,
+                                    leftHanded = leftHanded,
+                                )
+                                val scale = computeRailWaveScale(
+                                    waveIntensity = motion.waveIntensity,
+                                    falloff = gaussian,
+                                    waveActive = waveActive,
+                                )
+                                scaleX = scale
+                                scaleY = scale
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -1976,8 +2088,14 @@ fun HomeScreen(
         // === NIAGARA FLOATING LETTER BUBBLE (SINGLE MINIMALIST PILL, NO OVERLAP) ===
         AnimatedVisibility(
             visible = azDragging,
-            enter = fadeIn(tween(80)),
-            exit = fadeOut(tween(120)),
+            enter = fadeIn(motion.tweenSpec(90)) + scaleIn(
+                initialScale = 0.76f,
+                animationSpec = motion.springSpec(),
+            ),
+            exit = fadeOut(motion.exitTweenSpec(110)) + scaleOut(
+                targetScale = 0.82f,
+                animationSpec = motion.exitTweenSpec(110),
+            ),
             modifier = Modifier
                 .align(if (leftHanded) Alignment.TopStart else Alignment.TopEnd)
                 .padding(horizontal = 52.dp)
@@ -2068,7 +2186,7 @@ fun HomeScreen(
         AnimatedVisibility(
             visible = universalSearchOpen,
             enter = fadeIn(motion.tweenSpec(160)) + expandVertically(motion.springSpec()),
-            exit = fadeOut(motion.tweenSpec(140)) + shrinkVertically(motion.tweenSpec(140)),
+            exit = fadeOut(motion.exitTweenSpec(160)) + shrinkVertically(motion.exitTweenSpec(160)),
         ) {
             UniversalSearchOverlay(
                 allApps = allApps,
@@ -2639,8 +2757,12 @@ private fun NiagaraAppRow(
     val rowInteraction = remember { MutableInteractionSource() }
     val isRowPressed by rowInteraction.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
-        targetValue = if (isRowPressed && !motion.isOff) 0.97f else 1f,
-        animationSpec = motion.springSpec(),
+        targetValue = if (isRowPressed && !motion.isOff) 0.95f else 1f,
+        animationSpec = if (motion.isOff) {
+            motion.springSpec()
+        } else {
+            spring(dampingRatio = 0.65f, stiffness = 620f)
+        },
         label = "row_press_scale",
     )
 

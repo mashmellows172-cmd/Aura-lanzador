@@ -48,6 +48,9 @@ class PreferencesRepository @Inject constructor(
         val ATMOS_DOT_GRID = booleanPreferencesKey("atmos_dot_grid")
         val LAUNCH_RIPPLE = booleanPreferencesKey("launch_ripple")
         val OLED_CONTRAST_VIGNETTE = booleanPreferencesKey("oled_contrast_vignette")
+        val OLED_CHROMA_MOOD = stringPreferencesKey("oled_chroma_mood")
+        val OLED_VIGNETTE_INTENSITY = floatPreferencesKey("oled_vignette_intensity")
+        val OLED_DOT_MASK = booleanPreferencesKey("oled_dot_mask")
         val GLYPH_EDGES = booleanPreferencesKey("glyph_edges")
         val LEFT_HANDED = booleanPreferencesKey("left_handed")
         val TEMP_NOTIF_APPS = booleanPreferencesKey("temp_notif_apps")
@@ -96,6 +99,9 @@ class PreferencesRepository @Inject constructor(
             atmosphericDotGridEnabled = p[Keys.ATMOS_DOT_GRID] ?: true,
             launchRippleEnabled = p[Keys.LAUNCH_RIPPLE] ?: true,
             oledContrastVignetteEnabled = p[Keys.OLED_CONTRAST_VIGNETTE] ?: true,
+            oledChromaMood = p[Keys.OLED_CHROMA_MOOD] ?: "OLED_PURO",
+            oledVignetteIntensity = (p[Keys.OLED_VIGNETTE_INTENSITY] ?: 0.65f).coerceIn(0f, 1f),
+            oledDotMaskEnabled = p[Keys.OLED_DOT_MASK] ?: true,
             glyphEdgesEnabled = p[Keys.GLYPH_EDGES] ?: true,
             leftHandedScroller = p[Keys.LEFT_HANDED] ?: false,
             showTempNotificationApps = p[Keys.TEMP_NOTIF_APPS] ?: false,
@@ -163,6 +169,9 @@ class PreferencesRepository @Inject constructor(
         atmosphericDotGridEnabled: Boolean = true,
         launchRippleEnabled: Boolean = true,
         oledContrastVignetteEnabled: Boolean = true,
+        oledChromaMood: String = "OLED_PURO",
+        oledVignetteIntensity: Float = 0.65f,
+        oledDotMaskEnabled: Boolean = true,
     ) {
         context.dataStore.edit {
             it[Keys.MOTION_PRESET] = presetName
@@ -179,6 +188,9 @@ class PreferencesRepository @Inject constructor(
             it[Keys.ATMOS_DOT_GRID] = atmosphericDotGridEnabled
             it[Keys.LAUNCH_RIPPLE] = launchRippleEnabled
             it[Keys.OLED_CONTRAST_VIGNETTE] = oledContrastVignetteEnabled
+            it[Keys.OLED_CHROMA_MOOD] = oledChromaMood
+            it[Keys.OLED_VIGNETTE_INTENSITY] = oledVignetteIntensity.coerceIn(0f, 1f)
+            it[Keys.OLED_DOT_MASK] = oledDotMaskEnabled
         }
     }
 
@@ -347,6 +359,10 @@ class PreferencesRepository @Inject constructor(
             prefs[Keys.APP_OPEN_STYLE] = imported.appOpenStyleName
             prefs[Keys.HAPTICS] = imported.hapticsEnabled
             prefs[Keys.LOCK_144HZ] = imported.lock144Hz
+            prefs[Keys.OLED_CONTRAST_VIGNETTE] = imported.oledContrastVignetteEnabled
+            prefs[Keys.OLED_CHROMA_MOOD] = imported.oledChromaMood
+            prefs[Keys.OLED_VIGNETTE_INTENSITY] = imported.oledVignetteIntensity.coerceIn(0f, 1f)
+            prefs[Keys.OLED_DOT_MASK] = imported.oledDotMaskEnabled
             prefs[Keys.GLYPH_EDGES] = imported.glyphEdgesEnabled
             prefs[Keys.LEFT_HANDED] = imported.leftHandedScroller
             prefs[Keys.TEMP_NOTIF_APPS] = imported.showTempNotificationApps

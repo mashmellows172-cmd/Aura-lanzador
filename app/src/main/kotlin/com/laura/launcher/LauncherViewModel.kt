@@ -136,6 +136,9 @@ class LauncherViewModel @Inject constructor(
             atmosphericDotGridEnabled = prefs.atmosphericDotGridEnabled,
             launchRippleEnabled = prefs.launchRippleEnabled,
             oledContrastVignetteEnabled = prefs.oledContrastVignetteEnabled,
+            oledChromaMood = prefs.oledChromaMood,
+            oledVignetteIntensity = prefs.oledVignetteIntensity,
+            oledDotMaskEnabled = prefs.oledDotMaskEnabled,
         )
         LauncherUiState(
             prefs = prefs,
@@ -368,6 +371,9 @@ class LauncherViewModel @Inject constructor(
                 atmosphericDotGridEnabled = config.atmosphericDotGridEnabled,
                 launchRippleEnabled = config.launchRippleEnabled,
                 oledContrastVignetteEnabled = config.oledContrastVignetteEnabled,
+                oledChromaMood = config.oledChromaMood,
+                oledVignetteIntensity = config.oledVignetteIntensity,
+                oledDotMaskEnabled = config.oledDotMaskEnabled,
             )
         }
     }

@@ -59,6 +59,9 @@ data class MotionConfig(
     val atmosphericDotGridEnabled: Boolean = true,
     val launchRippleEnabled: Boolean = true,
     val oledContrastVignetteEnabled: Boolean = true,
+    val oledChromaMood: String = "OLED_PURO",
+    val oledVignetteIntensity: Float = 0.65f,
+    val oledDotMaskEnabled: Boolean = true,
 ) {
     val isOff: Boolean get() = preset == MotionPreset.OFF
 

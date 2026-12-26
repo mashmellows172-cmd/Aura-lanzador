@@ -2,7 +2,9 @@ package com.laura.launcher.feature.settings
 
 import android.content.Intent
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -11,11 +13,12 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,6 +50,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
@@ -73,12 +79,66 @@ import com.laura.launcher.core.designsystem.theme.NothingSkin
 import com.laura.launcher.core.designsystem.theme.ThemeMode
 import kotlin.math.exp
 
-private enum class SettingsTab(val label: String) {
-    APARIENCIA("APARIENCIA"),
-    MOTION("MOTION"),
-    INICIO("INICIO"),
-    IA_DATOS("IA & DATOS"),
+private val CalmSharpEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+
+private enum class SettingsPage(
+    val title: String,
+    val subtitle: String,
+    val tag: String,
+    val keywords: String,
+) {
+    HUB(
+        title = "AJUSTES",
+        subtitle = "Aura Lanzador // Nothing OS",
+        tag = "HUB",
+        keywords = "",
+    ),
+    APARIENCIA(
+        title = "APARIENCIA Y TEMAS",
+        subtitle = "Tema, 13 pieles y 5 tipografías",
+        tag = "01",
+        keywords = "tema claro oscuro automatico piel pieles skin color tipografia fuente letra font nothing",
+    ),
+    OLED_CONTRASTE(
+        title = "MOTOR CONTRASTE OLED",
+        subtitle = "Viñeta adaptativa, 3 modos y máscara",
+        tag = "02",
+        keywords = "oled poled contraste vineta viñeta mascara nocturna proteccion chroma brillo modo",
+    ),
+    INICIO(
+        title = "PANTALLA DE INICIO",
+        subtitle = "Pastilla Dock, iconos, tamaños y widgets",
+        tag = "03",
+        keywords = "inicio dock pastilla glyph cmf monolith widget widgets icono iconos monocromo dot matrix texto reloj tamano tamaño escala",
+    ),
+    MOTION(
+        title = "MOVIMIENTO Y 144 HZ",
+        subtitle = "Ondas A–Z, curvas, ripple y bordes Glyph",
+        tag = "04",
+        keywords = "motion movimiento animacion onda ondas az 144 hz velocidad rapidez intensidad curva fisica haptica vibracion ripple dot grid atmosferico carpeta glyph bordes",
+    ),
+    GESTOS(
+        title = "GESTOS Y ERGONOMÍA",
+        subtitle = "Swipes, doble toque, riel A–Z y zurdo",
+        tag = "05",
+        keywords = "gesto gestos deslizar swipe abajo arriba doble toque riel az postura zurdo diestro ergonomia linterna mantener pulsado",
+    ),
+    IA_DATOS(
+        title = "IA, NOTIF Y RESPALDO",
+        subtitle = "Permisos, Gemini API y copia JSON",
+        tag = "06",
+        keywords = "ia gemini deepseek api clave modelo chat notificacion notificaciones temporales permisos respaldo backup json exportar importar portapapeles",
+    ),
 }
+
+private val HubCategories = listOf(
+    SettingsPage.APARIENCIA,
+    SettingsPage.OLED_CONTRASTE,
+    SettingsPage.INICIO,
+    SettingsPage.MOTION,
+    SettingsPage.GESTOS,
+    SettingsPage.IA_DATOS,
+)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -122,112 +182,76 @@ fun SettingsScreen(
     val palette = LocalNothingPalette.current
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    var activeTab by remember { mutableStateOf(SettingsTab.APARIENCIA) }
+
+    var activePage by remember { mutableStateOf(SettingsPage.HUB) }
+    var searchQuery by remember { mutableStateOf("") }
     var apiKeyInput by remember { mutableStateOf("") }
     var backupStatus by remember { mutableStateOf<String?>(null) }
+
+    BackHandler(enabled = activePage != SettingsPage.HUB) {
+        activePage = SettingsPage.HUB
+    }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .padding(top = 48.dp, bottom = 24.dp),
     ) {
-        // Header
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            DotMatrixText(text = "AJUSTES", dotSize = 2.4.dp, dotGap = 1.2.dp, charGap = 4.dp)
-            Text(
-                text = "VOLVER",
-                color = palette.textSecondary,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(palette.surface)
-                    .border(1.dp, palette.border, RoundedCornerShape(999.dp))
-                    .clickable { onBack() }
-                    .padding(horizontal = 14.dp, vertical = 7.dp),
-            )
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Live Interactive Preview Card (sticky at top)
-        LiveLauncherPreviewCard(
-            prefs = prefs,
-            motionConfig = motionConfig,
-            activeTab = activeTab,
-            modifier = Modifier.padding(horizontal = 24.dp),
+        // Unified Top Bar
+        SettingsTopBar(
+            activePage = activePage,
+            onBackToHome = onBack,
+            onBackToHub = { activePage = SettingsPage.HUB },
         )
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // Segmented Category Tabs
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            SettingsTab.entries.forEach { tab ->
-                val selected = activeTab == tab
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(if (selected) palette.textPrimary else palette.surface)
-                        .border(
-                            1.dp,
-                            if (selected) palette.textPrimary else palette.border,
-                            RoundedCornerShape(999.dp),
-                        )
-                        .clickable { activeTab = tab }
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    if (selected) {
-                        Box(
-                            modifier = Modifier
-                                .size(5.dp)
-                                .clip(CircleShape)
-                                .background(palette.accentRed),
-                        )
-                    }
-                    Text(
-                        text = tab.label,
-                        color = if (selected) palette.background else palette.textSecondary,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                        letterSpacing = 1.sp,
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Scrollable Tab Content
+        // Animated Hub <-> Sub-pages
         AnimatedContent(
-            targetState = activeTab,
-            transitionSpec = { fadeIn(tween(150)) togetherWith fadeOut(tween(120)) },
-            label = "settingsTab",
+            targetState = activePage,
+            transitionSpec = {
+                val enteringSubPage = targetState != SettingsPage.HUB
+                val enterSlide = slideInHorizontally(
+                    animationSpec = tween(durationMillis = 240, easing = CalmSharpEasing),
+                    initialOffsetX = { fullWidth -> if (enteringSubPage) fullWidth / 6 else -fullWidth / 10 },
+                )
+                val exitSlide = slideOutHorizontally(
+                    animationSpec = tween(durationMillis = 180, easing = CalmSharpEasing),
+                    targetOffsetX = { fullWidth -> if (enteringSubPage) -fullWidth / 10 else fullWidth / 6 },
+                )
+                (enterSlide + fadeIn(tween(220, easing = CalmSharpEasing))) togetherWith
+                    (exitSlide + fadeOut(tween(160, easing = CalmSharpEasing)))
+            },
+            label = "settingsPageTransition",
             modifier = Modifier.weight(1f),
-        ) { tab ->
+        ) { page ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                when (tab) {
-                    SettingsTab.APARIENCIA -> {
+                when (page) {
+                    SettingsPage.HUB -> {
+                        SettingsHubContent(
+                            prefs = prefs,
+                            motionConfig = motionConfig,
+                            notificationsConnected = notificationsConnected,
+                            hasGeminiKey = hasGeminiKey,
+                            searchQuery = searchQuery,
+                            onSearchQueryChange = { searchQuery = it },
+                            onOpenPage = { activePage = it },
+                        )
+                    }
+
+                    SettingsPage.APARIENCIA -> {
+                        LiveLauncherPreviewCard(
+                            prefs = prefs,
+                            motionConfig = motionConfig,
+                            showMotionMeta = false,
+                        )
+
                         SectionCard(title = "TEMA (CLARO / OSCURO / AUTOMÁTICO)") {
                             FlowRow(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -274,76 +298,16 @@ fun SettingsScreen(
                         }
                     }
 
-                    SettingsTab.MOTION -> {
-                        SectionCard(title = "ESTILO DE ANIMACIÓN A–Z (${WaveAnimationStyle.entries.size})") {
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                WaveAnimationStyle.entries.forEach { style ->
-                                    ChipButton(
-                                        label = style.label,
-                                        selected = motionConfig.waveStyle == style,
-                                        onClick = { onSelectWaveStyle(style) },
-                                    )
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(14.dp))
-                            SliderRow(
-                                label = "Rapidez de animación (${String.format("%.1fx", motionConfig.speedScale)})",
-                                value = motionConfig.speedScale,
-                                range = 0.5f..2.0f,
-                                onValueChange = { onUpdateMotion(motionConfig.copy(speedScale = it)) },
-                            )
-                            SliderRow(
-                                label = "Intensidad de onda A–Z (${String.format("%.1fx", motionConfig.waveIntensity)})",
-                                value = motionConfig.waveIntensity,
-                                range = 0f..1.6f,
-                                onValueChange = { onUpdateMotion(motionConfig.copy(waveIntensity = it)) },
-                            )
-                        }
-
-                        SectionCard(title = "PERFIL DE FÍSICA Y HARDWARE") {
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                MotionPreset.entries.forEach { preset ->
-                                    ChipButton(
-                                        label = preset.label,
-                                        selected = motionConfig.preset == preset,
-                                        onClick = { onUpdateMotion(MotionConfig.fromPreset(preset)) },
-                                    )
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(10.dp))
-                            ToggleRow("Vibración háptica", motionConfig.hapticsEnabled) {
-                                onUpdateMotion(motionConfig.copy(hapticsEnabled = it))
-                            }
-                            ToggleRow("Fijar 144 Hz en Edge 50 Ultra", motionConfig.lock144Hz) {
-                                onUpdateMotion(motionConfig.copy(lock144Hz = it))
-                            }
-                            ToggleRow("Onda táctil en fondo Dot-Grid (Opc.)", motionConfig.dotGridRippleEnabled) {
-                                onUpdateMotion(motionConfig.copy(dotGridRippleEnabled = it))
-                            }
-                            ToggleRow("Fondo Dot-Grid atmosférico (Clima/Hora)", motionConfig.atmosphericDotGridEnabled) {
-                                onUpdateMotion(motionConfig.copy(atmosphericDotGridEnabled = it))
-                            }
-                            ToggleRow("Onda Dot-Matrix al abrir apps", motionConfig.launchRippleEnabled) {
-                                onUpdateMotion(motionConfig.copy(launchRippleEnabled = it))
-                            }
-                            ToggleRow("Motor de contraste adaptativo OLED", motionConfig.oledContrastVignetteEnabled) {
-                                onUpdateMotion(motionConfig.copy(oledContrastVignetteEnabled = it))
-                            }
-                            ToggleRow("Despliegue escalonado de carpetas (Opc.)", motionConfig.folderStaggerUnfold) {
-                                onUpdateMotion(motionConfig.copy(folderStaggerUnfold = it))
-                            }
-                            ToggleRow("Bordes Glyph Visuales (pOLED)", prefs.glyphEdgesEnabled, onToggleGlyphEdges)
-                        }
+                    SettingsPage.OLED_CONTRASTE -> {
+                        OledContrastSettingsPage(
+                            motionConfig = motionConfig,
+                            oledNightGuardEnabled = prefs.oledNightGuardEnabled,
+                            onUpdateMotion = onUpdateMotion,
+                            onToggleOledNightGuard = onToggleOledNightGuard,
+                        )
                     }
 
-                    SettingsTab.INICIO -> {
+                    SettingsPage.INICIO -> {
                         SectionCard(title = "PASTILLA DE ACCESOS RÁPIDOS (DOCK)") {
                             val dockBodyFont = LocalBodyFontFamily.current
                             Text(
@@ -365,12 +329,12 @@ fun SettingsScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(vertical = 4.dp)
-                                        .clip(RoundedCornerShape(14.dp))
+                                        .clip(RoundedCornerShape(12.dp))
                                         .background(if (selected) palette.accentRed.copy(alpha = 0.14f) else palette.surfaceElevated)
                                         .border(
                                             width = 1.dp,
                                             color = if (selected) palette.accentRed else palette.border,
-                                            shape = RoundedCornerShape(14.dp),
+                                            shape = RoundedCornerShape(12.dp),
                                         )
                                         .clickable { onSelectDockPillStyle(id) }
                                         .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -406,19 +370,6 @@ fun SettingsScreen(
                                     }
                                 }
                             }
-                            Spacer(modifier = Modifier.height(6.dp))
-                            ToggleRow("Linterna solo al mantener pulsado", prefs.torchHoldOnly, onToggleTorchHoldOnly)
-                        }
-
-                        SectionCard(title = "WIDGETS CMF (MANTÉN PULSADO PARA EDITAR)") {
-                            ToggleRow("Propuesta A: Dock Telemetría CMF", cmfDockEnabled, onToggleCmfDock)
-                            ToggleRow("Propuesta B: Tarjetas Cinéticas CMF", cmfSplitEnabled, onToggleCmfSplit)
-                            Spacer(modifier = Modifier.height(8.dp))
-                            ChipButton(
-                                label = "RESTABLECER WIDGETS CMF",
-                                selected = !cmfDockEnabled || !cmfSplitEnabled,
-                                onClick = onResetCmfWidgets,
-                            )
                         }
 
                         SectionCard(title = "ICONOS Y TAMAÑOS (TEXTOS Y RELOJ)") {
@@ -477,42 +428,91 @@ fun SettingsScreen(
                             }
                         }
 
-                        SectionCard(title = "NIAGARA Y NOTIFICACIONES") {
-                            ToggleRow("Índice A–Z para zurdos", prefs.leftHandedScroller, onToggleLeftHanded)
+                        SectionCard(title = "WIDGETS CMF (MANTÉN PULSADO PARA EDITAR)") {
+                            ToggleRow("Propuesta A: Dock Telemetría CMF", cmfDockEnabled, onToggleCmfDock)
+                            ToggleRow("Propuesta B: Tarjetas Cinéticas CMF", cmfSplitEnabled, onToggleCmfSplit)
                             Spacer(modifier = Modifier.height(8.dp))
-                            AzRailPostureVisualEditor(
-                                heightFraction = prefs.azRailHeightFraction,
-                                bottomOffsetDp = prefs.azRailBottomOffsetDp,
-                                leftHanded = prefs.leftHandedScroller,
-                                onUpdate = onUpdateAzRailPosture,
+                            ChipButton(
+                                label = "RESTABLECER WIDGETS CMF",
+                                selected = !cmfDockEnabled || !cmfSplitEnabled,
+                                onClick = onResetCmfWidgets,
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            ToggleRow("Apps temporales con notificación", prefs.showTempNotificationApps, onToggleTempApps)
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
+                        }
+                    }
+
+                    SettingsPage.MOTION -> {
+                        LiveLauncherPreviewCard(
+                            prefs = prefs,
+                            motionConfig = motionConfig,
+                            showMotionMeta = true,
+                        )
+
+                        SectionCard(title = "ESTILO DE ANIMACIÓN A–Z (${WaveAnimationStyle.entries.size})") {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                Text(
-                                    text = if (notificationsConnected) "Acceso: CONECTADO" else "Acceso: PENDIENTE",
-                                    color = if (notificationsConnected) palette.textPrimary else palette.accentRed,
-                                    fontFamily = FontFamily.Monospace,
-                                    fontSize = 11.sp,
-                                )
-                                ChipButton(
-                                    label = "PERMISOS",
-                                    selected = false,
-                                    onClick = {
-                                        context.startActivity(
-                                            Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                        )
-                                    },
-                                )
+                                WaveAnimationStyle.entries.forEach { style ->
+                                    ChipButton(
+                                        label = style.label,
+                                        selected = motionConfig.waveStyle == style,
+                                        onClick = { onSelectWaveStyle(style) },
+                                    )
+                                }
                             }
+                            Spacer(modifier = Modifier.height(14.dp))
+                            SliderRow(
+                                label = "Rapidez de animación (${String.format("%.1fx", motionConfig.speedScale)})",
+                                value = motionConfig.speedScale,
+                                range = 0.5f..2.0f,
+                                onValueChange = { onUpdateMotion(motionConfig.copy(speedScale = it)) },
+                            )
+                            SliderRow(
+                                label = "Intensidad de onda A–Z (${String.format("%.1fx", motionConfig.waveIntensity)})",
+                                value = motionConfig.waveIntensity,
+                                range = 0f..1.6f,
+                                onValueChange = { onUpdateMotion(motionConfig.copy(waveIntensity = it)) },
+                            )
                         }
 
+                        SectionCard(title = "PERFIL DE FÍSICA Y HARDWARE") {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                MotionPreset.entries.forEach { preset ->
+                                    ChipButton(
+                                        label = preset.label,
+                                        selected = motionConfig.preset == preset,
+                                        onClick = { onUpdateMotion(MotionConfig.fromPreset(preset)) },
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(10.dp))
+                            ToggleRow("Vibración háptica", motionConfig.hapticsEnabled) {
+                                onUpdateMotion(motionConfig.copy(hapticsEnabled = it))
+                            }
+                            ToggleRow("Fijar 144 Hz en Edge 50 Ultra", motionConfig.lock144Hz) {
+                                onUpdateMotion(motionConfig.copy(lock144Hz = it))
+                            }
+                            ToggleRow("Onda táctil en fondo Dot-Grid (Opc.)", motionConfig.dotGridRippleEnabled) {
+                                onUpdateMotion(motionConfig.copy(dotGridRippleEnabled = it))
+                            }
+                            ToggleRow("Fondo Dot-Grid atmosférico (Clima/Hora)", motionConfig.atmosphericDotGridEnabled) {
+                                onUpdateMotion(motionConfig.copy(atmosphericDotGridEnabled = it))
+                            }
+                            ToggleRow("Onda Dot-Matrix al abrir apps", motionConfig.launchRippleEnabled) {
+                                onUpdateMotion(motionConfig.copy(launchRippleEnabled = it))
+                            }
+                            ToggleRow("Despliegue escalonado de carpetas (Opc.)", motionConfig.folderStaggerUnfold) {
+                                onUpdateMotion(motionConfig.copy(folderStaggerUnfold = it))
+                            }
+                            ToggleRow("Bordes Glyph Visuales (pOLED)", prefs.glyphEdgesEnabled, onToggleGlyphEdges)
+                        }
+                    }
+
+                    SettingsPage.GESTOS -> {
                         SectionCard(title = "GESTOS EN EL INICIO") {
                             GestureRow(
                                 label = "Deslizar abajo",
@@ -540,15 +540,48 @@ fun SettingsScreen(
                                 prefs.torchHoldOnly,
                                 onToggleTorchHoldOnly,
                             )
-                            ToggleRow(
-                                "Protección pOLED nocturna (22h–07h)",
-                                prefs.oledNightGuardEnabled,
-                                onToggleOledNightGuard,
+                        }
+
+                        SectionCard(title = "ERGONOMÍA Y RIEL A–Z") {
+                            ToggleRow("Índice A–Z para zurdos", prefs.leftHandedScroller, onToggleLeftHanded)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            AzRailPostureVisualEditor(
+                                heightFraction = prefs.azRailHeightFraction,
+                                bottomOffsetDp = prefs.azRailBottomOffsetDp,
+                                leftHanded = prefs.leftHandedScroller,
+                                onUpdate = onUpdateAzRailPosture,
                             )
                         }
                     }
 
-                    SettingsTab.IA_DATOS -> {
+                    SettingsPage.IA_DATOS -> {
+                        SectionCard(title = "NOTIFICACIONES Y PERMISOS") {
+                            ToggleRow("Apps temporales con notificación", prefs.showTempNotificationApps, onToggleTempApps)
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = if (notificationsConnected) "Acceso: CONECTADO" else "Acceso: PENDIENTE",
+                                    color = if (notificationsConnected) palette.textPrimary else palette.accentRed,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 11.sp,
+                                )
+                                ChipButton(
+                                    label = "PERMISOS",
+                                    selected = false,
+                                    onClick = {
+                                        context.startActivity(
+                                            Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                        )
+                                    },
+                                )
+                            }
+                        }
+
                         SectionCard(title = "GEMINI IA DIRECTO") {
                             Text(
                                 text = if (hasGeminiKey) {
@@ -569,9 +602,9 @@ fun SettingsScreen(
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .clip(RoundedCornerShape(12.dp))
                                         .background(palette.background)
-                                        .border(1.dp, palette.border, RoundedCornerShape(10.dp))
+                                        .border(1.dp, palette.border, RoundedCornerShape(12.dp))
                                         .padding(horizontal = 12.dp, vertical = 10.dp),
                                 ) {
                                     if (apiKeyInput.isEmpty()) {
@@ -677,6 +710,315 @@ fun SettingsScreen(
 }
 
 @Composable
+private fun SettingsTopBar(
+    activePage: SettingsPage,
+    onBackToHome: () -> Unit,
+    onBackToHub: () -> Unit,
+) {
+    val palette = LocalNothingPalette.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (activePage == SettingsPage.HUB) {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                DotMatrixText(text = "AJUSTES", dotSize = 2.4.dp, dotGap = 1.2.dp, charGap = 4.dp)
+                Text(
+                    text = activePage.subtitle.uppercase(),
+                    color = palette.textSecondary,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 9.sp,
+                    letterSpacing = 1.2.sp,
+                )
+            }
+            Text(
+                text = "← INICIO",
+                color = palette.textSecondary,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(palette.surface)
+                    .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+                    .clickable { onBackToHome() }
+                    .padding(start = 12.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
+            )
+        } else {
+            Text(
+                text = "← AJUSTES",
+                color = palette.textPrimary,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(palette.surface)
+                    .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+                    .clickable { onBackToHub() }
+                    .padding(start = 12.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = activePage.tag,
+                    color = palette.accentRed,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp,
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = activePage.title,
+                    color = palette.textPrimary,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.8.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsHubContent(
+    prefs: LauncherPreferences,
+    motionConfig: MotionConfig,
+    notificationsConnected: Boolean,
+    hasGeminiKey: Boolean,
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    onOpenPage: (SettingsPage) -> Unit,
+) {
+    val palette = LocalNothingPalette.current
+    val normalizedQuery = remember(searchQuery) { searchQuery.trim().lowercase() }
+    val filteredPages = remember(normalizedQuery) {
+        if (normalizedQuery.isEmpty()) {
+            HubCategories
+        } else {
+            HubCategories.filter { page ->
+                page.title.lowercase().contains(normalizedQuery) ||
+                    page.subtitle.lowercase().contains(normalizedQuery) ||
+                    page.keywords.contains(normalizedQuery)
+            }
+        }
+    }
+
+    // Compact rounded pill search bar
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(999.dp))
+            .background(palette.surface)
+            .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+            .padding(horizontal = 16.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .clip(CircleShape)
+                .background(if (normalizedQuery.isNotEmpty()) palette.accentRed else palette.textSecondary),
+        )
+        Box(modifier = Modifier.weight(1f)) {
+            if (searchQuery.isEmpty()) {
+                Text(
+                    text = "Buscar ajuste (ej. reloj, oled, dock)...",
+                    color = palette.textSecondary,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            BasicTextField(
+                value = searchQuery,
+                onValueChange = onSearchQueryChange,
+                singleLine = true,
+                textStyle = TextStyle(
+                    color = palette.textPrimary,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp,
+                ),
+                cursorBrush = SolidColor(palette.accentRed),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (searchQuery.isNotEmpty()) {
+            Text(
+                text = "×",
+                color = palette.textSecondary,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .clickable { onSearchQueryChange("") }
+                    .padding(horizontal = 4.dp),
+            )
+        }
+    }
+
+    if (filteredPages.isEmpty()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(palette.surface)
+                .border(1.dp, palette.border, RoundedCornerShape(20.dp))
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = "SIN RESULTADOS PARA «$searchQuery»",
+                color = palette.textSecondary,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp,
+                letterSpacing = 0.8.sp,
+            )
+            ChipButton(
+                label = "LIMPIAR BÚSQUEDA",
+                selected = false,
+                onClick = { onSearchQueryChange("") },
+            )
+        }
+    } else {
+        val themeLabel = remember(prefs.themeModeName) {
+            ThemeMode.entries.firstOrNull { it.name == prefs.themeModeName }?.label ?: prefs.themeModeName
+        }
+        val skinLabel = remember(prefs.skinName) {
+            NothingSkin.entries.firstOrNull { it.name == prefs.skinName }?.label ?: prefs.skinName
+        }
+        val fontLabel = remember(prefs.fontPackName) {
+            LauncherFontPack.entries.firstOrNull { it.name == prefs.fontPackName }?.label ?: prefs.fontPackName
+        }
+
+        filteredPages.forEach { page ->
+            val liveSummary = when (page) {
+                SettingsPage.APARIENCIA -> "$themeLabel · $skinLabel · $fontLabel"
+                SettingsPage.OLED_CONTRASTE -> "${motionConfig.oledChromaMood} · ${(motionConfig.oledVignetteIntensity * 100).toInt()}%"
+                SettingsPage.INICIO -> "${prefs.dockPillStyleName} · Texto ${(prefs.appTextScale * 100).toInt()}%"
+                SettingsPage.MOTION -> "${motionConfig.preset.name} · ${if (motionConfig.lock144Hz) "144 HZ" else "AUTO"}"
+                SettingsPage.GESTOS -> "${if (prefs.leftHandedScroller) "ZURDO" else "DIESTRO"} · Riel ${(prefs.azRailHeightFraction * 100).toInt()}%"
+                SettingsPage.IA_DATOS -> "${if (notificationsConnected) "NOTIF OK" else "NOTIF PEND."} · ${if (hasGeminiKey) "API OK" else "APP IA"}"
+                SettingsPage.HUB -> page.subtitle
+            }
+            HubCategoryCard(
+                page = page,
+                liveSummary = liveSummary,
+                onClick = { onOpenPage(page) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun HubCategoryCard(
+    page: SettingsPage,
+    liveSummary: String,
+    onClick: () -> Unit,
+) {
+    val palette = LocalNothingPalette.current
+    val bodyFont = LocalBodyFontFamily.current
+    val sheenColor = palette.textPrimary.copy(alpha = 0.14f)
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(palette.surface)
+            .border(1.dp, palette.border, RoundedCornerShape(20.dp))
+            .drawWithContent {
+                drawContent()
+                drawLine(
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(Color.Transparent, sheenColor, Color.Transparent),
+                    ),
+                    start = Offset(20.dp.toPx(), 1.dp.toPx()),
+                    end = Offset(size.width - 20.dp.toPx(), 1.dp.toPx()),
+                    strokeWidth = 1.dp.toPx(),
+                )
+            }
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        // Numeric mono badge (01..06)
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(palette.background)
+                .border(1.dp, palette.border, RoundedCornerShape(10.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = page.tag,
+                color = palette.accentRed,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.6.sp,
+            )
+        }
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Text(
+                text = page.title,
+                color = palette.textPrimary,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.8.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = page.subtitle,
+                color = palette.textSecondary,
+                fontFamily = bodyFont,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = liveSummary,
+                color = palette.accentRed,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 10.sp,
+                letterSpacing = 0.4.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+
+        Text(
+            text = "›",
+            color = palette.textSecondary,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 20.sp,
+            modifier = Modifier.padding(end = 2.dp),
+        )
+    }
+}
+
+@Composable
 private fun AzRailPostureVisualEditor(
     heightFraction: Float,
     bottomOffsetDp: Int,
@@ -691,9 +1033,9 @@ private fun AzRailPostureVisualEditor(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(palette.background)
-            .border(1.dp, palette.border, RoundedCornerShape(14.dp))
+            .border(1.dp, palette.border, RoundedCornerShape(12.dp))
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -844,7 +1186,7 @@ private fun AzRailPostureVisualEditor(
 private fun LiveLauncherPreviewCard(
     prefs: LauncherPreferences,
     motionConfig: MotionConfig,
-    activeTab: SettingsTab,
+    showMotionMeta: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalNothingPalette.current
@@ -903,7 +1245,7 @@ private fun LiveLauncherPreviewCard(
                 )
             }
             Text(
-                text = if (activeTab == SettingsTab.MOTION) {
+                text = if (showMotionMeta) {
                     "${motionConfig.waveStyle.label.uppercase()} · ${String.format("%.1fx", motionConfig.speedScale)} · ${String.format("%.1fx", motionConfig.waveIntensity)}"
                 } else {
                     "${prefs.skinName} · $fontPackLabel"
@@ -923,7 +1265,6 @@ private fun LiveLauncherPreviewCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Left: mini clock + animated demo app list
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -1061,7 +1402,6 @@ private fun LiveLauncherPreviewCard(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            // Right: mini A-Z rail indicator
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -1119,12 +1459,24 @@ private fun SectionCard(
     content: @Composable () -> Unit,
 ) {
     val palette = LocalNothingPalette.current
+    val sheenColor = palette.textPrimary.copy(alpha = 0.12f)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(palette.surface)
-            .border(1.dp, palette.border, RoundedCornerShape(16.dp))
+            .border(1.dp, palette.border, RoundedCornerShape(20.dp))
+            .drawWithContent {
+                drawContent()
+                drawLine(
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(Color.Transparent, sheenColor, Color.Transparent),
+                    ),
+                    start = Offset(20.dp.toPx(), 1.dp.toPx()),
+                    end = Offset(size.width - 20.dp.toPx(), 1.dp.toPx()),
+                    strokeWidth = 1.dp.toPx(),
+                )
+            }
             .padding(16.dp),
     ) {
         Text(

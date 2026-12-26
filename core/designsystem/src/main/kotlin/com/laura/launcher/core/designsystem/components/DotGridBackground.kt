@@ -132,6 +132,42 @@ fun DotGridSurface(
             val cols = (size.width / step).toInt() + 1
             val rows = (fadeLimitY / step).toInt() + 1
 
+            // Adaptive OLED Chroma Mood backdrop (rendered subtly before the dot grid)
+            if (motion.oledContrastVignetteEnabled && size.width > 0f && size.height > 0f) {
+                when (motion.oledChromaMood) {
+                    "ATARDECER_CMF" -> {
+                        drawRect(
+                            brush = Brush.radialGradient(
+                                0f to Color(0xFFD71921).copy(alpha = if (palette.isDark) 0.18f else 0.10f),
+                                0.45f to Color(0xFFF59E0B).copy(alpha = 0.06f),
+                                1f to Color.Transparent,
+                                center = Offset(size.width * 0.88f, size.height * 0.08f),
+                                radius = (size.width * 0.95f).coerceAtLeast(1f),
+                            ),
+                        )
+                    }
+                    "CROMO_CLARO" -> {
+                        drawRect(
+                            brush = Brush.radialGradient(
+                                0f to Color(0xFF94A3B8).copy(alpha = if (palette.isDark) 0.16f else 0.12f),
+                                1f to Color.Transparent,
+                                center = Offset(size.width * 0.12f, size.height * 0.10f),
+                                radius = (size.width * 0.88f).coerceAtLeast(1f),
+                            ),
+                        )
+                        drawRect(
+                            brush = Brush.radialGradient(
+                                0f to Color(0xFFCBD5E1).copy(alpha = if (palette.isDark) 0.08f else 0.06f),
+                                1f to Color.Transparent,
+                                center = Offset(size.width * 0.88f, size.height * 0.90f),
+                                radius = (size.width * 0.78f).coerceAtLeast(1f),
+                            ),
+                        )
+                    }
+                    else -> Unit // "OLED_PURO": pure deep OLED ground
+                }
+            }
+
             // Subtle atmospheric background tint (preserves 100% text legibility)
             when (activeAtmosphere) {
                 AtmosphericCondition.RAIN -> {
@@ -277,30 +313,63 @@ fun DotGridSurface(
                 )
             }
 
-            // Propuesta C: Adaptive OLED Contrast Vignette + Top/Bottom HUD Scrim
+            // Propuesta C: Adaptive OLED Contrast Vignette + Top/Bottom HUD Scrim + Dot-Matrix Mask
             if (motion.oledContrastVignetteEnabled && size.width > 0f && size.height > 0f) {
-                val vignetteBase = if (palette.isDark) Color.Black else Color(0xFF0A0A0C)
-                val edgeAlpha = if (palette.isDark) 0.38f else 0.06f
-                val scrimAlpha = if (palette.isDark) 0.18f else 0.04f
-                drawRect(
-                    brush = Brush.radialGradient(
-                        0f to Color.Transparent,
-                        0.55f to Color.Transparent,
-                        1f to vignetteBase.copy(alpha = edgeAlpha),
-                        center = Offset(size.width * 0.5f, size.height * 0.46f),
-                        radius = (hypot(size.width, size.height) * 0.58f).coerceAtLeast(1f),
-                    ),
-                )
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        0f to vignetteBase.copy(alpha = scrimAlpha),
-                        0.20f to Color.Transparent,
-                        0.78f to Color.Transparent,
-                        1f to vignetteBase.copy(alpha = scrimAlpha),
-                        startY = 0f,
-                        endY = size.height,
-                    ),
-                )
+                val intensity = motion.oledVignetteIntensity.coerceIn(0f, 1f)
+                if (intensity > 0.01f) {
+                    val vignetteBase = if (palette.isDark) Color.Black else Color(0xFF0A0A0C)
+                    val edgeAlpha = (if (palette.isDark) 0.58f else 0.10f) * intensity
+                    val scrimAlpha = (if (palette.isDark) 0.26f else 0.06f) * intensity
+                    drawRect(
+                        brush = Brush.radialGradient(
+                            0f to Color.Transparent,
+                            0.52f to Color.Transparent,
+                            1f to vignetteBase.copy(alpha = edgeAlpha),
+                            center = Offset(size.width * 0.5f, size.height * 0.46f),
+                            radius = (hypot(size.width, size.height) * 0.58f).coerceAtLeast(1f),
+                        ),
+                    )
+                    drawRect(
+                        brush = Brush.verticalGradient(
+                            0f to vignetteBase.copy(alpha = scrimAlpha),
+                            0.22f to Color.Transparent,
+                            0.76f to Color.Transparent,
+                            1f to vignetteBase.copy(alpha = scrimAlpha),
+                            startY = 0f,
+                            endY = size.height,
+                        ),
+                    )
+                }
+
+                // Subtle contrast dot-matrix mask over top & bottom HUD reading zones
+                if (motion.oledDotMaskEnabled) {
+                    val maskDotRadius = 0.8.dp.toPx()
+                    val baseMaskAlpha = if (palette.isDark) 0.075f else 0.055f
+                    val topZoneH = size.height * 0.22f
+                    val topRows = (topZoneH / step).toInt()
+                    for (r in 0..topRows) {
+                        val y = r * step
+                        val zoneFade = (1f - (y / topZoneH)).coerceIn(0f, 1f)
+                        if (zoneFade <= 0.05f) continue
+                        val maskColor = palette.textPrimary.copy(alpha = baseMaskAlpha * zoneFade)
+                        for (c in 0..cols) {
+                            drawCircle(color = maskColor, radius = maskDotRadius, center = Offset(c * step, y))
+                        }
+                    }
+                    val bottomStartY = size.height * 0.78f
+                    val bottomZoneH = (size.height - bottomStartY).coerceAtLeast(1f)
+                    val bottomStartRow = (bottomStartY / step).toInt().coerceAtLeast(0)
+                    val bottomEndRow = (size.height / step).toInt() + 1
+                    for (r in bottomStartRow..bottomEndRow) {
+                        val y = r * step
+                        val zoneFade = ((y - bottomStartY) / bottomZoneH).coerceIn(0f, 1f)
+                        if (zoneFade <= 0.05f) continue
+                        val maskColor = palette.textPrimary.copy(alpha = baseMaskAlpha * zoneFade)
+                        for (c in 0..cols) {
+                            drawCircle(color = maskColor, radius = maskDotRadius, center = Offset(c * step, y))
+                        }
+                    }
+                }
             }
         }
         content()

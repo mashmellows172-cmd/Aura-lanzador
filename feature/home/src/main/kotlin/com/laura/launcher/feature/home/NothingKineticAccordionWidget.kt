@@ -2,6 +2,8 @@ package com.laura.launcher.feature.home
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -24,6 +26,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -33,6 +36,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,14 +48,18 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -72,6 +80,9 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 const val WIDGET_ID_KINETIC_ACCORDION = "NOTHING_KINETIC_ACCORDION"
+
+private val InfographicEaseOut = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+private val TabularNumStyle = TextStyle(fontFeatureSettings = "tnum")
 
 /**
  * Propuesta 3 · Nothing Kinetic Accordion Dock (Dot-Matrix Edition).
@@ -156,6 +167,76 @@ fun NothingKineticAccordionWidget(
     )
     val tickInt = animTick.toInt()
 
+    // Eased count-up numbers for live telemetry (rounded before formatting, tabular-nums)
+    val animatedTemp = remember { Animatable(weather.tempC.toFloat()) }
+    LaunchedEffect(weather.tempC, weatherExpanded, motion.isOff) {
+        if (motion.isOff) {
+            animatedTemp.snapTo(weather.tempC.toFloat())
+        } else {
+            if (weatherExpanded) {
+                animatedTemp.snapTo((weather.tempC - 5).toFloat())
+            }
+            animatedTemp.animateTo(
+                targetValue = weather.tempC.toFloat(),
+                animationSpec = tween(durationMillis = 480, easing = InfographicEaseOut),
+            )
+        }
+    }
+    val displayTempC = animatedTemp.value.roundToInt()
+
+    val animatedBattery = remember { Animatable(batteryFleet.phonePct.toFloat()) }
+    LaunchedEffect(batteryFleet.phonePct, batteryExpanded, motion.isOff) {
+        if (motion.isOff) {
+            animatedBattery.snapTo(batteryFleet.phonePct.toFloat())
+        } else {
+            if (batteryExpanded) {
+                animatedBattery.snapTo((batteryFleet.phonePct - 18).coerceAtLeast(0).toFloat())
+            }
+            animatedBattery.animateTo(
+                targetValue = batteryFleet.phonePct.toFloat(),
+                animationSpec = tween(durationMillis = 520, easing = InfographicEaseOut),
+            )
+        }
+    }
+    val displayBatteryPct = animatedBattery.value.roundToInt().coerceIn(0, 100)
+
+    // Crisp spring scale pop (0.88f -> 1f) on matrix icons when expanding
+    val weatherIconScale = remember { Animatable(1f) }
+    LaunchedEffect(weatherExpanded, motion.isOff) {
+        if (weatherExpanded && !motion.isOff) {
+            weatherIconScale.snapTo(0.88f)
+            weatherIconScale.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(dampingRatio = 0.62f, stiffness = 460f),
+            )
+        } else {
+            weatherIconScale.snapTo(1f)
+        }
+    }
+
+    val batteryIconScale = remember { Animatable(1f) }
+    LaunchedEffect(batteryExpanded, motion.isOff) {
+        if (batteryExpanded && !motion.isOff) {
+            batteryIconScale.snapTo(0.88f)
+            batteryIconScale.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(dampingRatio = 0.62f, stiffness = 460f),
+            )
+        } else {
+            batteryIconScale.snapTo(1f)
+        }
+    }
+
+    val expandedGlassSheen = remember(palette.isDark) {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color.White.copy(alpha = if (palette.isDark) 0.11f else 0.42f),
+                Color.White.copy(alpha = if (palette.isDark) 0.02f else 0.10f),
+                Color.Transparent,
+            ),
+        )
+    }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -179,6 +260,7 @@ fun NothingKineticAccordionWidget(
                 )
                 .clip(RoundedCornerShape(24.dp))
                 .background(palette.surface)
+                .then(if (weatherExpanded) Modifier.background(expandedGlassSheen) else Modifier)
                 .border(1.dp, weatherBorder, RoundedCornerShape(24.dp))
                 .clickable {
                     manualTarget = if (weatherExpanded) null else "WEATHER"
@@ -202,16 +284,22 @@ fun NothingKineticAccordionWidget(
                             onColor = palette.textPrimary,
                             offColor = palette.dotGrid,
                             accentColor = palette.accentRed,
+                            modifier = Modifier.graphicsLayer {
+                                val s = weatherIconScale.value
+                                scaleX = s
+                                scaleY = s
+                            },
                         )
                     }
                     if (!batteryExpanded) {
                         Column {
                             Text(
-                                text = "${weather.tempC}°",
+                                text = "${displayTempC}°",
                                 color = palette.textPrimary,
                                 fontFamily = monoFont,
                                 fontSize = 19.sp,
                                 fontWeight = FontWeight.Bold,
+                                style = TabularNumStyle,
                                 maxLines = 1,
                             )
                             Text(
@@ -261,6 +349,7 @@ fun NothingKineticAccordionWidget(
                 )
                 .clip(RoundedCornerShape(24.dp))
                 .background(palette.surface)
+                .then(if (batteryExpanded) Modifier.background(expandedGlassSheen) else Modifier)
                 .border(1.dp, batteryBorder, RoundedCornerShape(24.dp))
                 .clickable {
                     manualTarget = if (batteryExpanded) null else "BATTERY"
@@ -286,16 +375,22 @@ fun NothingKineticAccordionWidget(
                             onColor = palette.textPrimary,
                             offColor = palette.dotGrid,
                             accentColor = palette.accentRed,
+                            modifier = Modifier.graphicsLayer {
+                                val s = batteryIconScale.value
+                                scaleX = s
+                                scaleY = s
+                            },
                         )
                     }
                     if (!weatherExpanded) {
                         Column {
                             Text(
-                                text = "${batteryFleet.phonePct}%",
+                                text = "${displayBatteryPct}%",
                                 color = if (isLowBattery) palette.accentRed else palette.textPrimary,
                                 fontFamily = monoFont,
                                 fontSize = 19.sp,
                                 fontWeight = FontWeight.Bold,
+                                style = TabularNumStyle,
                                 maxLines = 1,
                             )
                             Text(
@@ -331,8 +426,10 @@ fun NothingKineticAccordionWidget(
             ) {
                 BatteryGraphicalPanel(
                     batteryFleet = batteryFleet,
+                    displayBatteryPct = displayBatteryPct,
                     isLowBattery = isLowBattery,
                     tick = tickInt,
+                    glassSheen = expandedGlassSheen,
                 )
             }
         }
@@ -461,8 +558,9 @@ private fun DotMatrixWeatherCanvas(
     onColor: Color,
     offColor: Color,
     accentColor: Color,
+    modifier: Modifier = Modifier,
 ) {
-    Canvas(modifier = Modifier.size(width = 36.dp, height = 28.dp)) {
+    Canvas(modifier = modifier.size(width = 36.dp, height = 28.dp)) {
         val cols = 9
         val rows = 7
         val stepX = size.width / cols
@@ -513,8 +611,9 @@ private fun DotMatrixBatteryCanvas(
     onColor: Color,
     offColor: Color,
     accentColor: Color,
+    modifier: Modifier = Modifier,
 ) {
-    Canvas(modifier = Modifier.size(width = 36.dp, height = 28.dp)) {
+    Canvas(modifier = modifier.size(width = 36.dp, height = 28.dp)) {
         val cols = 9
         val rows = 7
         val stepX = size.width / cols
@@ -770,7 +869,7 @@ private fun WeatherHardwareRadarPanel(
         }
                 }
             } else {
-                // BACK FACE: Graphical 5-Hour Forecast Strip (rotated 180° so text is upright)
+                // BACK FACE: Full-Width Infographic Hourly Bar/Staircase Chart (rotated 180° so text is upright)
                 val hourlyItems = remember(weather.hourly, weather.tempC, weather.rainProbPct, isRainy) {
                     if (weather.hourly.isNotEmpty()) {
                         weather.hourly.take(5)
@@ -794,106 +893,10 @@ private fun WeatherHardwareRadarPanel(
                     }
                 }
 
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .graphicsLayer { rotationY = 180f }
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(palette.background)
-                        .border(1.dp, palette.border, RoundedCornerShape(14.dp))
-                        .padding(horizontal = 10.dp, vertical = 9.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = "POR HORAS · TEMP & LLUVIA",
-                            color = palette.textSecondary,
-                            fontFamily = monoFont,
-                            fontSize = 8.sp,
-                            letterSpacing = 0.8.sp,
-                        )
-                        Text(
-                            text = "⇄ RADAR",
-                            color = palette.accentRed,
-                            fontFamily = monoFont,
-                            fontSize = 8.sp,
-                            letterSpacing = 0.8.sp,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(999.dp))
-                                .background(palette.surfaceElevated)
-                                .border(1.dp, palette.border, RoundedCornerShape(999.dp))
-                                .clickable { showHourlyFace = false }
-                                .padding(horizontal = 8.dp, vertical = 2.dp),
-                        )
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        hourlyItems.forEachIndexed { idx, pt ->
-                            val highlight = pt.isRainy || pt.rainProbPct >= 45
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(if (idx == 0) palette.surface else Color.Transparent)
-                                    .padding(vertical = 5.dp, horizontal = 2.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                Text(
-                                    text = pt.hourLabel,
-                                    color = if (idx == 0) palette.accentRed else palette.textSecondary,
-                                    fontFamily = monoFont,
-                                    fontSize = 8.sp,
-                                    fontWeight = if (idx == 0) FontWeight.Bold else FontWeight.Normal,
-                                    maxLines = 1,
-                                )
-                                MiniDotWeatherIcon(
-                                    isRainy = pt.isRainy,
-                                    onColor = palette.textPrimary,
-                                    offColor = palette.dotGrid,
-                                    accentColor = palette.accentRed,
-                                )
-                                Text(
-                                    text = "${pt.tempC}°",
-                                    color = palette.textPrimary,
-                                    fontFamily = monoFont,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .width(26.dp)
-                                        .height(4.dp)
-                                        .clip(RoundedCornerShape(99.dp))
-                                        .background(palette.dotGrid),
-                                ) {
-                                    val frac = (pt.rainProbPct / 100f).coerceIn(0.08f, 1f)
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth(frac)
-                                            .height(4.dp)
-                                            .clip(RoundedCornerShape(99.dp))
-                                            .background(if (highlight) palette.accentRed else palette.textPrimary),
-                                    )
-                                }
-                                Text(
-                                    text = "${pt.rainProbPct}%",
-                                    color = if (highlight) palette.accentRed else palette.textSecondary,
-                                    fontFamily = monoFont,
-                                    fontSize = 8.sp,
-                                    maxLines = 1,
-                                )
-                            }
-                        }
-                    }
-                }
+                HourlyInfographicCard(
+                    hourlyItems = hourlyItems,
+                    onFlipToRadar = { showHourlyFace = false },
+                )
             }
         }
 
@@ -1085,13 +1088,257 @@ private fun MiniDotWeatherIcon(
 }
 
 /**
+ * Full-width infographic hourly bar/staircase chart with 40ms staggered height cascade,
+ * 1.dp hairline reference grid, and #D71921 peak highlight.
+ */
+@Composable
+private fun HourlyInfographicCard(
+    hourlyItems: List<HourlyForecastPoint>,
+    onFlipToRadar: () -> Unit,
+) {
+    val palette = LocalNothingPalette.current
+    val motion = LocalMotionConfig.current
+    val monoFont = LocalMonoFontFamily.current
+
+    var revealed by remember { mutableStateOf(false) }
+    LaunchedEffect(hourlyItems) {
+        revealed = true
+    }
+
+    val maxRain = remember(hourlyItems) { hourlyItems.maxOfOrNull { it.rainProbPct } ?: 0 }
+    val minTemp = remember(hourlyItems) { hourlyItems.minOfOrNull { it.tempC } ?: 0 }
+    val maxTemp = remember(hourlyItems) { hourlyItems.maxOfOrNull { it.tempC } ?: 1 }
+    val tempSpan = (maxTemp - minTemp).coerceAtLeast(1)
+
+    val peakIdx = remember(hourlyItems, maxRain) {
+        if (maxRain > 0) {
+            hourlyItems.indices.maxByOrNull { hourlyItems[it].rainProbPct } ?: 0
+        } else {
+            hourlyItems.indices.maxByOrNull { hourlyItems[it].tempC } ?: 0
+        }
+    }
+
+    val animatedFractions = hourlyItems.mapIndexed { idx, pt ->
+        val rawNorm = if (maxRain >= 20) {
+            (pt.rainProbPct / 100f).coerceIn(0.18f, 1f)
+        } else {
+            0.32f + ((pt.tempC - minTemp).toFloat() / tempSpan.toFloat()) * 0.68f
+        }
+        val target = if (revealed) rawNorm else 0f
+        animateFloatAsState(
+            targetValue = target,
+            animationSpec = if (motion.isOff) {
+                tween(0)
+            } else {
+                tween(
+                    durationMillis = 420,
+                    delayMillis = idx * 40,
+                    easing = InfographicEaseOut,
+                )
+            },
+            label = "hourlyBar_$idx",
+        ).value
+    }
+
+    val peakAccent = Color(0xFFD71921)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer { rotationY = 180f }
+            .clip(RoundedCornerShape(12.dp))
+            .background(palette.background)
+            .border(1.dp, palette.border, RoundedCornerShape(12.dp))
+            .padding(horizontal = 10.dp, vertical = 9.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = if (maxRain >= 20) "POR HORAS · PICO LLUVIA" else "POR HORAS · CURVA TÉRMICA",
+                color = palette.textSecondary,
+                fontFamily = monoFont,
+                fontSize = 8.sp,
+                letterSpacing = 0.8.sp,
+            )
+            Text(
+                text = "⇄ RADAR",
+                color = palette.accentRed,
+                fontFamily = monoFont,
+                fontSize = 8.sp,
+                letterSpacing = 0.8.sp,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(palette.surfaceElevated)
+                    .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+                    .clickable(onClick = onFlipToRadar)
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
+            )
+        }
+
+        // Top value labels aligned over each bar
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            hourlyItems.forEachIndexed { idx, pt ->
+                val isPeak = idx == peakIdx
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    MiniDotWeatherIcon(
+                        isRainy = pt.isRainy,
+                        onColor = palette.textPrimary,
+                        offColor = palette.dotGrid,
+                        accentColor = if (isPeak) peakAccent else palette.accentRed,
+                    )
+                    Text(
+                        text = "${pt.tempC}°",
+                        color = if (isPeak) peakAccent else palette.textPrimary,
+                        fontFamily = monoFont,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        style = TabularNumStyle,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+
+        // Full-width 1.dp hairline grid + staggered bars + staircase connector
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(54.dp),
+        ) {
+            val hairlinePx = 1.dp.toPx()
+            val gridColor = palette.border.copy(alpha = 0.65f)
+            val count = hourlyItems.size.coerceAtLeast(1)
+            val gapPx = 6.dp.toPx()
+            val totalGap = gapPx * (count - 1)
+            val barWidth = ((size.width - totalGap) / count).coerceAtLeast(8f)
+            val cornerPx = 5.dp.toPx()
+
+            // Horizontal 1.dp hairline grid (top, mid, baseline)
+            listOf(0.05f, 0.50f, 0.98f).forEach { frac ->
+                val y = size.height * frac
+                drawLine(
+                    color = gridColor,
+                    start = Offset(0f, y),
+                    end = Offset(size.width, y),
+                    strokeWidth = hairlinePx,
+                )
+            }
+
+            // Vertical subtle hairline dividers between slots
+            for (i in 1 until count) {
+                val x = i * (barWidth + gapPx) - gapPx * 0.5f
+                drawLine(
+                    color = gridColor.copy(alpha = 0.35f),
+                    start = Offset(x, 0f),
+                    end = Offset(x, size.height),
+                    strokeWidth = hairlinePx,
+                )
+            }
+
+            // Animated bars + staircase path across bar peaks
+            val staircasePath = Path()
+            val baselineY = size.height * 0.98f
+            val usableH = size.height * 0.88f
+
+            hourlyItems.forEachIndexed { idx, pt ->
+                val frac = animatedFractions[idx].coerceIn(0f, 1f)
+                val barH = (usableH * frac).coerceAtLeast(if (frac > 0f) 4.dp.toPx() else 0f)
+                val left = idx * (barWidth + gapPx)
+                val top = baselineY - barH
+                val isPeak = idx == peakIdx
+                val isRainAlert = pt.isRainy || pt.rainProbPct >= 45
+
+                val barColor = when {
+                    isPeak -> peakAccent
+                    isRainAlert -> palette.accentRed.copy(alpha = 0.72f)
+                    idx == 0 -> palette.textPrimary
+                    else -> palette.textPrimary.copy(alpha = 0.62f)
+                }
+
+                if (barH > 0f) {
+                    drawRoundRect(
+                        color = barColor,
+                        topLeft = Offset(left, top),
+                        size = Size(barWidth, barH),
+                        cornerRadius = CornerRadius(cornerPx, cornerPx),
+                    )
+                }
+
+                if (idx == 0) {
+                    staircasePath.moveTo(left, top)
+                    staircasePath.lineTo(left + barWidth, top)
+                } else {
+                    staircasePath.lineTo(left, top)
+                    staircasePath.lineTo(left + barWidth, top)
+                }
+            }
+
+            drawPath(
+                path = staircasePath,
+                color = peakAccent.copy(alpha = 0.85f),
+                style = Stroke(
+                    width = 1.25.dp.toPx(),
+                    cap = StrokeCap.Round,
+                    join = StrokeJoin.Round,
+                ),
+            )
+        }
+
+        // Bottom hour + rain percentage axis labels
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            hourlyItems.forEachIndexed { idx, pt ->
+                val isPeak = idx == peakIdx
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(1.dp),
+                ) {
+                    Text(
+                        text = pt.hourLabel,
+                        color = if (isPeak || idx == 0) peakAccent else palette.textSecondary,
+                        fontFamily = monoFont,
+                        fontSize = 8.sp,
+                        fontWeight = if (isPeak || idx == 0) FontWeight.Bold else FontWeight.Normal,
+                        maxLines = 1,
+                    )
+                    Text(
+                        text = "${pt.rainProbPct}%",
+                        color = if (isPeak || pt.rainProbPct >= 45) peakAccent else palette.textSecondary,
+                        fontFamily = monoFont,
+                        fontSize = 8.sp,
+                        style = TabularNumStyle,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
  * Graphical Nothing OS Energy & Bluetooth hardware panel shown when Battery capsule is tapped.
  */
 @Composable
 private fun BatteryGraphicalPanel(
     batteryFleet: BatteryFleetState,
+    displayBatteryPct: Int,
     isLowBattery: Boolean,
     tick: Int,
+    glassSheen: Brush,
 ) {
     val palette = LocalNothingPalette.current
     val monoFont = LocalMonoFontFamily.current
@@ -1109,19 +1356,20 @@ private fun BatteryGraphicalPanel(
                 .background(palette.border),
         )
 
-        // Top Graphical Gauge + Telemetry Card
+        // Top Graphical Gauge + Telemetry Card with specular top glass sheen
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .background(palette.background)
-                .border(1.dp, palette.border, RoundedCornerShape(14.dp))
+                .background(glassSheen)
+                .border(1.dp, palette.border, RoundedCornerShape(12.dp))
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BatteryCircularGauge(
-                percent = batteryFleet.phonePct,
+                percent = displayBatteryPct,
                 isCharging = batteryFleet.isCharging,
                 isLow = isLowBattery,
                 tick = tick,
@@ -1147,6 +1395,7 @@ private fun BatteryGraphicalPanel(
                     fontFamily = monoFont,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
+                    style = TabularNumStyle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1155,11 +1404,21 @@ private fun BatteryGraphicalPanel(
                     color = palette.textSecondary,
                     fontFamily = monoFont,
                     fontSize = 9.sp,
+                    style = TabularNumStyle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
         }
+
+        // Crisp 10-cell segmented power bar infographic with staggered 40ms fill cascade
+        SegmentedPowerCellInfographic(
+            percent = batteryFleet.phonePct,
+            displayPercent = displayBatteryPct,
+            isLow = isLowBattery,
+            isCharging = batteryFleet.isCharging,
+            glassSheen = glassSheen,
+        )
 
         // Graphical Segmented Device Cards (Phone + Bluetooth fleet)
         BatteryDeviceBarCard(
@@ -1202,6 +1461,122 @@ private fun BatteryGraphicalPanel(
                         .clip(CircleShape)
                         .background(palette.dotGrid),
                 )
+            }
+        }
+    }
+}
+
+/**
+ * Crisp 10-cell segmented power bar infographic with staggered 40ms cell fill cascade
+ * and proportional partial-cell clipping.
+ */
+@Composable
+private fun SegmentedPowerCellInfographic(
+    percent: Int,
+    displayPercent: Int,
+    isLow: Boolean,
+    isCharging: Boolean,
+    glassSheen: Brush,
+) {
+    val palette = LocalNothingPalette.current
+    val motion = LocalMotionConfig.current
+    val monoFont = LocalMonoFontFamily.current
+
+    var revealed by remember { mutableStateOf(false) }
+    LaunchedEffect(percent) {
+        revealed = true
+    }
+
+    val totalCells = 10
+    val clampedPct = percent.coerceIn(0, 100)
+    val exactCells = clampedPct / 10f
+    val leadCellIdx = ((clampedPct - 1).coerceAtLeast(0)) / 10
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(palette.background)
+            .background(glassSheen)
+            .border(
+                width = 1.dp,
+                color = if (isLow) palette.accentRed.copy(alpha = 0.55f) else palette.border,
+                shape = RoundedCornerShape(12.dp),
+            )
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = if (isCharging) "CELDAS · CARGA ACTIVA" else "CELDAS DE ENERGÍA",
+                color = palette.textSecondary,
+                fontFamily = monoFont,
+                fontSize = 8.sp,
+                letterSpacing = 0.8.sp,
+            )
+            Text(
+                text = "${displayPercent}%",
+                color = if (isLow || isCharging) palette.accentRed else palette.textPrimary,
+                fontFamily = monoFont,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                style = TabularNumStyle,
+            )
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            repeat(totalCells) { idx ->
+                val targetFill = (exactCells - idx).coerceIn(0f, 1f)
+                val animatedFill by animateFloatAsState(
+                    targetValue = if (revealed) targetFill else 0f,
+                    animationSpec = if (motion.isOff) {
+                        tween(0)
+                    } else {
+                        tween(
+                            durationMillis = 320,
+                            delayMillis = idx * 40,
+                            easing = InfographicEaseOut,
+                        )
+                    },
+                    label = "powerCell_$idx",
+                )
+                val isLeadCell = idx == leadCellIdx && targetFill > 0f
+                val fillColor = when {
+                    isLow -> palette.accentRed
+                    isLeadCell -> palette.accentRed
+                    else -> palette.textPrimary
+                }
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(palette.dotGrid.copy(alpha = 0.55f))
+                        .border(
+                            width = 1.dp,
+                            color = if (targetFill > 0f) fillColor.copy(alpha = 0.35f) else palette.border,
+                            shape = RoundedCornerShape(4.dp),
+                        ),
+                ) {
+                    if (animatedFill > 0.01f) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .fillMaxWidth(animatedFill)
+                                .background(fillColor),
+                        )
+                    }
+                }
             }
         }
     }
@@ -1252,6 +1627,7 @@ private fun BatteryCircularGauge(
             fontFamily = monoFont,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
+            style = TabularNumStyle,
         )
     }
 }
@@ -1313,6 +1689,7 @@ private fun BatteryDeviceBarCard(
                     fontFamily = monoFont,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
+                    style = TabularNumStyle,
                 )
             }
             Row(

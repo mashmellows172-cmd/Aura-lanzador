@@ -333,6 +333,9 @@ fun SettingsScreen(
                             ToggleRow("Onda Dot-Matrix al abrir apps", motionConfig.launchRippleEnabled) {
                                 onUpdateMotion(motionConfig.copy(launchRippleEnabled = it))
                             }
+                            ToggleRow("Motor de contraste adaptativo OLED", motionConfig.oledContrastVignetteEnabled) {
+                                onUpdateMotion(motionConfig.copy(oledContrastVignetteEnabled = it))
+                            }
                             ToggleRow("Despliegue escalonado de carpetas (Opc.)", motionConfig.folderStaggerUnfold) {
                                 onUpdateMotion(motionConfig.copy(folderStaggerUnfold = it))
                             }

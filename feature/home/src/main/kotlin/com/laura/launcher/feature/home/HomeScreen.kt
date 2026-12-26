@@ -252,6 +252,7 @@ fun HomeScreen(
     }
     var renameTarget by remember { mutableStateOf<AppEntry?>(null) }
     var activeFolder by remember { mutableStateOf<AppFolder?>(null) }
+    var expandedFolderId by remember { mutableStateOf<String?>(null) }
     var folderPickApp by remember { mutableStateOf<AppEntry?>(null) }
     var contextMenuTarget by remember { mutableStateOf<Pair<AppEntry, Boolean>?>(null) }
     var editingWidgetId by remember { mutableStateOf<String?>(null) }
@@ -276,6 +277,7 @@ fun HomeScreen(
     LaunchedEffect(homeReturnSignal) {
         if (homeReturnSignal > 0) {
             expandedPackage = null
+            expandedFolderId = null
             contextMenuTarget = null
             editingWidgetId = null
             reorderingFavorites = false
@@ -295,7 +297,8 @@ fun HomeScreen(
             focusModeActive ||
             universalSearchOpen ||
             azOpen ||
-            expandedPackage != null,
+            expandedPackage != null ||
+            expandedFolderId != null,
     ) {
         when {
             contextMenuTarget != null -> contextMenuTarget = null
@@ -310,6 +313,7 @@ fun HomeScreen(
                 azDragYState.floatValue = -1f
             }
             expandedPackage != null -> expandedPackage = null
+            expandedFolderId != null -> expandedFolderId = null
         }
     }
     var azScrollJob by remember { mutableStateOf<Job?>(null) }
@@ -788,71 +792,26 @@ fun HomeScreen(
                         }
                     }
                     Spacer(modifier = Modifier.height(10.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            text = dateStr,
-                            color = palette.textSecondary,
-                            fontFamily = monoFont,
-                            fontSize = 10.sp,
-                            letterSpacing = 1.2.sp,
-                            modifier = Modifier.clickable {
-                                runCatching {
-                                    val intent = Intent(Intent.ACTION_VIEW)
-                                        .setData(CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build())
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    context.startActivity(intent)
-                                }
-                            },
-                        )
-                        Box(
-                            modifier = Modifier
-                                .size(3.5.dp)
-                                .clip(CircleShape)
-                                .background(palette.textTertiary),
-                        )
-                        Text(
-                            text = "$totalNotifs NOTIF",
-                            color = if (totalNotifs > 0) palette.accentRed else palette.textSecondary,
-                            fontFamily = monoFont,
-                            fontSize = 10.sp,
-                            letterSpacing = 1.2.sp,
-                        )
-                        Box(
-                            modifier = Modifier
-                                .size(3.5.dp)
-                                .clip(CircleShape)
-                                .background(palette.textTertiary),
-                        )
-                        Text(
-                            text = "AURA // 144HZ",
-                            color = palette.textTertiary,
-                            fontFamily = monoFont,
-                            fontSize = 9.sp,
-                            letterSpacing = 1.4.sp,
-                        )
-                        Text(
-                            text = activeProfileLabel,
-                            color = palette.textPrimary,
-                            fontFamily = monoFont,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(999.dp))
-                                .background(palette.surface)
-                                .border(1.dp, palette.border, RoundedCornerShape(999.dp))
-                                .clickable {
-                                    if (motion.hapticsEnabled) {
-                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    }
-                                    onCycleProfile()
-                                }
-                                .padding(horizontal = 7.dp, vertical = 2.dp),
-                        )
-                    }
+                    EditorialStatusRibbon(
+                        dateStr = dateStr,
+                        totalNotifs = totalNotifs,
+                        activeProfileLabel = activeProfileLabel,
+                        is144Hz = motion.lock144Hz,
+                        onCycleProfile = {
+                            if (motion.hapticsEnabled) {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
+                            onCycleProfile()
+                        },
+                        onNotifChipClick = {
+                            val firstPkg = notificationsByPackage.entries.firstOrNull { it.value.isNotEmpty() }?.key
+                            if (firstPkg != null) {
+                                expandedPackage = if (expandedPackage == firstPkg) null else firstPkg
+                            } else {
+                                expandSystemNotifications(context)
+                            }
+                        },
+                    )
                 }
 
                 Box(
@@ -1197,44 +1156,45 @@ fun HomeScreen(
                     val folderHasNotif = folder.packages.any { pkg ->
                         notificationsByPackage[pkg].orEmpty().isNotEmpty()
                     }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { activeFolder = folder }
-                            .padding(vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier.width(10.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(if (folderHasNotif) 6.dp else 5.dp)
-                                    .clip(RoundedCornerShape(1.5.dp))
-                                    .background(if (folderHasNotif) palette.accentRed else palette.textSecondary),
-                            )
-                        }
-                        Text(
-                            text = folder.name,
-                            color = palette.textPrimary,
-                            fontFamily = bodyFont,
-                            fontSize = 24.sp,
-                            lineHeight = 26.sp,
-                            letterSpacing = (-0.36).sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = "[${folder.packages.size}]",
-                            color = palette.textSecondary,
-                            fontFamily = monoFont,
-                            fontSize = 10.sp,
-                        )
+                    val folderApps = remember(folder.packages, allApps) {
+                        val byPkg = allApps.associateBy { it.packageName }
+                        folder.packages.mapNotNull { byPkg[it] }
                     }
+                    TactileFolderCapsule(
+                        folder = folder,
+                        folderApps = folderApps,
+                        hasNotification = folderHasNotif,
+                        expanded = expandedFolderId == folder.id,
+                        showHomeIcons = showHomeIcons,
+                        showMonochromeIcons = showMonochromeIcons,
+                        showDotMatrixIcons = showDotMatrixIcons,
+                        appTextScale = appTextScale,
+                        iconCache = iconCache,
+                        grayscaleFilter = grayscaleFilter,
+                        onToggleExpand = {
+                            expandedFolderId = if (expandedFolderId == folder.id) null else folder.id
+                        },
+                        onManageFolder = { activeFolder = folder },
+                        onLaunchApp = { app, rect -> triggerLaunch(app, rect) },
+                        modifier = Modifier.padding(vertical = 4.dp),
+                    )
                 }
             }
+
+            // Proposal 2: Broadcast Lower-Third Notification Deck (visible only when notifications exist & none expanded)
+            val latestBroadcastNotif = remember(notificationsByPackage, expandedPackage) {
+                if (expandedPackage != null) null
+                else notificationsByPackage.values.asSequence().flatten().firstOrNull()
+            }
+            BroadcastNotificationLowerThird(
+                notification = latestBroadcastNotif,
+                totalCount = totalNotifs,
+                onOpen = onOpenNotification,
+                onDismiss = onDismissNotification,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+            )
 
             // Bottom Nothing Phone Pro-Max Dock (3 configurable hardware styles)
             NothingProMaxDock(
@@ -1276,37 +1236,17 @@ fun HomeScreen(
                             .fillMaxWidth()
                             .padding(start = drawerStartPad, end = drawerEndPad),
                     ) {
-                    Row(
+                    MatchCutClockCornerBug(
+                        timeStr = timeStr,
+                        activeLetter = azLetter,
+                        onReturnHome = {
+                            azOpen = false
+                            azDragging = false
+                            azQuery = ""
+                            azDragYState.floatValue = -1f
+                        },
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        DotMatrixText(
-                            text = "APPS A-Z",
-                            dotSize = 2.6.dp,
-                            dotGap = 1.2.dp,
-                            charGap = 4.dp,
-                            color = palette.textPrimary,
-                            inactiveDotColor = palette.textPrimary.copy(alpha = 0.08f),
-                        )
-                        Text(
-                            text = "CERRAR",
-                            color = palette.textSecondary,
-                            fontFamily = monoFont,
-                            fontSize = 10.sp,
-                            letterSpacing = 1.sp,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(999.dp))
-                                .background(palette.surfaceElevated)
-                                .border(1.dp, palette.border, RoundedCornerShape(999.dp))
-                                .clickable {
-                                    azOpen = false
-                                    azDragging = false
-                                    azQuery = ""
-                                }
-                                .padding(horizontal = 12.dp, vertical = 5.dp),
-                        )
-                    }
+                    )
 
                     Spacer(modifier = Modifier.height(14.dp))
 

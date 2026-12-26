@@ -131,6 +131,7 @@ class LauncherViewModel @Inject constructor(
             folderStaggerUnfold = prefs.folderStaggerUnfold,
             atmosphericDotGridEnabled = prefs.atmosphericDotGridEnabled,
             launchRippleEnabled = prefs.launchRippleEnabled,
+            oledContrastVignetteEnabled = prefs.oledContrastVignetteEnabled,
         )
         LauncherUiState(
             prefs = prefs,
@@ -362,6 +363,7 @@ class LauncherViewModel @Inject constructor(
                 folderStaggerUnfold = config.folderStaggerUnfold,
                 atmosphericDotGridEnabled = config.atmosphericDotGridEnabled,
                 launchRippleEnabled = config.launchRippleEnabled,
+                oledContrastVignetteEnabled = config.oledContrastVignetteEnabled,
             )
         }
     }

@@ -51,6 +51,7 @@ data class LauncherPreferences(
     val folderStaggerUnfold: Boolean = false,
     val atmosphericDotGridEnabled: Boolean = true,
     val launchRippleEnabled: Boolean = true,
+    val oledContrastVignetteEnabled: Boolean = true,
     val glyphEdgesEnabled: Boolean = true,
     val leftHandedScroller: Boolean = false,
     val showTempNotificationApps: Boolean = false,

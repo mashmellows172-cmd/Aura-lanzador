@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Lanzador — 5 Propuestas de Renovación UI & Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       AURA LANZADOR — DESIGN TOKENS & LOCKED MOTION LANGUAGE (CALM-SHARP)
+       ========================================================================== */
+    :root {
+      /* Locked Motion-Language Spec (motion-art-direction + animation-principles) */
+      --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+      --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+      --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      --dur-micro: 140ms;
+      --dur-exit: 180ms;
+      --dur-ui: 280ms;
+      --dur-hero: 420ms;
+      --stagger-list: 50ms;
+      --stagger-az: 45ms;
+
+      /* Typography */
+      --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      /* Accent (Nothing Red) */
+      --accent: #D71921;
+      --accent-soft: rgba(215, 25, 33, 0.14);
+      --accent-border: rgba(215, 25, 33, 0.38);
+
+      /* Concentric Radii System (better-ui: outer = inner + padding) */
+      --r-phone-outer: 44px;
+      --r-phone-inner: 38px;
+      --r-card-outer: 22px; /* inner 14px + 8px padding */
+      --r-card-inner: 14px;
+      --r-pill-outer: 24px; /* inner 18px + 6px padding */
+      --r-pill-inner: 18px;
+    }
+
+    /* OLED DARK THEME (#000000) */
+    [data-theme="dark"] {
+      --page-bg: #070708;
+      --page-card: #0E0E10;
+      --page-card-border: rgba(255, 255, 255, 0.08);
+      --screen-bg: #000000;
+      --surface-1: #0D0D0F;
+      --surface-2: #161619;
+      --surface-3: #1F1F24;
+      --border: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --specular: rgba(255, 255, 255, 0.09);
+      --text-primary: #F5F5F7;
+      --text-secondary: #9898A0;
+      --text-muted: #5C5C64;
+      --dot-grid: rgba(255, 255, 255, 0.075);
+      --bezel: #18181B;
+      --bezel-edge: rgba(255, 255, 255, 0.14);
+      --lower-third-bg: #111114;
+      --led-off: rgba(255, 255, 255, 0.11);
+      --led-on: #F5F5F7;
+      --shadow-elev: 0 18px 40px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      --shadow-phone: 0 28px 64px -16px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    /* NOTHING PAPER THEME (#F2F2F4) */
+    [data-theme="light"] {
+      --page-bg: #E7E7EB;
+      --page-card: #EFEFF2;
+      --page-card-border: rgba(0, 0, 0, 0.08);
+      --screen-bg: #F2F2F4;
+      --surface-1: #FFFFFF;
+      --surface-2: #E9E9EE;
+      --surface-3: #DFDFE6;
+      --border: rgba(0, 0, 0, 0.09);
+      --border-strong: rgba(0, 0, 0, 0.16);
+      --specular: rgba(255, 255, 255, 0.85);
+      --text-primary: #111113;
+      --text-secondary: #55555D;
+      --text-muted: #868690;
+      --dot-grid: rgba(0, 0, 0, 0.07);
+      --bezel: #222226;
+      --bezel-edge: rgba(255, 255, 255, 0.22);
+      --lower-third-bg: #FFFFFF;
+      --led-off: rgba(0, 0, 0, 0.11);
+      --led-on: #111113;
+      --shadow-elev: 0 14px 30px -12px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.07);
+      --shadow-phone: 0 26px 56px -18px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.14);
+    }
+
+    /* ==========================================================================
+       RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-family: var(--font-sans);
+      background: var(--page-bg);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background 240ms var(--ease-enter), color 240ms var(--ease-enter);
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 28px clamp(16px, 3vw, 40px) 64px;
+      background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       SHOWCASE HEADER & MOTION SPEC BAR
+       ========================================================================== */
+    .showcase-header {
+      max-width: 1460px;
+      margin: 0 auto 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .showcase-title {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+
+    .showcase-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 660px;
+      line-height: 1.45;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Concentric Segmented Theme Toggle (outer 22px = inner 18px + 4px pad) */
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      gap: 4px;
+      border-radius: 22px;
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--specular);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px 7px 12px; /* optical -2px on icon side */
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background var(--dur-micro) var(--ease-enter),
+                  color var(--dur-micro) var(--ease-enter),
+                  transform 100ms var(--ease-enter);
+    }
+
+    .theme-btn.active {
+      background: var(--text-primary);
+      color: var(--screen-bg);
+    }
+
+    .theme-btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px 10px 14px; /* optical -2px icon side */
+      border-radius: 20px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 100ms var(--ease-enter), filter var(--dur-micro) var(--ease-enter);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    @media (hover: hover) {
+      .btn-primary:hover {
+        filter: brightness(1.08);
+      }
+      .theme-btn:not(.active):hover {
+        color: var(--text-primary);
+      }
+    }
+
+    /* Motion Language Spec Strip */
+    .spec-strip {
+      max-width: 1460px;
+      margin: 0 auto 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+    }
+
+    .spec-chip {
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--page-card);
+      border: 1px solid var(--page-card-border);
+      box-shadow: inset 0 1px 0 var(--specular);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .spec-chip-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .spec-chip-val {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==========================================================================
+       PROPOSALS GALLERY GRID
+       ========================================================================== */
+    .gallery {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .proposal-card {
+      background: var(--page-card);
+      border: 1px solid var(--page-card-border);
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: inset 0 1px 0 var(--specular);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .proposal-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .proposal-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .proposal-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .phase-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      transition: color 180ms var(--ease-enter), border-color 180ms var(--ease-enter);
+    }
+
+    .phase-pill.live {
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .proposal-title {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .proposal-desc {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .skill-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .proposal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px 9px 12px; /* optical -2px icon side */
+      border-radius: 14px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-strong);
+      box-shadow: inset 0 1px 0 var(--specular);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: transform 90ms var(--ease-enter),
+                  background var(--dur-micro) var(--ease-enter),
+                  border-color var(--dur-micro) var(--ease-enter);
+    }
+
+    .action-btn.accent {
+      background: var(--text-primary);
+      color: var(--screen-bg);
+      border-color: transparent;
+    }
+
+    .action-btn.active-toggle {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    @media (hover: hover) {
+      .action-btn:hover {
+        border-color: var(--text-secondary);
+      }
+      .action-btn.accent:hover,
+      .action-btn.active-toggle:hover {
+        filter: brightness(1.08);
+      }
+    }
+
+    /* ==========================================================================
+       PHONE HARDWARE FRAME (MOTOROLA EDGE 50 ULTRA / NOTHING ESTHETIC)
+       Concentric: outer 44px = inner 38px + 6px bezel padding
+       ========================================================================== */
+    .phone-stage {
+      display: flex;
+      justify-content: center;
+      padding: 6px 0 4px;
+    }
+
+    .phone-frame {
+      width: 316px;
+      height: 644px;
+      padding: 6px;
+      border-radius: var(--r-phone-outer);
+      background: var(--bezel);
+      box-shadow: var(--shadow-phone), inset 0 0 0 1px var(--bezel-edge);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: var(--r-phone-inner);
+      background: var(--screen-bg);
+      color: var(--text-primary);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      isolation: isolate;
+      transition: background 240ms var(--ease-enter), color 240ms var(--ease-enter);
+    }
+
+    /* Ambient Texture Layer (Layer 3: low-contrast dot matrix) */
+    .screen-texture {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
+      background-size: 14px 14px;
+      opacity: 0.9;
+      z-index: 0;
+      transition: opacity 600ms var(--ease-enter);
+    }
+
+    .screen-status {
+      position: relative;
+      z-index: 5;
+      height: 34px;
+      padding: 10px 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.03em;
+    }
+
+    .punch-hole {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #09090B;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+      z-index: 10;
+    }
+
+    .status-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .home-indicator {
+      position: absolute;
+      bottom: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 92px;
+      height: 3.5px;
+      border-radius: 999px;
+      background: var(--text-muted);
+      opacity: 0.5;
+      z-index: 20;
+    }
+
+    .screen-body {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      padding: 14px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Shared Reusable UI Primitives inside Phone */
+    .hero-clock {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .clock-digits {
+      font-family: var(--font-display);
+      font-size: 56px;
+      font-weight: 600;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    .clock-colon {
+      color: var(--accent);
+      margin: 0 1px;
+      animation: colonPulse 2s steps(1, end) infinite;
+    }
+
+    @keyframes colonPulse {
+      0%, 55% { opacity: 1; }
+      56%, 100% { opacity: 0.25; }
+    }
+
+    .clock-date {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    /* Favorite App Row (Niagara ergonomic list) */
+    .app-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 12px;
+    }
+
+    .app-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      text-align: left;
+      transition: transform 90ms var(--ease-enter), background 140ms var(--ease-enter);
+      border: 1px solid transparent;
+    }
+
+    .app-row:active {
+      transform: scale(0.96);
+    }
+
+    @media (hover: hover) {
+      .app-row:hover {
+        background: var(--surface-1);
+        border-color: var(--border);
+      }
+    }
+
+    .app-icon-box {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--specular);
+      display: grid;
+      place-items: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .app-name {
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      flex: 1;
+    }
+
+    .app-notif-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .app-badge-text {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Triple Pill Dock (Concentric: outer 24px = inner 18px + 6px pad) */
+    .triple-dock {
+      margin-top: auto;
+      padding: 6px;
+      border-radius: var(--r-pill-outer);
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--specular);
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    .dock-pill {
+      height: 36px;
+      border-radius: var(--r-pill-inner);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 10px 0 8px; /* optical -2px icon side */
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: transform 90ms var(--ease-enter), background 140ms var(--ease-enter);
+    }
+
+    .dock-pill.ai {
+      background: var(--text-primary);
+      color: var(--screen-bg);
+      border-color: transparent;
+    }
+
+    .dock-pill:active {
+      transform: scale(0.96);
+    }
+
+    /* ==========================================================================
+       PROPOSAL 1: EDITORIAL HORIZON OS (3-LAYER CHOREOGRAPHY)
+       ========================================================================== */
+    .p1-ribbon {
+      margin-top: 14px;
+      padding: 5px;
+      border-radius: 19px; /* 14px inner + 5px pad */
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--specular);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .p1-seg {
+      padding: 8px 6px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .p1-seg-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .p1-seg-lbl {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Choreographed states for Proposal 1 */
+    #phone-1.is-reset .p1-layer-texture {
+      opacity: 0;
+      transition: none;
+    }
+    #phone-1.is-reset .p1-layer-hero {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: none;
+    }
+    #phone-1.is-reset .p1-layer-support {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+      transition: none;
+    }
+    #phone-1.is-reset .p1-cascade-item {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: none;
+    }
+    #phone-1.is-reset .p1-dock {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: none;
+    }
+
+    #phone-1 .p1-layer-texture {
+      transition: opacity 550ms var(--ease-enter) 0ms;
+    }
+    #phone-1 .p1-layer-hero {
+      transition: opacity var(--dur-hero) var(--ease-enter) 60ms,
+                  transform var(--dur-hero) var(--ease-enter) 60ms;
+    }
+    #phone-1 .p1-layer-support {
+      transition: opacity 320ms var(--ease-enter) 210ms,
+                  transform 320ms var(--ease-enter) 210ms;
+    }
+    #phone-1 .p1-cascade-item {
+      transition: opacity 260ms var(--ease-enter) calc(310ms + var(--i) * var(--stagger-list)),
+                  transform 260ms var(--ease-enter) calc(310ms + var(--i) * var(--stagger-list));
+    }
+    #phone-1 .p1-dock {
+      transition: opacity 280ms var(--ease-enter) 560ms,
+                  transform 280ms var(--ease-enter) 560ms;
+    }
+
+    /* ==========================================================================
+       PROPOSAL 2: BROADCAST LOWER-THIRD NOTIFICATION DECK
+       ========================================================================== */
+    .p2-stage-empty-note {
+      margin-top: auto;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px dashed var(--border);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      text-align: center;
+      letter-spacing: 0.04em;
+      transition: opacity 180ms var(--ease-enter);
+    }
+
+    .p2-stage-empty-note.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Broadcast Lower-Third Overlay (inside title-safe, above dock) */
+    .lower-third-slot {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 76px;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .lower-third-band {
+      pointer-events: auto;
+      background: var(--lower-third-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px; /* outer 18px = inner 12px + 6px pad */
+      padding: 6px;
+      box-shadow: var(--shadow-elev), inset 0 1px 0 var(--specular);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+      /* Default hidden state (empty LEAD/TAIL) */
+      opacity: 0;
+      transform: translateY(20px) scale(0.985);
+      clip-path: inset(0 100% 0 0 round 18px);
+      will-change: transform, opacity, clip-path;
+    }
+
+    /* Build-in: 240ms ease-out */
+    .lower-third-band.state-in {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      clip-path: inset(0 0 0 0 round 18px);
+      transition: opacity 240ms var(--ease-enter),
+                  transform 240ms var(--ease-enter),
+                  clip-path 240ms var(--ease-enter);
+    }
+
+    /* Build-out: 180ms ease-in */
+    .lower-third-band.state-out {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+      clip-path: inset(0 0 0 100% round 18px);
+      transition: opacity 180ms var(--ease-exit),
+                  transform 180ms var(--ease-exit),
+                  clip-path 180ms var(--ease-exit);
+    }
+
+    .lt-content-box {
+      display: flex;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .lt-accent-bar {
+      width: 3.5px;
+      border-radius: 999px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .lt-text-col {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .lt-kicker {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .lt-sender {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .lt-msg {
+      font-size: 12px;
+      line-height: 1.38;
+      color: var(--text-secondary);
+    }
+
+    .lt-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .lt-btn {
+      height: 32px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      transition: transform 90ms var(--ease-enter), background 140ms var(--ease-enter);
+    }
+
+    .lt-btn.primary {
+      background: var(--text-primary);
+      color: var(--screen-bg);
+      border-color: transparent;
+    }
+
+    .lt-btn:active {
+      transform: scale(0.96);
+    }
+
+    .p2-reply-toast {
+      position: absolute;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(8px);
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--text-primary);
+      color: var(--screen-bg);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 15;
+      transition: opacity 200ms var(--ease-enter), transform 200ms var(--ease-enter);
+    }
+
+    .p2-reply-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       PROPOSAL 3: LIVE TELEMETRY INFOGRAPHIC WIDGETS
+       ========================================================================== */
+    .p3-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .p3-clock-sm {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+
+    .p3-tag {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* Concentric Widget Card: outer 22px = inner 14px + 8px padding */
+    .infog-card {
+      padding: 8px;
+      border-radius: var(--r-card-outer);
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--specular);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .infog-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px 2px;
+    }
+
+    .infog-hero-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .infog-icon-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--text-primary);
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .infog-icon-wrap.pop-reset {
+      transform: scale(0.55);
+      opacity: 0;
+      transition: none;
+    }
+
+    .infog-icon-wrap.pop-in {
+      transform: scale(1);
+      opacity: 1;
+      transition: transform 360ms var(--ease-pop), opacity 220ms var(--ease-enter);
+    }
+
+    .infog-stat-block {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .infog-number {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .infog-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      transition: opacity 280ms var(--ease-enter);
+    }
+
+    .infog-label.label-reset {
+      opacity: 0;
+      transition: none;
+    }
+
+    .infog-peak-badge {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    /* Chart fills ~80% of card interior cleanly */
+    .infog-chart-box {
+      border-radius: var(--r-card-inner);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 10px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .infog-connector-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 2px 6px 4px;
+    }
+
+    .infog-reco {
+      font-size: 11px;
+      line-height: 1.3;
+      color: var(--text-secondary);
+      transition: opacity 260ms var(--ease-enter);
+    }
+
+    .infog-reco.reco-reset {
+      opacity: 0;
+      transition: none;
+    }
+
+    /* Power cell matrix for Card 2 */
+    .power-cells {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
+      height: 28px;
+      align-items: end;
+    }
+
+    .power-cell {
+      height: 100%;
+      border-radius: 4px;
+      background: var(--led-off);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .power-cell-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--text-primary);
+      transform-origin: bottom;
+      transform: scaleY(0);
+    }
+
+    .power-cell.accent .power-cell-fill {
+      background: var(--accent);
+    }
+
+    .bt-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-secondary);
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ==========================================================================
+       PROPOSAL 4: KINETIC FOCUS STAGE (MODO ZEN)
+       ========================================================================== */
+    .p4-normal-layer {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      transition: opacity 220ms var(--ease-enter), transform 220ms var(--ease-enter);
+    }
+
+    #phone-4.zen-active .p4-nonessential {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.97);
+      pointer-events: none;
+      transition: opacity 200ms var(--ease-exit) calc(var(--zi, 0) * 35ms),
+                  transform 200ms var(--ease-exit) calc(var(--zi, 0) * 35ms);
+    }
+
+    #phone-4:not(.zen-active) .p4-nonessential {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition: opacity 280ms var(--ease-enter) calc(120ms + var(--zi, 0) * 40ms),
+                  transform 280ms var(--ease-enter) calc(120ms + var(--zi, 0) * 40ms);
+    }
+
+    .p4-zen-stage {
+      position: absolute;
+      inset: 44px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.94);
+      transition: opacity 200ms var(--ease-exit), transform 200ms var(--ease-exit);
+      z-index: 6;
+    }
+
+    #phone-4.zen-active .p4-zen-stage {
+      pointer-events: auto;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 420ms var(--ease-enter) 180ms,
+                  transform 420ms var(--ease-enter) 180ms;
+    }
+
+    .zen-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+    }
+
+    .orbital-wrap {
+      position: relative;
+      width: 214px;
+      height: 214px;
+      display: grid;
+      place-items: center;
+    }
+
+    .orbital-center {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .orbital-time {
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .orbital-sub {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .orbital-ctrl {
+      margin-top: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: transform 90ms var(--ease-enter);
+    }
+
+    .orbital-ctrl:active {
+      transform: scale(0.96);
+    }
+
+    /* 3 Essential Apps with tactile 0.96 anticipation */
+    .zen-essentials {
+      width: 100%;
+      padding: 6px;
+      border-radius: 22px; /* 16px inner + 6px pad */
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--specular);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .zen-app-btn {
+      padding: 12px 6px;
+      border-radius: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-primary);
+      transition: transform 110ms var(--ease-enter), border-color 140ms var(--ease-enter);
+    }
+
+    .zen-app-btn:active,
+    .zen-app-btn.tapped {
+      transform: scale(0.96);
+      border-color: var(--accent-border);
+    }
+
+    /* ==========================================================================
+       PROPOSAL 5: SPATIAL MATCH-CUT CONTINUITY (HOME <-> A-Z)
+       ========================================================================== */
+    .p5-screen-body {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      padding: 14px 18px 22px;
+      overflow: hidden;
+    }
+
+    /* Morphing Hero Clock -> Top-Left Corner Bug */
+    .p5-morph-clock {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 10;
+      transform-origin: top left;
+      transition: transform 380ms var(--ease-enter),
+                  padding 380ms var(--ease-enter),
+                  background 380ms var(--ease-enter),
+                  border-color 380ms var(--ease-enter);
+      border-radius: 14px;
+      border: 1px solid transparent;
+      padding: 0;
+    }
+
+    .p5-morph-clock .clock-digits {
+      font-size: 54px;
+      transition: font-size 380ms var(--ease-enter);
+    }
+
+    .p5-morph-clock .clock-date {
+      transition: opacity 180ms var(--ease-exit), transform 220ms var(--ease-exit);
+    }
+
+    #phone-5.az-open .p5-morph-clock {
+      transform: translate(0px, -6px) scale(0.42);
+      padding: 8px 16px;
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      border-radius: 26px;
+    }
+
+    #phone-5.az-open .p5-morph-clock .clock-date {
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+    }
+
+    .p5-az-title-bar {
+      position: absolute;
+      top: 14px;
+      left: 112px;
+      right: 40px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      transform: translateX(10px);
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-exit), transform 180ms var(--ease-exit);
+    }
+
+    #phone-5.az-open .p5-az-title-bar {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+      transition: opacity 300ms var(--ease-enter) 140ms, transform 300ms var(--ease-enter) 140ms;
+    }
+
+    .p5-az-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .p5-home-view {
+      margin-top: 94px;
+      padding-right: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: opacity 240ms var(--ease-enter) 100ms, transform 280ms var(--ease-enter) 100ms;
+    }
+
+    #phone-5.az-open .p5-home-view {
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 160ms var(--ease-exit), transform 160ms var(--ease-exit);
+    }
+
+    .p5-az-view {
+      position: absolute;
+      top: 56px;
+      left: 18px;
+      right: 44px;
+      bottom: 22px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .p5-az-view::-webkit-scrollbar {
+      display: none;
+    }
+
+    #phone-5.az-open .p5-az-view {
+      pointer-events: auto;
+    }
+
+    .az-section {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 150ms var(--ease-exit), transform 150ms var(--ease-exit);
+    }
+
+    #phone-5.az-open .az-section {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 280ms var(--ease-enter) calc(120ms + var(--si) * var(--stagger-az)),
+                  transform 280ms var(--ease-enter) calc(120ms + var(--si) * var(--stagger-az));
+    }
+
+    .az-section-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .az-letter {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      width: 14px;
+    }
+
+    .az-hairline {
+      flex: 1;
+      height: 1px;
+      background: var(--border-strong);
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 140ms var(--ease-exit);
+    }
+
+    #phone-5.az-open .az-hairline {
+      transform: scaleX(1);
+      transition: transform 340ms var(--ease-enter) calc(150ms + var(--si) * var(--stagger-az));
+    }
+
+    .az-section.highlighted .az-hairline {
+      background: var(--accent);
+    }
+
+    .az-app-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 140ms var(--ease-enter);
+    }
+
+    .az-section.highlighted .az-app-line {
+      background: var(--surface-2);
+    }
+
+    /* Right-edge 144 Hz A-Z Rail */
+    .az-rail {
+      position: absolute;
+      top: 64px;
+      right: 8px;
+      bottom: 34px;
+      width: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-radius: 999px;
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      z-index: 12;
+    }
+
+    .az-rail-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      transition: color 120ms var(--ease-enter), background 120ms var(--ease-enter), transform 90ms var(--ease-enter);
+    }
+
+    .az-rail-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .az-rail-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Floating 48px A-Z Bubble (zero overlap) */
+    .az-bubble {
+      position: absolute;
+      right: 44px;
+      top: 50%;
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-elev);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-50%) scale(0.8);
+      transition: opacity 160ms var(--ease-enter), transform 160ms var(--ease-enter);
+      z-index: 14;
+    }
+
+    .az-bubble.visible {
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
+    }
+
+    /* Accessibility: reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       HEADER & GLOBAL CONTROLS
+       ======================================================================== -->
+  <header class="showcase-header">
+    <div class="brand-block">
+      <div class="brand-eyebrow">
+        <span class="brand-dot"></span>
+        <span>Aura Lanzador · Nothing OS 3.0 / CMF + Niagara · 144 Hz</span>
+      </div>
+      <h1 class="showcase-title">5 Propuestas de Renovación UI &amp; Motion</h1>
+      <p class="showcase-subtitle">
+        Prototipo interactivo con lenguaje de movimiento bloqueado (<strong>Calm-Sharp / Premium Tech</strong>),
+        radios concéntricos, tipografía tabular y cero emojis. Alterna entre OLED Oscuro y Nothing Paper o dispara cada coreografía en vivo.
+      </p>
+    </div>
+
+    <div class="header-controls">
+      <div class="theme-toggle" role="group" aria-label="Selector de tema">
+        <button class="theme-btn active" id="btn-theme-dark" type="button" onclick="setTheme('dark')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          OLED Oscuro
+        </button>
+        <button class="theme-btn" id="btn-theme-light" type="button" onclick="setTheme('light')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          Nothing Paper
+        </button>
+      </div>
+
+      <button class="btn-primary" type="button" onclick="replayAll()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4" transform="translate(1,0)"/></svg>
+        Reproducir Todas
+      </button>
+    </div>
+  </header>
+
+  <!-- LOCKED MOTION-LANGUAGE SPEC BAR -->
+  <section class="spec-strip" aria-label="Especificación de lenguaje de movimiento">
+    <div class="spec-chip">
+      <span class="spec-chip-label">Entrada (Calm-Sharp)</span>
+      <span class="spec-chip-val">cubic-bezier(0.22, 1, 0.36, 1)</span>
+    </div>
+    <div class="spec-chip">
+      <span class="spec-chip-label">Salida (Ease-In)</span>
+      <span class="spec-chip-val">cubic-bezier(0.7, 0, 0.84, 0)</span>
+    </div>
+    <div class="spec-chip">
+      <span class="spec-chip-label">Cascada &amp; Regla 1/3</span>
+      <span class="spec-chip-val">45–50 ms · máx. 1/3 activo</span>
+    </div>
+    <div class="spec-chip">
+      <span class="spec-chip-label">Anticipación Táctil</span>
+      <span class="spec-chip-val">scale(0.96) · 90–110 ms</span>
+    </div>
+    <div class="spec-chip">
+      <span class="spec-chip-label">Superficies (better-ui)</span>
+      <span class="spec-chip-val">R_ext = R_int + pad · 1px borde</span>
+    </div>
+    <div class="spec-chip">
+      <span class="spec-chip-label">Contadores &amp; Broadcast</span>
+      <span class="spec-chip-val">easeOutCubic · tabular-nums</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       5 INTERACTIVE PROPOSALS GALLERY
+       ======================================================================== -->
+  <main class="gallery">
+
+    <!-- ======================================================================
+         RENOVACIÓN 1 — EDITORIAL HORIZON OS
+         ====================================================================== -->
+    <article class="proposal-card">
+      <div class="proposal-meta">
+        <div class="proposal-top-row">
+          <span class="proposal-num">Renovación 01</span>
+          <span class="phase-pill" id="p1-phase">Reposo</span>
+        </div>
+        <h2 class="proposal-title">Editorial Horizon OS</h2>
+        <p class="proposal-desc">
+          Coreografía en 3 capas (<strong>Textura → Hero → Soporte</strong>): el reloj editorial lidera la entrada,
+          la cinta segmentada de telemetría se despliega sin competir y la lista Niagara cae en cascada de <code>50ms</code>.
+        </p>
+        <div class="skill-tags">
+          <span class="skill-tag">motion-art-direction</span>
+          <span class="skill-tag">animation-principles</span>
+          <span class="skill-tag">better-ui</span>
+        </div>
+      </div>
+
+      <div class="proposal-actions">
+        <button class="action-btn accent" type="button" onclick="replayProposal1()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          Reproducir 3 Capas
+        </button>
+      </div>
+
+      <div class="phone-stage">
+        <div class="phone-frame">
+          <div class="phone-screen" id="phone-1">
+            <div class="screen-texture p1-layer-texture"></div>
+            <div class="punch-hole"></div>
+            <div class="screen-status tabular">
+              <span>10:42</span>
+              <span class="status-icons">
+                <span>5G</span>
+                <span>84%</span>
+              </span>
+            </div>
+
+            <div class="screen-body">
+              <!-- Layer 1: Hero Clock -->
+              <div class="hero-clock p1-layer-hero">
+                <div class="clock-digits tabular">10<span class="clock-colon">:</span>42</div>
+                <div class="clock-date">SÁB · 26 DIC · BOGOTÁ</div>
+              </div>
+
+              <!-- Layer 2: Segmented Telemetry Ribbon -->
+              <div class="p1-ribbon p1-layer-support">
+                <div class="p1-seg">
+                  <div class="p1-seg-top tabular">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+                    <span>17°</span>
+                  </div>
+                  <span class="p1-seg-lbl">Clima</span>
+                </div>
+                <div class="p1-seg">
+                  <div class="p1-seg-top tabular">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2"/></svg>
+                    <span>84%</span>
+                  </div>
+                  <span class="p1-seg-lbl">Batería</span>
+                </div>
+                <div class="p1-seg">
+                  <div class="p1-seg-top tabular">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>
+                    <span>92%</span>
+                  </div>
+                  <span class="p1-seg-lbl">Ear (a)</span>
+                </div>
+              </div>
+
+              <!-- Staggered 50ms Favorite Cascade -->
+              <div class="app-list">
+                <button class="app-row p1-cascade-item" style="--i:0" type="button">
+                  <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg></span>
+                  <span class="app-name">WhatsApp</span>
+                  <span class="app-notif-dot"></span>
+                </button>
+                <button class="app-row p1-cascade-item" style="--i:1" type="button">
+                  <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M8 14.5c2.5-1 5.5-1 8 0"/><path d="M7.5 11.5c3-1.2 6-1.2 9 0"/><path d="M8.5 8.5c2.2-.8 4.8-.8 7 0"/></svg></span>
+                  <span class="app-name">Spotify</span>
+                  <span class="app-badge-text">En pausa</span>
+                </button>
+                <button class="app-row p1-cascade-item" style="--i:2" type="button">
+                  <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg></span>
+                  <span class="app-name">Cámara</span>
+                </button>
+                <button class="app-row p1-cascade-item" style="--i:3" type="button">
+                  <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+                  <span class="app-name">Calendario</span>
+                  <span class="app-badge-text tabular">16:30</span>
+                </button>
+                <button class="app-row p1-cascade-item" style="--i:4" type="button">
+                  <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span>
+                  <span class="app-name">Notas</span>
+                </button>
+                <button class="app-row p1-cascade-item" style="--i:5" type="button">
+                  <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></span>
+                  <span class="app-name">Ajustes</span>
+                </button>
+              </div>
+
+              <!-- Triple Pill Dock -->
+              <div class="triple-dock p1-dock">
+                <button class="dock-pill ai" type="button">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg>
+                  Gemini
+                </button>
+                <button class="dock-pill" type="button" aria-label="Linterna">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12Z"/><line x1="6" y1="6" x2="18" y2="6"/></svg>
+                </button>
+                <button class="dock-pill" type="button" aria-label="Calculadora">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ======================================================================
+         RENOVACIÓN 2 — BROADCAST LOWER-THIRD NOTIFICATION DECK
+         ====================================================================== -->
+    <article class="proposal-card">
+      <div class="proposal-meta">
+        <div class="proposal-top-row">
+          <span class="proposal-num">Renovación 02</span>
+          <span class="phase-pill" id="p2-phase">Inactivo</span>
+        </div>
+        <h2 class="proposal-title">Broadcast Lower-Third Deck</h2>
+        <p class="proposal-desc">
+          Notificaciones con rigor broadcast: respaldo sólido legible sobre cualquier fondo, entrada de <code>240ms</code>,
+          <strong>retención 100% estática</strong> para lectura limpia y salida acelerada <code>build-out</code> de <code>180ms</code>.
+        </p>
+        <div class="skill-tags">
+          <span class="skill-tag">lower-thirds</span>
+          <span class="skill-tag">motion-art-direction</span>
+          <span class="skill-tag">better-ui</span>
+        </div>
+      </div>
+
+      <div class="proposal-actions">
+        <button class="action-btn accent" type="button" onclick="triggerLowerThird()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Recibir Notif
+        </button>
+        <button class="action-btn" type="button" onclick="dismissLowerThird(false)">
+          Descartar (180ms)
+        </button>
+      </div>
+
+      <div class="phone-stage">
+        <div class="phone-frame">
+          <div class="phone-screen" id="phone-2">
+            <div class="screen-texture"></div>
+            <div class="punch-hole"></div>
+            <div class="screen-status tabular">
+              <span>10:42</span>
+              <span class="status-icons"><span>5G</span><span>84%</span></span>
+            </div>
+
+            <div class="screen-body">
+              <div class="hero-clock">
+                <div class="clock-digits tabular">10<span class="clock-colon">:</span>42</div>
+                <div class="clock-date">SÁB · 26 DIC · SIN DISTRACCIONES</div>
+              </div>
+
+              <div class="app-list">
+                <button class="app-row" type="button">
+                  <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg></span>
+                  <span class="app-name">WhatsApp</span>
+                </button>
+                <button class="app-row" type="button">
+                  <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+                  <span class="app-name">Calendario</span>
+                </button>
+                <button class="app-row" type="button">
+                  <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
+                  <span class="app-name">Correo</span>
+                </button>
+                <button class="app-row" type="button">
+                  <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg></span>
+                  <span class="app-name">Cámara</span>
+                </button>
+              </div>
+
+              <div class="p2-stage-empty-note" id="p2-empty-note">
+                ZONA SEGURA LOWER-THIRD · 0dp EN REPOSO
+              </div>
+
+              <div class="triple-dock">
+                <button class="dock-pill ai" type="button">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg>
+                  Gemini
+                </button>
+                <button class="dock-pill" type="button" aria-label="Linterna">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12Z"/><line x1="6" y1="6" x2="18" y2="6"/></svg>
+                </button>
+                <button class="dock-pill" type="button" aria-label="Calculadora">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Broadcast Lower-Third Overlay -->
+            <div class="lower-third-slot">
+              <div class="lower-third-band" id="lt-band" role="status" aria-live="polite">
+                <div class="lt-content-box">
+                  <div class="lt-accent-bar"></div>
+                  <div class="lt-text-col">
+                    <div class="lt-kicker">
+                      <span id="lt-app">WHATSAPP · AHORA</span>
+                      <span class="tabular">HOLD ESTÁTICO</span>
+                    </div>
+                    <div class="lt-sender" id="lt-sender">Laura Mendoza</div>
+                    <div class="lt-msg" id="lt-msg">¿Nos vemos a las 16:30 en el café del parque?</div>
+                  </div>
+                </div>
+                <div class="lt-actions">
+                  <button class="lt-btn primary" type="button" onclick="dismissLowerThird(true)">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+                    Responder
+                  </button>
+                  <button class="lt-btn" type="button" onclick="dismissLowerThird(false)">
+                    Descartar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="p2-reply-toast" id="p2-toast">Respuesta rápida enviada</div>
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ======================================================================
+         RENOVACIÓN 3 — LIVE TELEMETRY INFOGRAPHIC WIDGETS
+         ====================================================================== -->
+    <article class="proposal-card">
+      <div class="proposal-meta">
+        <div class="proposal-top-row">
+          <span class="proposal-num">Renovación 03</span>
+          <span class="phase-pill" id="p3-phase">Listo</span>
+        </div>
+        <h2 class="proposal-title">Live Telemetry Infographic</h2>
+        <p class="proposal-desc">
+          Revelado en 4 niveles por jerarquía: <strong>pop de icono</strong> → contador <code>easeOutCubic</code>
+          (<code>17°</code>, luego <code>84%</code>) → gráfica escalonada ocupando ~80% de la tarjeta → conector <em>draw-on</em>.
+        </p>
+        <div class="skill-tags">
+          <span class="skill-tag">animated-infographic</span>
+          <span class="skill-tag">chart-animation</span>
+          <span class="skill-tag">better-ui</span>
+        </div>
+      </div>
+
+      <div class="proposal-actions">
+        <button class="action-btn accent" type="button" onclick="runTelemetryInfographic()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Animar Telemetría
+        </button>
+      </div>
+
+      <div class="phone-stage">
+        <div class="phone-frame">
+          <div class="phone-screen" id="phone-3">
+            <div class="screen-texture"></div>
+            <div class="punch-hole"></div>
+            <div class="screen-status tabular">
+              <span>10:42</span>
+              <span class="status-icons"><span>5G</span><span>84%</span></span>
+            </div>
+
+            <div class="screen-body">
+              <div class="p3-header">
+                <span class="p3-clock-sm tabular">10<span style="color:var(--accent)">:</span>42</span>
+                <span class="p3-tag">TELEMETRÍA EN VIVO</span>
+              </div>
+
+              <!-- Card 1: Clima + Gráfica Escalonada de Lluvia -->
+              <div class="infog-card">
+                <div class="infog-top">
+                  <div class="infog-hero-group">
+                    <div class="infog-icon-wrap" id="p3-icon-1">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M11 19v2m4-2v2"/></svg>
+                    </div>
+                    <div class="infog-stat-block">
+                      <span class="infog-number tabular" id="p3-temp">17°</span>
+                      <span class="infog-label" id="p3-temp-lbl">NUBLADO · SENS. 16° · HUM. 68%</span>
+                    </div>
+                  </div>
+                  <span class="infog-peak-badge tabular">18h · 65%</span>
+                </div>
+
+                <!-- Data-shaped Staircase Rain Chart (~80% card interior, zero clutter) -->
+                <div class="infog-chart-box">
+                  <svg id="p3-staircase-svg" viewBox="0 0 236 86" width="100%" height="86" aria-label="Probabilidad de lluvia por hora">
+                    <!-- Subtle baseline -->
+                    <line x1="6" y1="68" x2="230" y2="68" stroke="currentColor" stroke-opacity="0.14" stroke-width="1" />
+                    <!-- Staircase stepped bars (6 slots) -->
+                    <g id="p3-rain-bars">
+                      <rect class="rain-bar" x="10"  y="68" width="28" height="0" rx="4" fill="currentColor" fill-opacity="0.24" data-target-h="14" />
+                      <rect class="rain-bar" x="48"  y="68" width="28" height="0" rx="4" fill="currentColor" fill-opacity="0.32" data-target-h="22" />
+                      <rect class="rain-bar" x="86"  y="68" width="28" height="0" rx="4" fill="currentColor" fill-opacity="0.45" data-target-h="36" />
+                      <rect class="rain-bar" x="124" y="68" width="28" height="0" rx="4" fill="#D71921" fill-opacity="0.92" data-target-h="56" />
+                      <rect class="rain-bar" x="162" y="68" width="28" height="0" rx="4" fill="currentColor" fill-opacity="0.38" data-target-h="30" />
+                      <rect class="rain-bar" x="200" y="68" width="28" height="0" rx="4" fill="currentColor" fill-opacity="0.22" data-target-h="16" />
+                    </g>
+                    <!-- Staircase crisp contour line -->
+                    <path id="p3-stair-line" d="M 10 54 H 38 V 46 H 76 V 32 H 114 V 12 H 152 V 38 H 190 V 52 H 228" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
+                    <!-- Hour labels -->
+                    <g font-family="JetBrains Mono, monospace" font-size="8.5" fill="currentColor" fill-opacity="0.55" text-anchor="middle">
+                      <text x="24" y="81">12h</text>
+                      <text x="62" y="81">14h</text>
+                      <text x="100" y="81">16h</text>
+                      <text x="138" y="81" fill="#D71921" fill-opacity="1" font-weight="700">18h</text>
+                      <text x="176" y="81">20h</text>
+                      <text x="214" y="81">22h</text>
+                    </g>
+                  </svg>
+                </div>
+
+                <!-- Tier 4: Draw-on SVG Connector + Recommendation -->
+                <div class="infog-connector-row">
+                  <svg width="26" height="18" viewBox="0 0 26 18" fill="none" aria-hidden="true">
+                    <path id="p3-conn-1" d="M 3 2 V 12 H 23" stroke="#D71921" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span class="infog-reco" id="p3-reco-1">Lleva paraguas ligero antes de las 17:30</span>
+                </div>
+              </div>
+
+              <!-- Card 2: Energía & Bluetooth -->
+              <div class="infog-card">
+                <div class="infog-top">
+                  <div class="infog-hero-group">
+                    <div class="infog-icon-wrap" id="p3-icon-2">
+                      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </div>
+                    <div class="infog-stat-block">
+                      <span class="infog-number tabular" id="p3-batt">84%</span>
+                      <span class="infog-label" id="p3-batt-lbl">AUTONOMÍA ~14H 20M · 31°C</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="infog-chart-box">
+                  <div class="power-cells" id="p3-power-cells">
+                    <!-- 12 hardware cells generated cleanly in HTML -->
+                    <div class="power-cell"><div class="power-cell-fill"></div></div>
+                    <div class="power-cell"><div class="power-cell-fill"></div></div>
+                    <div class="power-cell"><div class="power-cell-fill"></div></div>
+                    <div class="power-cell"><div class="power-cell-fill"></div></div>
+                    <div class="power-cell"><div class="power-cell-fill"></div></div>
+                    <div class="power-cell"><div class="power-cell-fill"></div></div>
+                    <div class="power-cell"><div class="power-cell-fill"></div></div>
+                    <div class="power-cell"><div class="power-cell-fill"></div></div>
+                    <div class="power-cell"><div class="power-cell-fill"></div></div>
+                    <div class="power-cell accent"><div class="power-cell-fill"></div></div>
+                    <div class="power-cell"><div class="power-cell-fill"></div></div>
+                    <div class="power-cell"><div class="power-cell-fill"></div></div>
+                  </div>
+                  <div class="bt-strip tabular">
+                    <span>EAR (A) CONECTADO</span>
+                    <span style="color:var(--text-primary);font-weight:600">92%</span>
+                  </div>
+                </div>
+
+                <div class="infog-connector-row">
+                  <svg width="26" height="18" viewBox="0 0 26 18" fill="none" aria-hidden="true">
+                    <path id="p3-conn-2" d="M 3 2 V 12 H 23" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span class="infog-reco" id="p3-reco-2">Carga térmica óptima · 144 Hz adaptativo</span>
+                </div>
+              </div>
+            </div>
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ======================================================================
+         RENOVACIÓN 4 — KINETIC FOCUS STAGE (MODO ZEN)
+         ====================================================================== -->
+    <article class="proposal-card">
+      <div class="proposal-meta">
+        <div class="proposal-top-row">
+          <span class="proposal-num">Renovación 04</span>
+          <span class="phase-pill" id="p4-phase">Inicio Normal</span>
+        </div>
+        <h2 class="proposal-title">Kinetic Focus Stage (Modo Zen)</h2>
+        <p class="proposal-desc">
+          Restricción editorial: al activar Modo Zen, las filas no esenciales salen con <code>ease-in</code> dejando solo
+          el <strong>temporizador orbital de 60 LEDs</strong> y 3 apps esenciales con anticipación táctil <code>scale(0.96)</code>.
+        </p>
+        <div class="skill-tags">
+          <span class="skill-tag">motion-art-direction</span>
+          <span class="skill-tag">animation-principles</span>
+          <span class="skill-tag">better-ui</span>
+        </div>
+      </div>
+
+      <div class="proposal-actions">
+        <button class="action-btn accent" id="btn-zen-toggle" type="button" onclick="toggleZenMode()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+          <span id="btn-zen-label">Activar Modo Zen</span>
+        </button>
+      </div>
+
+      <div class="phone-stage">
+        <div class="phone-frame">
+          <div class="phone-screen" id="phone-4">
+            <div class="screen-texture"></div>
+            <div class="punch-hole"></div>
+            <div class="screen-status tabular">
+              <span>10:42</span>
+              <span class="status-icons"><span>5G</span><span>84%</span></span>
+            </div>
+
+            <div class="screen-body">
+              <div class="p4-normal-layer">
+                <div class="hero-clock p4-nonessential" style="--zi:0">
+                  <div class="clock-digits tabular">10<span class="clock-colon">:</span>42</div>
+                  <div class="clock-date">SÁB · 26 DIC · MODO ESTÁNDAR</div>
+                </div>
+
+                <div class="app-list">
+                  <button class="app-row p4-nonessential" style="--zi:1" type="button">
+                    <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg></span>
+                    <span class="app-name">WhatsApp</span>
+                    <span class="app-notif-dot"></span>
+                  </button>
+                  <button class="app-row p4-nonessential" style="--zi:2" type="button">
+                    <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/></svg></span>
+                    <span class="app-name">Instagram</span>
+                    <span class="app-badge-text">12 nuevas</span>
+                  </button>
+                  <button class="app-row p4-nonessential" style="--zi:3" type="button">
+                    <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M8 14.5c2.5-1 5.5-1 8 0"/><path d="M7.5 11.5c3-1.2 6-1.2 9 0"/></svg></span>
+                    <span class="app-name">Spotify</span>
+                  </button>
+                  <button class="app-row p4-nonessential" style="--zi:4" type="button">
+                    <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+                    <span class="app-name">Teléfono</span>
+                  </button>
+                  <button class="app-row p4-nonessential" style="--zi:5" type="button">
+                    <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+                    <span class="app-name">Mensajes</span>
+                  </button>
+                  <button class="app-row p4-nonessential" style="--zi:6" type="button">
+                    <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg></span>
+                    <span class="app-name">Cámara</span>
+                  </button>
+                </div>
+
+                <div class="triple-dock p4-nonessential" style="--zi:7">
+                  <button class="dock-pill ai" type="button">Gemini</button>
+                  <button class="dock-pill" type="button" aria-label="Linterna">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12Z"/></svg>
+                  </button>
+                  <button class="dock-pill" type="button" aria-label="Calculadora">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Zen Stage: Hero 60-LED Orbital Timer + 3 Essential Apps -->
+            <div class="p4-zen-stage" aria-hidden="true" id="p4-zen-stage">
+              <div class="zen-badge">MODO ZEN · ENFOQUE ACTIVO</div>
+
+              <div class="orbital-wrap">
+                <svg id="zen-orbital-svg" viewBox="0 0 220 220" width="214" height="214" aria-label="Temporizador orbital de 60 LEDs"></svg>
+                <div class="orbital-center">
+                  <span class="orbital-time tabular" id="zen-timer-readout">25:00</span>
+                  <span class="orbital-sub" id="zen-timer-status">60 LED ORBITAL</span>
+                  <button class="orbital-ctrl" type="button" id="zen-play-btn" onclick="toggleZenTimer()">Pausar</button>
+                </div>
+              </div>
+
+              <div class="zen-essentials">
+                <button class="zen-app-btn" type="button" onclick="tactilePulse(this)">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  Teléfono
+                </button>
+                <button class="zen-app-btn" type="button" onclick="tactilePulse(this)">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  Mensajes
+                </button>
+                <button class="zen-app-btn" type="button" onclick="tactilePulse(this)">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+                  Cámara
+                </button>
+              </div>
+            </div>
+
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ======================================================================
+         RENOVACIÓN 5 — SPATIAL MATCH-CUT CONTINUITY (HOME <-> A-Z)
+         ====================================================================== -->
+    <article class="proposal-card">
+      <div class="proposal-meta">
+        <div class="proposal-top-row">
+          <span class="proposal-num">Renovación 05</span>
+          <span class="phase-pill" id="p5-phase">Inicio</span>
+        </div>
+        <h2 class="proposal-title">Spatial Match-Cut (Inicio ↔ A–Z)</h2>
+        <p class="proposal-desc">
+          Continuidad espacial sin cortes bruscos: el reloj Hero se transforma en un <strong>corner bug superior izquierdo</strong>
+          mientras las secciones editoriales A–Z dibujan sus divisores <em>hairline</em> en cascada de <code>45ms</code>.
+        </p>
+        <div class="skill-tags">
+          <span class="skill-tag">motion-art-direction</span>
+          <span class="skill-tag">animation-principles</span>
+          <span class="skill-tag">better-ui</span>
+        </div>
+      </div>
+
+      <div class="proposal-actions">
+        <button class="action-btn accent" id="btn-az-toggle" type="button" onclick="toggleAZMatchCut()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span id="btn-az-label">Abrir A–Z (Match-Cut)</span>
+        </button>
+      </div>
+
+      <div class="phone-stage">
+        <div class="phone-frame">
+          <div class="phone-screen" id="phone-5">
+            <div class="screen-texture"></div>
+            <div class="punch-hole"></div>
+            <div class="screen-status tabular">
+              <span>10:42</span>
+              <span class="status-icons"><span>5G</span><span>84%</span></span>
+            </div>
+
+            <div class="p5-screen-body">
+              <!-- Match-Cut Morphing Hero Clock -> Corner Bug -->
+              <div class="hero-clock p5-morph-clock" onclick="toggleAZMatchCut()" style="cursor:pointer" title="Alternar Inicio / A–Z">
+                <div class="clock-digits tabular">10<span class="clock-colon">:</span>42</div>
+                <div class="clock-date">SÁB · 26 DIC · INICIO</div>
+              </div>
+
+              <!-- A-Z Top Context Label -->
+              <div class="p5-az-title-bar">
+                <span class="p5-az-label">ÍNDICE EDITORIAL A–Z</span>
+              </div>
+
+              <!-- Home Favorites View -->
+              <div class="p5-home-view">
+                <button class="app-row" type="button">
+                  <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg></span>
+                  <span class="app-name">WhatsApp</span>
+                  <span class="app-notif-dot"></span>
+                </button>
+                <button class="app-row" type="button">
+                  <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M8 14.5c2.5-1 5.5-1 8 0"/></svg></span>
+                  <span class="app-name">Spotify</span>
+                </button>
+                <button class="app-row" type="button">
+                  <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg></span>
+                  <span class="app-name">Cámara</span>
+                </button>
+                <button class="app-row" type="button">
+                  <span class="app-icon-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+                  <span class="app-name">Calendario</span>
+                </button>
+              </div>
+
+              <!-- A-Z Editorial Sections (45ms cascade + draw-on hairline dividers) -->
+              <div class="p5-az-view" id="p5-az-list">
+                <div class="az-section" style="--si:0" data-letter="A">
+                  <div class="az-section-head"><span class="az-letter">A</span><span class="az-hairline"></span></div>
+                  <div class="az-app-line"><span>Ajustes</span><span class="app-badge-text">Sistema</span></div>
+                  <div class="az-app-line"><span>Archivos</span></div>
+                </div>
+                <div class="az-section" style="--si:1" data-letter="C">
+                  <div class="az-section-head"><span class="az-letter">C</span><span class="az-hairline"></span></div>
+                  <div class="az-app-line"><span>Calculadora</span></div>
+                  <div class="az-app-line"><span>Calendario</span><span class="app-badge-text tabular">16:30</span></div>
+                  <div class="az-app-line"><span>Cámara</span></div>
+                </div>
+                <div class="az-section" style="--si:2" data-letter="G">
+                  <div class="az-section-head"><span class="az-letter">G</span><span class="az-hairline"></span></div>
+                  <div class="az-app-line"><span>Galería</span></div>
+                  <div class="az-app-line"><span>Gemini</span><span class="app-badge-text">IA</span></div>
+                </div>
+                <div class="az-section" style="--si:3" data-letter="M">
+                  <div class="az-section-head"><span class="az-letter">M</span><span class="az-hairline"></span></div>
+                  <div class="az-app-line"><span>Mapas</span></div>
+                  <div class="az-app-line"><span>Mensajes</span></div>
+                </div>
+                <div class="az-section" style="--si:4" data-letter="N">
+                  <div class="az-section-head"><span class="az-letter">N</span><span class="az-hairline"></span></div>
+                  <div class="az-app-line"><span>Notas</span></div>
+                  <div class="az-app-line"><span>Nothing X</span><span class="app-badge-text tabular">92%</span></div>
+                </div>
+                <div class="az-section" style="--si:5" data-letter="S">
+                  <div class="az-section-head"><span class="az-letter">S</span><span class="az-hairline"></span></div>
+                  <div class="az-app-line"><span>Spotify</span></div>
+                </div>
+                <div class="az-section" style="--si:6" data-letter="W">
+                  <div class="az-section-head"><span class="az-letter">W</span><span class="az-hairline"></span></div>
+                  <div class="az-app-line"><span>WhatsApp</span><span class="app-notif-dot"></span></div>
+                </div>
+              </div>
+
+              <!-- Right-Edge Interactive A-Z Rail -->
+              <div class="az-rail" role="navigation" aria-label="Índice rápido A-Z">
+                <button class="az-rail-btn" type="button" onclick="selectAZLetter('A', this)">A</button>
+                <button class="az-rail-btn" type="button" onclick="selectAZLetter('C', this)">C</button>
+                <button class="az-rail-btn" type="button" onclick="selectAZLetter('G', this)">G</button>
+                <button class="az-rail-btn" type="button" onclick="selectAZLetter('M', this)">M</button>
+                <button class="az-rail-btn" type="button" onclick="selectAZLetter('N', this)">N</button>
+                <button class="az-rail-btn" type="button" onclick="selectAZLetter('S', this)">S</button>
+                <button class="az-rail-btn" type="button" onclick="selectAZLetter('W', this)">W</button>
+              </div>
+
+              <!-- Floating 48px A-Z Indicator Bubble (zero overlap) -->
+              <div class="az-bubble" id="p5-bubble" aria-hidden="true">A</div>
+            </div>
+
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <script>
+    /* ========================================================================
+       THEME SWITCHER (OLED DARK #000000 <-> NOTHING PAPER #F2F2F4)
+       ======================================================================== */
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('btn-theme-dark').classList.toggle('active', theme === 'dark');
+      document.getElementById('btn-theme-light').classList.toggle('active', theme === 'light');
+      // Refresh orbital LED colors cleanly
+      renderOrbitalLEDs();
+    }
+
+    function setPhase(id, text, isLive) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.classList.toggle('live', Boolean(isLive));
+    }
+
+    /* ========================================================================
+       RENOVACIÓN 1 — EDITORIAL HORIZON OS (3-LAYER CHOREOGRAPHY)
+       ======================================================================== */
+    let p1Timers = [];
+    function replayProposal1() {
+      p1Timers.forEach(clearTimeout);
+      p1Timers = [];
+      const phone = document.getElementById('phone-1');
+      phone.classList.add('is-reset');
+      setPhase('p1-phase', 'Capa 1: Textura', true);
+
+      // Force synchronous reflow so transitions replay cleanly at 60/144fps
+      void phone.offsetWidth;
+
+      requestAnimationFrame(() => {
+        phone.classList.remove('is-reset');
+      });
+
+      p1Timers.push(setTimeout(() => setPhase('p1-phase', 'Capa 2: Hero Clock', true), 70));
+      p1Timers.push(setTimeout(() => setPhase('p1-phase', 'Capa 3: Soporte', true), 220));
+      p1Timers.push(setTimeout(() => setPhase('p1-phase', 'Cascada 50ms', true), 340));
+      p1Timers.push(setTimeout(() => setPhase('p1-phase', 'Reposo', false), 880));
+    }
+
+    /* ========================================================================
+       RENOVACIÓN 2 — BROADCAST LOWER-THIRD NOTIFICATION DECK
+       ======================================================================== */
+    const NOTIF_DECK = [
+      {
+        app: 'WHATSAPP · AHORA',
+        sender: 'Laura Mendoza',
+        msg: '¿Nos vemos a las 16:30 en el café del parque?'
+      },
+      {
+        app: 'CALENDARIO · EN 15 MIN',
+        sender: 'Revisión de Diseño UI',
+        msg: 'Sala 3B · Revisar prototipos de Aura Lanzador.'
+      },
+      {
+        app: 'CORREO · AHORA',
+        sender: 'Equipo Nothing Dev',
+        msg: 'Compilación 144 Hz verificada sin regresiones.'
+      }
+    ];
+    let notifIdx = 0;
+    let ltState = 'idle'; // idle | in | out
+    let ltTimers = [];
+
+    function triggerLowerThird() {
+      ltTimers.forEach(clearTimeout);
+      ltTimers = [];
+
+      const band = document.getElementById('lt-band');
+      const emptyNote = document.getElementById('p2-empty-note');
+      const item = NOTIF_DECK[notifIdx % NOTIF_DECK.length];
+      notifIdx++;
+
+      // If currently visible, build-out first then build-in next message
+      if (ltState === 'in') {
+        band.classList.remove('state-in');
+        band.classList.add('state-out');
+        setPhase('p2-phase', 'Build-Out (180ms)', true);
+        ltTimers.push(setTimeout(() => showLowerThirdItem(item, band, emptyNote), 190));
+      } else {
+        showLowerThirdItem(item, band, emptyNote);
+      }
+    }
+
+    function showLowerThirdItem(item, band, emptyNote) {
+      document.getElementById('lt-app').textContent = item.app;
+      document.getElementById('lt-sender').textContent = item.sender;
+      document.getElementById('lt-msg').textContent = item.msg;
+
+      band.classList.remove('state-out', 'state-in');
+      void band.offsetWidth;
+
+      emptyNote.classList.add('hidden');
+      band.classList.add('state-in');
+      ltState = 'in';
+      setPhase('p2-phase', 'Build-In (240ms)', true);
+
+      ltTimers.push(setTimeout(() => {
+        if (ltState === 'in') {
+          setPhase('p2-phase', 'Hold Estático', false);
+        }
+      }, 250));
+    }
+
+    function dismissLowerThird(isReply) {
+      if (ltState !== 'in') return;
+      ltTimers.forEach(clearTimeout);
+      ltTimers = [];
+
+      const band = document.getElementById('lt-band');
+      const emptyNote = document.getElementById('p2-empty-note');
+      const toast = document.getElementById('p2-toast');
+
+      band.classList.remove('state-in');
+      band.classList.add('state-out');
+      ltState = 'out';
+      setPhase('p2-phase', 'Build-Out (180ms)', true);
+
+      if (isReply) {
+        toast.classList.add('show');
+        ltTimers.push(setTimeout(() => toast.classList.remove('show'), 1400));
+      }
+
+      ltTimers.push(setTimeout(() => {
+        ltState = 'idle';
+        emptyNote.classList.remove('hidden');
+        setPhase('p2-phase', 'Inactivo', false);
+      }, 200));
+    }
+
+    /* ========================================================================
+       RENOVACIÓN 3 — LIVE TELEMETRY INFOGRAPHIC WIDGETS (rAF + easeOutCubic)
+       ======================================================================== */
+    let p3Raf = null;
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
+    function runTelemetryInfographic() {
+      if (p3Raf) cancelAnimationFrame(p3Raf);
+
+      const icon1 = document.getElementById('p3-icon-1');
+      const icon2 = document.getElementById('p3-icon-2');
+      const tempEl = document.getElementById('p3-temp');
+      const tempLbl = document.getElementById('p3-temp-lbl');
+      const battEl = document.getElementById('p3-batt');
+      const battLbl = document.getElementById('p3-batt-lbl');
+      const reco1 = document.getElementById('p3-reco-1');
+      const reco2 = document.getElementById('p3-reco-2');
+      const stairLine = document.getElementById('p3-stair-line');
+      const conn1 = document.getElementById('p3-conn-1');
+      const conn2 = document.getElementById('p3-conn-2');
+      const bars = Array.from(document.querySelectorAll('#p3-rain-bars .rain-bar'));
+      const cells = Array.from(document.querySelectorAll('#p3-power-cells .power-cell-fill'));
+
+      const stairLen = stairLine.getTotalLength();
+      const conn1Len = conn1.getTotalLength();
+      const conn2Len = conn2.getTotalLength();
+
+      // Reset all tiers cleanly
+      [icon1, icon2].forEach(el => {
+        el.classList.remove('pop-in');
+        el.classList.add('pop-reset');
+      });
+      [tempLbl, battLbl].forEach(el => el.classList.add('label-reset'));
+      [reco1, reco2].forEach(el => el.classList.add('reco-reset'));
+
+      tempEl.textContent = '0°';
+      battEl.textContent = '0%';
+
+      stairLine.style.strokeDasharray = stairLen;
+      stairLine.style.strokeDashoffset = stairLen;
+      conn1.style.strokeDasharray = conn1Len;
+      conn1.style.strokeDashoffset = conn1Len;
+      conn2.style.strokeDasharray = conn2Len;
+      conn2.style.strokeDashoffset = conn2Len;
+
+      bars.forEach(b => {
+        b.setAttribute('height', '0');
+        b.setAttribute('y', '68');
+      });
+      cells.forEach(c => {
+        c.style.transform = 'scaleY(0)';
+      });
+
+      void icon1.offsetWidth;
+      setPhase('p3-phase', 'Nivel 1: Pop Icono', true);
+
+      const start = performance.now();
+      let popped1 = false, lbl1Shown = false, reco1Shown = false;
+      let popped2 = false, lbl2Shown = false, reco2Shown = false;
+
+      function tick(now) {
+        const ms = now - start;
+
+        // --- CARD 1: CLIMA (0ms -> 1150ms) ---
+        if (!popped1 && ms >= 20) {
+          popped1 = true;
+          icon1.classList.remove('pop-reset');
+          icon1.classList.add('pop-in');
+        }
+
+        // Count-up 17° (140ms -> 620ms, easeOutCubic)
+        const tTemp = easeOutCubic(clamp01((ms - 140) / 480));
+        tempEl.textContent = Math.round(tTemp * 17) + '°';
+        if (ms >= 140 && ms < 620) setPhase('p3-phase', 'Nivel 2: Conteo 17°', true);
+
+        if (!lbl1Shown && ms >= 420) {
+          lbl1Shown = true;
+          tempLbl.classList.remove('label-reset');
+        }
+
+        // Staircase bars + contour line (360ms -> 920ms)
+        if (ms >= 360) {
+          bars.forEach((b, idx) => {
+            const bt = easeOutCubic(clamp01((ms - (360 + idx * 45)) / 320));
+            const targetH = parseFloat(b.dataset.targetH);
+            const h = targetH * bt;
+            b.setAttribute('height', h.toFixed(1));
+            b.setAttribute('y', (68 - h).toFixed(1));
+          });
+          const lt = easeOutCubic(clamp01((ms - 420) / 480));
+          stairLine.style.strokeDashoffset = (stairLen * (1 - lt)).toFixed(1);
+          if (ms >= 580 && ms < 940) setPhase('p3-phase', 'Nivel 3: Gráfica', true);
+        }
+
+        // Draw-on connector 1 (840ms -> 1120ms)
+        const c1t = easeOutCubic(clamp01((ms - 840) / 280));
+        conn1.style.strokeDashoffset = (conn1Len * (1 - c1t)).toFixed(1);
+        if (!reco1Shown && ms >= 960) {
+          reco1Shown = true;
+          reco1.classList.remove('reco-reset');
+        }
+
+        // --- CARD 2: ENERGÍA (980ms -> 1950ms — sequential, never two counters at once) ---
+        if (!popped2 && ms >= 980) {
+          popped2 = true;
+          icon2.classList.remove('pop-reset');
+          icon2.classList.add('pop-in');
+        }
+
+        const tBatt = easeOutCubic(clamp01((ms - 1100) / 520));
+        battEl.textContent = Math.round(tBatt * 84) + '%';
+        if (ms >= 1100 && ms < 1620) setPhase('p3-phase', 'Nivel 2: Conteo 84%', true);
+
+        if (!lbl2Shown && ms >= 1360) {
+          lbl2Shown = true;
+          battLbl.classList.remove('label-reset');
+        }
+
+        // 10 of 12 cells fill (84%)
+        if (ms >= 1220) {
+          cells.forEach((c, idx) => {
+            if (idx >= 10) return;
+            const ct = easeOutCubic(clamp01((ms - (1220 + idx * 32)) / 240));
+            c.style.transform = `scaleY(${ct.toFixed(3)})`;
+          });
+        }
+
+        // Draw-on connector 2 (1640ms -> 1920ms)
+        const c2t = easeOutCubic(clamp01((ms - 1640) / 280));
+        conn2.style.strokeDashoffset = (conn2Len * (1 - c2t)).toFixed(1);
+        if (ms >= 1640 && ms < 1940) setPhase('p3-phase', 'Nivel 4: Conector', true);
+        if (!reco2Shown && ms >= 1760) {
+          reco2Shown = true;
+          reco2.classList.remove('reco-reset');
+        }
+
+        if (ms < 2000) {
+          p3Raf = requestAnimationFrame(tick);
+        } else {
+          setPhase('p3-phase', 'Completo', false);
+        }
+      }
+
+      p3Raf = requestAnimationFrame(tick);
+    }
+
+    /* ========================================================================
+       RENOVACIÓN 4 — KINETIC FOCUS STAGE (MODO ZEN + 60-LED ORBITAL TIMER)
+       ======================================================================== */
+    let zenActive = false;
+    let zenRunning = true;
+    let zenTotalSec = 25 * 60;
+    let zenRemSec = 25 * 60;
+    let zenInterval = null;
+
+    function buildOrbitalSVG() {
+      const svg = document.getElementById('zen-orbital-svg');
+      const cx = 110, cy = 110, r = 92;
+      let markup = '';
+      for (let i = 0; i < 60; i++) {
+        const angle = ((i / 60) * Math.PI * 2) - Math.PI / 2;
+        const x = cx + Math.cos(angle) * r;
+        const y = cy + Math.sin(angle) * r;
+        const isMajor = i % 5 === 0;
+        const dotR = isMajor ? 3.2 : 2.1;
+        markup += `<circle class="zen-led" data-idx="${i}" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${dotR}" />`;
+      }
+      svg.innerHTML = markup;
+      renderOrbitalLEDs();
+    }
+
+    function renderOrbitalLEDs() {
+      const leds = document.querySelectorAll('#zen-orbital-svg .zen-led');
+      const activeCount = Math.ceil((zenRemSec / zenTotalSec) * 60);
+      const style = getComputedStyle(document.documentElement);
+      const colOn = style.getPropertyValue('--led-on').trim();
+      const colOff = style.getPropertyValue('--led-off').trim();
+      const colAccent = style.getPropertyValue('--accent').trim();
+
+      leds.forEach((led, i) => {
+        if (i === activeCount - 1 && activeCount > 0) {
+          led.setAttribute('fill', colAccent);
+        } else if (i < activeCount) {
+          led.setAttribute('fill', colOn);
+        } else {
+          led.setAttribute('fill', colOff);
+        }
+      });
+
+      const mins = String(Math.floor(zenRemSec / 60)).padStart(2, '0');
+      const secs = String(zenRemSec % 60).padStart(2, '0');
+      document.getElementById('zen-timer-readout').textContent = `${mins}:${secs}`;
+    }
+
+    function toggleZenMode() {
+      zenActive = !zenActive;
+      const phone = document.getElementById('phone-4');
+      const stage = document.getElementById('p4-zen-stage');
+      const btn = document.getElementById('btn-zen-toggle');
+      const lbl = document.getElementById('btn-zen-label');
+
+      phone.classList.toggle('zen-active', zenActive);
+      stage.setAttribute('aria-hidden', String(!zenActive));
+      btn.classList.toggle('active-toggle', zenActive);
+      lbl.textContent = zenActive ? 'Salir de Modo Zen' : 'Activar Modo Zen';
+      setPhase('p4-phase', zenActive ? 'Modo Zen Activo' : 'Inicio Normal', zenActive);
+
+      if (zenActive && zenRunning && !zenInterval) {
+        startZenClock();
+      } else if (!zenActive && zenInterval) {
+        clearInterval(zenInterval);
+        zenInterval = null;
+      }
+    }
+
+    function startZenClock() {
+      if (zenInterval) clearInterval(zenInterval);
+      zenInterval = setInterval(() => {
+        if (!zenRunning || !zenActive) return;
+        zenRemSec = zenRemSec > 0 ? zenRemSec - 1 : zenTotalSec;
+        renderOrbitalLEDs();
+      }, 1000);
+    }
+
+    function toggleZenTimer() {
+      zenRunning = !zenRunning;
+      document.getElementById('zen-play-btn').textContent = zenRunning ? 'Pausar' : 'Reanudar';
+      document.getElementById('zen-timer-status').textContent = zenRunning ? '60 LED ORBITAL' : 'EN PAUSA';
+      if (zenRunning && zenActive) startZenClock();
+    }
+
+    function tactilePulse(el) {
+      el.classList.add('tapped');
+      setTimeout(() => el.classList.remove('tapped'), 140);
+    }
+
+    /* ========================================================================
+       RENOVACIÓN 5 — SPATIAL MATCH-CUT CONTINUITY (HOME <-> A-Z)
+       ======================================================================== */
+    let azOpen = false;
+    let bubbleTimer = null;
+
+    function toggleAZMatchCut() {
+      azOpen = !azOpen;
+      const phone = document.getElementById('phone-5');
+      const btn = document.getElementById('btn-az-toggle');
+      const lbl = document.getElementById('btn-az-label');
+
+      phone.classList.toggle('az-open', azOpen);
+      btn.classList.toggle('active-toggle', azOpen);
+      lbl.textContent = azOpen ? 'Volver a Inicio (Match-Cut)' : 'Abrir A–Z (Match-Cut)';
+      setPhase('p5-phase', azOpen ? 'A–Z Match-Cut' : 'Inicio', azOpen);
+
+      if (!azOpen) {
+        document.querySelectorAll('#phone-5 .az-rail-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#phone-5 .az-section').forEach(s => s.classList.remove('highlighted'));
+      }
+    }
+
+    function selectAZLetter(letter, btnEl) {
+      if (!azOpen) toggleAZMatchCut();
+
+      document.querySelectorAll('#phone-5 .az-rail-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      const sections = document.querySelectorAll('#phone-5 .az-section');
+      sections.forEach(s => {
+        const match = s.dataset.letter === letter;
+        s.classList.toggle('highlighted', match);
+        if (match) {
+          s.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+
+      const bubble = document.getElementById('p5-bubble');
+      bubble.textContent = letter;
+      bubble.classList.add('visible');
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => bubble.classList.remove('visible'), 650);
+    }
+
+    /* ========================================================================
+       GLOBAL REPLAY ALL
+       ======================================================================== */
+    function replayAll() {
+      replayProposal1();
+      triggerLowerThird();
+      runTelemetryInfographic();
+      if (!zenActive) toggleZenMode();
+      if (!azOpen) toggleAZMatchCut();
+    }
+
+    /* ========================================================================
+       INITIALIZE ON LOAD
+       ======================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      buildOrbitalSVG();
+      // Subtle initial choreography so the showcase feels alive immediately
+      setTimeout(() => replayProposal1(), 120);
+      setTimeout(() => runTelemetryInfographic(), 260);
+    });
+  </script>
+</body>
+</html>

@@ -276,6 +276,32 @@ fun DotGridSurface(
                     style = Stroke(width = 2.dp.toPx()),
                 )
             }
+
+            // Propuesta C: Adaptive OLED Contrast Vignette + Top/Bottom HUD Scrim
+            if (motion.oledContrastVignetteEnabled && size.width > 0f && size.height > 0f) {
+                val vignetteBase = if (palette.isDark) Color.Black else Color(0xFF0A0A0C)
+                val edgeAlpha = if (palette.isDark) 0.38f else 0.06f
+                val scrimAlpha = if (palette.isDark) 0.18f else 0.04f
+                drawRect(
+                    brush = Brush.radialGradient(
+                        0f to Color.Transparent,
+                        0.55f to Color.Transparent,
+                        1f to vignetteBase.copy(alpha = edgeAlpha),
+                        center = Offset(size.width * 0.5f, size.height * 0.46f),
+                        radius = (hypot(size.width, size.height) * 0.58f).coerceAtLeast(1f),
+                    ),
+                )
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        0f to vignetteBase.copy(alpha = scrimAlpha),
+                        0.20f to Color.Transparent,
+                        0.78f to Color.Transparent,
+                        1f to vignetteBase.copy(alpha = scrimAlpha),
+                        startY = 0f,
+                        endY = size.height,
+                    ),
+                )
+            }
         }
         content()
     }

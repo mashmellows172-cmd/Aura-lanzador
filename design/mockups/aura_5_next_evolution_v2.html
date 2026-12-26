@@ -1,0 +1,2564 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-motion="144">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aura Lanzador — 5 Propuestas Next Evolution v2 (Nothing OS · 144Hz)</title>
+<style>
+  /* ==========================================================================
+     DESIGN TOKENS — OLED DARK (#000000) & NOTHING PAPER (#F2F2F4)
+     ========================================================================== */
+  :root {
+    --page-bg: #050506;
+    --card-bg: #0d0d0f;
+    --card-surface: #141417;
+    --card-surface-2: #1c1c21;
+    --ink: #f5f5f7;
+    --ink-2: #9b9ba4;
+    --ink-3: #63636c;
+    --border: rgba(255, 255, 255, 0.10);
+    --border-strong: rgba(255, 255, 255, 0.20);
+    --dot-bg: rgba(255, 255, 255, 0.065);
+
+    /* Phone internal surfaces (Pure OLED Dark) */
+    --phone-shell: #141416;
+    --phone-bezel-border: rgba(255, 255, 255, 0.14);
+    --phone-bg: #000000;
+    --phone-surface: #111113;
+    --phone-surface-2: #1a1a1e;
+    --phone-ink: #f5f5f7;
+    --phone-ink-2: #8e8e98;
+    --phone-ink-3: #56565f;
+    --phone-border: rgba(255, 255, 255, 0.11);
+    --phone-border-strong: rgba(255, 255, 255, 0.22);
+    --phone-dot: rgba(255, 255, 255, 0.08);
+
+    /* Nothing / CMF Accents */
+    --red: #d71921;
+    --red-glow: rgba(215, 25, 33, 0.35);
+    --red-soft: rgba(215, 25, 33, 0.16);
+    --amber: #f59e0b;
+    --green: #22c55e;
+
+    /* Motion Physics (animation-principles) */
+    --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+    --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --motion-scale: 1;
+
+    /* Typography */
+    --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Mono", "Consolas", monospace;
+  }
+
+  html[data-theme="light"] {
+    --page-bg: #e6e6e9;
+    --card-bg: #f2f2f4;
+    --card-surface: #ffffff;
+    --card-surface-2: #e9e9ed;
+    --ink: #111114;
+    --ink-2: #595962;
+    --ink-3: #85858f;
+    --border: rgba(0, 0, 0, 0.10);
+    --border-strong: rgba(0, 0, 0, 0.20);
+    --dot-bg: rgba(0, 0, 0, 0.075);
+
+    /* Phone internal surfaces (Nothing Paper #F2F2F4) */
+    --phone-shell: #d6d6db;
+    --phone-bezel-border: rgba(0, 0, 0, 0.14);
+    --phone-bg: #f2f2f4;
+    --phone-surface: #ffffff;
+    --phone-surface-2: #e8e8ec;
+    --phone-ink: #111114;
+    --phone-ink-2: #5b5b64;
+    --phone-ink-3: #8c8c96;
+    --phone-border: rgba(0, 0, 0, 0.10);
+    --phone-border-strong: rgba(0, 0, 0, 0.20);
+    --phone-dot: rgba(0, 0, 0, 0.075);
+  }
+
+  html[data-motion="slow"] {
+    --motion-scale: 2.5;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--page-bg);
+    background-image: radial-gradient(var(--dot-bg) 1px, transparent 1px);
+    background-size: 16px 16px;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    padding: 28px 20px 72px;
+    transition: background-color 280ms var(--ease-move), color 280ms var(--ease-move);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ==========================================================================
+     TOP EDITORIAL HEADER (Concentric Radius: 24px outer / 10px pad -> 14px inner)
+     ========================================================================== */
+  .top-header {
+    max-width: 1480px;
+    margin: 0 auto 32px;
+    padding: 16px 20px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
+  }
+
+  .brand-block {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-matrix {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: var(--card-surface);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .brand-led-pulse {
+    animation: ledPulse 2.4s infinite ease-in-out;
+  }
+
+  @keyframes ledPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.32; }
+  }
+
+  .brand-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .brand-title {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .hz-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--red-soft);
+    color: var(--red);
+    border: 1px solid rgba(215, 25, 33, 0.35);
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: var(--ink-2);
+    margin-top: 3px;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ctrl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--card-surface);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 14px 8px 12px; /* optical 2px less on icon side */
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 140ms var(--ease-enter), border-color 180ms ease, background-color 180ms ease;
+  }
+
+  .ctrl-btn:active {
+    transform: scale(0.95);
+  }
+
+  .ctrl-btn[aria-pressed="true"] {
+    border-color: var(--red);
+    background: var(--red-soft);
+    color: var(--ink);
+  }
+
+  @media (hover: hover) {
+    .ctrl-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--card-surface-2);
+    }
+  }
+
+  /* ==========================================================================
+     SHOWCASE GRID
+     ========================================================================== */
+  .showcase-grid {
+    max-width: 1480px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+
+  .proposal-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.20);
+    transition: border-color 220ms ease, background-color 280ms var(--ease-move);
+  }
+
+  .card-head {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .prop-code {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--red);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .prop-code::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--red);
+  }
+
+  .prop-skill-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+    background: var(--card-surface);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+
+  .card-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+
+  .card-desc {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+
+  /* ==========================================================================
+     PHONE SHELL — MOTOROLA EDGE 50 ULTRA pOLED (Concentric: 42px / 6px -> 36px)
+     ========================================================================== */
+  .phone-stage {
+    display: flex;
+    justify-content: center;
+    padding: 4px 0;
+  }
+
+  .phone-shell {
+    width: 312px;
+    height: 644px;
+    border-radius: 42px;
+    padding: 6px;
+    background: var(--phone-shell);
+    border: 1px solid var(--phone-bezel-border);
+    box-shadow:
+      0 24px 48px rgba(0, 0, 0, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    position: relative;
+    transition: background-color 280ms var(--ease-move);
+  }
+
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 36px;
+    background-color: var(--phone-bg);
+    background-image: radial-gradient(var(--phone-dot) 1px, transparent 1px);
+    background-size: 14px 14px;
+    color: var(--phone-ink);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 16px 14px;
+    transition: background-color 280ms var(--ease-move), color 280ms var(--ease-move);
+    isolation: isolate;
+  }
+
+  /* Punch-hole camera + Status Bar */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--phone-ink);
+    height: 20px;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 5;
+  }
+
+  .punch-hole {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #08080a;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Nothing OS Dot-Matrix Clock Header inside Phone */
+  .phone-clock-block {
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 5;
+  }
+
+  .dot-clock-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .dot-clock-svg {
+    height: 36px;
+    width: auto;
+    display: block;
+  }
+
+  .clock-sec-dot {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--red);
+    letter-spacing: 0.06em;
+  }
+
+  .phone-date-row {
+    margin-top: 5px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--phone-ink-2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .date-sep {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--red);
+  }
+
+  /* Niagara App List & A–Z Edge Rail */
+  .niagara-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 4px;
+    padding-right: 22px;
+    padding-bottom: 10px;
+    position: relative;
+    z-index: 5;
+    min-height: 0;
+  }
+
+  .app-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 8px 10px;
+    border-radius: 14px;
+    cursor: pointer;
+    user-select: none;
+    border: 1px solid transparent;
+    transition:
+      background-color calc(160ms * var(--motion-scale)) var(--ease-enter),
+      border-color calc(160ms * var(--motion-scale)) var(--ease-enter),
+      transform calc(120ms * var(--motion-scale)) var(--ease-enter);
+  }
+
+  .app-row:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) {
+    .app-row:hover {
+      background: var(--phone-surface);
+      border-color: var(--phone-border);
+    }
+  }
+
+  .app-icon-box {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: var(--phone-surface);
+    border: 1px solid var(--phone-border);
+    display: grid;
+    place-items: center;
+    color: var(--phone-ink);
+    flex-shrink: 0;
+  }
+
+  .app-label {
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--phone-ink);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .az-rail {
+    position: absolute;
+    right: 6px;
+    top: 132px;
+    bottom: 84px;
+    width: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 600;
+    color: var(--phone-ink-3);
+    z-index: 4;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .az-rail span.active-letter {
+    color: var(--red);
+    font-weight: 800;
+  }
+
+  /* Triple Pill Dock (Standard Aura Lanzador Bottom Bar) */
+  .triple-dock {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 8px;
+    align-items: center;
+    position: relative;
+    z-index: 6;
+    margin-top: auto;
+  }
+
+  .dock-pill {
+    height: 40px;
+    border-radius: 999px;
+    background: var(--phone-surface);
+    border: 1px solid var(--phone-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 14px;
+    color: var(--phone-ink);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 140ms var(--ease-enter), border-color 180ms ease;
+  }
+
+  .dock-pill.icon-only {
+    width: 40px;
+    padding: 0;
+  }
+
+  .dock-pill:active {
+    transform: scale(0.94);
+  }
+
+  /* Broadcast Lower-Third Toast inside Phone */
+  .phone-toast {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 40px;
+    z-index: 30;
+    background: var(--phone-surface);
+    border: 1px solid var(--phone-border-strong);
+    border-left: 3px solid var(--red);
+    border-radius: 12px;
+    padding: 8px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--phone-ink);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+    pointer-events: none;
+    transition:
+      opacity calc(220ms * var(--motion-scale)) var(--ease-enter),
+      transform calc(260ms * var(--motion-scale)) var(--ease-enter);
+  }
+
+  .phone-toast.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .toast-tag {
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  /* Card Footer Controls & Spec Telemetry */
+  .card-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .interactive-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .mini-btn {
+    background: var(--card-surface);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 120ms var(--ease-enter), border-color 160ms ease, background-color 160ms ease;
+  }
+
+  .mini-btn:active {
+    transform: scale(0.95);
+  }
+
+  .mini-btn.active {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: var(--ink);
+  }
+
+  @media (hover: hover) {
+    .mini-btn:hover {
+      border-color: var(--border-strong);
+    }
+  }
+
+  .spec-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+
+  /* ==========================================================================
+     PROPUESTA A — CÁPSULAS DE CARPETA EN LÍNEA (Tactile Folder Capsules)
+     ========================================================================== */
+  .folder-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .folder-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 8px 10px;
+    border-radius: 14px;
+    cursor: pointer;
+    user-select: none;
+    border: 1px solid transparent;
+    transition:
+      background-color calc(180ms * var(--motion-scale)) var(--ease-enter),
+      border-color calc(180ms * var(--motion-scale)) var(--ease-enter),
+      transform calc(120ms * var(--motion-scale)) var(--ease-enter);
+  }
+
+  .folder-row:active {
+    transform: scale(0.97);
+  }
+
+  .folder-group.open .folder-row {
+    background: var(--phone-surface);
+    border-color: var(--phone-border-strong);
+  }
+
+  .folder-count {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--phone-ink-2);
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--phone-surface-2);
+    border: 1px solid var(--phone-border);
+    transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+  }
+
+  .folder-group.open .folder-count {
+    background: var(--red-soft);
+    border-color: rgba(215, 25, 33, 0.45);
+    color: var(--red);
+  }
+
+  .folder-chevron {
+    color: var(--phone-ink-3);
+    transition: transform calc(260ms * var(--motion-scale)) var(--ease-spring), color 180ms ease;
+  }
+
+  .folder-group.open .folder-chevron {
+    transform: rotate(90deg);
+    color: var(--red);
+  }
+
+  /* Smooth zero-height inline expansion (CSS Grid row trick, zero popups) */
+  .folder-tray-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin-top: 0;
+    transition:
+      grid-template-rows calc(300ms * var(--motion-scale)) var(--ease-enter),
+      opacity calc(220ms * var(--motion-scale)) var(--ease-enter),
+      margin-top calc(260ms * var(--motion-scale)) var(--ease-enter);
+  }
+
+  .folder-group.open .folder-tray-wrap {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-top: 6px;
+    margin-bottom: 4px;
+  }
+
+  .folder-tray-inner {
+    overflow: hidden;
+  }
+
+  /* Concentric outer 18px with 6px padding -> inner chips 12px */
+  .folder-capsule-tray {
+    background: var(--phone-surface);
+    border: 1px solid var(--phone-border);
+    border-radius: 18px;
+    padding: 6px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .capsule-chip {
+    background: var(--phone-surface-2);
+    border: 1px solid var(--phone-border);
+    border-radius: 12px;
+    padding: 9px 6px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    color: var(--phone-ink);
+    opacity: 0;
+    transform: translateX(-10px) scale(0.92);
+    transition:
+      opacity calc(240ms * var(--motion-scale)) var(--ease-enter),
+      transform calc(300ms * var(--motion-scale)) var(--ease-spring),
+      border-color 160ms ease,
+      background-color 160ms ease;
+    transition-delay: 0ms;
+  }
+
+  .folder-group.open .capsule-chip {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    transition-delay: calc(var(--i) * 40ms * var(--motion-scale));
+  }
+
+  .capsule-chip:active {
+    transform: scale(0.93);
+  }
+
+  @media (hover: hover) {
+    .capsule-chip:hover {
+      border-color: var(--red);
+    }
+  }
+
+  .capsule-chip span {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  /* ==========================================================================
+     PROPUESTA B — TIRA INFOGRÁFICA DE AGENDA (Next-Event Timeline Strip)
+     ========================================================================== */
+  /* Concentric: outer 20px, padding 10px -> inner badge 10px */
+  .agenda-strip {
+    background: var(--phone-surface);
+    border: 1px solid var(--phone-border-strong);
+    border-radius: 20px;
+    padding: 11px 12px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition:
+      border-color calc(220ms * var(--motion-scale)) ease,
+      transform calc(140ms * var(--motion-scale)) var(--ease-enter);
+  }
+
+  .agenda-strip:active {
+    transform: scale(0.98);
+  }
+
+  .agenda-strip.urgent {
+    border-color: rgba(215, 25, 33, 0.55);
+  }
+
+  .agenda-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .agenda-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--phone-ink-2);
+  }
+
+  .agenda-led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 8px var(--red-glow);
+    animation: ledPulse 1.6s infinite ease-in-out;
+  }
+
+  .agenda-countdown {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background: var(--red-soft);
+    color: var(--red);
+    border: 1px solid rgba(215, 25, 33, 0.32);
+  }
+
+  .agenda-main {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .agenda-event-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--phone-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .agenda-time-range {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--phone-ink-2);
+    flex-shrink: 0;
+  }
+
+  .agenda-sub {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--phone-ink-3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* 20-segment dot-matrix infographic progress bar */
+  .agenda-progress-track {
+    display: grid;
+    grid-template-columns: repeat(20, 1fr);
+    gap: 3px;
+    height: 6px;
+    align-items: center;
+  }
+
+  .agenda-seg {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--phone-border-strong);
+    transition:
+      background-color calc(220ms * var(--motion-scale)) var(--ease-enter),
+      transform calc(260ms * var(--motion-scale)) var(--ease-spring),
+      height calc(200ms * var(--motion-scale)) var(--ease-enter);
+  }
+
+  .agenda-seg.filled {
+    background: var(--phone-ink);
+  }
+
+  .agenda-seg.head {
+    background: var(--red);
+    height: 6px;
+    box-shadow: 0 0 8px var(--red-glow);
+  }
+
+  /* ==========================================================================
+     PROPUESTA C — MOTOR DE CONTRASTE ADAPTATIVO OLED (Wallpaper Chroma & Vignette)
+     ========================================================================== */
+  .chroma-screen {
+    background-image: none;
+  }
+
+  .wallpaper-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    transition: opacity calc(360ms * var(--motion-scale)) var(--ease-move);
+  }
+
+  .wallpaper-layer[data-mood="oled"] {
+    background:
+      radial-gradient(circle at 78% 22%, rgba(215, 25, 33, 0.22) 0%, transparent 48%),
+      radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.08) 0%, transparent 52%),
+      #000000;
+  }
+
+  .wallpaper-layer[data-mood="sunset"] {
+    background:
+      radial-gradient(circle at 80% 18%, #ffd166 0%, transparent 45%),
+      radial-gradient(circle at 25% 48%, #ff5a1f 0%, transparent 58%),
+      linear-gradient(155deg, #ff7b29 0%, #d71921 52%, #240812 100%);
+  }
+
+  .wallpaper-layer[data-mood="chrome"] {
+    background:
+      radial-gradient(circle at 22% 20%, #ffffff 0%, transparent 46%),
+      radial-gradient(circle at 85% 65%, #b8d0e8 0%, transparent 52%),
+      linear-gradient(145deg, #eef3f8 0%, #9fb3c8 50%, #3d4d5e 100%);
+  }
+
+  /* Adaptive OLED Vignette + Dot-Matrix Micro-Mask */
+  .adaptive-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity calc(340ms * var(--motion-scale)) var(--ease-enter);
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.24) 34%, rgba(0, 0, 0, 0.52) 68%, rgba(0, 0, 0, 0.86) 100%),
+      radial-gradient(ellipse at 28% 72%, rgba(0, 0, 0, 0.68) 0%, transparent 72%);
+  }
+
+  .adaptive-dotmask {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.72;
+    background-image: radial-gradient(rgba(0, 0, 0, 0.55) 1px, transparent 1px);
+    background-size: 6px 6px;
+    transition: opacity calc(340ms * var(--motion-scale)) var(--ease-enter);
+  }
+
+  .chroma-screen.engine-off .adaptive-vignette,
+  .chroma-screen.engine-off .adaptive-dotmask {
+    opacity: 0;
+  }
+
+  /* Keep text white over photographic wallpapers to demonstrate contrast engine */
+  .chroma-screen .status-bar,
+  .chroma-screen .phone-clock-block,
+  .chroma-screen .phone-date-row,
+  .chroma-screen .app-label,
+  .chroma-screen .az-rail {
+    color: #f5f5f7;
+  }
+
+  .chroma-screen .app-icon-box {
+    background: rgba(14, 14, 18, 0.62);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+
+  .chroma-screen .dock-pill {
+    background: rgba(12, 12, 16, 0.72);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+  }
+
+  .contrast-hud {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 14px;
+    background: rgba(8, 8, 10, 0.74);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    margin-bottom: 10px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: #f5f5f7;
+    backdrop-filter: blur(8px);
+  }
+
+  .wcag-badge {
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  .wcag-badge.pass {
+    background: rgba(34, 197, 94, 0.18);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.35);
+  }
+
+  .wcag-badge.fail {
+    background: rgba(215, 25, 33, 0.24);
+    color: #ff6b72;
+    border: 1px solid rgba(215, 25, 33, 0.5);
+  }
+
+  /* ==========================================================================
+     PROPUESTA D — ARCO RADIAL ERGONÓMICO DE PULGAR (Thumb Quick-Action Arc)
+     ========================================================================== */
+  .radial-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    background: rgba(0, 0, 0, 0.52);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity calc(260ms * var(--motion-scale)) var(--ease-enter);
+  }
+
+  html[data-theme="light"] .radial-scrim {
+    background: rgba(242, 242, 244, 0.64);
+  }
+
+  .phone-screen.arc-open .radial-scrim {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .radial-hub-anchor {
+    position: absolute;
+    right: 16px;
+    bottom: 66px;
+    width: 48px;
+    height: 48px;
+    z-index: 20;
+  }
+
+  /* Orbital guide ring SVG */
+  .radial-orbit-svg {
+    position: absolute;
+    right: -12px;
+    bottom: -12px;
+    width: 190px;
+    height: 190px;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.75) rotate(-18deg);
+    transform-origin: 154px 154px;
+    transition:
+      opacity calc(240ms * var(--motion-scale)) var(--ease-enter),
+      transform calc(340ms * var(--motion-scale)) var(--ease-spring);
+  }
+
+  .phone-screen.arc-open .radial-orbit-svg {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+
+  .radial-trigger {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--phone-surface);
+    border: 1px solid var(--phone-border-strong);
+    color: var(--phone-ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    position: relative;
+    z-index: 24;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+    transition:
+      transform calc(260ms * var(--motion-scale)) var(--ease-spring),
+      border-color 180ms ease,
+      background-color 180ms ease;
+  }
+
+  .radial-trigger:active {
+    transform: scale(0.91);
+  }
+
+  .phone-screen.arc-open .radial-trigger {
+    background: var(--red);
+    border-color: var(--red);
+    color: #ffffff;
+    transform: rotate(45deg);
+  }
+
+  .radial-node {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--phone-surface);
+    border: 1px solid var(--phone-border-strong);
+    color: var(--phone-ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    z-index: 22;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(0px, 0px) scale(0.45);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
+    transition:
+      transform calc(360ms * var(--motion-scale)) var(--ease-spring),
+      opacity calc(200ms * var(--motion-scale)) var(--ease-enter),
+      border-color 160ms ease,
+      background-color 160ms ease;
+    transition-delay: 0ms;
+  }
+
+  .phone-screen.arc-open .radial-node {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(var(--tx), var(--ty)) scale(1);
+    transition-delay: calc(var(--i) * 40ms * var(--motion-scale));
+  }
+
+  .radial-node:active {
+    transform: translate(var(--tx), var(--ty)) scale(0.90);
+  }
+
+  @media (hover: hover) {
+    .radial-node:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+  }
+
+  .radial-label {
+    position: absolute;
+    right: 52px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--phone-surface);
+    border: 1px solid var(--phone-border-strong);
+    border-radius: 8px;
+    padding: 3px 7px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--phone-ink);
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+
+  /* ==========================================================================
+     PROPUESTA E — ESPECTRO MUSICAL MICRO-DOT (Ambient Audio Spectrum Line)
+     Zero wasted vertical space when paused!
+     ========================================================================== */
+  .spectrum-collapse-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin-bottom: 0;
+    position: relative;
+    z-index: 6;
+    transition:
+      grid-template-rows calc(320ms * var(--motion-scale)) var(--ease-enter),
+      opacity calc(240ms * var(--motion-scale)) var(--ease-enter),
+      margin-bottom calc(280ms * var(--motion-scale)) var(--ease-enter);
+  }
+
+  .spectrum-collapse-wrap.playing {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-bottom: 8px;
+  }
+
+  .spectrum-collapse-inner {
+    overflow: hidden;
+  }
+
+  .spectrum-bar-card {
+    background: var(--phone-surface);
+    border: 1px solid var(--phone-border-strong);
+    border-radius: 16px;
+    padding: 8px 11px 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .spectrum-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.06em;
+  }
+
+  .spectrum-track {
+    color: var(--phone-ink);
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .spectrum-bt-chip {
+    color: var(--phone-ink-2);
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .spectrum-bt-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--red);
+  }
+
+  .micro-dot-spectrum {
+    display: grid;
+    grid-template-columns: repeat(24, 1fr);
+    gap: 3px;
+    height: 22px;
+    align-items: end;
+  }
+
+  .spec-col {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 2px;
+    height: 100%;
+    align-items: center;
+  }
+
+  .spec-dot {
+    width: 100%;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--phone-border);
+    transition: background-color 65ms linear, opacity 65ms linear;
+  }
+
+  .spec-dot.lit {
+    background: var(--phone-ink);
+  }
+
+  .spec-dot.peak {
+    background: var(--red);
+    box-shadow: 0 0 6px var(--red-glow);
+  }
+
+  .play-toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px 5px 8px;
+    border-radius: 999px;
+    background: var(--phone-surface);
+    border: 1px solid var(--phone-border-strong);
+    color: var(--phone-ink);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    align-self: flex-start;
+    margin-bottom: 6px;
+    transition: transform 130ms var(--ease-enter), border-color 180ms ease;
+  }
+
+  .play-toggle-pill:active {
+    transform: scale(0.94);
+  }
+
+  .play-toggle-pill.is-playing {
+    border-color: var(--red);
+    background: var(--red-soft);
+    color: var(--phone-ink);
+  }
+
+  .zero-space-indicator {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--phone-ink-3);
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+    margin-bottom: 4px;
+  }
+
+  /* Reduced motion accessibility */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       HEADER
+       ====================================================================== -->
+  <header class="top-header">
+    <div class="brand-block">
+      <div class="brand-matrix" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <circle cx="4" cy="4" r="1.7" fill="currentColor" opacity="0.35"/>
+          <circle cx="10" cy="4" r="1.7" fill="currentColor"/>
+          <circle cx="16" cy="4" r="1.7" fill="currentColor" opacity="0.35"/>
+          <circle cx="4" cy="10" r="1.7" fill="currentColor"/>
+          <circle cx="10" cy="10" r="2.1" fill="#D71921" class="brand-led-pulse"/>
+          <circle cx="16" cy="10" r="1.7" fill="currentColor"/>
+          <circle cx="4" cy="16" r="1.7" fill="currentColor" opacity="0.35"/>
+          <circle cx="10" cy="16" r="1.7" fill="currentColor"/>
+          <circle cx="16" cy="16" r="1.7" fill="currentColor" opacity="0.35"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title-row">
+          <h1 class="brand-title">Aura Lanzador · Next Evolution v2</h1>
+          <span class="hz-tag">144 HZ · NOTHING OS</span>
+        </div>
+        <p class="brand-sub">5 propuestas inéditas de UI/UX táctil · Cero emojis · Radios concéntricos · Interactivo en vivo</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <button id="themeToggle" class="ctrl-btn" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+        <span id="themeLabel">OLED Oscuro</span>
+      </button>
+
+      <button id="motionToggle" class="ctrl-btn" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+        <span id="motionLabel">Velocidad 144Hz</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       5 PROPOSAL SHOWCASE GRID
+       ====================================================================== -->
+  <main class="showcase-grid">
+
+    <!-- ====================================================================
+         PROPUESTA A — CÁPSULAS DE CARPETA EN LÍNEA
+         ==================================================================== -->
+    <article class="proposal-card" id="card-a">
+      <div class="card-head">
+        <div class="card-meta">
+          <span class="prop-code">Propuesta A</span>
+          <span class="prop-skill-tag">40ms Stagger · Zero Popups</span>
+        </div>
+        <h2 class="card-title">Cápsulas de Carpeta en Línea</h2>
+        <p class="card-desc">Toca «Finanzas · 3» o «IA · 3» para desplegar una bandeja horizontal en línea sin ventanas emergentes. Cada icono entra escalonado a 40ms.</p>
+      </div>
+
+      <div class="phone-stage">
+        <div class="phone-shell">
+          <div class="phone-screen" id="phone-a">
+            <div class="phone-toast" id="toast-a">
+              <span class="toast-tag">LANZANDO</span>
+              <span id="toast-a-text">BBVA · 144HZ</span>
+            </div>
+
+            <div class="status-bar tabular">
+              <span>10:24</span>
+              <div class="punch-hole"></div>
+              <div class="status-icons">
+                <span>5G</span>
+                <svg width="16" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.3">
+                  <rect x="1" y="1" width="13" height="8" rx="2"/>
+                  <rect x="3" y="3" width="8.5" height="4" rx="0.8" fill="currentColor" stroke="none"/>
+                  <path d="M16 3.5v3" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="phone-clock-block">
+              <div class="dot-clock-row">
+                <svg class="dot-clock-svg" viewBox="0 0 132 36" fill="currentColor" aria-label="10:24"></svg>
+                <span class="clock-sec-dot tabular">18</span>
+              </div>
+              <div class="phone-date-row">
+                <span>JUE 26 DIC</span>
+                <span class="date-sep"></span>
+                <span>22° DESPEJADO</span>
+              </div>
+            </div>
+
+            <div class="niagara-body">
+              <div class="app-row" onclick="showToast('toast-a', 'toast-a-text', 'WhatsApp · 2 mensajes')">
+                <div class="app-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                  </svg>
+                </div>
+                <span class="app-label">WhatsApp</span>
+              </div>
+
+              <!-- Carpeta 1: Finanzas · 3 -->
+              <div class="folder-group open" id="folder-finanzas">
+                <div class="folder-row" role="button" tabindex="0" onclick="toggleFolder('folder-finanzas')">
+                  <div class="app-icon-box">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2" y="5" width="20" height="14" rx="3"/>
+                      <path d="M2 10h20M6 15h4"/>
+                    </svg>
+                  </div>
+                  <span class="app-label">Finanzas · 3</span>
+                  <span class="folder-count tabular">3</span>
+                  <svg class="folder-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M9 18l6-6-6-6"/>
+                  </svg>
+                </div>
+                <div class="folder-tray-wrap">
+                  <div class="folder-tray-inner">
+                    <div class="folder-capsule-tray">
+                      <button class="capsule-chip" style="--i:0" type="button" onclick="showToast('toast-a', 'toast-a-text', 'BBVA · Acceso directo')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                          <path d="M3 21h18M4 10h16M5 6l7-3 7 3M6 10v7M10 10v7M14 10v7M18 10v7"/>
+                        </svg>
+                        <span>BBVA</span>
+                      </button>
+                      <button class="capsule-chip" style="--i:1" type="button" onclick="showToast('toast-a', 'toast-a-text', 'Nequi · Saldo listo')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                          <rect x="4" y="4" width="16" height="16" rx="4"/>
+                          <path d="M9 15V9l6 6V9"/>
+                        </svg>
+                        <span>Nequi</span>
+                      </button>
+                      <button class="capsule-chip" style="--i:2" type="button" onclick="showToast('toast-a', 'toast-a-text', 'Mercado Pago · QR')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                          <circle cx="12" cy="12" r="8"/>
+                          <path d="M8.5 12.5l2.5 2.5 4.5-5"/>
+                        </svg>
+                        <span>M. Pago</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Carpeta 2: IA · 3 -->
+              <div class="folder-group" id="folder-ia">
+                <div class="folder-row" role="button" tabindex="0" onclick="toggleFolder('folder-ia')">
+                  <div class="app-icon-box">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                      <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  </div>
+                  <span class="app-label">IA · 3</span>
+                  <span class="folder-count tabular">3</span>
+                  <svg class="folder-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M9 18l6-6-6-6"/>
+                  </svg>
+                </div>
+                <div class="folder-tray-wrap">
+                  <div class="folder-tray-inner">
+                    <div class="folder-capsule-tray">
+                      <button class="capsule-chip" style="--i:0" type="button" onclick="showToast('toast-a', 'toast-a-text', 'DeepSeek · R1 Activo')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                          <circle cx="12" cy="12" r="7"/>
+                          <path d="M12 5v14M5 12h14"/>
+                        </svg>
+                        <span>DeepSeek</span>
+                      </button>
+                      <button class="capsule-chip" style="--i:1" type="button" onclick="showToast('toast-a', 'toast-a-text', 'Gemini · Asistente')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+                          <path d="M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z"/>
+                        </svg>
+                        <span>Gemini</span>
+                      </button>
+                      <button class="capsule-chip" style="--i:2" type="button" onclick="showToast('toast-a', 'toast-a-text', 'Perplexity · Pro')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                          <polygon points="12 3 20 8 20 16 12 21 4 16 4 8"/>
+                          <circle cx="12" cy="12" r="2.2"/>
+                        </svg>
+                        <span>Perplexity</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="app-row" onclick="showToast('toast-a', 'toast-a-text', 'Cámara · Pro 50MP')">
+                <div class="app-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                  </svg>
+                </div>
+                <span class="app-label">Cámara</span>
+              </div>
+
+              <div class="app-row" onclick="showToast('toast-a', 'toast-a-text', 'Ajustes · Aura OS')">
+                <div class="app-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                  </svg>
+                </div>
+                <span class="app-label">Ajustes</span>
+              </div>
+            </div>
+
+            <div class="az-rail" aria-hidden="true">
+              <span>A</span><span>C</span><span class="active-letter">F</span><span>I</span><span>M</span><span>P</span><span>S</span><span>W</span><span>Z</span>
+            </div>
+
+            <div class="triple-dock">
+              <button class="dock-pill" type="button" onclick="showToast('toast-a', 'toast-a-text', 'DeepSeek · Triple Pill')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>
+                </svg>
+                <span>DeepSeek</span>
+              </button>
+              <button class="dock-pill icon-only" type="button" aria-label="Linterna" onclick="showToast('toast-a', 'toast-a-text', 'Linterna · 50% LED')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12zM6 6h12"/>
+                </svg>
+              </button>
+              <button class="dock-pill icon-only" type="button" aria-label="Calculadora" onclick="showToast('toast-a', 'toast-a-text', 'Calculadora Nothing')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <rect x="4" y="2" width="16" height="20" rx="3"/>
+                  <path d="M8 6h8M8 12h2M14 12h2M8 16h2M14 16h2"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <div class="interactive-bar">
+          <button class="mini-btn" type="button" onclick="toggleFolder('folder-finanzas')">Alternar Finanzas</button>
+          <button class="mini-btn" type="button" onclick="toggleFolder('folder-ia')">Alternar IA</button>
+        </div>
+        <div class="spec-strip">
+          <span>RADIOS: 18dp / 6dp / 12dp</span>
+          <span>STAGGER: 40ms × 3</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- ====================================================================
+         PROPUESTA B — TIRA INFOGRÁFICA DE AGENDA
+         ==================================================================== -->
+    <article class="proposal-card" id="card-b">
+      <div class="card-head">
+        <div class="card-meta">
+          <span class="prop-code">Propuesta B</span>
+          <span class="prop-skill-tag">Infographic · Tabular Nums</span>
+        </div>
+        <h2 class="card-title">Tira Infográfica de Agenda</h2>
+        <p class="card-desc">Línea de tiempo compacta bajo el reloj con cuenta regresiva tabular («EN 18 MIN») y barra segmentada de 20 micro-LEDs animada.</p>
+      </div>
+
+      <div class="phone-stage">
+        <div class="phone-shell">
+          <div class="phone-screen" id="phone-b">
+            <div class="status-bar tabular">
+              <span>10:24</span>
+              <div class="punch-hole"></div>
+              <div class="status-icons">
+                <span>5G</span>
+                <svg width="16" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.3">
+                  <rect x="1" y="1" width="13" height="8" rx="2"/>
+                  <rect x="3" y="3" width="8.5" height="4" rx="0.8" fill="currentColor" stroke="none"/>
+                  <path d="M16 3.5v3" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="phone-clock-block">
+              <div class="dot-clock-row">
+                <svg class="dot-clock-svg" viewBox="0 0 132 36" fill="currentColor" aria-label="10:24"></svg>
+                <span class="clock-sec-dot tabular">42</span>
+              </div>
+              <div class="phone-date-row">
+                <span>JUE 26 DIC</span>
+                <span class="date-sep"></span>
+                <span>AGENDA ACTIVA</span>
+              </div>
+            </div>
+
+            <!-- Next-Event Timeline Strip -->
+            <div class="agenda-strip" id="agenda-strip" role="button" tabindex="0" onclick="cycleAgendaState()">
+              <div class="agenda-top">
+                <span class="agenda-kicker">
+                  <span class="agenda-led"></span>
+                  <span id="agenda-kicker-text">SIGUIENTE EVENTO</span>
+                </span>
+                <span class="agenda-countdown tabular" id="agenda-countdown">EN 18 MIN</span>
+              </div>
+              <div class="agenda-main">
+                <span class="agenda-event-title" id="agenda-title">Revisión Diseño Aura 2.0</span>
+                <span class="agenda-time-range tabular" id="agenda-range">10:42 — 11:30</span>
+              </div>
+              <div class="agenda-progress-track" id="agenda-track" aria-hidden="true"></div>
+              <div class="agenda-sub tabular">
+                <span id="agenda-loc">Sala Matrix · Google Meet</span>
+                <span id="agenda-pct">65% · Toca para rotar</span>
+              </div>
+            </div>
+
+            <div class="niagara-body">
+              <div class="app-row">
+                <div class="app-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <rect x="3" y="4" width="18" height="18" rx="3"/>
+                    <path d="M16 2v4M8 2v4M3 10h18"/>
+                  </svg>
+                </div>
+                <span class="app-label">Calendario</span>
+              </div>
+              <div class="app-row">
+                <div class="app-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                    <path d="M22 6l-10 7L2 6"/>
+                  </svg>
+                </div>
+                <span class="app-label">Correo</span>
+              </div>
+              <div class="app-row">
+                <div class="app-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <path d="M14 2v6h6M8 13h8M8 17h5"/>
+                  </svg>
+                </div>
+                <span class="app-label">Notas</span>
+              </div>
+              <div class="app-row">
+                <div class="app-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                  </svg>
+                </div>
+                <span class="app-label">WhatsApp</span>
+              </div>
+            </div>
+
+            <div class="az-rail" aria-hidden="true">
+              <span>A</span><span class="active-letter">C</span><span>E</span><span>G</span><span>M</span><span>N</span><span>R</span><span>W</span><span>Z</span>
+            </div>
+
+            <div class="triple-dock">
+              <button class="dock-pill" type="button">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>
+                </svg>
+                <span>Gemini</span>
+              </button>
+              <button class="dock-pill icon-only" type="button" aria-label="Linterna">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12zM6 6h12"/>
+                </svg>
+              </button>
+              <button class="dock-pill icon-only" type="button" aria-label="Calculadora">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <rect x="4" y="2" width="16" height="20" rx="3"/>
+                  <path d="M8 6h8M8 12h2M14 12h2M8 16h2M14 16h2"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <div class="interactive-bar">
+          <button class="mini-btn active" id="btn-ag-0" type="button" onclick="setAgendaState(0)">En 18 Min</button>
+          <button class="mini-btn" id="btn-ag-1" type="button" onclick="setAgendaState(1)">En Curso</button>
+          <button class="mini-btn" id="btn-ag-2" type="button" onclick="setAgendaState(2)">Inminente</button>
+          <button class="mini-btn" id="btn-ag-sim" type="button" onclick="simulateAgendaProgress()">Simular Avance</button>
+        </div>
+        <div class="spec-strip">
+          <span>MATRIZ: 20 SEGMENTOS LED</span>
+          <span>FUENTE: TABULAR-NUMS</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- ====================================================================
+         PROPUESTA C — MOTOR DE CONTRASTE ADAPTATIVO OLED
+         ==================================================================== -->
+    <article class="proposal-card" id="card-c">
+      <div class="card-head">
+        <div class="card-meta">
+          <span class="prop-code">Propuesta C</span>
+          <span class="prop-skill-tag">OLED Vignette · Dot-Mask</span>
+        </div>
+        <h2 class="card-title">Motor de Contraste Adaptativo OLED</h2>
+        <p class="card-desc">Alterna 3 fondos de pantalla y activa o desactiva la viñeta OLED + micro-máscara dot-matrix para comprobar la legibilidad WCAG AAA garantizada.</p>
+      </div>
+
+      <div class="phone-stage">
+        <div class="phone-shell">
+          <div class="phone-screen chroma-screen" id="phone-c">
+            <div class="wallpaper-layer" id="wallpaper-layer" data-mood="sunset"></div>
+            <div class="adaptive-vignette"></div>
+            <div class="adaptive-dotmask"></div>
+
+            <div class="status-bar tabular">
+              <span>10:24</span>
+              <div class="punch-hole"></div>
+              <div class="status-icons">
+                <span>5G</span>
+                <svg width="16" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.3">
+                  <rect x="1" y="1" width="13" height="8" rx="2"/>
+                  <rect x="3" y="3" width="8.5" height="4" rx="0.8" fill="currentColor" stroke="none"/>
+                  <path d="M16 3.5v3" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="phone-clock-block">
+              <div class="dot-clock-row">
+                <svg class="dot-clock-svg" viewBox="0 0 132 36" fill="currentColor" aria-label="10:24"></svg>
+                <span class="clock-sec-dot tabular">09</span>
+              </div>
+              <div class="phone-date-row">
+                <span>JUE 26 DIC</span>
+                <span class="date-sep"></span>
+                <span id="chroma-mood-label">ATARDECER CMF</span>
+              </div>
+            </div>
+
+            <!-- Contrast Telemetry HUD -->
+            <div class="contrast-hud tabular">
+              <span id="contrast-ratio-text">CONTRASTE 14.8:1</span>
+              <span class="wcag-badge pass" id="wcag-badge">AAA · ÓPTIMO</span>
+            </div>
+
+            <div class="niagara-body">
+              <div class="app-row">
+                <div class="app-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor" stroke="none" transform="translate(0.8, 0)"/>
+                  </svg>
+                </div>
+                <span class="app-label">Spotify</span>
+              </div>
+              <div class="app-row">
+                <div class="app-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                  </svg>
+                </div>
+                <span class="app-label">Mapas</span>
+              </div>
+              <div class="app-row">
+                <div class="app-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <rect x="3" y="3" width="18" height="18" rx="4"/>
+                    <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/>
+                    <path d="M21 15l-5-5L5 21"/>
+                  </svg>
+                </div>
+                <span class="app-label">Galería</span>
+              </div>
+              <div class="app-row">
+                <div class="app-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/>
+                  </svg>
+                </div>
+                <span class="app-label">Teléfono</span>
+              </div>
+            </div>
+
+            <div class="az-rail" aria-hidden="true">
+              <span>A</span><span>C</span><span>G</span><span>M</span><span class="active-letter">S</span><span>T</span><span>W</span><span>Z</span>
+            </div>
+
+            <div class="triple-dock">
+              <button class="dock-pill" type="button">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>
+                </svg>
+                <span>Perplexity</span>
+              </button>
+              <button class="dock-pill icon-only" type="button" aria-label="Linterna">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12zM6 6h12"/>
+                </svg>
+              </button>
+              <button class="dock-pill icon-only" type="button" aria-label="Calculadora">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <rect x="4" y="2" width="16" height="20" rx="3"/>
+                  <path d="M8 6h8M8 12h2M14 12h2M8 16h2M14 16h2"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <div class="interactive-bar">
+          <button class="mini-btn" id="mood-oled" type="button" onclick="setWallpaperMood('oled')">OLED Puro</button>
+          <button class="mini-btn active" id="mood-sunset" type="button" onclick="setWallpaperMood('sunset')">Atardecer CMF</button>
+          <button class="mini-btn" id="mood-chrome" type="button" onclick="setWallpaperMood('chrome')">Cromo Claro</button>
+          <button class="mini-btn active" id="btn-engine-toggle" type="button" onclick="toggleContrastEngine()">Motor: ON</button>
+        </div>
+        <div class="spec-strip">
+          <span>MÁSCARA: DOT-MATRIX 6px</span>
+          <span>LUMA ADAPTATIVA EN GPU</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- ====================================================================
+         PROPUESTA D — ARCO RADIAL ERGONÓMICO DE PULGAR
+         ==================================================================== -->
+    <article class="proposal-card" id="card-d">
+      <div class="card-head">
+        <div class="card-meta">
+          <span class="prop-code">Propuesta D</span>
+          <span class="prop-skill-tag">144Hz Polar Spring Arc</span>
+        </div>
+        <h2 class="card-title">Arco Radial Ergonómico de Pulgar</h2>
+        <p class="card-desc">Pulsa el disparador táctil inferior derecho para desplegar 4 acciones de hardware en arco natural de pulgar (Búsqueda, Modo Zen, Notas Rápidas, Ajustes).</p>
+      </div>
+
+      <div class="phone-stage">
+        <div class="phone-shell">
+          <div class="phone-screen" id="phone-d">
+            <div class="phone-toast" id="toast-d">
+              <span class="toast-tag">ACCIÓN</span>
+              <span id="toast-d-text">MODO ZEN ACTIVADO</span>
+            </div>
+
+            <div class="status-bar tabular">
+              <span>10:24</span>
+              <div class="punch-hole"></div>
+              <div class="status-icons">
+                <span>5G</span>
+                <svg width="16" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.3">
+                  <rect x="1" y="1" width="13" height="8" rx="2"/>
+                  <rect x="3" y="3" width="8.5" height="4" rx="0.8" fill="currentColor" stroke="none"/>
+                  <path d="M16 3.5v3" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="phone-clock-block">
+              <div class="dot-clock-row">
+                <svg class="dot-clock-svg" viewBox="0 0 132 36" fill="currentColor" aria-label="10:24"></svg>
+                <span class="clock-sec-dot tabular">51</span>
+              </div>
+              <div class="phone-date-row">
+                <span>JUE 26 DIC</span>
+                <span class="date-sep"></span>
+                <span>ZONA PULGAR 6.7"</span>
+              </div>
+            </div>
+
+            <div class="niagara-body">
+              <div class="app-row">
+                <div class="app-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                  </svg>
+                </div>
+                <span class="app-label">WhatsApp</span>
+              </div>
+              <div class="app-row">
+                <div class="app-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor" stroke="none" transform="translate(0.8, 0)"/>
+                  </svg>
+                </div>
+                <span class="app-label">Spotify</span>
+              </div>
+              <div class="app-row">
+                <div class="app-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                  </svg>
+                </div>
+                <span class="app-label">Cámara</span>
+              </div>
+              <div class="app-row">
+                <div class="app-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                    <path d="M22 6l-10 7L2 6"/>
+                  </svg>
+                </div>
+                <span class="app-label">Correo</span>
+              </div>
+            </div>
+
+            <!-- Scrim + Thumb Radial Arc -->
+            <div class="radial-scrim" onclick="toggleRadialArc(false)"></div>
+
+            <div class="radial-hub-anchor">
+              <!-- Polar guide arc -->
+              <svg class="radial-orbit-svg" viewBox="0 0 190 190" fill="none">
+                <path d="M 154 24 A 130 130 0 0 0 24 154" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="3 5"/>
+                <circle cx="154" cy="24" r="2.2" fill="#D71921"/>
+                <circle cx="24" cy="154" r="2.2" fill="#D71921"/>
+              </svg>
+
+              <!-- 4 Polar Nodes along R=118px arc -->
+              <button class="radial-node" style="--i:0; --tx: -8px; --ty: -124px;" type="button" onclick="triggerRadialAction('Búsqueda Global · Teclado 144Hz')">
+                <span class="radial-label">Búsqueda</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="M20 20l-3.5-3.5"/>
+                </svg>
+              </button>
+
+              <button class="radial-node" style="--i:1; --tx: -64px; --ty: -102px;" type="button" onclick="triggerRadialAction('Modo Zen · Silencio 45 min')">
+                <span class="radial-label">Modo Zen</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+              </button>
+
+              <button class="radial-node" style="--i:2; --tx: -104px; --ty: -60px;" type="button" onclick="triggerRadialAction('Notas Rápidas · Dictado')">
+                <span class="radial-label">Notas Rápidas</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                  <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+              </button>
+
+              <button class="radial-node" style="--i:3; --tx: -122px; --ty: -4px;" type="button" onclick="triggerRadialAction('Ajustes · Aura Lanzador')">
+                <span class="radial-label">Ajustes</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9"/>
+                </svg>
+              </button>
+
+              <!-- Corner Hardware Trigger -->
+              <button class="radial-trigger" id="radial-trigger-btn" type="button" aria-label="Abrir arco radial" onclick="toggleRadialArc()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="triple-dock">
+              <button class="dock-pill" type="button">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>
+                </svg>
+                <span>ChatGPT</span>
+              </button>
+              <button class="dock-pill icon-only" type="button" aria-label="Linterna">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12zM6 6h12"/>
+                </svg>
+              </button>
+              <button class="dock-pill icon-only" type="button" aria-label="Calculadora">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <rect x="4" y="2" width="16" height="20" rx="3"/>
+                  <path d="M8 6h8M8 12h2M14 12h2M8 16h2M14 16h2"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <div class="interactive-bar">
+          <button class="mini-btn" id="btn-arc-toggle" type="button" onclick="toggleRadialArc()">Desplegar Arco</button>
+          <button class="mini-btn" type="button" onclick="triggerRadialAction('Modo Zen · Silencio 45 min')">Probar Modo Zen</button>
+        </div>
+        <div class="spec-strip">
+          <span>CURVA: SPRING (0.34, 1.56)</span>
+          <span>RADIO PULGAR: 124dp</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- ====================================================================
+         PROPUESTA E — ESPECTRO MUSICAL MICRO-DOT
+         ==================================================================== -->
+    <article class="proposal-card" id="card-e">
+      <div class="card-head">
+        <div class="card-meta">
+          <span class="prop-code">Propuesta E</span>
+          <span class="prop-skill-tag">24-Dot FFT · 0dp en Pausa</span>
+        </div>
+        <h2 class="card-title">Espectro Musical Micro-Dot</h2>
+        <p class="card-desc">Alterna Reproducir / Pausar para ver la barra ultrafina de 24 columnas micro-LED bailar sobre el dock, colapsando a 0dp reales al pausar.</p>
+      </div>
+
+      <div class="phone-stage">
+        <div class="phone-shell">
+          <div class="phone-screen" id="phone-e">
+            <div class="status-bar tabular">
+              <span>10:24</span>
+              <div class="punch-hole"></div>
+              <div class="status-icons">
+                <span>5G</span>
+                <svg width="16" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.3">
+                  <rect x="1" y="1" width="13" height="8" rx="2"/>
+                  <rect x="3" y="3" width="8.5" height="4" rx="0.8" fill="currentColor" stroke="none"/>
+                  <path d="M16 3.5v3" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="phone-clock-block">
+              <div class="dot-clock-row">
+                <svg class="dot-clock-svg" viewBox="0 0 132 36" fill="currentColor" aria-label="10:24"></svg>
+                <span class="clock-sec-dot tabular">33</span>
+              </div>
+              <div class="phone-date-row">
+                <span>JUE 26 DIC</span>
+                <span class="date-sep"></span>
+                <span>AUDIO AMBIENTAL</span>
+              </div>
+            </div>
+
+            <div class="niagara-body">
+              <button class="play-toggle-pill is-playing" id="phone-play-btn" type="button" onclick="toggleAudioSpectrum()">
+                <svg id="phone-play-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="6" y="4" width="4" height="16" rx="1"/>
+                  <rect x="14" y="4" width="4" height="16" rx="1"/>
+                </svg>
+                <span id="phone-play-label">PAUSAR AUDIO</span>
+              </button>
+
+              <div class="app-row">
+                <div class="app-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor" stroke="none" transform="translate(0.8, 0)"/>
+                  </svg>
+                </div>
+                <span class="app-label">Spotify</span>
+              </div>
+              <div class="app-row">
+                <div class="app-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                  </svg>
+                </div>
+                <span class="app-label">WhatsApp</span>
+              </div>
+              <div class="app-row">
+                <div class="app-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                  </svg>
+                </div>
+                <span class="app-label">Cámara</span>
+              </div>
+              <div class="app-row">
+                <div class="app-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <rect x="3" y="4" width="18" height="18" rx="3"/>
+                    <path d="M16 2v4M8 2v4M3 10h18"/>
+                  </svg>
+                </div>
+                <span class="app-label">Calendario</span>
+              </div>
+            </div>
+
+            <div class="az-rail" aria-hidden="true">
+              <span>A</span><span>C</span><span>E</span><span>M</span><span class="active-letter">S</span><span>T</span><span>W</span><span>Z</span>
+            </div>
+
+            <div class="zero-space-indicator tabular">
+              <span>ESPACIO VERTICAL</span>
+              <span id="spectrum-height-readout">ACTIVO · 48dp</span>
+            </div>
+
+            <!-- Collapsible 24-Dot Spectrum Line (0dp when paused) -->
+            <div class="spectrum-collapse-wrap playing" id="spectrum-wrap">
+              <div class="spectrum-collapse-inner">
+                <div class="spectrum-bar-card">
+                  <div class="spectrum-meta tabular">
+                    <span class="spectrum-track" id="spectrum-track-name">DAFT PUNK — VERIDIS QUO</span>
+                    <span class="spectrum-bt-chip">
+                      <span class="spectrum-bt-dot"></span>
+                      <span>EAR (A) 92%</span>
+                    </span>
+                  </div>
+                  <div class="micro-dot-spectrum" id="micro-dot-spectrum" aria-label="Espectro de audio de 24 puntos"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="triple-dock">
+              <button class="dock-pill" type="button">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>
+                </svg>
+                <span>DeepSeek</span>
+              </button>
+              <button class="dock-pill icon-only" type="button" aria-label="Linterna">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12zM6 6h12"/>
+                </svg>
+              </button>
+              <button class="dock-pill icon-only" type="button" aria-label="Calculadora">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <rect x="4" y="2" width="16" height="20" rx="3"/>
+                  <path d="M8 6h8M8 12h2M14 12h2M8 16h2M14 16h2"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <div class="interactive-bar">
+          <button class="mini-btn active" id="btn-audio-toggle" type="button" onclick="toggleAudioSpectrum()">Reproduciendo</button>
+          <button class="mini-btn" type="button" onclick="nextTrack()">Siguiente Pista</button>
+        </div>
+        <div class="spec-strip">
+          <span>BANDAS: 24 × 5 MICRO-DOTS</span>
+          <span>REPOSO: 0dp MUERTOS</span>
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <script>
+    /* ========================================================================
+       1. DOT-MATRIX CLOCK RENDERER (Nothing OS 5×7 LED Glyph Font)
+       ======================================================================== */
+    const DOT_DIGITS = {
+      '1': ['..1..', '.11..', '..1..', '..1..', '..1..', '..1..', '.111.'],
+      '0': ['.111.', '1...1', '1..11', '1.1.1', '11..1', '1...1', '.111.'],
+      '2': ['.111.', '1...1', '....1', '..11.', '.1...', '1....', '11111'],
+      '4': ['...1.', '..11.', '.1.1.', '1..1.', '11111', '...1.', '...1.'],
+      ':': ['.....', '..1..', '.....', '.....', '.....', '..1..', '.....']
+    };
+
+    function renderDotClocks() {
+      const text = '10:24';
+      const svgs = document.querySelectorAll('.dot-clock-svg');
+      const pitch = 4.6;
+      const radius = 1.65;
+
+      svgs.forEach(svg => {
+        let html = '';
+        let offsetX = 2;
+        for (const ch of text) {
+          const grid = DOT_DIGITS[ch];
+          const isColon = ch === ':';
+          for (let r = 0; r < grid.length; r++) {
+            for (let c = 0; c < grid[r].length; c++) {
+              if (grid[r][c] === '1') {
+                const cx = (offsetX + c * pitch).toFixed(1);
+                const cy = (3.5 + r * pitch).toFixed(1);
+                const fill = isColon ? '#D71921' : 'currentColor';
+                const cls = isColon ? ' class="brand-led-pulse"' : '';
+                html += `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="${fill}"${cls}/>`;
+              }
+            }
+          }
+          offsetX += isColon ? 18 : 28;
+        }
+        svg.innerHTML = html;
+      });
+    }
+
+    /* ========================================================================
+       2. GLOBAL THEME & MOTION SPEED TOGGLES
+       ======================================================================== */
+    const htmlEl = document.documentElement;
+    const themeBtn = document.getElementById('themeToggle');
+    const themeLabel = document.getElementById('themeLabel');
+    const motionBtn = document.getElementById('motionToggle');
+    const motionLabel = document.getElementById('motionLabel');
+
+    themeBtn.addEventListener('click', () => {
+      const isLight = htmlEl.getAttribute('data-theme') === 'light';
+      htmlEl.setAttribute('data-theme', isLight ? 'dark' : 'light');
+      themeBtn.setAttribute('aria-pressed', String(!isLight));
+      themeLabel.textContent = isLight ? 'OLED Oscuro' : 'Nothing Paper';
+    });
+
+    motionBtn.addEventListener('click', () => {
+      const isSlow = htmlEl.getAttribute('data-motion') === 'slow';
+      htmlEl.setAttribute('data-motion', isSlow ? '144' : 'slow');
+      motionBtn.setAttribute('aria-pressed', String(!isSlow));
+      motionLabel.textContent = isSlow ? 'Velocidad 144Hz' : 'Inspección 0.4×';
+    });
+
+    /* ========================================================================
+       3. LOWER-THIRD PHONE TOAST HELPER
+       ======================================================================== */
+    const toastTimers = {};
+    function showToast(toastId, textId, message) {
+      const toast = document.getElementById(toastId);
+      const textEl = document.getElementById(textId);
+      if (!toast || !textEl) return;
+      textEl.textContent = message.toUpperCase();
+      toast.classList.add('visible');
+      clearTimeout(toastTimers[toastId]);
+      toastTimers[toastId] = setTimeout(() => {
+        toast.classList.remove('visible');
+      }, 2100);
+    }
+
+    /* ========================================================================
+       4. PROPUESTA A — INLINE FOLDER CAPSULES
+       ======================================================================== */
+    function toggleFolder(id) {
+      const target = document.getElementById(id);
+      const wasOpen = target.classList.contains('open');
+      document.querySelectorAll('#phone-a .folder-group').forEach(g => g.classList.remove('open'));
+      if (!wasOpen) {
+        target.classList.add('open');
+      }
+    }
+
+    /* ========================================================================
+       5. PROPUESTA B — NEXT-EVENT TIMELINE STRIP
+       ======================================================================== */
+    const AGENDA_STATES = [
+      {
+        kicker: 'SIGUIENTE EVENTO',
+        countdown: 'EN 18 MIN',
+        title: 'Revisión Diseño Aura 2.0',
+        range: '10:42 — 11:30',
+        loc: 'Sala Matrix · Google Meet',
+        pct: 65,
+        urgent: false
+      },
+      {
+        kicker: 'EN CURSO AHORA',
+        countdown: 'QUEDAN 26 MIN',
+        title: 'Sprint Motor A–Z 144Hz',
+        range: '10:00 — 10:50',
+        loc: 'Estudio Principal · En vivo',
+        pct: 48,
+        urgent: false
+      },
+      {
+        kicker: 'EVENTO INMINENTE',
+        countdown: 'EN 2 MIN',
+        title: 'Demo Motorola Edge 50 Ultra',
+        range: '10:26 — 11:00',
+        loc: 'Laboratorio pOLED · Piso 3',
+        pct: 92,
+        urgent: true
+      }
+    ];
+
+    let agendaIdx = 0;
+    let agendaSimTimer = null;
+
+    function buildAgendaSegments() {
+      const track = document.getElementById('agenda-track');
+      track.innerHTML = '';
+      for (let i = 0; i < 20; i++) {
+        const seg = document.createElement('div');
+        seg.className = 'agenda-seg';
+        track.appendChild(seg);
+      }
+    }
+
+    function renderAgendaSegments(pct) {
+      const segs = document.querySelectorAll('#agenda-track .agenda-seg');
+      const activeCount = Math.max(1, Math.round((pct / 100) * segs.length));
+      segs.forEach((seg, idx) => {
+        seg.className = 'agenda-seg';
+        if (idx < activeCount - 1) seg.classList.add('filled');
+        else if (idx === activeCount - 1) seg.classList.add('head');
+      });
+    }
+
+    function setAgendaState(index) {
+      clearInterval(agendaSimTimer);
+      agendaIdx = index;
+      const s = AGENDA_STATES[index];
+      const strip = document.getElementById('agenda-strip');
+      document.getElementById('agenda-kicker-text').textContent = s.kicker;
+      document.getElementById('agenda-countdown').textContent = s.countdown;
+      document.getElementById('agenda-title').textContent = s.title;
+      document.getElementById('agenda-range').textContent = s.range;
+      document.getElementById('agenda-loc').textContent = s.loc;
+      document.getElementById('agenda-pct').textContent = `${s.pct}% · Toca para rotar`;
+      strip.classList.toggle('urgent', s.urgent);
+      renderAgendaSegments(s.pct);
+
+      [0, 1, 2].forEach(i => {
+        document.getElementById(`btn-ag-${i}`).classList.toggle('active', i === index);
+      });
+    }
+
+    function cycleAgendaState() {
+      setAgendaState((agendaIdx + 1) % AGENDA_STATES.length);
+    }
+
+    function simulateAgendaProgress() {
+      clearInterval(agendaSimTimer);
+      let minsLeft = 18;
+      let pct = 15;
+      const strip = document.getElementById('agenda-strip');
+      document.getElementById('agenda-kicker-text').textContent = 'SIMULACIÓN EN VIVO';
+      document.getElementById('agenda-title').textContent = 'Revisión Diseño Aura 2.0';
+      agendaSimTimer = setInterval(() => {
+        pct += 5;
+        minsLeft = Math.max(1, Math.round((100 - pct) * 0.22));
+        document.getElementById('agenda-countdown').textContent = `EN ${minsLeft} MIN`;
+        document.getElementById('agenda-pct').textContent = `${pct}% · Tiempo real`;
+        strip.classList.toggle('urgent', minsLeft <= 3);
+        renderAgendaSegments(pct);
+        if (pct >= 100) {
+          clearInterval(agendaSimTimer);
+          document.getElementById('agenda-countdown').textContent = 'AHORA';
+        }
+      }, 180);
+    }
+
+    /* ========================================================================
+       6. PROPUESTA C — ADAPTIVE OLED CONTRAST ENGINE
+       ======================================================================== */
+    const WALLPAPER_DATA = {
+      oled:   { label: 'OLED PURO',     onRatio: '19.6:1', offRatio: '19.6:1', offPass: true },
+      sunset: { label: 'ATARDECER CMF', onRatio: '14.8:1', offRatio: '3.1:1',  offPass: false },
+      chrome: { label: 'CROMO CLARO',   onRatio: '11.4:1', offRatio: '1.9:1',  offPass: false }
+    };
+
+    let currentMood = 'sunset';
+    let contrastEngineOn = true;
+
+    function updateChromaHUD() {
+      const data = WALLPAPER_DATA[currentMood];
+      const phone = document.getElementById('phone-c');
+      const layer = document.getElementById('wallpaper-layer');
+      const ratioEl = document.getElementById('contrast-ratio-text');
+      const badgeEl = document.getElementById('wcag-badge');
+      const moodLabel = document.getElementById('chroma-mood-label');
+      const engineBtn = document.getElementById('btn-engine-toggle');
+
+      layer.setAttribute('data-mood', currentMood);
+      phone.classList.toggle('engine-off', !contrastEngineOn);
+      moodLabel.textContent = data.label;
+
+      const ratio = contrastEngineOn ? data.onRatio : data.offRatio;
+      const isPass = contrastEngineOn ? true : data.offPass;
+      ratioEl.textContent = `CONTRASTE ${ratio}`;
+      badgeEl.textContent = isPass ? 'AAA · ÓPTIMO' : 'BAJO · RIESGO';
+      badgeEl.className = `wcag-badge ${isPass ? 'pass' : 'fail'}`;
+
+      engineBtn.textContent = contrastEngineOn ? 'Motor: ON' : 'Motor: OFF';
+      engineBtn.classList.toggle('active', contrastEngineOn);
+
+      ['oled', 'sunset', 'chrome'].forEach(m => {
+        document.getElementById(`mood-${m}`).classList.toggle('active', m === currentMood);
+      });
+    }
+
+    function setWallpaperMood(mood) {
+      currentMood = mood;
+      updateChromaHUD();
+    }
+
+    function toggleContrastEngine() {
+      contrastEngineOn = !contrastEngineOn;
+      updateChromaHUD();
+    }
+
+    /* ========================================================================
+       7. PROPUESTA D — THUMB QUICK-ACTION RADIAL ARC
+       ======================================================================== */
+    let radialOpen = false;
+    function toggleRadialArc(forceState) {
+      radialOpen = typeof forceState === 'boolean' ? forceState : !radialOpen;
+      const phone = document.getElementById('phone-d');
+      const btn = document.getElementById('btn-arc-toggle');
+      phone.classList.toggle('arc-open', radialOpen);
+      btn.classList.toggle('active', radialOpen);
+      btn.textContent = radialOpen ? 'Cerrar Arco' : 'Desplegar Arco';
+    }
+
+    function triggerRadialAction(msg) {
+      toggleRadialArc(false);
+      showToast('toast-d', 'toast-d-text', msg);
+    }
+
+    /* ========================================================================
+       8. PROPUESTA E — AMBIENT 24-DOT AUDIO SPECTRUM LINE
+       ======================================================================== */
+    const TRACKS = [
+      { name: 'DAFT PUNK — VERIDIS QUO', energy: 0.78, speed: 1.0 },
+      { name: 'FRED AGAIN.. — DELILAH',  energy: 0.96, speed: 1.45 },
+      { name: 'TYCHO — AWAKE (LIVE)',    energy: 0.64, speed: 0.72 }
+    ];
+
+    let trackIdx = 0;
+    let isPlaying = true;
+    let spectrumCols = [];
+    let spectrumRaf = null;
+    let phase = 0;
+
+    function initSpectrumGrid() {
+      const container = document.getElementById('micro-dot-spectrum');
+      container.innerHTML = '';
+      spectrumCols = [];
+      for (let c = 0; c < 24; c++) {
+        const col = document.createElement('div');
+        col.className = 'spec-col';
+        const dots = [];
+        for (let r = 0; r < 5; r++) {
+          const d = document.createElement('div');
+          d.className = 'spec-dot';
+          col.appendChild(d);
+          dots.push(d);
+        }
+        container.appendChild(col);
+        spectrumCols.push(dots);
+      }
+    }
+
+    function animateSpectrum() {
+      if (!isPlaying) return;
+      const track = TRACKS[trackIdx];
+      phase += 0.085 * track.speed;
+
+      for (let c = 0; c < 24; c++) {
+        // Multi-harmonic musical envelope (richer bass/mid, crisp highs)
+        const norm = c / 23;
+        const arch = Math.sin(norm * Math.PI) * 0.45 + 0.55;
+        const wave1 = Math.sin(phase * 1.4 + c * 0.42);
+        const wave2 = Math.cos(phase * 2.3 - c * 0.68);
+        const wave3 = Math.sin(phase * 3.7 + c * 1.15) * 0.5;
+        const raw = ((wave1 + wave2 + wave3 + 2.5) / 5.0) * arch * track.energy;
+        const level = Math.min(5, Math.max(1, Math.round(raw * 5.6)));
+
+        const dots = spectrumCols[c];
+        for (let r = 0; r < 5; r++) {
+          const dot = dots[r];
+          if (r < level - 1) {
+            dot.className = 'spec-dot lit';
+          } else if (r === level - 1) {
+            dot.className = level >= 4 ? 'spec-dot peak' : 'spec-dot lit';
+          } else {
+            dot.className = 'spec-dot';
+          }
+        }
+      }
+      spectrumRaf = requestAnimationFrame(animateSpectrum);
+    }
+
+    function toggleAudioSpectrum() {
+      isPlaying = !isPlaying;
+      const wrap = document.getElementById('spectrum-wrap');
+      const phoneBtn = document.getElementById('phone-play-btn');
+      const phoneLabel = document.getElementById('phone-play-label');
+      const phoneIcon = document.getElementById('phone-play-icon');
+      const cardBtn = document.getElementById('btn-audio-toggle');
+      const readout = document.getElementById('spectrum-height-readout');
+
+      wrap.classList.toggle('playing', isPlaying);
+      phoneBtn.classList.toggle('is-playing', isPlaying);
+      cardBtn.classList.toggle('active', isPlaying);
+
+      if (isPlaying) {
+        phoneLabel.textContent = 'PAUSAR AUDIO';
+        phoneIcon.innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
+        cardBtn.textContent = 'Reproduciendo';
+        readout.textContent = 'ACTIVO · 48dp';
+        cancelAnimationFrame(spectrumRaf);
+        animateSpectrum();
+      } else {
+        phoneLabel.textContent = 'REPRODUCIR AUDIO';
+        phoneIcon.innerHTML = '<path d="M7 4.5l12 7.5-12 7.5z" transform="translate(1,0)"/>';
+        cardBtn.textContent = 'Pausado (0dp)';
+        readout.textContent = 'COLAPSADO · 0dp';
+        cancelAnimationFrame(spectrumRaf);
+      }
+    }
+
+    function nextTrack() {
+      trackIdx = (trackIdx + 1) % TRACKS.length;
+      document.getElementById('spectrum-track-name').textContent = TRACKS[trackIdx].name;
+      if (!isPlaying) toggleAudioSpectrum();
+    }
+
+    /* ========================================================================
+       INIT
+       ======================================================================== */
+    renderDotClocks();
+    buildAgendaSegments();
+    setAgendaState(0);
+    updateChromaHUD();
+    initSpectrumGrid();
+    animateSpectrum();
+  </script>
+</body>
+</html>

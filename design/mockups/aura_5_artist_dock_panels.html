@@ -1,0 +1,2396 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-accent="cmf">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Lanzador — 5 Artistas · 5 Docks Ultraligeros (Nothing OS &amp; CMF)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       TOKENS & THEME ARCHITECTURE
+       ========================================================================= */
+    :root {
+      --speed-scale: 1;
+      --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --font-dot: 'Silkscreen', monospace;
+
+      /* Accent defaults (CMF Orange) */
+      --accent: #FF4D00;
+      --accent-rgb: 255, 77, 0;
+      --accent-soft: rgba(255, 77, 0, 0.14);
+      --accent-glow: rgba(255, 77, 0, 0.42);
+
+      /* Motion curves */
+      --ease-spring: cubic-bezier(0.34, 1.48, 0.64, 1);
+      --ease-mechanical: cubic-bezier(0.34, 1.38, 0.64, 1);
+      --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-swiss: cubic-bezier(0.2, 0.9, 0.25, 1);
+      --ease-in-fold: cubic-bezier(0.4, 0, 0.85, 0.2);
+    }
+
+    html[data-accent="nothing"] {
+      --accent: #D71921;
+      --accent-rgb: 215, 25, 33;
+      --accent-soft: rgba(215, 25, 33, 0.15);
+      --accent-glow: rgba(215, 25, 33, 0.45);
+    }
+
+    /* OLED Oscuro */
+    html[data-theme="dark"] {
+      --bg-page: #070709;
+      --bg-card: #0D0D10;
+      --bg-control: #131317;
+      --bg-control-active: #202026;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --ink-primary: #F4F4F6;
+      --ink-secondary: #9898A2;
+      --ink-muted: #5C5C66;
+
+      /* Phone OLED Stage */
+      --stage-bezel: #1A1A20;
+      --stage-bezel-edge: rgba(255, 255, 255, 0.12);
+      --stage-screen: #020203;
+      --stage-dots: rgba(255, 255, 255, 0.055);
+      --stage-ghost-text: rgba(255, 255, 255, 0.24);
+      --stage-ghost-sub: rgba(255, 255, 255, 0.12);
+
+      /* Artist 01: Ceramic */
+      --rams-surface: #17171B;
+      --rams-surface-hi: #1F1F25;
+      --rams-shadow: 0 8px 20px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.07) inset;
+      --rams-border: rgba(255, 255, 255, 0.07);
+
+      /* Artist 02: Anodized Aluminum */
+      --te-rail-bg: linear-gradient(180deg, #1E1F23 0%, #15161A 100%);
+      --te-well-bg: radial-gradient(circle at 50% 65%, #111216 0%, #0A0B0E 100%);
+      --te-well-ring: rgba(255, 255, 255, 0.08);
+      --te-drawer-bg: linear-gradient(180deg, #1A1B20 0%, #121317 100%);
+      --te-tick: rgba(255, 255, 255, 0.18);
+
+      /* Artist 03: Nothing Liquid Glass */
+      --nothing-glass: rgba(28, 28, 34, 0.62);
+      --nothing-glass-hi: rgba(42, 42, 50, 0.72);
+      --nothing-specular: rgba(255, 255, 255, 0.22);
+      --nothing-border: rgba(255, 255, 255, 0.11);
+
+      /* Artist 04: Obsidian Monolith */
+      --ive-blade: linear-gradient(180deg, rgba(30, 30, 36, 0.92) 0%, rgba(14, 14, 18, 0.96) 100%);
+      --ive-orb: linear-gradient(180deg, rgba(34, 34, 40, 0.94) 0%, rgba(16, 16, 20, 0.98) 100%);
+      --ive-hairline: rgba(255, 255, 255, 0.14);
+      --ive-edge: rgba(255, 255, 255, 0.12);
+      --ive-arc: rgba(255, 255, 255, 0.1);
+
+      /* Artist 05: Swiss Editorial */
+      --swiss-bg: #08080A;
+      --swiss-bg-alt: #131317;
+      --swiss-rule: rgba(255, 255, 255, 0.22);
+      --swiss-rule-soft: rgba(255, 255, 255, 0.1);
+
+      --toast-bg: rgba(22, 22, 27, 0.92);
+      --torch-beam: radial-gradient(ellipse 68% 90% at 50% 102%, rgba(255, 248, 232, 0.38) 0%, rgba(var(--accent-rgb), 0.14) 38%, rgba(255, 255, 255, 0) 76%);
+    }
+
+    /* Papel CMF */
+    html[data-theme="light"] {
+      --bg-page: #EAE9E4;
+      --bg-card: #F3F2EE;
+      --bg-control: #E3E2DC;
+      --bg-control-active: #FFFFFF;
+      --border-subtle: rgba(18, 18, 20, 0.09);
+      --border-strong: rgba(18, 18, 20, 0.18);
+      --ink-primary: #141416;
+      --ink-secondary: #5C5C63;
+      --ink-muted: #8C8C94;
+
+      /* Phone Paper Stage */
+      --stage-bezel: #D6D5CE;
+      --stage-bezel-edge: rgba(255, 255, 255, 0.8);
+      --stage-screen: #F8F7F3;
+      --stage-dots: rgba(18, 18, 20, 0.065);
+      --stage-ghost-text: rgba(18, 18, 20, 0.28);
+      --stage-ghost-sub: rgba(18, 18, 20, 0.14);
+
+      /* Artist 01: Ceramic */
+      --rams-surface: #FFFFFF;
+      --rams-surface-hi: #F4F3EE;
+      --rams-shadow: 0 8px 20px rgba(18, 18, 20, 0.08), 0 1px 2px rgba(18, 18, 20, 0.05), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+      --rams-border: rgba(18, 18, 20, 0.07);
+
+      /* Artist 02: Anodized Aluminum */
+      --te-rail-bg: linear-gradient(180deg, #E8E7E1 0%, #DCDAD2 100%);
+      --te-well-bg: radial-gradient(circle at 50% 65%, #D3D1C8 0%, #DFDDD5 100%);
+      --te-well-ring: rgba(18, 18, 20, 0.11);
+      --te-drawer-bg: linear-gradient(180deg, #EFECE6 0%, #E3E1D9 100%);
+      --te-tick: rgba(18, 18, 20, 0.22);
+
+      /* Artist 03: Nothing Liquid Glass */
+      --nothing-glass: rgba(255, 255, 255, 0.68);
+      --nothing-glass-hi: rgba(255, 255, 255, 0.88);
+      --nothing-specular: rgba(255, 255, 255, 0.95);
+      --nothing-border: rgba(18, 18, 20, 0.1);
+
+      /* Artist 04: Obsidian / Porcelain Monolith */
+      --ive-blade: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(242, 241, 236, 0.96) 100%);
+      --ive-orb: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(242, 241, 236, 0.98) 100%);
+      --ive-hairline: rgba(18, 18, 20, 0.15);
+      --ive-edge: rgba(18, 18, 20, 0.1);
+      --ive-arc: rgba(18, 18, 20, 0.12);
+
+      /* Artist 05: Swiss Editorial */
+      --swiss-bg: #FAF9F6;
+      --swiss-bg-alt: #EFEEE9;
+      --swiss-rule: rgba(18, 18, 20, 0.28);
+      --swiss-rule-soft: rgba(18, 18, 20, 0.12);
+
+      --toast-bg: rgba(255, 255, 255, 0.94);
+      --torch-beam: radial-gradient(ellipse 68% 90% at 50% 102%, rgba(255, 204, 102, 0.42) 0%, rgba(var(--accent-rgb), 0.16) 40%, rgba(255, 255, 255, 0) 76%);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 240ms ease, color 240ms ease;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       PAGE HEADER & STUDIO CONTROLS
+       ========================================================================= */
+    .studio-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 36px 24px 80px;
+    }
+
+    .studio-header {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-bottom: 36px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .studio-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .studio-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .studio-title {
+      margin: 0;
+      font-size: clamp(28px, 3.8vw, 44px);
+      font-weight: 500;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+    }
+
+    .studio-subtitle {
+      margin: 10px 0 0;
+      max-width: 640px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .control-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--bg-control);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .control-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding: 0 8px 0 10px;
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--bg-control-active);
+      color: var(--ink-primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+    }
+
+    @media (hover: hover) {
+      .seg-btn:not([aria-pressed="true"]):hover {
+        color: var(--ink-primary);
+      }
+    }
+
+    .swatch {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .swatch--cmf { background: #FF4D00; }
+    .swatch--nothing { background: #D71921; }
+
+    /* =========================================================================
+       GALLERY GRID & ARTIST CARDS
+       ========================================================================= */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 24px;
+    }
+
+    @media (max-width: 460px) {
+      .studio-shell { padding: 20px 14px 56px; }
+      .gallery-grid { grid-template-columns: 1fr; }
+    }
+
+    .artist-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      padding: 22px;
+      gap: 18px;
+      transition: background-color 240ms ease, border-color 240ms ease;
+    }
+
+    .card-head {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .artist-index {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .active-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      background: var(--bg-control);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .active-pill-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .artist-name {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .concept-title {
+      font-weight: 400;
+      color: var(--ink-secondary);
+    }
+
+    .artist-desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    /* =========================================================================
+       SCULPTED LOWER-HALF PHONE STAGE
+       ========================================================================= */
+    .phone-stage {
+      position: relative;
+      width: 100%;
+      max-width: 356px;
+      height: 360px;
+      margin: 0 auto;
+      border-radius: 18px 18px 46px 46px;
+      padding: 0 8px 8px;
+      background: var(--stage-bezel);
+      border: 1px solid var(--stage-bezel-edge);
+      border-top: none;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.24);
+      overflow: hidden;
+    }
+
+    /* Top fade on phone bezel so it reads cleanly as lower-half crop */
+    .phone-stage::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 36px;
+      background: linear-gradient(180deg, var(--bg-card) 0%, transparent 100%);
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 12px 12px 39px 39px;
+      background-color: var(--stage-screen);
+      background-image: radial-gradient(var(--stage-dots) 1px, transparent 1px);
+      background-size: 16px 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px 18px 24px;
+      transition: background-color 240ms ease;
+    }
+
+    /* Volumetric Flashlight Beam Overlay */
+    .torch-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: var(--torch-beam);
+      opacity: 0;
+      transform: scaleY(0.7);
+      transform-origin: bottom center;
+      transition: opacity calc(240ms * var(--speed-scale)) ease, transform calc(300ms * var(--speed-scale)) var(--ease-liquid);
+      z-index: 2;
+    }
+
+    .phone-stage.is-torch-on .torch-overlay {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+
+    .torch-readout {
+      position: absolute;
+      top: 26px;
+      right: 18px;
+      z-index: 12;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--toast-bg);
+      border: 1px solid rgba(var(--accent-rgb), 0.45);
+      color: var(--accent);
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity calc(180ms * var(--speed-scale)) ease, transform calc(220ms * var(--speed-scale)) var(--ease-liquid);
+    }
+
+    .phone-stage.is-torch-on .torch-readout {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Subtle Niagara-style wallpaper list hint at top of lower-half screen */
+    .screen-ambient-list {
+      position: absolute;
+      top: 24px;
+      left: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity calc(220ms * var(--speed-scale)) ease, filter calc(260ms * var(--speed-scale)) ease;
+    }
+
+    .phone-stage.is-panel-open .screen-ambient-list {
+      opacity: 0.25;
+      filter: blur(2px);
+    }
+
+    .ambient-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--stage-ghost-text);
+    }
+
+    .ambient-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--stage-ghost-sub);
+    }
+
+    /* Live feedback toast inside phone stage */
+    .stage-toast {
+      position: absolute;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px) scale(0.95);
+      z-index: 25;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--toast-bg);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      transition: opacity calc(180ms * var(--speed-scale)) ease, transform calc(220ms * var(--speed-scale)) var(--ease-liquid);
+    }
+
+    .stage-toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .stage-toast-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Home gesture bar */
+    .home-indicator {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 96px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--stage-ghost-sub);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Hold feedback progress ring (shared helper) */
+    .hold-target {
+      touch-action: none;
+      position: relative;
+    }
+
+    .hold-target.is-holding {
+      transform: scale(0.94);
+    }
+
+    /* Card Footer Controls */
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 2px;
+    }
+
+    .trigger-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: var(--bg-control);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      transition: border-color 160ms ease, background-color 160ms ease, transform 140ms ease;
+    }
+
+    @media (hover: hover) {
+      .trigger-btn:hover {
+        border-color: var(--accent);
+      }
+    }
+
+    .trigger-btn:active {
+      transform: scale(0.97);
+    }
+
+    .trigger-btn.is-open {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .hint-text {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+    }
+
+    /* Icon Sizing & Swap Animation */
+    .icon-svg {
+      width: 19px;
+      height: 19px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .icon-svg--sm {
+      width: 17px;
+      height: 17px;
+    }
+
+    .icon-swap-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform calc(220ms * var(--speed-scale)) var(--ease-spring), opacity calc(160ms * var(--speed-scale)) ease;
+    }
+
+    .icon-swap-slot.is-morphing {
+      opacity: 0;
+      transform: scale(0.55) rotate(-14deg);
+    }
+
+    /* =========================================================================
+       ARTISTA 01 — DIETER RAMS / BRAUN ("CÁPSULAS CERÁMICAS FLOTANTES")
+       ========================================================================= */
+    .dock-rams-wrap {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+    }
+
+    .dock-rams {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .rams-pill {
+      height: 48px;
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      background: var(--rams-surface);
+      border: 1px solid var(--rams-border);
+      box-shadow: var(--rams-shadow);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--ink-primary);
+      transition: transform calc(180ms * var(--speed-scale)) var(--ease-spring), background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .rams-pill--ia {
+      padding-right: 4px;
+    }
+
+    .rams-pill--luz {
+      position: relative;
+    }
+
+    .rams-luz-pin {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      transition: background-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .phone-stage.is-torch-on .rams-luz-pin {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .rams-disc {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--rams-surface);
+      border: 1px solid var(--rams-border);
+      box-shadow: var(--rams-shadow);
+      color: var(--ink-primary);
+      transition: transform calc(200ms * var(--speed-scale)) var(--ease-spring), border-color 180ms ease;
+    }
+
+    .rams-pin-dot {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 6px var(--accent-glow);
+    }
+
+    @media (hover: hover) {
+      .rams-pill:hover, .rams-disc:hover {
+        background: var(--rams-surface-hi);
+      }
+    }
+
+    .rams-pill:active, .rams-disc:active {
+      transform: scale(0.95);
+    }
+
+    /* Magnetic Bead Strip Panel (Artist 01) */
+    .rams-beads {
+      position: absolute;
+      right: 0;
+      bottom: 62px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      pointer-events: none;
+    }
+
+    .phone-stage.is-panel-open .rams-beads {
+      pointer-events: auto;
+    }
+
+    .rams-bead {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--rams-surface);
+      border: 1px solid var(--rams-border);
+      box-shadow: var(--rams-shadow);
+      color: var(--ink-secondary);
+      opacity: 0;
+      transform: translateY(18px) translateX(var(--bead-offset, 24px)) scale(0.45);
+      transition:
+        transform calc(340ms * var(--speed-scale)) var(--ease-spring),
+        opacity calc(200ms * var(--speed-scale)) ease,
+        border-color 160ms ease,
+        color 160ms ease;
+      transition-delay: calc(var(--bead-close-delay, 0ms) * var(--speed-scale));
+    }
+
+    .phone-stage.is-panel-open .rams-bead {
+      opacity: 1;
+      transform: translateY(0) translateX(0) scale(1);
+      transition-delay: calc(var(--bead-open-delay, 0ms) * var(--speed-scale));
+    }
+
+    .rams-bead.is-selected {
+      border-color: var(--accent);
+      color: var(--ink-primary);
+      box-shadow: var(--rams-shadow), 0 0 0 2px var(--accent-soft);
+    }
+
+    .rams-bead-code {
+      position: absolute;
+      top: -19px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      opacity: 0;
+      transition: opacity 160ms ease, color 160ms ease;
+      pointer-events: none;
+    }
+
+    .phone-stage.is-panel-open .rams-bead.is-selected .rams-bead-code {
+      opacity: 1;
+      color: var(--accent);
+    }
+
+    @media (hover: hover) {
+      .rams-bead:hover {
+        color: var(--ink-primary);
+        transform: translateY(-3px) scale(1.06);
+      }
+      .rams-bead:hover .rams-bead-code {
+        opacity: 1;
+        color: var(--ink-primary);
+      }
+    }
+
+    /* =========================================================================
+       ARTISTA 02 — TEENAGE ENGINEERING / OP-FIELD ("RIEL MICRO-MECANIZADO")
+       ========================================================================= */
+    .dock-te-wrap {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+    }
+
+    .te-rail {
+      position: relative;
+      height: 46px;
+      width: 100%;
+      border-radius: 14px;
+      padding: 5px 7px;
+      background: var(--te-rail-bg);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Micro-engraved millimeter ticks on rail */
+    .te-ticks {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 2px;
+      height: 3px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        var(--te-tick) 0px,
+        var(--te-tick) 1px,
+        transparent 1px,
+        transparent 7px
+      );
+      pointer-events: none;
+      opacity: 0.65;
+    }
+
+    .te-key {
+      height: 34px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      color: var(--ink-primary);
+      transition: transform calc(140ms * var(--speed-scale)) ease;
+    }
+
+    .te-well {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--te-well-bg);
+      border: 1px solid var(--te-well-ring);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.28);
+      transition: transform calc(140ms * var(--speed-scale)) ease, border-color 160ms ease;
+    }
+
+    .te-key:active .te-well {
+      transform: scale(0.9);
+    }
+
+    .te-tactile-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .te-dot--ia { background: #4F8CFF; }
+    .te-dot--luz { background: #EAB308; opacity: 0.45; transition: opacity 180ms ease, box-shadow 180ms ease; }
+    .phone-stage.is-torch-on .te-dot--luz { opacity: 1; box-shadow: 0 0 8px rgba(234, 179, 8, 0.85); }
+    .te-dot--active { background: var(--accent); box-shadow: 0 0 7px var(--accent-glow); }
+
+    .te-code {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-secondary);
+    }
+
+    /* Spring-loaded Mechanical Tape Drawer (Artist 02) */
+    .te-drawer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 54px;
+      border-radius: 14px;
+      padding: 8px 8px 10px;
+      background: var(--te-drawer-bg);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+      transform-origin: bottom center;
+      opacity: 0;
+      transform: translateY(22px) scaleY(0.45);
+      pointer-events: none;
+      transition:
+        transform calc(340ms * var(--speed-scale)) var(--ease-mechanical),
+        opacity calc(180ms * var(--speed-scale)) ease;
+    }
+
+    .phone-stage.is-panel-open .te-drawer {
+      opacity: 1;
+      transform: translateY(0) scaleY(1);
+      pointer-events: auto;
+    }
+
+    .te-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 7px;
+      margin-bottom: 7px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+    }
+
+    .te-tape-slots {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .te-slot {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 2px 7px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-secondary);
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
+    }
+
+    .te-slot-led {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      opacity: 0.35;
+      transition: background-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+    }
+
+    .te-slot.is-selected {
+      background: var(--accent-soft);
+      border-color: rgba(var(--accent-rgb), 0.45);
+      color: var(--ink-primary);
+    }
+
+    .te-slot.is-selected .te-slot-led {
+      background: var(--accent);
+      opacity: 1;
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .te-slot-code {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+
+    @media (hover: hover) {
+      .te-slot:not(.is-selected):hover {
+        background: var(--bg-control);
+        color: var(--ink-primary);
+      }
+    }
+
+    .te-slot:active {
+      transform: scale(0.94);
+    }
+
+    /* =========================================================================
+       ARTISTA 03 — NOTHING DESIGN STUDIO LONDON ("GOTA TRANSLÚCIDA GLYPH")
+       ========================================================================= */
+    .dock-nothing-wrap {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 46px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .nothing-glass-pill {
+      height: 46px;
+      flex: 1;
+      border-radius: 999px;
+      background: var(--nothing-glass);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid var(--nothing-border);
+      box-shadow: inset 0 1px 0 var(--nothing-specular), 0 10px 24px rgba(0, 0, 0, 0.22);
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+      align-items: center;
+      padding: 0 6px;
+      transition: opacity calc(220ms * var(--speed-scale)) ease;
+    }
+
+    .nothing-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--nothing-border);
+    }
+
+    .nothing-btn {
+      height: 36px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: var(--font-dot);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--ink-primary);
+      transition: background-color 160ms ease, transform 140ms ease, color 160ms ease;
+    }
+
+    .phone-stage.is-torch-on .nothing-btn--luz {
+      color: var(--accent);
+    }
+
+    @media (hover: hover) {
+      .nothing-btn:hover {
+        background: rgba(var(--accent-rgb), 0.08);
+      }
+    }
+
+    .nothing-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Liquid-glass vertically expanding capsule (Artist 03) */
+    .nothing-drop-anchor {
+      position: relative;
+      width: 58px;
+      height: 46px;
+      flex-shrink: 0;
+    }
+
+    .nothing-liquid-capsule {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 58px;
+      height: 46px;
+      border-radius: 23px;
+      background: var(--nothing-glass);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid var(--nothing-border);
+      box-shadow: inset 0 1px 0 var(--nothing-specular), 0 12px 28px rgba(0, 0, 0, 0.26);
+      overflow: hidden;
+      transition:
+        height calc(340ms * var(--speed-scale)) var(--ease-liquid),
+        width calc(340ms * var(--speed-scale)) var(--ease-liquid),
+        border-radius calc(340ms * var(--speed-scale)) var(--ease-liquid),
+        border-color calc(220ms * var(--speed-scale)) ease,
+        background-color calc(220ms * var(--speed-scale)) ease;
+    }
+
+    .phone-stage.is-panel-open .nothing-liquid-capsule {
+      width: 158px;
+      height: 244px;
+      border-radius: 24px;
+      background: var(--nothing-glass-hi);
+      border-color: rgba(var(--accent-rgb), 0.35);
+    }
+
+    /* Collapsed Trigger inside Liquid Capsule */
+    .nothing-drop-trigger {
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 46px;
+      width: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--ink-primary);
+      opacity: 1;
+      transition: opacity calc(160ms * var(--speed-scale)) ease;
+    }
+
+    .phone-stage.is-panel-open .nothing-drop-trigger {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .nothing-dot-matrix {
+      display: flex;
+      gap: 2.5px;
+    }
+
+    .nothing-dot-matrix span {
+      width: 2.5px;
+      height: 2.5px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+    }
+
+    .nothing-dot-matrix span:nth-child(2) {
+      background: var(--accent);
+      box-shadow: 0 0 6px var(--accent-glow);
+    }
+
+    /* Expanded Vertical Thumb-Glide List */
+    .nothing-glide-list {
+      position: absolute;
+      inset: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition:
+        opacity calc(200ms * var(--speed-scale)) ease calc(80ms * var(--speed-scale)),
+        transform calc(280ms * var(--speed-scale)) var(--ease-liquid) calc(60ms * var(--speed-scale));
+    }
+
+    .phone-stage.is-panel-open .nothing-glide-list {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .nothing-glide-item {
+      height: 41px;
+      padding: 0 11px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      color: var(--ink-secondary);
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .nothing-glide-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .nothing-glide-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    .nothing-glide-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: transparent;
+      transition: background-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .nothing-glide-item.is-selected {
+      background: var(--accent-soft);
+      color: var(--ink-primary);
+    }
+
+    .nothing-glide-item.is-selected .nothing-glide-dot {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    @media (hover: hover) {
+      .nothing-glide-item:not(.is-selected):hover {
+        background: rgba(128, 128, 140, 0.14);
+        color: var(--ink-primary);
+      }
+    }
+
+    /* =========================================================================
+       ARTISTA 04 — JONY IVE / SCULPTED MONOLITH ("HOJA OBSIDIANA + ARCO RADIAL")
+       ========================================================================= */
+    .dock-ive-wrap {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+    }
+
+    .ive-blade {
+      position: relative;
+      height: 44px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--ive-blade);
+      border: 1px solid var(--ive-edge);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr 1px 1fr;
+      align-items: center;
+      padding: 0 4px;
+    }
+
+    .ive-tick {
+      width: 1px;
+      height: 12px;
+      background: var(--ive-hairline);
+    }
+
+    .ive-zone {
+      height: 36px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: var(--ink-primary);
+      transition: opacity 150ms ease, transform calc(160ms * var(--speed-scale)) ease, color 160ms ease;
+    }
+
+    .phone-stage.is-torch-on .ive-zone--luz {
+      color: var(--accent);
+    }
+
+    .ive-zone--active {
+      position: relative;
+    }
+
+    .ive-active-accent {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.9;
+    }
+
+    @media (hover: hover) {
+      .ive-zone:hover {
+        opacity: 0.78;
+      }
+    }
+
+    .ive-zone:active {
+      transform: scale(0.93);
+    }
+
+    /* Radial 5-Orb Arc (Artist 04) */
+    .ive-arc-layer {
+      position: absolute;
+      right: 52px;
+      bottom: 22px;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .ive-arc-track {
+      position: absolute;
+      left: -136px;
+      top: -136px;
+      width: 184px;
+      height: 146px;
+      overflow: visible;
+      opacity: 0;
+      transform: scale(0.84);
+      transform-origin: 136px 136px;
+      transition: opacity calc(240ms * var(--speed-scale)) ease, transform calc(320ms * var(--speed-scale)) var(--ease-liquid);
+    }
+
+    .phone-stage.is-panel-open .ive-arc-track {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .ive-orb {
+      position: absolute;
+      left: -21px;
+      top: -21px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ive-orb);
+      border: 1px solid var(--ive-edge);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      color: var(--ink-secondary);
+      opacity: 0;
+      transform: translate(0px, 0px) scale(0.35);
+      pointer-events: none;
+      transition:
+        transform calc(360ms * var(--speed-scale)) var(--ease-spring),
+        opacity calc(200ms * var(--speed-scale)) ease,
+        border-color 160ms ease,
+        color 160ms ease;
+      transition-delay: calc(var(--orb-close-delay, 0ms) * var(--speed-scale));
+    }
+
+    .phone-stage.is-panel-open .ive-orb {
+      opacity: 1;
+      transform: translate(var(--orb-x), var(--orb-y)) scale(1);
+      pointer-events: auto;
+      transition-delay: calc(var(--orb-open-delay, 0ms) * var(--speed-scale));
+    }
+
+    .ive-orb.is-selected {
+      border-color: var(--accent);
+      color: var(--ink-primary);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32), 0 0 0 2px var(--accent-soft);
+    }
+
+    @media (hover: hover) {
+      .ive-orb:hover {
+        color: var(--ink-primary);
+        border-color: var(--accent);
+        transform: translate(var(--orb-x), var(--orb-y)) scale(1.1);
+      }
+    }
+
+    .ive-arc-caption {
+      position: absolute;
+      left: -110px;
+      top: -66px;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity calc(220ms * var(--speed-scale)) ease;
+    }
+
+    .phone-stage.is-panel-open .ive-arc-caption {
+      opacity: 1;
+    }
+
+    /* =========================================================================
+       ARTISTA 05 — JOSEF MÜLLER-BROCKMANN / SWISS EDITORIAL ("CINTA MORFABLE")
+       ========================================================================= */
+    .dock-swiss-wrap {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 46px;
+    }
+
+    .swiss-bar {
+      position: relative;
+      height: 46px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Primary 3-pill state */
+    .swiss-fold-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1.55;
+      min-width: 0;
+      overflow: hidden;
+      opacity: 1;
+      transform: translateX(0);
+      transition:
+        flex calc(220ms * var(--speed-scale)) var(--ease-swiss),
+        opacity calc(180ms * var(--speed-scale)) var(--ease-in-fold),
+        transform calc(180ms * var(--speed-scale)) var(--ease-in-fold),
+        margin calc(220ms * var(--speed-scale)) var(--ease-swiss);
+    }
+
+    .phone-stage.is-panel-open .swiss-fold-group {
+      flex: 0.0001;
+      opacity: 0;
+      transform: translateX(-16px);
+      margin-right: -8px;
+      pointer-events: none;
+    }
+
+    .swiss-pill {
+      height: 46px;
+      flex: 1;
+      min-width: 0;
+      border-radius: 999px;
+      border: 1px solid var(--swiss-rule);
+      background: var(--swiss-bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 130ms ease;
+    }
+
+    .phone-stage.is-torch-on .swiss-pill--luz {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Morphing right capsule -> full 5-icon Swiss ribbon */
+    .swiss-morph-capsule {
+      position: relative;
+      height: 46px;
+      flex: 1;
+      min-width: 96px;
+      border-radius: 999px;
+      border: 1px solid var(--swiss-rule);
+      background: var(--swiss-bg);
+      overflow: hidden;
+      transition:
+        flex calc(240ms * var(--speed-scale)) var(--ease-swiss),
+        border-color calc(200ms * var(--speed-scale)) ease;
+    }
+
+    .phone-stage.is-panel-open .swiss-morph-capsule {
+      flex: 1;
+      border-color: var(--accent);
+    }
+
+    .swiss-active-trigger {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 12px;
+      color: var(--ink-primary);
+      opacity: 1;
+      transform: scale(1);
+      transition:
+        opacity calc(150ms * var(--speed-scale)) ease,
+        transform calc(180ms * var(--speed-scale)) ease;
+    }
+
+    .phone-stage.is-panel-open .swiss-active-trigger {
+      opacity: 0;
+      transform: scale(0.92);
+      pointer-events: none;
+    }
+
+    .swiss-active-code {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-secondary);
+    }
+
+    /* 5-icon inline Swiss selector ribbon */
+    .swiss-ribbon {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      opacity: 0;
+      transform: translateX(14px);
+      pointer-events: none;
+      transition:
+        opacity calc(200ms * var(--speed-scale)) ease calc(120ms * var(--speed-scale)),
+        transform calc(240ms * var(--speed-scale)) var(--ease-swiss) calc(100ms * var(--speed-scale));
+    }
+
+    .phone-stage.is-panel-open .swiss-ribbon {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    .swiss-ribbon-item {
+      position: relative;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--ink-secondary);
+      border-right: 1px solid var(--swiss-rule-soft);
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .swiss-ribbon-item:last-child {
+      border-right: none;
+    }
+
+    .swiss-ribbon-num {
+      font-family: var(--font-mono);
+      font-size: 8px;
+      letter-spacing: 0.06em;
+      opacity: 0.6;
+    }
+
+    .swiss-ribbon-item.is-selected {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .swiss-ribbon-item.is-selected .swiss-ribbon-num {
+      opacity: 1;
+      font-weight: 700;
+    }
+
+    @media (hover: hover) {
+      .swiss-pill:hover {
+        background: var(--swiss-bg-alt);
+      }
+      .swiss-ribbon-item:not(.is-selected):hover {
+        background: var(--swiss-bg-alt);
+        color: var(--ink-primary);
+      }
+    }
+
+    .swiss-pill:active {
+      transform: scale(0.96);
+    }
+
+    /* Footer note */
+    .studio-footer {
+      margin-top: 44px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- HEADER & GLOBAL STUDIO CONTROLS -->
+    <header class="studio-header">
+      <div class="studio-eyebrow">
+        <span class="eyebrow-dot"></span>
+        <span>AURA LANZADOR · ESTUDIO DE DISEÑO INDUSTRIAL · 144 HZ</span>
+      </div>
+
+      <div class="studio-title-row">
+        <div>
+          <h1 class="studio-title">5 Artistas · 5 Docks Ultraligeros</h1>
+          <p class="studio-subtitle">
+            Superficies escultóricas de 44–48 px sin cajas pesadas ni textos duplicados.
+            Pulsa para abrir, mantén pulsado 320 ms el botón derecho para desplegar el selector animado,
+            o mantén <strong>LUZ</strong> para iluminación volumétrica.
+          </p>
+        </div>
+
+        <div class="controls-bar" role="toolbar" aria-label="Controles del estudio">
+          <!-- Tema -->
+          <div class="control-group" role="group" aria-label="Tema">
+            <span class="control-label">Tema</span>
+            <button type="button" class="seg-btn" data-set-theme="dark" aria-pressed="true">OLED Oscuro</button>
+            <button type="button" class="seg-btn" data-set-theme="light" aria-pressed="false">Papel CMF</button>
+          </div>
+
+          <!-- Acento -->
+          <div class="control-group" role="group" aria-label="Acento">
+            <span class="control-label">Acento</span>
+            <button type="button" class="seg-btn" data-set-accent="cmf" aria-pressed="true">
+              <span class="swatch swatch--cmf"></span>CMF Naranja
+            </button>
+            <button type="button" class="seg-btn" data-set-accent="nothing" aria-pressed="false">
+              <span class="swatch swatch--nothing"></span>Nothing Rojo
+            </button>
+          </div>
+
+          <!-- Velocidad -->
+          <div class="control-group" role="group" aria-label="Velocidad de animación">
+            <span class="control-label">Velocidad</span>
+            <button type="button" class="seg-btn" data-set-speed="1" aria-pressed="true">144 Hz (1.0×)</button>
+            <button type="button" class="seg-btn" data-set-speed="2.857" aria-pressed="false">Cámara Lenta (0.35×)</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 5 ARTIST SHOWCASE GRID -->
+    <main class="gallery-grid" id="gallery">
+
+      <!-- ===================================================================
+           ARTISTA 01 — DIETER RAMS / BRAUN
+           =================================================================== -->
+      <article class="artist-card" data-artist="rams">
+        <div class="card-head">
+          <div class="card-meta-row">
+            <span class="artist-index">Artista 01 · Dieter Rams / Braun</span>
+            <span class="active-pill"><span class="active-pill-dot"></span><span data-active-label>Calculadora</span></span>
+          </div>
+          <h2 class="artist-name">Cápsulas Cerámicas Flotantes</h2>
+          <p class="artist-desc">
+            Tres piezas independientes de 48 px sin contenedor envolvente. Al mantener el disco circular derecho, brota una cinta horizontal de 5 cuentas magnéticas con resorte escalonado (40 ms).
+          </p>
+        </div>
+
+        <div class="phone-stage" data-stage="rams">
+          <div class="phone-screen" data-dismiss-area>
+            <div class="torch-overlay"></div>
+            <div class="torch-readout" data-torch-readout>LUZ · MÁX</div>
+            <div class="stage-toast" data-toast><span class="stage-toast-dot"></span><span data-toast-text></span></div>
+
+            <div class="screen-ambient-list" aria-hidden="true">
+              <div class="ambient-row"><span class="ambient-dot"></span>Ajustes</div>
+              <div class="ambient-row"><span class="ambient-dot"></span>Calendario</div>
+              <div class="ambient-row"><span class="ambient-dot"></span>Galería</div>
+              <div class="ambient-row"><span class="ambient-dot"></span>Notas</div>
+            </div>
+
+            <div class="dock-rams-wrap">
+              <!-- Magnetic Bead Strip -->
+              <div class="rams-beads" data-panel role="menu" aria-label="Elegir herramienta"></div>
+
+              <div class="dock-rams">
+                <button type="button" class="rams-pill rams-pill--ia" data-action="ia" aria-label="Abrir IA">
+                  <span data-icon="ia"></span>
+                  <span>IA</span>
+                </button>
+                <button type="button" class="rams-pill rams-pill--luz hold-target" data-action="luz" aria-label="Linterna">
+                  <span data-icon="luz"></span>
+                  <span class="rams-luz-pin"></span>
+                </button>
+                <button type="button" class="rams-disc hold-target" data-action="active" aria-label="Herramienta activa (mantener para cambiar)">
+                  <span class="icon-swap-slot" data-active-icon></span>
+                  <span class="rams-pin-dot"></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <button type="button" class="trigger-btn" data-toggle-panel>Mantener / Elegir App</button>
+          <span class="hint-text">Hold 320 ms · Resorte 40 ms</span>
+        </div>
+      </article>
+
+      <!-- ===================================================================
+           ARTISTA 02 — TEENAGE ENGINEERING / OP-FIELD
+           =================================================================== -->
+      <article class="artist-card" data-artist="te">
+        <div class="card-head">
+          <div class="card-meta-row">
+            <span class="artist-index">Artista 02 · Teenage Engineering</span>
+            <span class="active-pill"><span class="active-pill-dot"></span><span data-active-label>Calculadora</span></span>
+          </div>
+          <h2 class="artist-name">Riel de Aluminio Micro-Mecanizado</h2>
+          <p class="artist-desc">
+            Riel anodizado de 46 px con teclas cóncavas, micro-marcas milimétricas y puntos táctiles. Al mantener pulsado, despliega un cajón de cinta mecánico con resorte e indicador LED vivo.
+          </p>
+        </div>
+
+        <div class="phone-stage" data-stage="te">
+          <div class="phone-screen" data-dismiss-area>
+            <div class="torch-overlay"></div>
+            <div class="torch-readout" data-torch-readout>LUZ · MÁX</div>
+            <div class="stage-toast" data-toast><span class="stage-toast-dot"></span><span data-toast-text></span></div>
+
+            <div class="screen-ambient-list" aria-hidden="true">
+              <div class="ambient-row"><span class="ambient-dot"></span>Ajustes</div>
+              <div class="ambient-row"><span class="ambient-dot"></span>Calendario</div>
+              <div class="ambient-row"><span class="ambient-dot"></span>Galería</div>
+              <div class="ambient-row"><span class="ambient-dot"></span>Notas</div>
+            </div>
+
+            <div class="dock-te-wrap">
+              <!-- Spring-loaded Mechanical Tape Drawer -->
+              <div class="te-drawer" data-panel role="menu" aria-label="Selector mecánico">
+                <div class="te-drawer-head">
+                  <span>TAPE SLOT · 01–05</span>
+                  <span data-te-active-code>CALC</span>
+                </div>
+                <div class="te-tape-slots" data-te-slots></div>
+              </div>
+
+              <div class="te-rail">
+                <div class="te-ticks" aria-hidden="true"></div>
+
+                <button type="button" class="te-key" data-action="ia" aria-label="Abrir IA">
+                  <span class="te-tactile-dot te-dot--ia"></span>
+                  <span class="te-well" data-icon="ia"></span>
+                </button>
+
+                <button type="button" class="te-key hold-target" data-action="luz" aria-label="Linterna">
+                  <span class="te-tactile-dot te-dot--luz"></span>
+                  <span class="te-well" data-icon="luz"></span>
+                </button>
+
+                <button type="button" class="te-key hold-target" data-action="active" aria-label="Herramienta activa (mantener para cambiar)">
+                  <span class="te-tactile-dot te-dot--active"></span>
+                  <span class="te-well"><span class="icon-swap-slot" data-active-icon></span></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <button type="button" class="trigger-btn" data-toggle-panel>Mantener / Elegir App</button>
+          <span class="hint-text">Hold 320 ms · Cajón OP-Field</span>
+        </div>
+      </article>
+
+      <!-- ===================================================================
+           ARTISTA 03 — NOTHING DESIGN STUDIO LONDON
+           =================================================================== -->
+      <article class="artist-card" data-artist="nothing">
+        <div class="card-head">
+          <div class="card-meta-row">
+            <span class="artist-index">Artista 03 · Nothing Studio London</span>
+            <span class="active-pill"><span class="active-pill-dot"></span><span data-active-label>Calculadora</span></span>
+          </div>
+          <h2 class="artist-name">Gota Translúcida Glyph</h2>
+          <p class="artist-desc">
+            Vidrio esmerilado con brillo especular de 1 px. El botón derecho muestra solo el micro-glifo y matriz de 3 puntos; al mantener pulsado, se expande hacia arriba como vidrio líquido sin rebote.
+          </p>
+        </div>
+
+        <div class="phone-stage" data-stage="nothing">
+          <div class="phone-screen" data-dismiss-area>
+            <div class="torch-overlay"></div>
+            <div class="torch-readout" data-torch-readout>LUZ · MÁX</div>
+            <div class="stage-toast" data-toast><span class="stage-toast-dot"></span><span data-toast-text></span></div>
+
+            <div class="screen-ambient-list" aria-hidden="true">
+              <div class="ambient-row"><span class="ambient-dot"></span>Ajustes</div>
+              <div class="ambient-row"><span class="ambient-dot"></span>Calendario</div>
+              <div class="ambient-row"><span class="ambient-dot"></span>Galería</div>
+              <div class="ambient-row"><span class="ambient-dot"></span>Notas</div>
+            </div>
+
+            <div class="dock-nothing-wrap">
+              <div class="nothing-glass-pill">
+                <button type="button" class="nothing-btn" data-action="ia" aria-label="Abrir IA">
+                  <span data-icon="ia"></span>
+                  <span>IA</span>
+                </button>
+                <span class="nothing-divider" aria-hidden="true"></span>
+                <button type="button" class="nothing-btn nothing-btn--luz hold-target" data-action="luz" aria-label="Linterna">
+                  <span data-icon="luz"></span>
+                  <span>LUZ</span>
+                </button>
+              </div>
+
+              <div class="nothing-drop-anchor">
+                <div class="nothing-liquid-capsule" data-panel>
+                  <button type="button" class="nothing-drop-trigger hold-target" data-action="active" aria-label="Herramienta activa (mantener para expandir)">
+                    <span class="icon-swap-slot" data-active-icon></span>
+                    <span class="nothing-dot-matrix" aria-hidden="true"><span></span><span></span><span></span></span>
+                  </button>
+                  <div class="nothing-glide-list" data-nothing-list role="menu" aria-label="Deslizar herramienta"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <button type="button" class="trigger-btn" data-toggle-panel>Mantener / Elegir App</button>
+          <span class="hint-text">Hold 320 ms · Vidrio líquido</span>
+        </div>
+      </article>
+
+      <!-- ===================================================================
+           ARTISTA 04 — JONY IVE / SCULPTED MONOLITH
+           =================================================================== -->
+      <article class="artist-card" data-artist="ive">
+        <div class="card-head">
+          <div class="card-meta-row">
+            <span class="artist-index">Artista 04 · Jony Ive / Monolith</span>
+            <span class="active-pill"><span class="active-pill-dot"></span><span data-active-label>Calculadora</span></span>
+          </div>
+          <h2 class="artist-name">Hoja Obsidiana + Arco Radial</h2>
+          <p class="artist-desc">
+            Una sola hoja continua de 44 px sin cajas internas, dividida por trazos de 12 px. Al mantener la zona derecha, eleva un arco radial ergonómico de 5 orbes alrededor del pulgar (35 ms).
+          </p>
+        </div>
+
+        <div class="phone-stage" data-stage="ive">
+          <div class="phone-screen" data-dismiss-area>
+            <div class="torch-overlay"></div>
+            <div class="torch-readout" data-torch-readout>LUZ · MÁX</div>
+            <div class="stage-toast" data-toast><span class="stage-toast-dot"></span><span data-toast-text></span></div>
+
+            <div class="screen-ambient-list" aria-hidden="true">
+              <div class="ambient-row"><span class="ambient-dot"></span>Ajustes</div>
+              <div class="ambient-row"><span class="ambient-dot"></span>Calendario</div>
+              <div class="ambient-row"><span class="ambient-dot"></span>Galería</div>
+              <div class="ambient-row"><span class="ambient-dot"></span>Notas</div>
+            </div>
+
+            <div class="dock-ive-wrap">
+              <!-- Polar Radial 5-Orb Arc -->
+              <div class="ive-arc-layer" data-panel role="menu" aria-label="Arco radial de herramientas">
+                <svg class="ive-arc-track" viewBox="0 0 184 146" aria-hidden="true">
+                  <path d="M 18 93 A 126 126 0 0 1 166 14" fill="none" stroke="var(--ive-arc)" stroke-width="1" stroke-dasharray="2 5" />
+                </svg>
+                <div class="ive-arc-caption" data-ive-caption>Calculadora</div>
+                <div data-ive-orbs></div>
+              </div>
+
+              <div class="ive-blade">
+                <button type="button" class="ive-zone" data-action="ia" aria-label="Abrir IA">
+                  <span data-icon="ia"></span>
+                  <span>IA</span>
+                </button>
+                <span class="ive-tick" aria-hidden="true"></span>
+                <button type="button" class="ive-zone ive-zone--luz hold-target" data-action="luz" aria-label="Linterna">
+                  <span data-icon="luz"></span>
+                </button>
+                <span class="ive-tick" aria-hidden="true"></span>
+                <button type="button" class="ive-zone ive-zone--active hold-target" data-action="active" aria-label="Herramienta activa (mantener para arco radial)">
+                  <span class="icon-swap-slot" data-active-icon></span>
+                  <span class="ive-active-accent"></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <button type="button" class="trigger-btn" data-toggle-panel>Mantener / Elegir App</button>
+          <span class="hint-text">Hold 320 ms · Arco polar 35 ms</span>
+        </div>
+      </article>
+
+      <!-- ===================================================================
+           ARTISTA 05 — JOSEF MÜLLER-BROCKMANN / SWISS EDITORIAL
+           =================================================================== -->
+      <article class="artist-card" data-artist="swiss">
+        <div class="card-head">
+          <div class="card-meta-row">
+            <span class="artist-index">Artista 05 · Müller-Brockmann / Suizo</span>
+            <span class="active-pill"><span class="active-pill-dot"></span><span data-active-label>Calculadora</span></span>
+          </div>
+          <h2 class="artist-name">Cinta Morfable Inline</h2>
+          <p class="artist-desc">
+            Minimalismo editorial con reglas de 1 px (46 px de alto). Al mantener pulsado, <strong>IA</strong> y <strong>LUZ</strong> se pliegan en 180 ms y la barra entera muta en una cinta horizontal de 5 accesos.
+          </p>
+        </div>
+
+        <div class="phone-stage" data-stage="swiss">
+          <div class="phone-screen" data-dismiss-area>
+            <div class="torch-overlay"></div>
+            <div class="torch-readout" data-torch-readout>LUZ · MÁX</div>
+            <div class="stage-toast" data-toast><span class="stage-toast-dot"></span><span data-toast-text></span></div>
+
+            <div class="screen-ambient-list" aria-hidden="true">
+              <div class="ambient-row"><span class="ambient-dot"></span>Ajustes</div>
+              <div class="ambient-row"><span class="ambient-dot"></span>Calendario</div>
+              <div class="ambient-row"><span class="ambient-dot"></span>Galería</div>
+              <div class="ambient-row"><span class="ambient-dot"></span>Notas</div>
+            </div>
+
+            <div class="dock-swiss-wrap">
+              <div class="swiss-bar">
+                <div class="swiss-fold-group">
+                  <button type="button" class="swiss-pill" data-action="ia" aria-label="Abrir IA">
+                    <span data-icon="ia"></span>
+                    <span>IA</span>
+                  </button>
+                  <button type="button" class="swiss-pill swiss-pill--luz hold-target" data-action="luz" aria-label="Linterna">
+                    <span data-icon="luz"></span>
+                    <span>LUZ</span>
+                  </button>
+                </div>
+
+                <div class="swiss-morph-capsule" data-panel>
+                  <button type="button" class="swiss-active-trigger hold-target" data-action="active" aria-label="Herramienta activa (mantener para transformar barra)">
+                    <span class="icon-swap-slot" data-active-icon></span>
+                    <span class="swiss-active-code" data-swiss-code>CALC</span>
+                  </button>
+                  <div class="swiss-ribbon" data-swiss-ribbon role="menu" aria-label="Cinta de herramientas"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <button type="button" class="trigger-btn" data-toggle-panel>Mantener / Elegir App</button>
+          <span class="hint-text">Hold 320 ms · Morfosis 180 + 240 ms</span>
+        </div>
+      </article>
+    </main>
+
+    <footer class="studio-footer">
+      <span>AURA LANZADOR · PROTOTIPO INTERACTIVO 144 HZ</span>
+      <span>SVG 1.5PX CURRENTCOLOR · TOUCH &amp; MOUSE READY</span>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      /* =====================================================================
+         BESPOKE 1.5px STROKE currentColor INLINE SVGs (ZERO EMOJIS)
+         ===================================================================== */
+      const ICONS = {
+        ia: `<svg class="icon-svg icon-svg--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3.5L14.1 9.9L20.5 12L14.1 14.1L12 20.5L9.9 14.1L3.5 12L9.9 9.9L12 3.5Z"/>
+          <circle cx="18.5" cy="5.5" r="1"/>
+        </svg>`,
+        luz: `<svg class="icon-svg icon-svg--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8.5 7.5H15.5L14 11.5V19.5C14 20.05 13.55 20.5 13 20.5H11C10.45 20.5 10 20.05 10 19.5V11.5L8.5 7.5Z"/>
+          <path d="M12 3V4.8"/>
+          <path d="M7 4.2L8.2 5.4"/>
+          <path d="M17 4.2L15.8 5.4"/>
+        </svg>`,
+        calc: `<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/>
+          <path d="M8.5 9.2H11.5M10 7.7V10.7"/>
+          <path d="M13.5 9.2H16"/>
+          <path d="M8.8 14.2L11.2 16.6M11.2 14.2L8.8 16.6"/>
+          <path d="M13.5 14.5H16M13.5 16.5H16"/>
+        </svg>`,
+        cam: `<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9.2C4 7.98 4.98 7 6.2 7H8.2L9.6 5H14.4L15.8 7H17.8C19.02 7 20 7.98 20 9.2V16.8C20 18.02 19.02 19 17.8 19H6.2C4.98 19 4 18.02 4 16.8V9.2Z"/>
+          <circle cx="12" cy="13" r="3.2"/>
+        </svg>`,
+        tel: `<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6.8 4.5H9.6L11 8.6L9.1 10.1C10.2 12.2 11.8 13.8 13.9 14.9L15.4 13L19.5 14.4V17.2C19.5 18.47 18.47 19.5 17.2 19.5C10.19 19.5 4.5 13.81 4.5 6.8C4.5 5.53 5.53 4.5 6.8 4.5Z"/>
+        </svg>`,
+        wa: `<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 4.5C7.86 4.5 4.5 7.75 4.5 11.75C4.5 13.24 4.97 14.62 5.77 15.77L4.75 19.5L8.65 18.5C9.68 18.95 10.81 19.2 12 19.2C16.14 19.2 19.5 15.95 19.5 11.95C19.5 7.95 16.14 4.5 12 4.5Z"/>
+          <path d="M9.4 9.7C9.6 11.9 11.9 14.2 14.2 14.4"/>
+        </svg>`,
+        rel: `<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="7.5"/>
+          <path d="M12 8.2V12L14.7 13.6"/>
+        </svg>`
+      };
+
+      const TOOLS = [
+        { id: 'calc', name: 'Calculadora', code: 'CALC', num: '01' },
+        { id: 'cam',  name: 'Cámara',      code: 'CAM',  num: '02' },
+        { id: 'tel',  name: 'Teléfono',    code: 'TEL',  num: '03' },
+        { id: 'wa',   name: 'WhatsApp',    code: 'WA',   num: '04' },
+        { id: 'rel',  name: 'Reloj',       code: 'REL',  num: '05' }
+      ];
+
+      let speedScale = 1;
+
+      /* =====================================================================
+         GLOBAL STUDIO CONTROLS
+         ===================================================================== */
+      const root = document.documentElement;
+
+      document.querySelectorAll('[data-set-theme]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const theme = btn.dataset.setTheme;
+          root.setAttribute('data-theme', theme);
+          document.querySelectorAll('[data-set-theme]').forEach(b => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-set-accent]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const accent = btn.dataset.setAccent;
+          root.setAttribute('data-accent', accent);
+          document.querySelectorAll('[data-set-accent]').forEach(b => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-set-speed]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          speedScale = parseFloat(btn.dataset.setSpeed);
+          root.style.setProperty('--speed-scale', String(speedScale));
+          document.querySelectorAll('[data-set-speed]').forEach(b => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+        });
+      });
+
+      /* Inject static IA & LUZ SVGs */
+      document.querySelectorAll('[data-icon]').forEach(el => {
+        const key = el.dataset.icon;
+        if (ICONS[key]) el.innerHTML = ICONS[key];
+      });
+
+      /* =====================================================================
+         PER-ARTIST CONTROLLER
+         ===================================================================== */
+      const HOLD_MS = 320;
+      const TORCH_LEVELS = [
+        { label: 'OFF',  opacity: 0 },
+        { label: '25%',  opacity: 0.35 },
+        { label: '50%',  opacity: 0.6 },
+        { label: '75%',  opacity: 0.82 },
+        { label: 'MÁX',  opacity: 1 }
+      ];
+
+      document.querySelectorAll('.artist-card').forEach(card => {
+        const artist = card.dataset.artist;
+        const stage = card.querySelector('.phone-stage');
+        const toastEl = card.querySelector('[data-toast]');
+        const toastText = card.querySelector('[data-toast-text]');
+        const activeLabel = card.querySelector('[data-active-label]');
+        const activeIconSlot = card.querySelector('[data-active-icon]');
+        const toggleBtn = card.querySelector('[data-toggle-panel]');
+        const torchOverlay = card.querySelector('.torch-overlay');
+        const torchReadout = card.querySelector('[data-torch-readout]');
+
+        let currentTool = TOOLS[0];
+        let panelOpen = false;
+        let torchIndex = 0; // 0 = off, 1..4 = levels
+        let toastTimer = null;
+
+        function showToast(msg) {
+          toastText.textContent = msg;
+          toastEl.classList.add('is-visible');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            toastEl.classList.remove('is-visible');
+          }, Math.round(1650 * Math.min(speedScale, 1.8)));
+        }
+
+        function setTorchLevel(idx) {
+          torchIndex = idx;
+          const level = TORCH_LEVELS[idx];
+          if (idx === 0) {
+            stage.classList.remove('is-torch-on');
+            torchOverlay.style.opacity = '';
+          } else {
+            stage.classList.add('is-torch-on');
+            torchOverlay.style.opacity = String(level.opacity);
+            torchReadout.textContent = `LUZ · ${level.label}`;
+          }
+        }
+
+        function setPanelOpen(open) {
+          panelOpen = open;
+          stage.classList.toggle('is-panel-open', open);
+          toggleBtn.classList.toggle('is-open', open);
+          toggleBtn.textContent = open ? 'Cerrar Selector' : 'Mantener / Elegir App';
+        }
+
+        function syncSelectionUI() {
+          activeLabel.textContent = currentTool.name;
+
+          // Update artist-specific text readouts
+          const teCode = card.querySelector('[data-te-active-code]');
+          if (teCode) teCode.textContent = currentTool.code;
+
+          const swissCode = card.querySelector('[data-swiss-code]');
+          if (swissCode) swissCode.textContent = currentTool.code;
+
+          const iveCaption = card.querySelector('[data-ive-caption]');
+          if (iveCaption) iveCaption.textContent = currentTool.name;
+
+          // Highlight selected item in this card's panel
+          card.querySelectorAll('[data-tool-id]').forEach(item => {
+            const selected = item.dataset.toolId === currentTool.id;
+            item.classList.toggle('is-selected', selected);
+            item.setAttribute('aria-checked', String(selected));
+          });
+        }
+
+        function selectTool(tool, animate = true) {
+          const changed = tool.id !== currentTool.id;
+          currentTool = tool;
+          syncSelectionUI();
+          setPanelOpen(false);
+
+          if (!animate) {
+            activeIconSlot.innerHTML = ICONS[tool.id];
+            return;
+          }
+
+          activeIconSlot.classList.add('is-morphing');
+          setTimeout(() => {
+            activeIconSlot.innerHTML = ICONS[tool.id];
+            activeIconSlot.classList.remove('is-morphing');
+          }, Math.round(115 * speedScale));
+
+          showToast(changed ? `Activo: ${tool.name}` : `Confirmado: ${tool.name}`);
+        }
+
+        /* -------------------------------------------------------------------
+           BUILD ARTIST-SPECIFIC SWITCHER PANELS
+           ------------------------------------------------------------------- */
+        if (artist === 'rams') {
+          const panel = card.querySelector('[data-panel]');
+          // Fan out right-to-left (index 4 pops first near the right disc)
+          TOOLS.forEach((tool, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'rams-bead';
+            btn.dataset.toolId = tool.id;
+            btn.setAttribute('role', 'menuitemradio');
+            btn.setAttribute('aria-label', tool.name);
+            const reverseIdx = TOOLS.length - 1 - idx;
+            btn.style.setProperty('--bead-open-delay', `${reverseIdx * 40}ms`);
+            btn.style.setProperty('--bead-close-delay', `${idx * 24}ms`);
+            btn.style.setProperty('--bead-offset', `${(reverseIdx + 1) * 14}px`);
+            btn.innerHTML = `<span class="rams-bead-code">${tool.code}</span>${ICONS[tool.id]}`;
+            btn.addEventListener('click', (e) => { e.stopPropagation(); selectTool(tool); });
+            panel.appendChild(btn);
+          });
+        }
+
+        if (artist === 'te') {
+          const slotsEl = card.querySelector('[data-te-slots]');
+          TOOLS.forEach(tool => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'te-slot';
+            btn.dataset.toolId = tool.id;
+            btn.setAttribute('role', 'menuitemradio');
+            btn.setAttribute('aria-label', tool.name);
+            btn.innerHTML = `
+              <span class="te-slot-led"></span>
+              ${ICONS[tool.id]}
+              <span class="te-slot-code">${tool.code}</span>
+            `;
+            btn.addEventListener('click', (e) => { e.stopPropagation(); selectTool(tool); });
+            slotsEl.appendChild(btn);
+          });
+        }
+
+        if (artist === 'nothing') {
+          const listEl = card.querySelector('[data-nothing-list]');
+          TOOLS.forEach(tool => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nothing-glide-item';
+            btn.dataset.toolId = tool.id;
+            btn.setAttribute('role', 'menuitemradio');
+            btn.innerHTML = `
+              <span class="nothing-glide-left">
+                ${ICONS[tool.id]}
+                <span class="nothing-glide-label">${tool.name}</span>
+              </span>
+              <span class="nothing-glide-dot"></span>
+            `;
+            btn.addEventListener('click', (e) => { e.stopPropagation(); selectTool(tool); });
+            listEl.appendChild(btn);
+          });
+        }
+
+        if (artist === 'ive') {
+          const orbsContainer = card.querySelector('[data-ive-orbs]');
+          const caption = card.querySelector('[data-ive-caption]');
+          // Polar coordinates: 160° down to 76° (21° step), radius 126px
+          const anglesDeg = [160, 139, 118, 97, 76];
+          const radius = 126;
+
+          TOOLS.forEach((tool, idx) => {
+            const rad = (anglesDeg[idx] * Math.PI) / 180;
+            const x = Math.round(Math.cos(rad) * radius);
+            const y = Math.round(-Math.sin(rad) * radius);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ive-orb';
+            btn.dataset.toolId = tool.id;
+            btn.setAttribute('role', 'menuitemradio');
+            btn.setAttribute('aria-label', tool.name);
+            btn.style.setProperty('--orb-x', `${x}px`);
+            btn.style.setProperty('--orb-y', `${y}px`);
+            btn.style.setProperty('--orb-open-delay', `${idx * 35}ms`);
+            btn.style.setProperty('--orb-close-delay', `${(TOOLS.length - 1 - idx) * 20}ms`);
+            btn.innerHTML = ICONS[tool.id];
+
+            btn.addEventListener('mouseenter', () => {
+              if (caption) caption.textContent = tool.name;
+            });
+            btn.addEventListener('focus', () => {
+              if (caption) caption.textContent = tool.name;
+            });
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              selectTool(tool);
+            });
+            orbsContainer.appendChild(btn);
+          });
+        }
+
+        if (artist === 'swiss') {
+          const ribbon = card.querySelector('[data-swiss-ribbon]');
+          TOOLS.forEach(tool => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'swiss-ribbon-item';
+            btn.dataset.toolId = tool.id;
+            btn.setAttribute('role', 'menuitemradio');
+            btn.setAttribute('aria-label', tool.name);
+            btn.innerHTML = `
+              ${ICONS[tool.id]}
+              <span class="swiss-ribbon-num">${tool.num}</span>
+            `;
+            btn.addEventListener('click', (e) => { e.stopPropagation(); selectTool(tool); });
+            ribbon.appendChild(btn);
+          });
+        }
+
+        /* Initialize active icon & labels */
+        selectTool(currentTool, false);
+
+        /* -------------------------------------------------------------------
+           BUTTON INTERACTIONS (MOUSE + TOUCH UNIFIED VIA POINTER EVENTS)
+           ------------------------------------------------------------------- */
+        // IA tap
+        const iaBtn = card.querySelector('[data-action="ia"]');
+        iaBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (panelOpen) setPanelOpen(false);
+          showToast('Abriendo Asistente IA…');
+        });
+
+        // LUZ tap (toggle) + hold (volumetric ramp)
+        const luzBtn = card.querySelector('[data-action="luz"]');
+        let luzHoldTimer = null;
+        let luzRampInterval = null;
+        let luzHeld = false;
+
+        function clearLuzTimers() {
+          clearTimeout(luzHoldTimer);
+          clearInterval(luzRampInterval);
+          luzBtn.classList.remove('is-holding');
+        }
+
+        luzBtn.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          e.stopPropagation();
+          luzHeld = false;
+          luzBtn.classList.add('is-holding');
+
+          luzHoldTimer = setTimeout(() => {
+            luzHeld = true;
+            let step = torchIndex === 0 ? 1 : torchIndex;
+            setTorchLevel(step);
+            showToast(`Linterna volumétrica · ${TORCH_LEVELS[step].label}`);
+            luzRampInterval = setInterval(() => {
+              step = step < 4 ? step + 1 : 4;
+              setTorchLevel(step);
+              if (step === 4) clearInterval(luzRampInterval);
+            }, 260);
+          }, 260);
+        });
+
+        const endLuzPointer = (e) => {
+          if (!luzBtn.classList.contains('is-holding')) return;
+          e.stopPropagation();
+          clearLuzTimers();
+          if (!luzHeld) {
+            const next = torchIndex === 0 ? 4 : 0;
+            setTorchLevel(next);
+            showToast(next === 0 ? 'Linterna apagada' : 'Linterna encendida · MÁX');
+          }
+        };
+
+        luzBtn.addEventListener('pointerup', endLuzPointer);
+        luzBtn.addEventListener('pointercancel', clearLuzTimers);
+        luzBtn.addEventListener('pointerleave', clearLuzTimers);
+
+        // ACTIVE TOOL tap (launch) + hold 320ms (open switcher panel)
+        const activeBtn = card.querySelector('[data-action="active"]');
+        let activeHoldTimer = null;
+        let activeHeld = false;
+
+        function clearActiveTimer() {
+          clearTimeout(activeHoldTimer);
+          activeBtn.classList.remove('is-holding');
+        }
+
+        activeBtn.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          e.stopPropagation();
+          activeHeld = false;
+          activeBtn.classList.add('is-holding');
+
+          activeHoldTimer = setTimeout(() => {
+            activeHeld = true;
+            activeBtn.classList.remove('is-holding');
+            setPanelOpen(!panelOpen);
+          }, HOLD_MS);
+        });
+
+        activeBtn.addEventListener('pointerup', (e) => {
+          if (!activeBtn.classList.contains('is-holding') && !activeHeld) return;
+          e.stopPropagation();
+          clearActiveTimer();
+          if (!activeHeld) {
+            if (panelOpen) {
+              setPanelOpen(false);
+            } else {
+              showToast(`Abriendo ${currentTool.name}…`);
+            }
+          }
+        });
+
+        activeBtn.addEventListener('pointercancel', clearActiveTimer);
+        activeBtn.addEventListener('pointerleave', clearActiveTimer);
+        activeBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+        luzBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        // Footer quick-trigger button
+        toggleBtn.addEventListener('click', () => {
+          setPanelOpen(!panelOpen);
+        });
+
+        // Click anywhere on phone screen background to dismiss open panel
+        card.querySelector('[data-dismiss-area]').addEventListener('click', () => {
+          if (panelOpen) setPanelOpen(false);
+        });
+      });
+
+      // Escape key closes any open panel
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.phone-stage.is-panel-open').forEach(stage => {
+            stage.classList.remove('is-panel-open');
+            const card = stage.closest('.artist-card');
+            const btn = card.querySelector('[data-toggle-panel]');
+            if (btn) {
+              btn.classList.remove('is-open');
+              btn.textContent = 'Mantener / Elegir App';
+            }
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

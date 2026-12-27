@@ -9,6 +9,8 @@ import android.provider.AlarmClock
 import android.provider.MediaStore
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -46,6 +48,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -65,6 +68,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -84,6 +88,8 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 enum class DockRightTool(
     val id: String,
@@ -690,27 +696,73 @@ private fun CmfDialIslandDock(
     onToggleAi: () -> Unit,
 ) {
     val monoFont = LocalMonoFontFamily.current
-    val outerShape = RoundedCornerShape(34.dp)
-    val paddleShape = RoundedCornerShape(28.dp) // 34.dp - 6.dp padding
+    val outerShape = RoundedCornerShape(27.dp)
+    val paddleShape = RoundedCornerShape(23.dp) // 27.dp - 4.dp padding
 
-    val shellBg = if (palette.isDark) Color(0xFF0E0E10).copy(alpha = 0.94f) else palette.surface.copy(alpha = 0.96f)
-    val paddleBg = if (palette.isDark) Color(0xFF17171A) else palette.background.copy(alpha = 0.85f)
+    val shellBg = if (palette.isDark) Color(0xFF0E0E10).copy(alpha = 0.95f) else palette.surface.copy(alpha = 0.97f)
+    val shellSheen = Brush.verticalGradient(
+        colors = if (palette.isDark) {
+            listOf(
+                Color.White.copy(alpha = 0.08f),
+                Color.Transparent,
+                Color.Black.copy(alpha = 0.16f),
+            )
+        } else {
+            listOf(
+                Color.White.copy(alpha = 0.42f),
+                Color.Transparent,
+                Color.Black.copy(alpha = 0.04f),
+            )
+        },
+    )
+    val paddleBg = if (palette.isDark) Color(0xFF17171A) else palette.background.copy(alpha = 0.86f)
+    val keywellBrush = Brush.verticalGradient(
+        colors = if (palette.isDark) {
+            listOf(Color(0xFF0A0A0D), Color(0xFF1C1C20))
+        } else {
+            listOf(palette.background.copy(alpha = 0.95f), palette.surfaceElevated)
+        },
+    )
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(74.dp)
+            .height(54.dp)
             .clip(outerShape)
             .background(shellBg)
-            .border(1.dp, palette.border, outerShape)
-            .padding(horizontal = 6.dp, vertical = 6.dp),
+            .background(shellSheen)
+            .border(1.dp, palette.border, outerShape),
     ) {
+        // Micro-engraved millimeter ticks along the inner top anodized rail
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val tickColor = palette.textPrimary.copy(alpha = 0.18f)
+            val tickStroke = 0.75.dp.toPx()
+            val tickHeight = 3.dp.toPx()
+            val topY = 1.dp.toPx()
+            val stepPx = 12.dp.toPx()
+            val edgeInset = 27.dp.toPx()
+            var x = edgeInset
+            val endX = size.width - edgeInset
+            while (x <= endX) {
+                drawLine(
+                    color = tickColor,
+                    start = Offset(x, topY),
+                    end = Offset(x, topY + tickHeight),
+                    strokeWidth = tickStroke,
+                    cap = StrokeCap.Butt,
+                )
+                x += stepPx
+            }
+        }
+
         Row(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 4.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            // Left Beveled Paddle: IA (3x3 neural equalizer dots)
+            // Left Anodized Paddle: IA (Recessed circular keywell + mono label + LED dot)
             val aiActive = activePod == ProDockPod.AI
             Row(
                 modifier = Modifier
@@ -720,7 +772,7 @@ private fun CmfDialIslandDock(
                     .background(if (aiActive) palette.surfaceElevated else paddleBg)
                     .border(
                         width = 1.dp,
-                        color = if (aiActive) palette.accentRed.copy(alpha = 0.65f) else palette.border,
+                        color = if (aiActive) palette.accentRed.copy(alpha = 0.72f) else palette.border,
                         shape = paddleShape,
                     )
                     .clickable(
@@ -728,48 +780,62 @@ private fun CmfDialIslandDock(
                         indication = null,
                         onClick = onToggleAi,
                     )
-                    .padding(horizontal = 14.dp),
+                    .padding(start = 6.dp, end = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.Start),
             ) {
-                Canvas(modifier = Modifier.size(18.dp)) {
-                    val phase = phaseProvider()
-                    val step = size.width / 3f
-                    val baseR = size.minDimension * 0.11f
-                    for (row in 0..2) {
-                        for (col in 0..2) {
-                            val wave = 0.5f + 0.5f * sin(phase + col * 1.1f + row * 0.8f)
-                            val alpha = if (aiActive) 0.45f + 0.55f * wave else 0.35f + 0.4f * wave
-                            val color = if (aiActive && row == 1 && col == 1) {
-                                palette.accentRed
-                            } else {
-                                palette.textPrimary.copy(alpha = alpha)
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(keywellBrush)
+                        .border(
+                            width = 1.dp,
+                            color = if (aiActive) palette.accentRed.copy(alpha = 0.85f) else palette.border,
+                            shape = CircleShape,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Canvas(modifier = Modifier.size(16.dp)) {
+                        val phase = phaseProvider()
+                        val step = size.width / 3f
+                        val baseR = size.minDimension * 0.11f
+                        for (row in 0..2) {
+                            for (col in 0..2) {
+                                val wave = 0.5f + 0.5f * sin(phase + col * 1.1f + row * 0.8f)
+                                val alpha = if (aiActive) 0.45f + 0.55f * wave else 0.35f + 0.4f * wave
+                                val color = if (aiActive && row == 1 && col == 1) {
+                                    palette.accentRed
+                                } else {
+                                    palette.textPrimary.copy(alpha = alpha)
+                                }
+                                drawCircle(
+                                    color = color,
+                                    radius = if (aiActive) baseR * (0.85f + 0.35f * wave) else baseR,
+                                    center = Offset(step * col + step / 2f, step * row + step / 2f),
+                                )
                             }
-                            drawCircle(
-                                color = color,
-                                radius = if (aiActive) baseR * (0.85f + 0.35f * wave) else baseR,
-                                center = Offset(step * col + step / 2f, step * row + step / 2f),
-                            )
                         }
                     }
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    Text(
-                        text = "IA",
-                        fontFamily = monoFont,
-                        fontSize = 11.sp,
-                        letterSpacing = 1.2.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = if (aiActive) palette.textPrimary else palette.textSecondary,
-                    )
-                    Text(
-                        text = if (aiActive) "ACTIVA" else "NEURAL",
-                        fontFamily = monoFont,
-                        fontSize = 8.sp,
-                        letterSpacing = 0.8.sp,
-                        color = if (aiActive) palette.accentRed else palette.textTertiary,
-                    )
-                }
+                Text(
+                    text = "IA",
+                    fontFamily = monoFont,
+                    fontSize = 10.sp,
+                    letterSpacing = 1.1.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (aiActive) palette.accentRed else palette.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                )
+                Box(
+                    modifier = Modifier
+                        .size(4.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (aiActive) palette.accentRed else palette.textTertiary.copy(alpha = 0.28f),
+                        ),
+                )
             }
 
             // Center Circular Knurled Hardware Dial with Live 12-LED Radial Ring
@@ -784,16 +850,16 @@ private fun CmfDialIslandDock(
 
             Box(
                 modifier = Modifier
-                    .size(62.dp)
+                    .size(46.dp)
                     .clip(CircleShape)
                     .then(torchModifier),
                 contentAlignment = Alignment.Center,
             ) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     val center = Offset(size.width / 2f, size.height / 2f)
-                    val outerR = size.minDimension / 2f - 1.5.dp.toPx()
-                    val tickInnerR = outerR - 5.dp.toPx()
-                    val innerDialR = tickInnerR - 3.dp.toPx()
+                    val outerR = size.minDimension / 2f - 1.dp.toPx()
+                    val tickInnerR = outerR - 4.dp.toPx()
+                    val innerDialR = tickInnerR - 2.5.dp.toPx()
 
                     // 12-LED radial ring
                     for (i in 0 until 12) {
@@ -811,7 +877,7 @@ private fun CmfDialIslandDock(
                             color = if (isLit) palette.accentRed else palette.textTertiary.copy(alpha = 0.42f),
                             start = start,
                             end = end,
-                            strokeWidth = if (isLit) 2.4.dp.toPx() else 1.5.dp.toPx(),
+                            strokeWidth = if (isLit) 2.dp.toPx() else 1.25.dp.toPx(),
                             cap = StrokeCap.Round,
                         )
                     }
@@ -823,138 +889,83 @@ private fun CmfDialIslandDock(
                         center = center,
                     )
                     // Subtle knurled perimeter dots (16 micro notches)
-                    val notchR = innerDialR - 2.5.dp.toPx()
+                    val notchR = innerDialR - 2.dp.toPx()
                     for (n in 0 until 16) {
                         val a = (n * 22.5 * PI / 180.0).toFloat()
                         drawCircle(
                             color = palette.textTertiary.copy(alpha = if (torchActive) 0.55f else 0.30f),
-                            radius = 0.85.dp.toPx(),
+                            radius = 0.75.dp.toPx(),
                             center = Offset(center.x + cos(a) * notchR, center.y + sin(a) * notchR),
                         )
                     }
                     // Center core LED
                     drawCircle(
                         color = if (torchLevelPct > 0) palette.accentRed else palette.textSecondary.copy(alpha = 0.7f),
-                        radius = if (torchLevelPct > 0) 4.dp.toPx() else 3.dp.toPx(),
+                        radius = if (torchLevelPct > 0) 3.2.dp.toPx() else 2.4.dp.toPx(),
                         center = center,
                     )
                 }
             }
 
-            // Right Beveled Paddle: Quick-Tool (Mirroring left IA paddle symmetry & Nothing OS craft)
+            // Right Anodized Paddle: Quick-Tool (Exact mirror symmetry with left IA paddle)
             val rightActive = activePod == ProDockPod.CALC || activePod == ProDockPod.RIGHT_TOOL_PICKER
-            if (selectedRightTool == DockRightTool.CALC) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clip(paddleShape)
-                        .background(if (rightActive) palette.surfaceElevated else paddleBg)
-                        .border(
-                            width = 1.dp,
-                            color = if (rightActive) palette.accentRed.copy(alpha = 0.72f) else palette.border,
-                            shape = paddleShape,
-                        )
-                        .then(rightToolModifier)
-                        .padding(horizontal = 12.dp, vertical = 7.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.End,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(palette.background.copy(alpha = if (palette.isDark) 0.78f else 0.72f))
-                            .border(1.dp, palette.border, RoundedCornerShape(10.dp))
-                            .padding(horizontal = 7.dp, vertical = 2.dp),
-                        contentAlignment = Alignment.CenterEnd,
-                    ) {
-                        Text(
-                            text = lastCalcResult.take(9),
-                            fontFamily = monoFont,
-                            fontSize = 10.sp,
-                            color = if (rightActive) palette.accentRed else palette.textPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Clip,
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(3.dp))
-                    Text(
-                        text = "CALC",
-                        fontFamily = monoFont,
-                        fontSize = 8.sp,
-                        letterSpacing = 1.1.sp,
-                        color = if (rightActive) palette.textPrimary else palette.textTertiary,
-                    )
-                }
+            val rightLabel = if (selectedRightTool == DockRightTool.CALC && lastCalcResult != "0") {
+                lastCalcResult.take(6)
             } else {
-                Row(
+                selectedRightTool.shortCode
+            }
+
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(paddleShape)
+                    .background(if (rightActive) palette.surfaceElevated else paddleBg)
+                    .border(
+                        width = 1.dp,
+                        color = if (rightActive) palette.accentRed.copy(alpha = 0.72f) else palette.border,
+                        shape = paddleShape,
+                    )
+                    .then(rightToolModifier)
+                    .padding(start = 10.dp, end = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            ) {
+                Box(
                     modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clip(paddleShape)
-                        .background(if (rightActive) palette.surfaceElevated else paddleBg)
+                        .size(4.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (rightActive) palette.accentRed else palette.textTertiary.copy(alpha = 0.28f),
+                        ),
+                )
+                Text(
+                    text = rightLabel,
+                    fontFamily = monoFont,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.1.sp,
+                    color = if (rightActive) palette.accentRed else palette.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                )
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(keywellBrush)
                         .border(
                             width = 1.dp,
-                            color = if (rightActive) palette.accentRed.copy(alpha = 0.72f) else palette.border,
-                            shape = paddleShape,
-                        )
-                        .then(rightToolModifier)
-                        .padding(horizontal = 11.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                            color = if (rightActive) palette.accentRed.copy(alpha = 0.85f) else palette.border,
+                            shape = CircleShape,
+                        ),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Column(
-                        modifier = Modifier.weight(1f, fill = false),
-                        horizontalAlignment = Alignment.End,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        Text(
-                            text = selectedRightTool.shortCode,
-                            fontFamily = monoFont,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 1.1.sp,
-                            color = if (rightActive) palette.accentRed else palette.textPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(2.5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(top = 2.dp),
-                        ) {
-                            repeat(3) { dotIdx ->
-                                Box(
-                                    modifier = Modifier
-                                        .size(2.5.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            if (dotIdx == 2) palette.accentRed.copy(alpha = 0.85f)
-                                            else palette.textTertiary.copy(alpha = 0.45f),
-                                        ),
-                                )
-                            }
-                        }
-                    }
-                    Box(
-                        modifier = Modifier
-                            .size(30.dp)
-                            .clip(CircleShape)
-                            .background(palette.background.copy(alpha = if (palette.isDark) 0.72f else 0.85f))
-                            .border(
-                                width = 1.dp,
-                                color = if (rightActive) palette.accentRed.copy(alpha = 0.8f) else palette.border,
-                                shape = CircleShape,
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        DockRightToolGlyph(
-                            tool = selectedRightTool,
-                            tint = if (rightActive) palette.accentRed else palette.textPrimary,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
+                    DockRightToolGlyph(
+                        tool = selectedRightTool,
+                        tint = if (rightActive) palette.accentRed else palette.textPrimary,
+                        modifier = Modifier.size(16.dp),
+                    )
                 }
             }
         }
@@ -1479,85 +1490,99 @@ private fun RightToolPickerPod(
     onClose: () -> Unit,
 ) {
     val monoFont = LocalMonoFontFamily.current
-    val bodyFont = LocalBodyFontFamily.current
-    // Concentric radius: 24.dp outer pod - 12.dp padding = 12.dp inner rows
-    val rowShape = RoundedCornerShape(12.dp)
+    // Concentric radius: 24.dp outer pod - 12.dp padding = 12.dp inner keywells
+    val keyShape = RoundedCornerShape(12.dp)
     val activeAccent = palette.accentRed
+    val tools = DockRightTool.entries
+    val entranceProgress = remember { List(tools.size) { Animatable(0f) } }
+
+    LaunchedEffect(Unit) {
+        val mechanicalEasing = CubicBezierEasing(0.34f, 1.38f, 0.64f, 1f)
+        entranceProgress.forEachIndexed { index, anim ->
+            launch {
+                delay(index * 35L)
+                anim.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(durationMillis = 220, easing = mechanicalEasing),
+                )
+            }
+        }
+    }
+
+    val idleKeyBrush = Brush.verticalGradient(
+        colors = if (palette.isDark) {
+            listOf(Color(0xFF0A0A0D), Color(0xFF151519))
+        } else {
+            listOf(palette.background.copy(alpha = 0.88f), palette.surface)
+        },
+    )
+    val selectedKeyBrush = Brush.verticalGradient(
+        colors = if (palette.isDark) {
+            listOf(Color(0xFF1E1717), Color(0xFF131112))
+        } else {
+            listOf(palette.surfaceElevated, palette.background.copy(alpha = 0.92f))
+        },
+    )
 
     ContextualPodShell(
         palette = palette,
-        title = "ACCESO RÁPIDO · MANTÉN PULSADO",
+        title = "SELECTOR CMF // ACCESO RÁPIDO",
         onClose = onClose,
     ) {
-        Column(
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            DockRightTool.entries.forEach { tool ->
+            tools.forEachIndexed { index, tool ->
                 val isSelected = tool == selectedTool
-                val rowBg = when {
-                    isSelected && palette.isDark -> Color(0xFF1D1A19)
-                    isSelected -> palette.surfaceElevated
-                    palette.isDark -> Color(0xFF0A0A0D).copy(alpha = 0.85f)
-                    else -> palette.background.copy(alpha = 0.72f)
-                }
+                val keyAnim = entranceProgress[index]
                 val contentTint = if (isSelected) palette.textPrimary else palette.textSecondary
 
-                Row(
+                Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(rowShape)
-                        .background(rowBg)
+                        .weight(1f)
+                        .height(64.dp)
+                        .graphicsLayer {
+                            val p = keyAnim.value
+                            translationY = (1f - p) * 14.dp.toPx()
+                            alpha = p.coerceIn(0f, 1f)
+                        }
+                        .clip(keyShape)
+                        .background(if (isSelected) selectedKeyBrush else idleKeyBrush)
                         .border(
                             width = 1.dp,
-                            color = if (isSelected) activeAccent.copy(alpha = 0.85f) else palette.border,
-                            shape = rowShape,
+                            color = if (isSelected) activeAccent else palette.border,
+                            shape = keyShape,
                         )
                         .clickable { onSelectTool(tool) }
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        DockRightToolGlyph(
-                            tool = tool,
-                            tint = if (isSelected) activeAccent else contentTint,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Text(
-                            text = tool.label,
-                            fontFamily = bodyFont,
-                            fontSize = 13.sp,
-                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                            color = contentTint,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            text = tool.shortCode,
-                            fontFamily = monoFont,
-                            fontSize = 10.sp,
-                            letterSpacing = 1.1.sp,
-                            color = if (isSelected) activeAccent else palette.textTertiary,
-                        )
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (isSelected) activeAccent else palette.textTertiary.copy(alpha = 0.35f),
-                                ),
-                        )
-                    }
+                    DockRightToolGlyph(
+                        tool = tool,
+                        tint = if (isSelected) activeAccent else contentTint,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        text = tool.shortCode,
+                        fontFamily = monoFont,
+                        fontSize = 9.sp,
+                        letterSpacing = 0.8.sp,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                        color = if (isSelected) activeAccent else contentTint,
+                        maxLines = 1,
+                        overflow = TextOverflow.Clip,
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(4.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (isSelected) activeAccent else palette.textTertiary.copy(alpha = 0.22f),
+                            ),
+                    )
                 }
             }
         }

@@ -841,38 +841,34 @@ private fun CmfDialIslandDock(
                 }
             }
 
-            // Right Beveled Paddle: Quick-Tool (Live Mini LCD Readout when CALC, or Tool ShortCode Chip)
+            // Right Beveled Paddle: Quick-Tool (Mirroring left IA paddle symmetry & Nothing OS craft)
             val rightActive = activePod == ProDockPod.CALC || activePod == ProDockPod.RIGHT_TOOL_PICKER
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .clip(paddleShape)
-                    .background(if (rightActive) palette.surfaceElevated else paddleBg)
-                    .border(
-                        width = 1.dp,
-                        color = if (rightActive) palette.accentRed.copy(alpha = 0.65f) else palette.border,
-                        shape = paddleShape,
-                    )
-                    .then(rightToolModifier)
-                    .padding(horizontal = 12.dp, vertical = 7.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.End,
-            ) {
-                Box(
+            if (selectedRightTool == DockRightTool.CALC) {
+                Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(if (palette.isDark) Color(0xFF070908) else Color(0xFFE1E5DF))
-                        .border(1.dp, palette.border, RoundedCornerShape(8.dp))
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                    contentAlignment = if (selectedRightTool == DockRightTool.CALC) {
-                        Alignment.CenterEnd
-                    } else {
-                        Alignment.Center
-                    },
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(paddleShape)
+                        .background(if (rightActive) palette.surfaceElevated else paddleBg)
+                        .border(
+                            width = 1.dp,
+                            color = if (rightActive) palette.accentRed.copy(alpha = 0.72f) else palette.border,
+                            shape = paddleShape,
+                        )
+                        .then(rightToolModifier)
+                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.End,
                 ) {
-                    if (selectedRightTool == DockRightTool.CALC) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(palette.background.copy(alpha = if (palette.isDark) 0.78f else 0.72f))
+                            .border(1.dp, palette.border, RoundedCornerShape(10.dp))
+                            .padding(horizontal = 7.dp, vertical = 2.dp),
+                        contentAlignment = Alignment.CenterEnd,
+                    ) {
                         Text(
                             text = lastCalcResult.take(9),
                             fontFamily = monoFont,
@@ -881,36 +877,85 @@ private fun CmfDialIslandDock(
                             maxLines = 1,
                             overflow = TextOverflow.Clip,
                         )
-                    } else {
+                    }
+                    Spacer(modifier = Modifier.height(3.dp))
+                    Text(
+                        text = "CALC",
+                        fontFamily = monoFont,
+                        fontSize = 8.sp,
+                        letterSpacing = 1.1.sp,
+                        color = if (rightActive) palette.textPrimary else palette.textTertiary,
+                    )
+                }
+            } else {
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(paddleShape)
+                        .background(if (rightActive) palette.surfaceElevated else paddleBg)
+                        .border(
+                            width = 1.dp,
+                            color = if (rightActive) palette.accentRed.copy(alpha = 0.72f) else palette.border,
+                            shape = paddleShape,
+                        )
+                        .then(rightToolModifier)
+                        .padding(horizontal = 11.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f, fill = false),
+                        horizontalAlignment = Alignment.End,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Text(
+                            text = selectedRightTool.shortCode,
+                            fontFamily = monoFont,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = 1.1.sp,
+                            color = if (rightActive) palette.accentRed else palette.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                         Row(
+                            horizontalArrangement = Arrangement.spacedBy(2.5.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            modifier = Modifier.padding(top = 2.dp),
                         ) {
-                            DockRightToolGlyph(
-                                tool = selectedRightTool,
-                                tint = if (rightActive) palette.accentRed else palette.textPrimary,
-                                modifier = Modifier.size(12.dp),
-                            )
-                            Text(
-                                text = selectedRightTool.shortCode,
-                                fontFamily = monoFont,
-                                fontSize = 10.sp,
-                                letterSpacing = 0.8.sp,
-                                color = if (rightActive) palette.accentRed else palette.textPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Clip,
-                            )
+                            repeat(3) { dotIdx ->
+                                Box(
+                                    modifier = Modifier
+                                        .size(2.5.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            if (dotIdx == 2) palette.accentRed.copy(alpha = 0.85f)
+                                            else palette.textTertiary.copy(alpha = 0.45f),
+                                        ),
+                                )
+                            }
                         }
                     }
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .background(palette.background.copy(alpha = if (palette.isDark) 0.72f else 0.85f))
+                            .border(
+                                width = 1.dp,
+                                color = if (rightActive) palette.accentRed.copy(alpha = 0.8f) else palette.border,
+                                shape = CircleShape,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        DockRightToolGlyph(
+                            tool = selectedRightTool,
+                            tint = if (rightActive) palette.accentRed else palette.textPrimary,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
                 }
-                Spacer(modifier = Modifier.height(3.dp))
-                Text(
-                    text = if (selectedRightTool == DockRightTool.CALC) "CALC" else selectedRightTool.shortCode,
-                    fontFamily = monoFont,
-                    fontSize = 8.sp,
-                    letterSpacing = 1.0.sp,
-                    color = if (rightActive) palette.textPrimary else palette.textTertiary,
-                )
             }
         }
     }
@@ -1437,8 +1482,7 @@ private fun RightToolPickerPod(
     val bodyFont = LocalBodyFontFamily.current
     // Concentric radius: 24.dp outer pod - 12.dp padding = 12.dp inner rows
     val rowShape = RoundedCornerShape(12.dp)
-    val hardwareOrange = Color(0xFFFF4D00)
-    val activeAccent = if (palette.isDark) hardwareOrange else palette.accentRed
+    val activeAccent = palette.accentRed
 
     ContextualPodShell(
         palette = palette,

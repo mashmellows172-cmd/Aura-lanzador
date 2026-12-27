@@ -258,7 +258,18 @@ fun HomeScreen(
 
     var expandedPackage by remember { mutableStateOf<String?>(null) }
     var notificationCenterOpen by remember { mutableStateOf(false) }
-    var clockFaceIndex by remember { mutableIntStateOf(0) } // 0: Dot-Matrix, 1: Stacked OS 3.0, 2: Editorial + Seconds, 3: Mono Compact
+    var clockFaceIndex by remember { mutableIntStateOf(0) } // 0: Dot-Matrix, 1: Stacked OS 3.0, 2: Editorial + Seconds, 3: Mono Compact, 4: Orbital Seconds
+    LaunchedEffect(palette.isCmfCeramic) {
+        if (palette.isCmfCeramic) clockFaceIndex = 4
+    }
+    LaunchedEffect(clockFaceIndex) {
+        if (clockFaceIndex == 4) {
+            while (true) {
+                now = LocalDateTime.now()
+                delay(1_000L)
+            }
+        }
+    }
     var focusModeActive by remember { mutableStateOf(false) }
     var focusRunning by remember { mutableStateOf(true) }
     var focusSecondsLeft by remember { mutableIntStateOf(25 * 60) }
@@ -677,7 +688,7 @@ fun HomeScreen(
                             },
                             onLongClick = {
                                 if (!focusModeActive) {
-                                    clockFaceIndex = (clockFaceIndex + 1) % 4
+                                    clockFaceIndex = (clockFaceIndex + 1) % 5
                                     if (motion.hapticsEnabled) {
                                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                     }
@@ -827,6 +838,10 @@ fun HomeScreen(
                                         letterSpacing = 2.sp,
                                     )
                                 }
+                                4 -> OrbitalSecondsClockFace(
+                                    timeStr = timeStr,
+                                    seconds = now.second,
+                                )
                                 else -> DotMatrixText(
                                     text = timeStr,
                                     dotSize = 6.2.dp,
@@ -2003,6 +2018,15 @@ private fun BoxScope.HomeAzDrawerOverlay(
                                                 hasNotification = hasNotif,
                                                 size = 46.dp,
                                             )
+                                        } else if (palette.isCmfCeramic) {
+                                            CmfHardwareKeycapIcon(
+                                                label = app.label,
+                                                iconBitmap = iconCache[app.packageName],
+                                                hasNotification = hasNotif,
+                                                showMonochrome = config.showMonochromeIcons,
+                                                grayscaleFilter = grayscaleFilter,
+                                                size = 46.dp,
+                                            )
                                         } else {
                                             val bmp = iconCache[app.packageName]
                                             Box(
@@ -2932,6 +2956,17 @@ private fun NiagaraAppRow(
                             size = 34.dp,
                             modifier = Modifier.clickable { onLaunch(rowBounds) },
                         )
+                    } else if (palette.isCmfCeramic) {
+                        Box(modifier = Modifier.clickable { onLaunch(rowBounds) }) {
+                            CmfHardwareKeycapIcon(
+                                label = app.label,
+                                iconBitmap = iconBmp,
+                                hasNotification = hasNotifs,
+                                showMonochrome = showMonochromeIcons,
+                                grayscaleFilter = grayscaleFilter,
+                                size = 34.dp,
+                            )
+                        }
                     } else {
                     Box(
                         modifier = Modifier.size(34.dp),

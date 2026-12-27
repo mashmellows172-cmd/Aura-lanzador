@@ -1,0 +1,3983 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-speed="1">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Aura Lanzador 2.0 — Rediseño iOS × Nothing OS &amp; CMF Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* ==========================================================================
+   TOKENS & DESIGN SYSTEM — AURA LANZADOR 2.0 (KEYNOTE EDITION)
+   ========================================================================== */
+:root {
+  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-dot: 'Silkscreen', monospace;
+
+  /* Motion Curves (animation-principles) */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-expo: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-scale: 1;
+
+  /* Studio Environment (Dark Default) */
+  --studio-bg: #040406;
+  --studio-bg-radial: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,255,255,0.045) 0%, transparent 70%);
+  --studio-dot: rgba(255, 255, 255, 0.032);
+  --studio-text: #F4F4F6;
+  --studio-muted: rgba(244, 244, 246, 0.56);
+  --studio-bar-bg: rgba(12, 12, 16, 0.72);
+  --studio-bar-border: rgba(255, 255, 255, 0.09);
+  --studio-pill-bg: rgba(255, 255, 255, 0.06);
+  --studio-pill-active: #F4F4F6;
+  --studio-pill-active-text: #050507;
+
+  /* Hardware Frame */
+  --bezel-outer: linear-gradient(145deg, #2A2A31 0%, #141418 45%, #1E1E24 100%);
+  --bezel-shadow: 0 36px 90px rgba(0, 0, 0, 0.78), 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+
+  /* Phone 01 — Nothing OS 4.0 Liquid Glyph */
+  --n-bg: #050507;
+  --n-bg-ambient: radial-gradient(circle at 82% 8%, rgba(215, 25, 33, 0.09), transparent 44%), radial-gradient(circle at 12% 85%, rgba(255, 255, 255, 0.03), transparent 50%);
+  --n-text: #F5F5F7;
+  --n-text-2: rgba(245, 245, 247, 0.62);
+  --n-text-3: rgba(245, 245, 247, 0.36);
+  --n-accent: #D71921;
+  --n-accent-soft: rgba(215, 25, 33, 0.16);
+  --n-glass: rgba(255, 255, 255, 0.052);
+  --n-glass-strong: rgba(22, 22, 28, 0.76);
+  --n-glass-border: rgba(255, 255, 255, 0.095);
+  --n-specular: inset 0 1px 0 rgba(255, 255, 255, 0.17);
+  --n-well: rgba(255, 255, 255, 0.065);
+  --n-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --n-dot-off: rgba(255, 255, 255, 0.12);
+
+  /* Phone 02 — CMF Studio OS Tactile Ceramic */
+  --c-bg: #0B0B0D;
+  --c-bg-ambient: radial-gradient(circle at 85% 12%, rgba(255, 77, 0, 0.08), transparent 42%);
+  --c-text: #F3F2EE;
+  --c-text-2: rgba(243, 242, 238, 0.62);
+  --c-text-3: rgba(243, 242, 238, 0.34);
+  --c-accent: #FF4D00;
+  --c-accent-soft: rgba(255, 77, 0, 0.16);
+  --c-surface: #141418;
+  --c-surface-2: #1B1B21;
+  --c-well: #0E0E11;
+  --c-border: rgba(255, 255, 255, 0.085);
+  --c-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+  --c-recess: inset 0 2px 6px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.06);
+  --c-keycap-shadow: 0 4px 10px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  --c-dock-bg: linear-gradient(180deg, #1E1E24 0%, #141418 100%);
+  --c-dot-off: rgba(255, 255, 255, 0.13);
+}
+
+html[data-theme="light"] {
+  --studio-bg: #ECE9E2;
+  --studio-bg-radial: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,255,255,0.85) 0%, transparent 70%);
+  --studio-dot: rgba(0, 0, 0, 0.045);
+  --studio-text: #121215;
+  --studio-muted: rgba(18, 18, 21, 0.56);
+  --studio-bar-bg: rgba(250, 249, 246, 0.78);
+  --studio-bar-border: rgba(0, 0, 0, 0.08);
+  --studio-pill-bg: rgba(0, 0, 0, 0.055);
+  --studio-pill-active: #121215;
+  --studio-pill-active-text: #FAF9F6;
+
+  --bezel-outer: linear-gradient(145deg, #D5D2CA 0%, #B7B4AC 45%, #CFCBC2 100%);
+  --bezel-shadow: 0 32px 76px rgba(24, 22, 18, 0.18), 0 8px 22px rgba(24, 22, 18, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+
+  /* Phone 01 — Alabaster Light */
+  --n-bg: #F4F4F6;
+  --n-bg-ambient: radial-gradient(circle at 82% 8%, rgba(215, 25, 33, 0.065), transparent 46%), radial-gradient(circle at 15% 85%, rgba(0, 0, 0, 0.02), transparent 50%);
+  --n-text: #0C0C0F;
+  --n-text-2: rgba(12, 12, 15, 0.58);
+  --n-text-3: rgba(12, 12, 15, 0.36);
+  --n-glass: rgba(255, 255, 255, 0.68);
+  --n-glass-strong: rgba(255, 255, 255, 0.86);
+  --n-glass-border: rgba(12, 12, 15, 0.08);
+  --n-specular: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --n-well: rgba(12, 12, 15, 0.05);
+  --n-shadow: 0 10px 28px rgba(12, 12, 15, 0.07);
+  --n-dot-off: rgba(12, 12, 15, 0.12);
+
+  /* Phone 02 — Architectural Braun Ceramic Light */
+  --c-bg: #F2EFE9;
+  --c-bg-ambient: radial-gradient(circle at 85% 12%, rgba(255, 77, 0, 0.06), transparent 44%);
+  --c-text: #161513;
+  --c-text-2: rgba(22, 21, 19, 0.6);
+  --c-text-3: rgba(22, 21, 19, 0.36);
+  --c-surface: #FAF8F4;
+  --c-surface-2: #FFFFFF;
+  --c-well: #E5E1D8;
+  --c-border: rgba(22, 21, 19, 0.09);
+  --c-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(22, 21, 19, 0.06);
+  --c-recess: inset 0 2px 5px rgba(22, 21, 19, 0.12), 0 1px 0 rgba(255, 255, 255, 0.85);
+  --c-keycap-shadow: 0 3px 8px rgba(22, 21, 19, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --c-dock-bg: linear-gradient(180deg, #ECE8E0 0%, #E2DDD3 100%);
+  --c-dot-off: rgba(22, 21, 19, 0.13);
+}
+
+html[data-speed="slow"] {
+  --dur-scale: 2.857;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-display);
+  background-color: var(--studio-bg);
+  background-image: var(--studio-bg-radial), radial-gradient(var(--studio-dot) 1px, transparent 1px);
+  background-size: 100% 100%, 20px 20px;
+  color: var(--studio-text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background-color calc(360ms * var(--dur-scale)) var(--ease-ios), color calc(300ms * var(--dur-scale)) var(--ease-ios);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  outline: none;
+}
+
+button:focus-visible {
+  box-shadow: 0 0 0 2px var(--n-accent);
+}
+
+svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   KEYNOTE STUDIO BAR
+   ========================================================================== */
+.studio-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 28px;
+  background: var(--studio-bar-bg);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-bottom: 1px solid var(--studio-bar-border);
+}
+
+.studio-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.studio-dots {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.studio-dot-red {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #D71921;
+  box-shadow: 0 0 10px rgba(215, 25, 33, 0.55);
+}
+
+.studio-dot-orange {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FF4D00;
+  box-shadow: 0 0 10px rgba(255, 77, 0, 0.55);
+}
+
+.studio-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.studio-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--studio-muted);
+  letter-spacing: 0.02em;
+}
+
+.studio-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.seg-group {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--studio-pill-bg);
+  border: 1px solid var(--studio-bar-border);
+}
+
+.seg-btn {
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--studio-muted);
+  transition: background calc(220ms * var(--dur-scale)) var(--ease-ios), color calc(220ms * var(--dur-scale)) var(--ease-ios), transform calc(140ms * var(--dur-scale)) var(--ease-ios);
+  white-space: nowrap;
+}
+
+.seg-btn.active {
+  background: var(--studio-pill-active);
+  color: var(--studio-pill-active-text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+
+.demo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: linear-gradient(135deg, #D71921 0%, #FF4D00 100%);
+  color: #FFFFFF;
+  box-shadow: 0 4px 16px rgba(215, 25, 33, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: transform calc(160ms * var(--dur-scale)) var(--ease-spring), box-shadow calc(200ms * var(--dur-scale)) var(--ease-ios);
+}
+
+.demo-btn.running {
+  background: #1C1C22;
+  color: #FFFFFF;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+.demo-btn:active {
+  transform: scale(0.95);
+}
+
+.demo-status {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--studio-muted);
+  min-width: 0;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   EXHIBITION STAGE
+   ========================================================================== */
+.stage {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 52px;
+}
+
+.mockup-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.placard {
+  width: 406px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 6px;
+}
+
+.placard-kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--studio-muted);
+  margin-bottom: 3px;
+}
+
+.placard-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.placard-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.quick-chip {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--studio-pill-bg);
+  border: 1px solid var(--studio-bar-border);
+  color: var(--studio-text);
+  transition: all calc(200ms * var(--dur-scale)) var(--ease-ios);
+}
+
+.quick-chip.active-red {
+  background: #D71921;
+  border-color: #D71921;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(215, 25, 33, 0.35);
+}
+
+.quick-chip.active-orange {
+  background: #FF4D00;
+  border-color: #FF4D00;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(255, 77, 0, 0.35);
+}
+
+.placard-hint {
+  width: 406px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  color: var(--studio-muted);
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ==========================================================================
+   SCULPTED HARDWARE CHASSIS (390×810 DISPLAY / 406×826 CHASSIS)
+   Concentric: inner 44px + 8px bezel = 52px outer radius
+   ========================================================================== */
+.phone-chassis {
+  position: relative;
+  width: 406px;
+  height: 826px;
+  padding: 8px;
+  border-radius: 52px;
+  background: var(--bezel-outer);
+  box-shadow: var(--bezel-shadow);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hw-btn {
+  position: absolute;
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(0,0,0,0.45));
+}
+
+.hw-btn.vol-up { right: -3px; top: 158px; height: 48px; }
+.hw-btn.vol-dn { right: -3px; top: 218px; height: 48px; }
+.hw-btn.power  { right: -3px; top: 300px; height: 68px; }
+.hw-btn.glyph  { left: -3px; top: 210px; height: 42px; }
+
+.phone-screen {
+  position: relative;
+  width: 390px;
+  height: 810px;
+  border-radius: 44px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+.camera-punch {
+  position: absolute;
+  top: 13px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #060608;
+  box-shadow: inset 0 0 2px rgba(255,255,255,0.22), 0 0 0 1px rgba(255,255,255,0.06);
+  z-index: 60;
+  pointer-events: none;
+}
+
+.home-indicator {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 126px;
+  height: 4px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.24;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.status-bar {
+  position: relative;
+  z-index: 20;
+  height: 40px;
+  padding: 12px 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.status-icons {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hz-tag {
+  font-size: 9px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  border: 1px solid currentColor;
+  opacity: 0.55;
+  letter-spacing: 0.06em;
+}
+
+/* Depth blur layer for active overlays / A-Z / AI pod */
+.screen-content {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 20px 18px;
+  transition: filter calc(280ms * var(--dur-scale)) var(--ease-ios), transform calc(280ms * var(--dur-scale)) var(--ease-ios), opacity calc(240ms * var(--dur-scale)) var(--ease-ios);
+  min-height: 0;
+}
+
+.phone-screen.depth-blur .screen-content {
+  filter: blur(14px) saturate(130%);
+  transform: scale(0.972);
+  opacity: 0.65;
+}
+
+/* Volumetric Flashlight Beam Overlay */
+.light-cone {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity calc(160ms * var(--dur-scale)) var(--ease-ios);
+  mix-blend-mode: screen;
+}
+
+html[data-theme="light"] .light-cone {
+  mix-blend-mode: soft-light;
+}
+
+.light-cone-badge {
+  position: absolute;
+  bottom: 94px;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  z-index: 52;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity calc(180ms * var(--dur-scale)) var(--ease-ios), transform calc(200ms * var(--dur-scale)) var(--ease-spring);
+}
+
+.light-cone-badge.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Launch Toast Pill */
+.launch-toast {
+  position: absolute;
+  top: 46px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-16px) scale(0.92);
+  z-index: 70;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(200ms * var(--dur-scale)) var(--ease-ios), transform calc(260ms * var(--dur-scale)) var(--ease-spring);
+}
+
+.launch-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+/* ==========================================================================
+   PHONE 01 — NOTHING OS 4.0 · LIQUID GLYPH
+   ========================================================================== */
+#phone-nothing {
+  background-color: var(--n-bg);
+  background-image: var(--n-bg-ambient);
+  color: var(--n-text);
+  transition: background-color calc(360ms * var(--dur-scale)) var(--ease-ios), color calc(300ms * var(--dur-scale)) var(--ease-ios);
+}
+
+/* Hero Clock & Unified iOS Status Capsule */
+.n-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 6px 2px 14px;
+  gap: 10px;
+}
+
+.n-clock-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition: transform calc(180ms * var(--dur-scale)) var(--ease-spring), opacity calc(180ms * var(--dur-scale)) var(--ease-ios);
+  text-align: left;
+  position: relative;
+}
+
+.n-clock-btn:active {
+  transform: scale(0.96);
+}
+
+.n-clock-display {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 58px;
+  letter-spacing: -0.045em;
+  transition: opacity calc(220ms * var(--dur-scale)) var(--ease-ios), filter calc(220ms * var(--dur-scale)) var(--ease-ios), transform calc(260ms * var(--dur-scale)) var(--ease-out-expo);
+}
+
+.n-clock-btn.dot-mode .n-clock-display {
+  font-family: var(--font-dot);
+  font-weight: 400;
+  font-size: 42px;
+  letter-spacing: 0.02em;
+  line-height: 1.38;
+}
+
+.n-clock-btn.morphing .n-clock-display {
+  opacity: 0.15;
+  filter: blur(6px);
+  transform: scale(0.96);
+}
+
+.n-colon {
+  color: var(--n-accent);
+  animation: pulseColon 1.6s ease-in-out infinite;
+}
+
+@keyframes pulseColon {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.n-clock-hint {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--n-text-3);
+  margin-left: 8px;
+  align-self: flex-end;
+  margin-bottom: 8px;
+}
+
+/* Unified Live Status Capsule */
+.n-status-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: var(--n-glass);
+  backdrop-filter: blur(36px) saturate(180%);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  border: 1px solid var(--n-glass-border);
+  box-shadow: var(--n-specular), 0 4px 16px rgba(0,0,0,0.12);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--n-text-2);
+  transition: transform calc(180ms * var(--dur-scale)) var(--ease-spring), background calc(200ms * var(--dur-scale)) var(--ease-ios);
+}
+
+.n-status-capsule:active {
+  transform: scale(0.97);
+}
+
+.n-status-sep {
+  opacity: 0.28;
+}
+
+.n-notif-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--n-text);
+  font-weight: 600;
+}
+
+.n-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--n-accent);
+  box-shadow: 0 0 8px rgba(215, 25, 33, 0.75);
+  animation: livePulse 2s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.32); opacity: 0.55; }
+}
+
+/* Bento + Liquid Media Morph Stage */
+.n-widget-stage {
+  position: relative;
+  margin-bottom: 14px;
+  transition: height calc(360ms * var(--dur-scale)) var(--ease-out-expo);
+}
+
+.n-bento {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  transition: opacity calc(280ms * var(--dur-scale)) var(--ease-ios), transform calc(340ms * var(--dur-scale)) var(--ease-out-expo), max-height calc(340ms * var(--dur-scale)) var(--ease-out-expo);
+  max-height: 300px;
+}
+
+.n-widget-stage.media-on .n-bento {
+  opacity: 0;
+  transform: scale(0.94) translateY(-8px);
+  max-height: 0;
+  overflow: hidden;
+  pointer-events: none;
+  margin: 0;
+}
+
+.n-card {
+  position: relative;
+  padding: 14px;
+  border-radius: 28px;
+  background: var(--n-glass);
+  backdrop-filter: blur(36px) saturate(180%);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  border: 1px solid var(--n-glass-border);
+  box-shadow: var(--n-specular), var(--n-shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  transition: transform calc(200ms * var(--dur-scale)) var(--ease-spring), grid-column calc(320ms * var(--dur-scale)) var(--ease-out-expo);
+}
+
+.n-card:active {
+  transform: scale(0.97);
+}
+
+.n-card.expanded {
+  grid-column: 1 / -1;
+}
+
+.n-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.n-card-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--n-text-3);
+}
+
+.n-card-val {
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+.n-card-sub {
+  font-size: 11px;
+  color: var(--n-text-2);
+  line-height: 1.3;
+}
+
+.n-led-canvas {
+  width: 54px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--n-well);
+  flex-shrink: 0;
+}
+
+/* Hourly Staircase Chart inside expanded weather card */
+.n-weather-expand {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--n-glass-border);
+}
+
+.n-card.expanded .n-weather-expand {
+  display: flex;
+  animation: fadeSlideUp calc(320ms * var(--dur-scale)) var(--ease-out-expo) both;
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.n-stair-chart {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: end;
+  gap: 8px;
+  height: 62px;
+  padding-top: 8px;
+}
+
+.n-stair-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.n-stair-bar-wrap {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.n-stair-bar {
+  width: 100%;
+  max-width: 34px;
+  border-radius: 8px;
+  background: var(--n-well);
+  border: 1px solid var(--n-glass-border);
+  height: 0%;
+  transition: height calc(520ms * var(--dur-scale)) var(--ease-out-expo);
+  position: relative;
+}
+
+.n-stair-bar.peak {
+  background: var(--n-accent);
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(215, 25, 33, 0.35);
+}
+
+.n-stair-temp {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.n-stair-hr {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--n-text-3);
+}
+
+/* 10-cell Energy Bar */
+.n-cells {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+  height: 16px;
+}
+
+.n-cell {
+  border-radius: 4px;
+  background: var(--n-dot-off);
+}
+
+.n-cell.on {
+  background: var(--n-text);
+}
+
+.n-cell.pulse {
+  background: var(--n-accent);
+  animation: livePulse 1.8s ease-in-out infinite;
+}
+
+.n-bt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--n-text-2);
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--n-well);
+  align-self: flex-start;
+}
+
+/* Liquid Vinyl 3D Capsule (0px dead space when paused) */
+.n-vinyl-wrap {
+  perspective: 1000px;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: scale(0.94) translateY(8px);
+  pointer-events: none;
+  transition: max-height calc(360ms * var(--dur-scale)) var(--ease-out-expo), opacity calc(280ms * var(--dur-scale)) var(--ease-ios), transform calc(360ms * var(--dur-scale)) var(--ease-out-expo);
+}
+
+.n-widget-stage.media-on .n-vinyl-wrap {
+  max-height: 146px;
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  pointer-events: auto;
+  overflow: visible;
+}
+
+.vinyl-card-3d {
+  position: relative;
+  width: 100%;
+  height: 132px;
+  transform-style: preserve-3d;
+  transition: transform calc(560ms * var(--dur-scale)) var(--ease-out-expo);
+  touch-action: none;
+  cursor: pointer;
+}
+
+.vinyl-card-3d.flipped {
+  transform: rotateY(180deg);
+}
+
+.vinyl-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 28px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.n-vinyl-face {
+  background: var(--n-glass-strong);
+  backdrop-filter: blur(36px) saturate(180%);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  border: 1px solid var(--n-glass-border);
+  box-shadow: var(--n-specular), var(--n-shadow);
+}
+
+.vinyl-face.back {
+  transform: rotateY(180deg);
+}
+
+.vinyl-canvas {
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+}
+
+.vinyl-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vinyl-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--n-text-3);
+}
+
+.vinyl-title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vinyl-artist {
+  font-size: 12px;
+  color: var(--n-text-2);
+}
+
+.vinyl-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.v-ctrl-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--n-well);
+  border: 1px solid var(--n-glass-border);
+  transition: transform calc(140ms * var(--dur-scale)) var(--ease-spring);
+}
+
+.v-ctrl-btn.primary {
+  background: var(--n-accent);
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+.v-ctrl-btn:active {
+  transform: scale(0.9);
+}
+
+.vinyl-flip-tag {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--n-text-3);
+  letter-spacing: 0.06em;
+}
+
+.album-art-box {
+  width: 84px;
+  height: 84px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #1A1A22 0%, #D71921 100%);
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  outline: 1px solid rgba(255,255,255,0.1);
+  outline-offset: -1px;
+  display: grid;
+  place-items: center;
+}
+
+.eq-canvas {
+  width: 100%;
+  height: 52px;
+  display: block;
+}
+
+/* Airy Favorites List (Nothing) */
+.n-apps-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 4px;
+  padding-right: 26px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.n-apps-area::-webkit-scrollbar { display: none; }
+
+.n-app-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 10px;
+  border-radius: 20px;
+  transition: transform calc(200ms * var(--dur-scale)) var(--ease-spring), background calc(180ms * var(--dur-scale)) var(--ease-ios);
+  text-align: left;
+  width: 100%;
+}
+
+.n-app-row:active {
+  transform: scale(0.96);
+}
+
+.n-app-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 14px;
+  background: var(--n-glass);
+  border: 1px solid var(--n-glass-border);
+  box-shadow: var(--n-specular);
+  display: grid;
+  place-items: center;
+  color: var(--n-text);
+  transition: transform calc(180ms * var(--dur-scale)) var(--ease-spring), background calc(180ms * var(--dur-scale)) var(--ease-ios);
+  flex-shrink: 0;
+}
+
+.n-app-row:active .n-app-icon {
+  transform: scale(0.91);
+}
+
+.n-app-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  transition: transform calc(220ms * var(--dur-scale)) var(--ease-out-expo) calc(45ms * var(--dur-scale));
+}
+
+.n-app-row:active .n-app-text {
+  transform: translateX(3px);
+}
+
+.n-app-name {
+  font-size: 15.5px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.n-app-meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--n-text-3);
+}
+
+.n-folder-chevron {
+  margin-left: auto;
+  color: var(--n-text-3);
+  transition: transform calc(260ms * var(--dur-scale)) var(--ease-out-expo);
+}
+
+.n-folder-row.open .n-folder-chevron {
+  transform: rotate(90deg);
+  color: var(--n-accent);
+}
+
+/* Inline Folder Capsule (40ms Stagger) */
+.inline-folder-capsule {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows calc(320ms * var(--dur-scale)) var(--ease-out-expo), margin calc(320ms * var(--dur-scale)) var(--ease-out-expo);
+  margin: 0 0 0 10px;
+}
+
+.inline-folder-capsule.open {
+  grid-template-rows: 1fr;
+  margin: 2px 0 6px 10px;
+}
+
+.inline-folder-inner {
+  overflow: hidden;
+  display: flex;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.inline-folder-capsule.open .inline-folder-inner {
+  padding: 6px 4px 4px;
+}
+
+.folder-sub-chip {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 6px;
+  border-radius: 18px;
+  background: var(--n-glass);
+  border: 1px solid var(--n-glass-border);
+  box-shadow: var(--n-specular);
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(10px) scale(0.92);
+  transition: opacity calc(240ms * var(--dur-scale)) var(--ease-out-expo), transform calc(280ms * var(--dur-scale)) var(--ease-spring);
+}
+
+.inline-folder-capsule.open .folder-sub-chip {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.inline-folder-capsule.open .folder-sub-chip:nth-child(1) { transition-delay: calc(0ms * var(--dur-scale)); }
+.inline-folder-capsule.open .folder-sub-chip:nth-child(2) { transition-delay: calc(40ms * var(--dur-scale)); }
+.inline-folder-capsule.open .folder-sub-chip:nth-child(3) { transition-delay: calc(80ms * var(--dur-scale)); }
+
+.folder-sub-chip:active {
+  transform: scale(0.94);
+}
+
+/* Featherlight Frosted Dock (46px) */
+.n-dock-wrap {
+  position: relative;
+  z-index: 30;
+  padding: 8px 0 8px;
+  display: flex;
+  justify-content: center;
+}
+
+.n-dock {
+  height: 46px;
+  width: 100%;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--n-glass-strong);
+  backdrop-filter: blur(36px) saturate(180%);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  border: 1px solid var(--n-glass-border);
+  box-shadow: var(--n-specular), 0 12px 30px rgba(0, 0, 0, 0.28);
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  gap: 4px;
+  align-items: center;
+}
+
+.n-dock-btn {
+  height: 38px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--n-text);
+  transition: background calc(180ms * var(--dur-scale)) var(--ease-ios), transform calc(160ms * var(--dur-scale)) var(--ease-spring), color calc(180ms * var(--dur-scale)) var(--ease-ios);
+  touch-action: none;
+}
+
+.n-dock-btn:active {
+  transform: scale(0.94);
+}
+
+.n-dock-btn.lit {
+  background: var(--n-accent);
+  color: #FFFFFF;
+  box-shadow: 0 4px 16px rgba(215, 25, 33, 0.45);
+}
+
+/* Liquid Vertical Glass Capsule Switcher (Nothing Right Tool) */
+.n-tool-capsule {
+  position: absolute;
+  right: 2px;
+  bottom: 60px;
+  z-index: 48;
+  width: 118px;
+  padding: 6px;
+  border-radius: 26px;
+  background: var(--n-glass-strong);
+  backdrop-filter: blur(36px) saturate(180%);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  border: 1px solid var(--n-glass-border);
+  box-shadow: var(--n-specular), 0 18px 42px rgba(0, 0, 0, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0;
+  transform: translateY(14px) scale(0.9);
+  transform-origin: bottom right;
+  pointer-events: none;
+  transition: opacity calc(220ms * var(--dur-scale)) var(--ease-ios), transform calc(300ms * var(--dur-scale)) var(--ease-spring);
+}
+
+.n-tool-capsule.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.n-tool-opt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 11px;
+  border-radius: 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--n-text-2);
+  transition: background calc(160ms * var(--dur-scale)) var(--ease-ios), color calc(160ms * var(--dur-scale)) var(--ease-ios);
+}
+
+.n-tool-opt.selected {
+  background: var(--n-accent);
+  color: #FFFFFF;
+}
+
+/* ==========================================================================
+   PHONE 02 — CMF STUDIO OS · TACTILE CERAMIC
+   ========================================================================== */
+#phone-cmf {
+  background-color: var(--c-bg);
+  background-image: var(--c-bg-ambient);
+  color: var(--c-text);
+  transition: background-color calc(360ms * var(--dur-scale)) var(--ease-ios), color calc(300ms * var(--dur-scale)) var(--ease-ios);
+}
+
+/* Exact-coordinate Dot-Matrix Launch Ripple Canvas */
+.cmf-ripple-canvas {
+  position: absolute;
+  inset: 0;
+  width: 390px;
+  height: 810px;
+  z-index: 44;
+  pointer-events: none;
+}
+
+/* Instrument Hero Header */
+.c-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0 12px;
+}
+
+.c-clock-block {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.c-orbital-wrap {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+}
+
+.c-orbital-canvas {
+  width: 68px;
+  height: 68px;
+}
+
+.c-orbital-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.c-orbital-sub {
+  font-size: 7.5px;
+  letter-spacing: 0.1em;
+  color: var(--c-text-3);
+}
+
+.c-time-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.c-clock-num {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 50px;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.c-date-line {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-text-2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.c-orange-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c-accent);
+  box-shadow: 0 0 8px rgba(255, 77, 0, 0.7);
+}
+
+/* Dual Circular Micro-Gauges + Auto-Collapse Telemetry Bar */
+.c-instrument-stage {
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.c-gauges-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  max-height: 120px;
+  opacity: 1;
+  transition: max-height calc(340ms * var(--dur-scale)) var(--ease-out-expo), opacity calc(240ms * var(--dur-scale)) var(--ease-ios), transform calc(340ms * var(--dur-scale)) var(--ease-out-expo);
+}
+
+.c-instrument-stage.media-on .c-gauges-row {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: scale(0.95) translateY(-6px);
+  pointer-events: none;
+}
+
+.c-gauge-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 24px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  box-shadow: var(--c-bevel), 0 6px 18px rgba(0, 0, 0, 0.14);
+  text-align: left;
+  transition: transform calc(180ms * var(--dur-scale)) var(--ease-spring), border-color calc(200ms * var(--dur-scale)) var(--ease-ios);
+}
+
+.c-gauge-card:active {
+  transform: scale(0.96);
+}
+
+.c-gauge-card.active {
+  border-color: var(--c-accent);
+}
+
+.c-ring-svg {
+  width: 50px;
+  height: 50px;
+  transform: rotate(-90deg);
+}
+
+.c-ring-track {
+  fill: none;
+  stroke: var(--c-dot-off);
+  stroke-width: 4;
+}
+
+.c-ring-val {
+  fill: none;
+  stroke: var(--c-accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: stroke-dashoffset calc(700ms * var(--dur-scale)) var(--ease-out-expo);
+}
+
+.c-ring-wrap {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+}
+
+.c-ring-num {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.c-gauge-info {
+  min-width: 0;
+}
+
+.c-gauge-lbl {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-text-3);
+}
+
+.c-gauge-main {
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.c-gauge-sub {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--c-text-2);
+  margin-top: 1px;
+}
+
+/* Hardware Infographic Expanded Drawer */
+.c-infographic {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows calc(340ms * var(--dur-scale)) var(--ease-out-expo);
+}
+
+.c-infographic.open {
+  grid-template-rows: 1fr;
+}
+
+.c-infographic-inner {
+  overflow: hidden;
+}
+
+.c-info-box {
+  padding: 13px 14px;
+  border-radius: 22px;
+  background: var(--c-well);
+  border: 1px solid var(--c-border);
+  box-shadow: var(--c-recess);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.c-info-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-text-2);
+}
+
+.c-info-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.c-stat-pill {
+  padding: 7px 8px;
+  border-radius: 12px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+}
+
+.c-stat-k {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  color: var(--c-text-3);
+  letter-spacing: 0.08em;
+}
+
+.c-stat-v {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Razor-thin 34px Instrument Telemetry Bar (when Music ON) */
+.c-telemetry-bar {
+  height: 0;
+  opacity: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--c-well);
+  border: 1px solid transparent;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--c-text-2);
+  transition: height calc(300ms * var(--dur-scale)) var(--ease-out-expo), opacity calc(240ms * var(--dur-scale)) var(--ease-ios), border-color calc(240ms * var(--dur-scale)) var(--ease-ios);
+}
+
+.c-instrument-stage.media-on .c-telemetry-bar {
+  height: 34px;
+  opacity: 1;
+  border-color: var(--c-border);
+  box-shadow: var(--c-recess);
+}
+
+/* Tactile Vinyl Deck (CMF) */
+.c-vinyl-wrap {
+  perspective: 1000px;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(10px) scale(0.95);
+  pointer-events: none;
+  transition: max-height calc(360ms * var(--dur-scale)) var(--ease-out-expo), opacity calc(280ms * var(--dur-scale)) var(--ease-ios), transform calc(360ms * var(--dur-scale)) var(--ease-out-expo);
+}
+
+.c-instrument-stage.media-on .c-vinyl-wrap {
+  max-height: 138px;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  overflow: visible;
+}
+
+.c-vinyl-face {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  box-shadow: var(--c-bevel), 0 10px 26px rgba(0, 0, 0, 0.24);
+}
+
+.c-ctrl-primary {
+  background: var(--c-accent) !important;
+  border-color: transparent !important;
+  color: #FFFFFF !important;
+}
+
+.c-album-art {
+  width: 84px;
+  height: 84px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1E1D1B 0%, #FF4D00 100%);
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  outline: 1px solid rgba(255,255,255,0.1);
+  outline-offset: -1px;
+  display: grid;
+  place-items: center;
+}
+
+/* CMF Keycap Favorites */
+.c-apps-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 30px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.c-apps-area::-webkit-scrollbar { display: none; }
+
+.c-app-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 6px 8px;
+  border-radius: 18px;
+  text-align: left;
+  width: 100%;
+  transition: transform calc(180ms * var(--dur-scale)) var(--ease-spring), background calc(180ms * var(--dur-scale)) var(--ease-ios);
+}
+
+.c-app-row:active {
+  transform: scale(0.965);
+}
+
+.c-keycap {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+  box-shadow: var(--c-keycap-shadow);
+  display: grid;
+  place-items: center;
+  color: var(--c-text);
+  position: relative;
+  flex-shrink: 0;
+  transition: transform calc(140ms * var(--dur-scale)) var(--ease-spring), box-shadow calc(140ms * var(--dur-scale)) var(--ease-ios);
+}
+
+.c-keycap::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  pointer-events: none;
+}
+
+.c-app-row:active .c-keycap {
+  transform: translateY(1px) scale(0.93);
+  box-shadow: var(--c-recess);
+}
+
+.c-folder-sub {
+  background: var(--c-surface);
+  border-color: var(--c-border);
+  box-shadow: var(--c-keycap-shadow);
+}
+
+/* 52px Anodized Aluminum CMF Dock */
+.c-dock-wrap {
+  position: relative;
+  z-index: 30;
+  padding: 8px 0 8px;
+}
+
+.c-dock {
+  height: 52px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 26px;
+  background: var(--c-dock-bg);
+  border: 1px solid var(--c-border);
+  box-shadow: var(--c-bevel), 0 10px 26px rgba(0, 0, 0, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.c-keywell-btn {
+  height: 40px;
+  padding: 0 15px;
+  border-radius: 999px;
+  background: var(--c-well);
+  border: 1px solid var(--c-border);
+  box-shadow: var(--c-recess);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--c-text);
+  touch-action: none;
+  transition: transform calc(150ms * var(--dur-scale)) var(--ease-spring), border-color calc(180ms * var(--dur-scale)) var(--ease-ios);
+}
+
+.c-keywell-btn:active {
+  transform: scale(0.94);
+}
+
+/* Center Knurled 12-LED Radial LUZ Trigger */
+.c-luz-dial {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.c-luz-canvas {
+  position: absolute;
+  inset: -6px;
+  width: 56px;
+  height: 56px;
+  pointer-events: none;
+}
+
+.c-luz-core {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.08) 0deg 10deg, transparent 10deg 20deg), var(--c-surface-2);
+  border: 1px solid var(--c-border);
+  box-shadow: var(--c-keycap-shadow);
+  display: grid;
+  place-items: center;
+  color: var(--c-text);
+  transition: transform calc(140ms * var(--dur-scale)) var(--ease-spring), background calc(180ms * var(--dur-scale)) var(--ease-ios), color calc(180ms * var(--dur-scale)) var(--ease-ios);
+}
+
+.c-luz-dial.lit .c-luz-core {
+  background: var(--c-accent);
+  color: #FFFFFF;
+  transform: scale(0.94);
+  box-shadow: 0 0 18px rgba(255, 77, 0, 0.55);
+}
+
+/* 5-Key Horizontal Mechanical Tape Drawer */
+.c-tape-drawer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 66px;
+  z-index: 48;
+  padding: 7px;
+  border-radius: 22px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  box-shadow: var(--c-bevel), 0 18px 40px rgba(0, 0, 0, 0.36);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(14px) scale(0.95);
+  pointer-events: none;
+  transition: opacity calc(200ms * var(--dur-scale)) var(--ease-ios), transform calc(260ms * var(--dur-scale)) var(--ease-out-expo);
+}
+
+.c-tape-drawer.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.c-tape-key {
+  padding: 9px 4px;
+  border-radius: 14px;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+  box-shadow: var(--c-keycap-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  opacity: 0;
+  transform: translateY(14px) scale(0.88);
+  transition: opacity calc(220ms * var(--dur-scale)) var(--ease-out-expo), transform calc(340ms * var(--dur-scale)) var(--ease-spring), background calc(160ms * var(--dur-scale)) var(--ease-ios), color calc(160ms * var(--dur-scale)) var(--ease-ios);
+}
+
+.c-tape-drawer.open .c-tape-key {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.c-tape-drawer.open .c-tape-key:nth-child(1) { transition-delay: calc(0ms * var(--dur-scale)); }
+.c-tape-drawer.open .c-tape-key:nth-child(2) { transition-delay: calc(35ms * var(--dur-scale)); }
+.c-tape-drawer.open .c-tape-key:nth-child(3) { transition-delay: calc(70ms * var(--dur-scale)); }
+.c-tape-drawer.open .c-tape-key:nth-child(4) { transition-delay: calc(105ms * var(--dur-scale)); }
+.c-tape-drawer.open .c-tape-key:nth-child(5) { transition-delay: calc(140ms * var(--dur-scale)); }
+
+.c-tape-key.selected {
+  background: var(--c-accent);
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+/* ==========================================================================
+   A-Z RAILS & 48px SCALE-POP LENS BUBBLES (BOTH PHONES)
+   ========================================================================== */
+.az-rail {
+  position: absolute;
+  right: 7px;
+  top: 224px;
+  bottom: 92px;
+  width: 24px;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  touch-action: none;
+  cursor: ns-resize;
+}
+
+.az-letter {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  opacity: 0.42;
+  transition: opacity calc(120ms * var(--dur-scale)) var(--ease-ios), transform calc(140ms * var(--dur-scale)) var(--ease-spring), color calc(120ms * var(--dur-scale)) var(--ease-ios);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.az-letter.active {
+  opacity: 1;
+  transform: scale(1.45) translateX(-3px);
+}
+
+#phone-nothing .az-letter.active { color: var(--n-accent); }
+#phone-cmf .az-letter.active { color: var(--c-accent); }
+
+/* Engraved millimeter ticks on CMF A-Z rail */
+.az-tick {
+  width: 5px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.az-letter.major .az-tick {
+  width: 8px;
+  opacity: 0.8;
+}
+
+.az-lens {
+  position: absolute;
+  right: 46px;
+  top: 300px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-50%) scale(0.55);
+  transition: opacity calc(160ms * var(--dur-scale)) var(--ease-ios), transform calc(220ms * var(--dur-scale)) var(--ease-spring);
+}
+
+.az-lens.show {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+}
+
+.n-az-lens {
+  background: var(--n-accent);
+  color: #FFFFFF;
+  box-shadow: 0 10px 26px rgba(215, 25, 33, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.c-az-lens {
+  background: var(--c-accent);
+  color: #FFFFFF;
+  box-shadow: 0 10px 26px rgba(255, 77, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* ==========================================================================
+   OVERLAYS: NOTIFICATION SHEET, AI NEURAL POD, WORKING CALCULATOR
+   ========================================================================== */
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 55;
+  background: rgba(0, 0, 0, 0.34);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(240ms * var(--dur-scale)) var(--ease-ios);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 14px;
+}
+
+.sheet-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ios-sheet {
+  border-radius: 32px;
+  padding: 12px 16px 18px;
+  backdrop-filter: blur(36px) saturate(180%);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  transform: translateY(36px) scale(0.96);
+  transition: transform calc(340ms * var(--dur-scale)) var(--ease-out-expo);
+  max-height: 78%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sheet-backdrop.open .ios-sheet {
+  transform: translateY(0) scale(1);
+}
+
+.n-sheet {
+  background: var(--n-glass-strong);
+  border: 1px solid var(--n-glass-border);
+  box-shadow: var(--n-specular), 0 24px 60px rgba(0, 0, 0, 0.55);
+  color: var(--n-text);
+}
+
+.c-sheet {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  box-shadow: var(--c-bevel), 0 24px 60px rgba(0, 0, 0, 0.5);
+  color: var(--c-text);
+}
+
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.2;
+  margin: 0 auto 14px;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.sheet-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sheet-action {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--n-accent);
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+
+/* Swipeable Notification Cards */
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notif-item {
+  position: relative;
+  padding: 12px 13px;
+  border-radius: 20px;
+  background: var(--n-glass);
+  border: 1px solid var(--n-glass-border);
+  box-shadow: var(--n-specular);
+  touch-action: pan-y;
+  cursor: grab;
+  transition: transform calc(220ms * var(--dur-scale)) var(--ease-out-expo), opacity calc(220ms * var(--dur-scale)) var(--ease-ios);
+}
+
+.notif-item.swiping {
+  transition: none;
+  cursor: grabbing;
+}
+
+.notif-item.dismissed {
+  opacity: 0;
+  transform: translateX(120%);
+}
+
+.notif-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.notif-app {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--n-accent);
+}
+
+.notif-time {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--n-text-3);
+}
+
+.notif-msg {
+  font-size: 12.5px;
+  color: var(--n-text-2);
+  line-height: 1.4;
+}
+
+.notif-empty {
+  text-align: center;
+  padding: 24px 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--n-text-3);
+}
+
+/* AI Neural Wave Pod */
+.ai-canvas {
+  width: 100%;
+  height: 76px;
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.22);
+  margin-bottom: 12px;
+}
+
+html[data-theme="light"] .ai-canvas {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.ai-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.ai-prompt-chip {
+  font-size: 11.5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  opacity: 0.72;
+  transition: opacity calc(160ms * var(--dur-scale)) var(--ease-ios), transform calc(160ms * var(--dur-scale)) var(--ease-spring);
+}
+
+.ai-prompt-chip:active {
+  transform: scale(0.95);
+}
+
+.ai-response {
+  font-size: 12.5px;
+  line-height: 1.48;
+  padding: 11px 13px;
+  border-radius: 16px;
+  background: rgba(128, 128, 140, 0.1);
+  min-height: 54px;
+}
+
+/* Working Calculator */
+.calc-display {
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.24);
+  text-align: right;
+  margin-bottom: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme="light"] .calc-display {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.calc-expr {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.5;
+  min-height: 16px;
+}
+
+.calc-val {
+  font-family: var(--font-dot);
+  font-size: 28px;
+  line-height: 1.25;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.calc-key {
+  height: 46px;
+  border-radius: 16px;
+  background: rgba(128, 128, 140, 0.14);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  transition: transform calc(120ms * var(--dur-scale)) var(--ease-spring), background calc(140ms * var(--dur-scale)) var(--ease-ios);
+}
+
+.calc-key:active {
+  transform: scale(0.91);
+}
+
+.calc-key.op {
+  background: rgba(128, 128, 140, 0.26);
+}
+
+.calc-key.eq-red {
+  background: #D71921;
+  color: #FFFFFF;
+}
+
+.calc-key.eq-orange {
+  background: #FF4D00;
+  color: #FFFFFF;
+}
+
+.calc-key.span-2 {
+  grid-column: span 2;
+}
+
+/* ==========================================================================
+   HOVER EFFECTS STRICTLY BEHIND @media (hover: hover) (better-ui)
+   ========================================================================== */
+@media (hover: hover) {
+  .seg-btn:not(.active):hover { color: var(--studio-text); }
+  .demo-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(215, 25, 33, 0.42); }
+  .quick-chip:hover { border-color: var(--studio-muted); }
+  .n-app-row:hover { background: var(--n-well); }
+  .n-card:hover { border-color: rgba(215, 25, 33, 0.32); }
+  .n-dock-btn:hover:not(.lit) { background: var(--n-well); }
+  .n-tool-opt:hover:not(.selected) { background: var(--n-well); color: var(--n-text); }
+  .c-app-row:hover { background: var(--c-well); }
+  .c-gauge-card:hover { border-color: rgba(255, 77, 0, 0.45); }
+  .c-tape-key:hover:not(.selected) { border-color: var(--c-accent); }
+  .ai-prompt-chip:hover { opacity: 1; }
+  .calc-key:hover { filter: brightness(1.12); }
+}
+
+@media (max-width: 900px) {
+  .stage { gap: 40px; padding: 20px 12px 48px; }
+  .studio-bar { padding: 12px 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========================================================================
+     GLOBAL KEYNOTE STUDIO BAR
+     ======================================================================== -->
+<header class="studio-bar">
+  <div class="studio-brand">
+    <div class="studio-dots" aria-hidden="true">
+      <span class="studio-dot-red"></span>
+      <span class="studio-dot-orange"></span>
+    </div>
+    <div>
+      <div class="studio-title">Aura Lanzador 2.0 · Rediseño Integral</div>
+      <div class="studio-sub">Nothing OS 4.0 Liquid Glyph &amp; CMF Studio OS · 390×810 · 144 Hz</div>
+    </div>
+  </div>
+
+  <div class="studio-controls">
+    <span id="demoStatus" class="demo-status" aria-live="polite"></span>
+
+    <div class="seg-group" role="group" aria-label="Tema visual">
+      <button class="seg-btn active" id="btnThemeDark" data-theme-set="dark">OLED Oscuro</button>
+      <button class="seg-btn" id="btnThemeLight" data-theme-set="light">Cerámica Claro</button>
+    </div>
+
+    <div class="seg-group" role="group" aria-label="Velocidad de animación">
+      <button class="seg-btn active" id="btnSpeedFast" data-speed-set="1">144 Hz (1.0×)</button>
+      <button class="seg-btn" id="btnSpeedSlow" data-speed-set="slow">Cámara Lenta (0.35×)</button>
+    </div>
+
+    <button class="demo-btn" id="btnDemo">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="4.5 2.5 13.5 8 4.5 13.5 4.5 2.5" fill="currentColor"/></svg>
+      <span id="btnDemoLabel">Demo Guiada</span>
+    </button>
+  </div>
+</header>
+
+<!-- ========================================================================
+     DUAL PHONE EXHIBITION STAGE
+     ======================================================================== -->
+<main class="stage">
+
+  <!-- ======================================================================
+       MAQUETA 01 — NOTHING OS 4.0 · LIQUID GLYPH
+       ====================================================================== -->
+  <section class="mockup-column" aria-label="Maqueta 01 Nothing OS 4.0 Liquid Glyph">
+    <div class="placard">
+      <div>
+        <div class="placard-kicker">Maqueta 01 · Nothing London × iOS 26</div>
+        <h2 class="placard-title">Nothing OS 4.0 · Liquid Glyph</h2>
+      </div>
+      <div class="placard-actions">
+        <button class="quick-chip" id="nToggleMusic">MÚSICA</button>
+        <button class="quick-chip" id="nToggleNotif">NOTIF</button>
+      </div>
+    </div>
+
+    <div class="phone-chassis">
+      <span class="hw-btn glyph"></span>
+      <span class="hw-btn vol-up"></span>
+      <span class="hw-btn vol-dn"></span>
+      <span class="hw-btn power"></span>
+
+      <div class="phone-screen" id="phone-nothing">
+        <div class="camera-punch"></div>
+        <div class="home-indicator"></div>
+
+        <!-- Volumetric Light Cone -->
+        <div class="light-cone" id="nLightCone"></div>
+        <div class="light-cone-badge n-sheet" id="nLightBadge">LUZ · 0%</div>
+
+        <!-- Launch Toast -->
+        <div class="launch-toast n-sheet" id="nToast">
+          <span class="n-live-dot"></span>
+          <span id="nToastText">Abriendo...</span>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+          <span>AURA</span>
+          <div class="status-icons">
+            <span class="hz-tag">144HZ</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+            <svg width="18" height="12" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="2" width="18" height="10" rx="3"/><rect x="4" y="4.5" width="11" height="5" rx="1" fill="currentColor" stroke="none"/><path d="M22 5.5v3" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+
+        <!-- Main Screen Content -->
+        <div class="screen-content">
+          <!-- Hero Header -->
+          <div class="n-hero">
+            <button class="n-clock-btn" id="nClockBtn" title="Toca para alternar reloj Space Grotesk / N-Dot">
+              <span class="n-clock-display"><span id="nHour">14</span><span class="n-colon">:</span><span id="nMin">38</span></span>
+              <span class="n-clock-hint" id="nClockModeTag">SPACE</span>
+            </button>
+
+            <div class="n-status-capsule" role="group" aria-label="Estado en vivo">
+              <span>SÁB 26 DIC</span>
+              <span class="n-status-sep">·</span>
+              <span>17°</span>
+              <span class="n-status-sep">·</span>
+              <button class="n-notif-trigger" id="nNotifChip">
+                <span class="n-live-dot" id="nNotifDot"></span>
+                <span id="nNotifCount">3 NOTIF</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bento Glass Widgets + Liquid Vinyl Morph -->
+          <div class="n-widget-stage" id="nWidgetStage">
+            <div class="n-bento" id="nBento">
+              <!-- Clima Card -->
+              <button class="n-card" id="nWeatherCard" aria-expanded="false">
+                <div class="n-card-top">
+                  <div>
+                    <div class="n-card-label">Clima · Madrid</div>
+                    <div class="n-card-val">17°</div>
+                  </div>
+                  <canvas class="n-led-canvas" id="nWeatherCanvas" width="108" height="84"></canvas>
+                </div>
+                <div class="n-card-sub">Nublado parcial · Hum 58%</div>
+
+                <div class="n-weather-expand" id="nWeatherExpand">
+                  <div class="n-stair-chart" id="nStairChart">
+                    <div class="n-stair-col">
+                      <span class="n-stair-temp" data-target="17">0°</span>
+                      <div class="n-stair-bar-wrap"><div class="n-stair-bar peak" data-h="82%"></div></div>
+                      <span class="n-stair-hr">14h</span>
+                    </div>
+                    <div class="n-stair-col">
+                      <span class="n-stair-temp" data-target="18">0°</span>
+                      <div class="n-stair-bar-wrap"><div class="n-stair-bar" data-h="94%"></div></div>
+                      <span class="n-stair-hr">16h</span>
+                    </div>
+                    <div class="n-stair-col">
+                      <span class="n-stair-temp" data-target="15">0°</span>
+                      <div class="n-stair-bar-wrap"><div class="n-stair-bar" data-h="64%"></div></div>
+                      <span class="n-stair-hr">18h</span>
+                    </div>
+                    <div class="n-stair-col">
+                      <span class="n-stair-temp" data-target="13">0°</span>
+                      <div class="n-stair-bar-wrap"><div class="n-stair-bar" data-h="46%"></div></div>
+                      <span class="n-stair-hr">20h</span>
+                    </div>
+                    <div class="n-stair-col">
+                      <span class="n-stair-temp" data-target="11">0°</span>
+                      <div class="n-stair-bar-wrap"><div class="n-stair-bar" data-h="32%"></div></div>
+                      <span class="n-stair-hr">22h</span>
+                    </div>
+                  </div>
+                  <div class="n-card-sub" style="display:flex;justify-content:space-between;">
+                    <span>Sensación 16° · UV 3</span>
+                    <span style="color:var(--n-accent);font-family:var(--font-mono);font-size:10px;">BRISA AL ATARDECER</span>
+                  </div>
+                </div>
+              </button>
+
+              <!-- Energía Card -->
+              <div class="n-card" id="nEnergyCard">
+                <div class="n-card-top">
+                  <div>
+                    <div class="n-card-label">Energía</div>
+                    <div class="n-card-val">84%</div>
+                  </div>
+                  <span style="font-family:var(--font-mono);font-size:9.5px;color:var(--n-text-3);">18h</span>
+                </div>
+                <div class="n-cells" aria-label="Batería al 84 por ciento">
+                  <span class="n-cell on"></span><span class="n-cell on"></span><span class="n-cell on"></span><span class="n-cell on"></span>
+                  <span class="n-cell on"></span><span class="n-cell on"></span><span class="n-cell on"></span><span class="n-cell on"></span>
+                  <span class="n-cell pulse"></span><span class="n-cell"></span>
+                </div>
+                <div class="n-bt-pill">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+                  <span>Ear (a) · 92%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Liquid Vinyl 3D Capsule -->
+            <div class="n-vinyl-wrap">
+              <div class="vinyl-card-3d" id="nVinyl3d" title="Toca o desliza el vinilo para girar 180°">
+                <!-- Front -->
+                <div class="vinyl-face n-vinyl-face front">
+                  <canvas class="vinyl-canvas" id="nVinylCanvas" width="192" height="192"></canvas>
+                  <div class="vinyl-meta">
+                    <div class="vinyl-kicker">
+                      <span class="n-live-dot"></span>
+                      <span>EAR (A) · 92%</span>
+                    </div>
+                    <div class="vinyl-title" id="nTrackTitle">Blurred</div>
+                    <div class="vinyl-artist" id="nTrackArtist">Kiasmos · 24-bit</div>
+                    <div class="vinyl-controls">
+                      <button class="v-ctrl-btn primary" data-n-play aria-label="Pausar o reproducir">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                      </button>
+                      <button class="v-ctrl-btn" data-n-next aria-label="Siguiente pista">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4" fill="currentColor"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                      </button>
+                      <span class="vinyl-flip-tag">GIRAR 180° ↻</span>
+                    </div>
+                  </div>
+                </div>
+                <!-- Back -->
+                <div class="vinyl-face n-vinyl-face back">
+                  <div class="album-art-box">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="#FFFFFF"/></svg>
+                  </div>
+                  <div class="vinyl-meta">
+                    <div class="vinyl-kicker">
+                      <span style="color:var(--n-accent);">EQ 5×15 LED</span>
+                      <span class="vinyl-flip-tag">VOLVER ↺</span>
+                    </div>
+                    <canvas class="eq-canvas" id="nEqCanvas" width="320" height="104"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Airy Favorites + Inline Folder -->
+          <div class="n-apps-area" id="nAppsArea"></div>
+
+          <!-- Featherlight Frosted Dock (46px) -->
+          <div class="n-dock-wrap">
+            <!-- Liquid Vertical Glass Capsule Switcher -->
+            <div class="n-tool-capsule" id="nToolCapsule" role="menu">
+              <button class="n-tool-opt selected" data-tool="CALC">CALC</button>
+              <button class="n-tool-opt" data-tool="CAM">CAM</button>
+              <button class="n-tool-opt" data-tool="TEL">TEL</button>
+              <button class="n-tool-opt" data-tool="WA">WA</button>
+              <button class="n-tool-opt" data-tool="REL">REL</button>
+            </div>
+
+            <div class="n-dock">
+              <button class="n-dock-btn" id="nBtnAI">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></svg>
+                <span>IA</span>
+              </button>
+              <button class="n-dock-btn" id="nBtnLuz" title="Mantén pulsado y desliza para regular intensidad">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                <span id="nLuzLabel">LUZ</span>
+              </button>
+              <button class="n-dock-btn" id="nBtnTool" title="Toca para abrir · Mantén 320ms para cambiar">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><line x1="8" y1="8" x2="16" y2="8"/><circle cx="9" cy="13" r="0.8" fill="currentColor"/><circle cx="12" cy="13" r="0.8" fill="currentColor"/><circle cx="15" cy="13" r="0.8" fill="currentColor"/><circle cx="9" cy="17" r="0.8" fill="currentColor"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/><circle cx="15" cy="17" r="0.8" fill="currentColor"/></svg>
+                <span id="nToolLabel">CALC</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Match-Cut A-Z Rail + 48px Lens -->
+        <div class="az-rail" id="nAzRail" aria-label="Índice alfabético A a Z"></div>
+        <div class="az-lens n-az-lens" id="nAzLens">A</div>
+
+        <!-- Overlay: iOS Frosted Notification Sheet -->
+        <div class="sheet-backdrop" id="nNotifSheet">
+          <div class="ios-sheet n-sheet" role="dialog" aria-label="Centro de notificaciones">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+              <span class="sheet-title">Notificaciones</span>
+              <button class="sheet-action" id="nClearNotifs">BORRAR TODO</button>
+            </div>
+            <div class="notif-list" id="nNotifList"></div>
+          </div>
+        </div>
+
+        <!-- Overlay: AI Neural Wave Pod -->
+        <div class="sheet-backdrop" id="nAiSheet">
+          <div class="ios-sheet n-sheet" role="dialog" aria-label="Asistente Neuronal IA">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+              <span class="sheet-title">Aura IA · Onda Neuronal 5×15</span>
+              <button class="sheet-action" data-close-sheet="nAiSheet">CERRAR</button>
+            </div>
+            <canvas class="ai-canvas" id="nAiCanvas" width="660" height="152"></canvas>
+            <div class="ai-prompts">
+              <button class="ai-prompt-chip" data-n-prompt="Resumen de hoy: 3 mensajes pendientes, 17° con brisa fresca a las 19:00 y 18h de autonomía restante.">Resumir mi día</button>
+              <button class="ai-prompt-chip" data-n-prompt="Modo Enfoque activado: notificaciones silenciadas excepto llamadas prioritarias hasta las 18:00.">Modo enfoque</button>
+              <button class="ai-prompt-chip" data-n-prompt="Mañana en Madrid: despejado, mínima 9° y máxima 19°. Ideal sin abrigo al mediodía.">Clima mañana</button>
+            </div>
+            <div class="ai-response" id="nAiResp">Escuchando en 144 Hz. Toca una acción rápida para consultar tu contexto diario.</div>
+          </div>
+        </div>
+
+        <!-- Overlay: Working Nothing Calculator -->
+        <div class="sheet-backdrop" id="nCalcSheet">
+          <div class="ios-sheet n-sheet" role="dialog" aria-label="Calculadora Nothing">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+              <span class="sheet-title">Calculadora Nothing</span>
+              <button class="sheet-action" data-close-sheet="nCalcSheet">CERRAR</button>
+            </div>
+            <div class="calc-display">
+              <div class="calc-expr" id="nCalcExpr"></div>
+              <div class="calc-val" id="nCalcVal">0</div>
+            </div>
+            <div class="calc-grid" id="nCalcGrid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="placard-hint">Toca el reloj o Clima · Pulsa <strong>3 NOTIF</strong> y desliza para descartar · Mantén <strong>LUZ</strong> o <strong>CALC</strong> (320ms) · Arrastra la barra <strong>A–Z</strong>.</p>
+  </section>
+
+  <!-- ======================================================================
+       MAQUETA 02 — CMF STUDIO OS · TACTILE CERAMIC
+       ====================================================================== -->
+  <section class="mockup-column" aria-label="Maqueta 02 CMF Studio OS Tactile Ceramic">
+    <div class="placard">
+      <div>
+        <div class="placard-kicker">Maqueta 02 · CMF / Braun × iOS Precision</div>
+        <h2 class="placard-title">CMF Studio OS · Tactile Ceramic</h2>
+      </div>
+      <div class="placard-actions">
+        <button class="quick-chip" id="cToggleMusic">MÚSICA</button>
+        <button class="quick-chip" id="cToggleGauge">INFOGRAFÍA</button>
+      </div>
+    </div>
+
+    <div class="phone-chassis">
+      <span class="hw-btn glyph"></span>
+      <span class="hw-btn vol-up"></span>
+      <span class="hw-btn vol-dn"></span>
+      <span class="hw-btn power"></span>
+
+      <div class="phone-screen" id="phone-cmf">
+        <div class="camera-punch"></div>
+        <div class="home-indicator"></div>
+
+        <!-- Exact-Coordinate Dot-Matrix Launch Ripple Canvas -->
+        <canvas class="cmf-ripple-canvas" id="cRippleCanvas" width="780" height="1620"></canvas>
+
+        <!-- Volumetric Light Cone -->
+        <div class="light-cone" id="cLightCone"></div>
+        <div class="light-cone-badge c-sheet" id="cLightBadge">LUZ · 0/12 LED</div>
+
+        <!-- Launch Toast -->
+        <div class="launch-toast c-sheet" id="cToast">
+          <span class="c-orange-dot"></span>
+          <span id="cToastText">Ejecutando...</span>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+          <span>CMF · OS</span>
+          <div class="status-icons">
+            <span class="hz-tag">144HZ</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+            <svg width="18" height="12" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="2" width="18" height="10" rx="3"/><rect x="4" y="4.5" width="11" height="5" rx="1" fill="currentColor" stroke="none"/><path d="M22 5.5v3" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+
+        <!-- Main Screen Content -->
+        <div class="screen-content">
+          <!-- Instrument Hero Header -->
+          <div class="c-hero">
+            <div class="c-clock-block">
+              <div class="c-orbital-wrap" title="Anillo orbital de 60 micro-LEDs en tiempo real">
+                <canvas class="c-orbital-canvas" id="cOrbitalCanvas" width="136" height="136"></canvas>
+                <div class="c-orbital-center">
+                  <span id="cSecNum">42</span>
+                  <span class="c-orbital-sub">SEG</span>
+                </div>
+              </div>
+              <div class="c-time-stack">
+                <div class="c-clock-num"><span id="cHour">14</span>:<span id="cMin">38</span></div>
+                <div class="c-date-line">
+                  <span class="c-orange-dot"></span>
+                  <span>SÁB 26 DIC · MADRID</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dual Circular Micro-Gauges + Auto-Collapse + Tactile Vinyl -->
+          <div class="c-instrument-stage" id="cInstrumentStage">
+            <!-- Razor-thin 34px Telemetry Bar (appears when Music ON) -->
+            <div class="c-telemetry-bar">
+              <span>17° NUB</span>
+              <span>·</span>
+              <span>84% BAT</span>
+              <span>·</span>
+              <span>31.4°C</span>
+              <span>·</span>
+              <span style="color:var(--c-accent);font-weight:700;">EAR 92%</span>
+            </div>
+
+            <!-- Dual Circular Micro-Gauges -->
+            <div class="c-gauges-row">
+              <button class="c-gauge-card" id="cWeatherGauge">
+                <div class="c-ring-wrap">
+                  <svg class="c-ring-svg" viewBox="0 0 50 50">
+                    <circle class="c-ring-track" cx="25" cy="25" r="20"/>
+                    <circle class="c-ring-val" id="cWeatherArc" cx="25" cy="25" r="20" stroke-dasharray="125.66" stroke-dashoffset="125.66"/>
+                  </svg>
+                  <div class="c-ring-num" id="cWeatherCount">0°</div>
+                </div>
+                <div class="c-gauge-info">
+                  <div class="c-gauge-lbl">Clima</div>
+                  <div class="c-gauge-main">Nublado</div>
+                  <div class="c-gauge-sub">Hum 58%</div>
+                </div>
+              </button>
+
+              <button class="c-gauge-card" id="cBatteryGauge">
+                <div class="c-ring-wrap">
+                  <svg class="c-ring-svg" viewBox="0 0 50 50">
+                    <circle class="c-ring-track" cx="25" cy="25" r="20"/>
+                    <circle class="c-ring-val" id="cBatteryArc" cx="25" cy="25" r="20" stroke-dasharray="125.66" stroke-dashoffset="125.66"/>
+                  </svg>
+                  <div class="c-ring-num" id="cBatteryCount">0%</div>
+                </div>
+                <div class="c-gauge-info">
+                  <div class="c-gauge-lbl">Energía</div>
+                  <div class="c-gauge-main">18h 20m</div>
+                  <div class="c-gauge-sub">Ear 92%</div>
+                </div>
+              </button>
+            </div>
+
+            <!-- Expanded Hardware Infographic -->
+            <div class="c-infographic" id="cInfographic">
+              <div class="c-infographic-inner">
+                <div class="c-info-box" id="cInfoContent"></div>
+              </div>
+            </div>
+
+            <!-- Tactile Machined 3D Vinyl Deck -->
+            <div class="c-vinyl-wrap">
+              <div class="vinyl-card-3d" id="cVinyl3d" title="Toca o desliza el plato para girar 180°">
+                <div class="vinyl-face c-vinyl-face front">
+                  <canvas class="vinyl-canvas" id="cVinylCanvas" width="192" height="192"></canvas>
+                  <div class="vinyl-meta">
+                    <div class="vinyl-kicker">
+                      <span class="c-orange-dot"></span>
+                      <span>DECK 01 · CMF BUDS</span>
+                    </div>
+                    <div class="vinyl-title" id="cTrackTitle">A Walk</div>
+                    <div class="vinyl-artist" id="cTrackArtist">Tycho · Studio Master</div>
+                    <div class="vinyl-controls">
+                      <button class="v-ctrl-btn c-ctrl-primary" data-c-play aria-label="Pausar o reproducir">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                      </button>
+                      <button class="v-ctrl-btn" data-c-next aria-label="Siguiente pista">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4" fill="currentColor"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                      </button>
+                      <span class="vinyl-flip-tag">PLATO 180° ↻</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="vinyl-face c-vinyl-face back">
+                  <div class="c-album-art">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.3"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="4"/></svg>
+                  </div>
+                  <div class="vinyl-meta">
+                    <div class="vinyl-kicker">
+                      <span style="color:var(--c-accent);">PEAK EQ · #FF4D00</span>
+                      <span class="vinyl-flip-tag">VOLVER ↺</span>
+                    </div>
+                    <canvas class="eq-canvas" id="cEqCanvas" width="320" height="104"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CMF Hardware Keycap Favorites -->
+          <div class="c-apps-area" id="cAppsArea"></div>
+
+          <!-- 52px Anodized Aluminum CMF Dock + 5-Key Tape Drawer -->
+          <div class="c-dock-wrap">
+            <!-- Horizontal 5-Key Mechanical Tape Drawer -->
+            <div class="c-tape-drawer" id="cTapeDrawer" role="menu">
+              <button class="c-tape-key selected" data-ctool="CALC"><span>CALC</span></button>
+              <button class="c-tape-key" data-ctool="CAM"><span>CAM</span></button>
+              <button class="c-tape-key" data-ctool="TEL"><span>TEL</span></button>
+              <button class="c-tape-key" data-ctool="WA"><span>WA</span></button>
+              <button class="c-tape-key" data-ctool="REL"><span>REL</span></button>
+            </div>
+
+            <div class="c-dock">
+              <button class="c-keywell-btn" id="cBtnAI">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+                <span>IA</span>
+              </button>
+
+              <!-- Center Knurled 12-LED Radial LUZ Trigger -->
+              <button class="c-luz-dial" id="cLuzDial" title="Mantén pulsado y desliza para encender 3/6/9/12 LEDs">
+                <canvas class="c-luz-canvas" id="cLuzCanvas" width="112" height="112"></canvas>
+                <div class="c-luz-core">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg>
+                </div>
+              </button>
+
+              <button class="c-keywell-btn" id="cBtnTool" title="Toca para abrir · Mantén 320ms para cajón mecánico">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><line x1="8" y1="8" x2="16" y2="8"/><circle cx="9" cy="13" r="0.8" fill="currentColor"/><circle cx="15" cy="13" r="0.8" fill="currentColor"/><circle cx="9" cy="17" r="0.8" fill="currentColor"/><circle cx="15" cy="17" r="0.8" fill="currentColor"/></svg>
+                <span id="cToolLabel">CALC</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Engraved Millimeter A-Z Rail + 48px Lens -->
+        <div class="az-rail" id="cAzRail" aria-label="Regla milimétrica A a Z"></div>
+        <div class="az-lens c-az-lens" id="cAzLens">A</div>
+
+        <!-- Overlay: CMF AI Pod -->
+        <div class="sheet-backdrop" id="cAiSheet">
+          <div class="ios-sheet c-sheet" role="dialog" aria-label="Instrumento IA CMF">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+              <span class="sheet-title">CMF Studio IA · Matriz Naranja</span>
+              <button class="sheet-action" style="color:var(--c-accent);" data-close-sheet="cAiSheet">CERRAR</button>
+            </div>
+            <canvas class="ai-canvas" id="cAiCanvas" width="660" height="152"></canvas>
+            <div class="ai-prompts">
+              <button class="ai-prompt-chip" data-c-prompt="Telemetría óptima: batería al 84% (31.4°C), 144 Hz estables y CMF Buds conectados al 92%.">Diagnóstico</button>
+              <button class="ai-prompt-chip" data-c-prompt="Temporizador Pomodoro de 25 minutos iniciado en el anillo orbital de segundos.">Pomodoro 25m</button>
+              <button class="ai-prompt-chip" data-c-prompt="Próximo evento: Revisión de diseño Aura 2.0 hoy a las 16:30.">Agenda</button>
+            </div>
+            <div class="ai-response" id="cAiResp">Instrumento IA listo. Selecciona un módulo de telemetría o acción rápida.</div>
+          </div>
+        </div>
+
+        <!-- Overlay: Working CMF Calculator -->
+        <div class="sheet-backdrop" id="cCalcSheet">
+          <div class="ios-sheet c-sheet" role="dialog" aria-label="Calculadora CMF Braun">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+              <span class="sheet-title">Calculadora CMF · Braun ET66</span>
+              <button class="sheet-action" style="color:var(--c-accent);" data-close-sheet="cCalcSheet">CERRAR</button>
+            </div>
+            <div class="calc-display">
+              <div class="calc-expr" id="cCalcExpr"></div>
+              <div class="calc-val" id="cCalcVal">0</div>
+            </div>
+            <div class="calc-grid" id="cCalcGrid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="placard-hint">Toca cualquier app para ver el <strong>Dot-Matrix Ripple</strong> exacto · Toca los <strong>Micro-Gauges</strong> · Mantén el dial <strong>LUZ 12-LED</strong> o <strong>CALC</strong> (320ms).</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ========================================================================
+     SHARED STATE & UTILITIES
+     ======================================================================== */
+  let speedMul = 1; // 1 for 144Hz, 2.857 for Slow-Mo (0.35x)
+  const isLight = () => document.documentElement.getAttribute('data-theme') === 'light';
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms * speedMul));
+
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function animateNumber(el, from, to, suffix, duration = 680) {
+    const start = performance.now();
+    const dur = duration * speedMul;
+    function step(now) {
+      const p = Math.min(1, (now - start) / dur);
+      const val = Math.round(from + (to - from) * easeOutCubic(p));
+      el.textContent = val + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* Bespoke 1.5px stroke currentColor SVG icon library */
+  const ICONS = {
+    msg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
+    cam: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+    music: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+    wallet: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/><circle cx="17" cy="14.5" r="1" fill="currentColor"/></svg>`,
+    notes: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`,
+    spark: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg>`,
+    mail: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>`,
+    map: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>`,
+    cal: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+    chev: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
+  };
+
+  /* Global Studio Controls */
+  document.querySelectorAll('[data-theme-set]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const theme = btn.dataset.themeSet;
+      document.documentElement.setAttribute('data-theme', theme);
+      document.querySelectorAll('[data-theme-set]').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  document.querySelectorAll('[data-speed-set]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sp = btn.dataset.speedSet;
+      document.documentElement.setAttribute('data-speed', sp);
+      speedMul = sp === 'slow' ? 2.857 : 1;
+      document.querySelectorAll('[data-speed-set]').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  /* Toast Helper */
+  const toastTimers = {};
+  function showToast(phoneKey, text) {
+    const el = document.getElementById(phoneKey + 'Toast');
+    const txt = document.getElementById(phoneKey + 'ToastText');
+    txt.textContent = text;
+    el.classList.add('show');
+    clearTimeout(toastTimers[phoneKey]);
+    toastTimers[phoneKey] = setTimeout(() => el.classList.remove('show'), 1900 * speedMul);
+  }
+
+  /* Live Clock Sync */
+  function updateClocks() {
+    const d = new Date();
+    const h = String(d.getHours()).padStart(2, '0');
+    const m = String(d.getMinutes()).padStart(2, '0');
+    const s = String(d.getSeconds()).padStart(2, '0');
+    document.getElementById('nHour').textContent = h;
+    document.getElementById('nMin').textContent = m;
+    document.getElementById('cHour').textContent = h;
+    document.getElementById('cMin').textContent = m;
+    document.getElementById('cSecNum').textContent = s;
+  }
+  updateClocks();
+  setInterval(updateClocks, 1000);
+
+  /* Sheet Open / Close with Depth Blur */
+  function openSheet(phoneId, sheetId) {
+    document.getElementById(phoneId).classList.add('depth-blur');
+    document.getElementById(sheetId).classList.add('open');
+  }
+  function closeSheet(phoneId, sheetId) {
+    document.getElementById(sheetId).classList.remove('open');
+    const anyOpen = document.querySelectorAll(`#${phoneId} .sheet-backdrop.open`).length > 0;
+    if (!anyOpen) document.getElementById(phoneId).classList.remove('depth-blur');
+  }
+
+  document.querySelectorAll('.sheet-backdrop').forEach((bg) => {
+    bg.addEventListener('click', (e) => {
+      if (e.target === bg) {
+        const phoneId = bg.closest('.phone-screen').id;
+        closeSheet(phoneId, bg.id);
+      }
+    });
+  });
+  document.querySelectorAll('[data-close-sheet]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sheetId = btn.dataset.closeSheet;
+      const phoneId = document.getElementById(sheetId).closest('.phone-screen').id;
+      closeSheet(phoneId, sheetId);
+    });
+  });
+
+  /* ========================================================================
+     APP LISTS & A-Z RAIL ENGINE (BOTH PHONES)
+     ======================================================================== */
+  const N_FAVS = [
+    { name: 'WhatsApp', meta: '2 sin leer', icon: 'msg' },
+    { name: 'Cámara', meta: 'RAW · 50 MP', icon: 'cam' },
+    { name: 'Spotify', meta: 'Kiasmos · En cola', icon: 'music' },
+    { name: 'Finanzas', meta: 'Carpeta · 3 apps', icon: 'wallet', folder: ['BBVA', 'Nubank', 'Splitwise'] },
+    { name: 'Notas', meta: 'Sincronizado', icon: 'notes' },
+  ];
+
+  const C_FAVS = [
+    { name: 'Mensajes', meta: 'Chat · Activo', icon: 'msg' },
+    { name: 'Cámara Pro', meta: 'LUT CMF', icon: 'cam' },
+    { name: 'IA', meta: 'Carpeta · 3 apps', icon: 'spark', folder: ['Gemini', 'DeepSeek', 'Perplexity'] },
+    { name: 'Mapas', meta: 'Madrid · 14 min', icon: 'map' },
+    { name: 'Calendario', meta: '16:30 Revisión', icon: 'cal' },
+  ];
+
+  const ALL_APPS = [
+    'Ajustes', 'Archivos', 'BBVA', 'Calendario', 'Cámara', 'ChatGPT', 'Clima',
+    'DeepSeek', 'Discord', 'Drive', 'Fotos', 'Gallery', 'Gemini', 'Gmail',
+    'Instagram', 'Mapas', 'Mensajes', 'Música', 'Notas', 'Nubank', 'Perplexity',
+    'Reloj', 'Splitwise', 'Spotify', 'Telegram', 'Uber', 'WhatsApp', 'YouTube'
+  ];
+
+  function renderNothingApps(filterLetter = null) {
+    const area = document.getElementById('nAppsArea');
+    area.innerHTML = '';
+    const list = filterLetter
+      ? ALL_APPS.filter((a) => a[0].toUpperCase() === filterLetter).map((name) => ({ name, meta: `Índice ${filterLetter}`, icon: 'spark' }))
+      : N_FAVS;
+
+    if (list.length === 0) {
+      area.innerHTML = `<div class="notif-empty">Sin apps con la letra "${filterLetter}"</div>`;
+      return;
+    }
+
+    list.forEach((app) => {
+      if (app.folder) {
+        const row = document.createElement('button');
+        row.className = 'n-app-row n-folder-row';
+        row.id = 'nFolderFinanzas';
+        row.innerHTML = `
+          <div class="n-app-icon">${ICONS[app.icon]}</div>
+          <div class="n-app-text">
+            <span class="n-app-name">${app.name}</span>
+            <span class="n-app-meta">${app.meta}</span>
+          </div>
+          <span class="n-folder-chevron">${ICONS.chev}</span>
+        `;
+        const cap = document.createElement('div');
+        cap.className = 'inline-folder-capsule';
+        cap.id = 'nFolderCapsule';
+        cap.innerHTML = `<div class="inline-folder-inner">${app.folder.map((sub) => `
+          <button class="folder-sub-chip" data-launch-n="${sub}">
+            ${ICONS.wallet}<span>${sub}</span>
+          </button>`).join('')}</div>`;
+        row.addEventListener('click', () => {
+          row.classList.toggle('open');
+          cap.classList.toggle('open');
+        });
+        cap.querySelectorAll('[data-launch-n]').forEach((b) => {
+          b.addEventListener('click', () => showToast('n', `Abriendo ${b.dataset.launchN}`));
+        });
+        area.appendChild(row);
+        area.appendChild(cap);
+      } else {
+        const row = document.createElement('button');
+        row.className = 'n-app-row';
+        row.innerHTML = `
+          <div class="n-app-icon">${ICONS[app.icon]}</div>
+          <div class="n-app-text">
+            <span class="n-app-name">${app.name}</span>
+            <span class="n-app-meta">${app.meta}</span>
+          </div>
+        `;
+        row.addEventListener('click', () => showToast('n', `Abriendo ${app.name}`));
+        area.appendChild(row);
+      }
+    });
+  }
+
+  function renderCmfApps(filterLetter = null) {
+    const area = document.getElementById('cAppsArea');
+    area.innerHTML = '';
+    const list = filterLetter
+      ? ALL_APPS.filter((a) => a[0].toUpperCase() === filterLetter).map((name) => ({ name, meta: `Índice ${filterLetter}`, icon: 'spark' }))
+      : C_FAVS;
+
+    if (list.length === 0) {
+      area.innerHTML = `<div class="notif-empty">Sin apps con "${filterLetter}"</div>`;
+      return;
+    }
+
+    list.forEach((app) => {
+      if (app.folder) {
+        const row = document.createElement('button');
+        row.className = 'c-app-row n-folder-row';
+        row.id = 'cFolderIA';
+        row.innerHTML = `
+          <div class="c-keycap">${ICONS[app.icon]}</div>
+          <div class="n-app-text">
+            <span class="n-app-name">${app.name}</span>
+            <span class="n-app-meta">${app.meta}</span>
+          </div>
+          <span class="n-folder-chevron">${ICONS.chev}</span>
+        `;
+        const cap = document.createElement('div');
+        cap.className = 'inline-folder-capsule';
+        cap.id = 'cFolderCapsule';
+        cap.innerHTML = `<div class="inline-folder-inner">${app.folder.map((sub) => `
+          <button class="folder-sub-chip c-folder-sub" data-launch-c="${sub}">
+            ${ICONS.spark}<span>${sub}</span>
+          </button>`).join('')}</div>`;
+        row.addEventListener('click', (e) => {
+          triggerCmfRipple(e);
+          row.classList.toggle('open');
+          cap.classList.toggle('open');
+        });
+        cap.querySelectorAll('[data-launch-c]').forEach((b) => {
+          b.addEventListener('click', (e) => {
+            triggerCmfRipple(e);
+            showToast('c', `Ejecutando ${b.dataset.launchC}`);
+          });
+        });
+        area.appendChild(row);
+        area.appendChild(cap);
+      } else {
+        const row = document.createElement('button');
+        row.className = 'c-app-row';
+        row.innerHTML = `
+          <div class="c-keycap">${ICONS[app.icon]}</div>
+          <div class="n-app-text">
+            <span class="n-app-name">${app.name}</span>
+            <span class="n-app-meta">${app.meta}</span>
+          </div>
+        `;
+        row.addEventListener('click', (e) => {
+          triggerCmfRipple(e);
+          showToast('c', `Ejecutando ${app.name}`);
+        });
+        area.appendChild(row);
+      }
+    });
+  }
+
+  renderNothingApps();
+  renderCmfApps();
+
+  /* Build Interactive A-Z Rails */
+  const LETTERS = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('').filter((l) => l !== 'Ñ');
+  function setupAzRail(railId, lensId, phoneId, isCmf, renderFn) {
+    const rail = document.getElementById(railId);
+    const lens = document.getElementById(lensId);
+    const phone = document.getElementById(phoneId);
+
+    rail.innerHTML = LETTERS.map((ch, idx) => {
+      const major = idx % 5 === 0 ? ' major' : '';
+      return isCmf
+        ? `<span class="az-letter${major}" data-ch="${ch}"><span class="az-tick"></span><span>${ch}</span></span>`
+        : `<span class="az-letter" data-ch="${ch}">${ch}</span>`;
+    }).join('');
+
+    const nodes = Array.from(rail.querySelectorAll('.az-letter'));
+    let dragging = false;
+    let currentCh = null;
+
+    function updateFromClientY(clientY) {
+      const rect = rail.getBoundingClientRect();
+      const phoneRect = phone.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(0.999, (clientY - rect.top) / rect.height));
+      const idx = Math.floor(ratio * LETTERS.length);
+      const ch = LETTERS[idx];
+      nodes.forEach((n, i) => n.classList.toggle('active', i === idx));
+      lens.textContent = ch;
+      lens.style.top = `${Math.max(120, Math.min(680, clientY - phoneRect.top))}px`;
+      lens.classList.add('show');
+      if (ch !== currentCh) {
+        currentCh = ch;
+        renderFn(ch);
+      }
+    }
+
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+      lens.classList.remove('show');
+      nodes.forEach((n) => n.classList.remove('active'));
+      setTimeout(() => {
+        if (!dragging) {
+          currentCh = null;
+          renderFn(null);
+        }
+      }, 900 * speedMul);
+    }
+
+    rail.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      rail.setPointerCapture(e.pointerId);
+      updateFromClientY(e.clientY);
+    });
+    rail.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      updateFromClientY(e.clientY);
+    });
+    rail.addEventListener('pointerup', endDrag);
+    rail.addEventListener('pointercancel', endDrag);
+
+    return {
+      simulate(ch) {
+        const idx = LETTERS.indexOf(ch);
+        if (idx < 0) return;
+        const rect = rail.getBoundingClientRect();
+        const y = rect.top + (idx + 0.5) / LETTERS.length * rect.height;
+        dragging = true;
+        updateFromClientY(y);
+      },
+      stop() { endDrag(); }
+    };
+  }
+
+  const nAzCtrl = setupAzRail('nAzRail', 'nAzLens', 'phone-nothing', false, renderNothingApps);
+  const cAzCtrl = setupAzRail('cAzRail', 'cAzLens', 'phone-cmf', true, renderCmfApps);
+
+  /* ========================================================================
+     PHONE 01 INTERACTIONS — NOTHING OS 4.0 LIQUID GLYPH
+     ======================================================================== */
+  // Clock Morph (Space Grotesk <-> N-Dot)
+  const nClockBtn = document.getElementById('nClockBtn');
+  const nClockModeTag = document.getElementById('nClockModeTag');
+  function toggleNothingClock() {
+    nClockBtn.classList.add('morphing');
+    setTimeout(() => {
+      const isDot = nClockBtn.classList.toggle('dot-mode');
+      nClockModeTag.textContent = isDot ? 'N-DOT' : 'SPACE';
+      nClockBtn.classList.remove('morphing');
+    }, 140 * speedMul);
+  }
+  nClockBtn.addEventListener('click', toggleNothingClock);
+
+  // Weather Card Expand + Staircase Chart Animation
+  const nWeatherCard = document.getElementById('nWeatherCard');
+  function toggleNothingWeather(forceState) {
+    const next = typeof forceState === 'boolean' ? forceState : !nWeatherCard.classList.contains('expanded');
+    nWeatherCard.classList.toggle('expanded', next);
+    nWeatherCard.setAttribute('aria-expanded', String(next));
+    const bars = nWeatherCard.querySelectorAll('.n-stair-bar');
+    const temps = nWeatherCard.querySelectorAll('.n-stair-temp');
+    if (next) {
+      bars.forEach((b, i) => {
+        b.style.height = '0%';
+        setTimeout(() => { b.style.height = b.dataset.h; }, (40 + i * 55) * speedMul);
+      });
+      temps.forEach((t) => animateNumber(t, 0, Number(t.dataset.target), '°', 560));
+    } else {
+      bars.forEach((b) => { b.style.height = '0%'; });
+    }
+  }
+  nWeatherCard.addEventListener('click', () => toggleNothingWeather());
+
+  // Notifications Sheet with Swipe-to-Dismiss
+  let nNotifs = [
+    { id: 1, app: 'WhatsApp', time: 'Ahora', msg: 'Elena: ¿Probamos el nuevo launcher en el Edge 50 Ultra hoy?' },
+    { id: 2, app: 'BBVA', time: 'Hace 8m', msg: 'Pago contactless aprobado · Café de especialidad 4,20 €' },
+    { id: 3, app: 'Calendario', time: 'Hace 22m', msg: 'Revisión Aura 2.0 · Comienza a las 16:30 en Estudio' },
+  ];
+
+  function renderNotifs() {
+    const list = document.getElementById('nNotifList');
+    const countEl = document.getElementById('nNotifCount');
+    const dotEl = document.getElementById('nNotifDot');
+    countEl.textContent = nNotifs.length > 0 ? `${nNotifs.length} NOTIF` : 'SIN NOTIF';
+    dotEl.style.opacity = nNotifs.length > 0 ? '1' : '0.2';
+
+    if (nNotifs.length === 0) {
+      list.innerHTML = `<div class="notif-empty">Todo limpio · Cero distracciones</div>`;
+      return;
+    }
+
+    list.innerHTML = '';
+    nNotifs.forEach((item) => {
+      const card = document.createElement('div');
+      card.className = 'notif-item';
+      card.innerHTML = `
+        <div class="notif-top">
+          <span class="notif-app">${item.app}</span>
+          <span class="notif-time">${item.time} · desliza →</span>
+        </div>
+        <div class="notif-msg">${item.msg}</div>
+      `;
+      let startX = 0, dx = 0, swiping = false;
+      card.addEventListener('pointerdown', (e) => {
+        swiping = true;
+        startX = e.clientX;
+        dx = 0;
+        card.classList.add('swiping');
+        card.setPointerCapture(e.pointerId);
+      });
+      card.addEventListener('pointermove', (e) => {
+        if (!swiping) return;
+        dx = e.clientX - startX;
+        card.style.transform = `translateX(${dx}px)`;
+        card.style.opacity = String(Math.max(0.2, 1 - Math.abs(dx) / 190));
+      });
+      const finishSwipe = () => {
+        if (!swiping) return;
+        swiping = false;
+        card.classList.remove('swiping');
+        if (Math.abs(dx) > 72) {
+          card.style.transform = `translateX(${dx > 0 ? 320 : -320}px)`;
+          card.style.opacity = '0';
+          setTimeout(() => {
+            nNotifs = nNotifs.filter((n) => n.id !== item.id);
+            renderNotifs();
+          }, 200 * speedMul);
+        } else {
+          card.style.transform = '';
+          card.style.opacity = '';
+        }
+      };
+      card.addEventListener('pointerup', finishSwipe);
+      card.addEventListener('pointercancel', finishSwipe);
+      list.appendChild(card);
+    });
+  }
+  renderNotifs();
+
+  document.getElementById('nNotifChip').addEventListener('click', () => openSheet('phone-nothing', 'nNotifSheet'));
+  document.getElementById('nToggleNotif').addEventListener('click', () => openSheet('phone-nothing', 'nNotifSheet'));
+  document.getElementById('nClearNotifs').addEventListener('click', () => {
+    nNotifs = [];
+    renderNotifs();
+  });
+
+  // Liquid Media Morph + 3D Vinyl Flip (Nothing)
+  const nWidgetStage = document.getElementById('nWidgetStage');
+  const nToggleMusicBtn = document.getElementById('nToggleMusic');
+  const nVinyl3d = document.getElementById('nVinyl3d');
+  let nMediaOn = false, nPlaying = true, nTrackIdx = 0;
+  const N_TRACKS = [
+    { t: 'Blurred', a: 'Kiasmos · 24-bit' },
+    { t: 'Breathe', a: 'Télépopmusik · Hi-Res' },
+    { t: 'Looped', a: 'Kiasmos · Vinyl Master' }
+  ];
+
+  function setNothingMusic(on) {
+    nMediaOn = on;
+    nWidgetStage.classList.toggle('media-on', on);
+    nToggleMusicBtn.classList.toggle('active-red', on);
+    if (!on) nVinyl3d.classList.remove('flipped');
+  }
+  nToggleMusicBtn.addEventListener('click', () => setNothingMusic(!nMediaOn));
+
+  function attachVinylFlip(el, onPlay, onNext) {
+    let sx = 0, moved = false;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      sx = e.clientX;
+      moved = false;
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (sx && Math.abs(e.clientX - sx) > 26) moved = true;
+    });
+    el.addEventListener('pointerup', (e) => {
+      if (e.target.closest('button')) return;
+      el.classList.toggle('flipped');
+      sx = 0;
+    });
+    el.querySelectorAll('[data-n-play],[data-c-play]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); onPlay(); }));
+    el.querySelectorAll('[data-n-next],[data-c-next]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); onNext(); }));
+  }
+
+  attachVinylFlip(
+    nVinyl3d,
+    () => { nPlaying = !nPlaying; showToast('n', nPlaying ? 'Reproduciendo' : 'En pausa'); },
+    () => {
+      nTrackIdx = (nTrackIdx + 1) % N_TRACKS.length;
+      document.getElementById('nTrackTitle').textContent = N_TRACKS[nTrackIdx].t;
+      document.getElementById('nTrackArtist').textContent = N_TRACKS[nTrackIdx].a;
+    }
+  );
+
+  // Hold-to-Glide Volumetric Flashlight (Nothing)
+  const nBtnLuz = document.getElementById('nBtnLuz');
+  const nLightCone = document.getElementById('nLightCone');
+  const nLightBadge = document.getElementById('nLightBadge');
+  const nLuzLabel = document.getElementById('nLuzLabel');
+  let nLuzLevel = 0; // 0, 25, 50, 75, 100
+  function setNothingLuz(level) {
+    nLuzLevel = level;
+    nBtnLuz.classList.toggle('lit', level > 0);
+    nLuzLabel.textContent = level > 0 ? `${level}%` : 'LUZ';
+    if (level === 0) {
+      nLightCone.style.opacity = '0';
+      nLightBadge.classList.remove('show');
+    } else {
+      const alpha = 0.14 + (level / 100) * 0.42;
+      nLightCone.style.background = `radial-gradient(ellipse 70% 85% at 50% 92%, rgba(255,250,242,${alpha}) 0%, rgba(255,244,230,${alpha * 0.45}) 42%, transparent 78%)`;
+      nLightCone.style.opacity = '1';
+      nLightBadge.textContent = level === 100 ? 'LUZ · MÁX' : `LUZ · ${level}%`;
+      nLightBadge.classList.add('show');
+    }
+  }
+
+  let nLuzStartY = 0, nLuzHolding = false, nLuzMoved = false;
+  nBtnLuz.addEventListener('pointerdown', (e) => {
+    nLuzHolding = true;
+    nLuzMoved = false;
+    nLuzStartY = e.clientY;
+    nBtnLuz.setPointerCapture(e.pointerId);
+    if (nLuzLevel === 0) setNothingLuz(50);
+  });
+  nBtnLuz.addEventListener('pointermove', (e) => {
+    if (!nLuzHolding) return;
+    const dy = nLuzStartY - e.clientY;
+    if (Math.abs(dy) > 10) nLuzMoved = true;
+    const steps = [0, 25, 50, 75, 100];
+    const idx = Math.max(0, Math.min(4, Math.round((dy + 60) / 35)));
+    setNothingLuz(steps[idx]);
+  });
+  nBtnLuz.addEventListener('pointerup', () => {
+    if (!nLuzHolding) return;
+    nLuzHolding = false;
+    if (!nLuzMoved && nLuzLevel > 0) {
+      // Quick tap cycles off if already lit from previous tap, or keeps on briefly
+    }
+    setTimeout(() => nLightBadge.classList.remove('show'), 900 * speedMul);
+  });
+  nBtnLuz.addEventListener('dblclick', () => setNothingLuz(0));
+
+  // Nothing AI Pod
+  document.getElementById('nBtnAI').addEventListener('click', () => openSheet('phone-nothing', 'nAiSheet'));
+  document.querySelectorAll('[data-n-prompt]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      document.getElementById('nAiResp').textContent = chip.dataset.nPrompt;
+    });
+  });
+
+  // Nothing Right Quick-Tool (Tap to launch / Hold 320ms -> Liquid Vertical Glass Capsule)
+  const nBtnTool = document.getElementById('nBtnTool');
+  const nToolCapsule = document.getElementById('nToolCapsule');
+  const nToolLabel = document.getElementById('nToolLabel');
+  let nActiveTool = 'CALC', nHoldTimer = null, nDidHold = false;
+
+  nBtnTool.addEventListener('pointerdown', () => {
+    nDidHold = false;
+    nHoldTimer = setTimeout(() => {
+      nDidHold = true;
+      nToolCapsule.classList.add('open');
+    }, 320);
+  });
+  nBtnTool.addEventListener('pointerup', () => {
+    clearTimeout(nHoldTimer);
+    if (!nDidHold) {
+      if (nToolCapsule.classList.contains('open')) {
+        nToolCapsule.classList.remove('open');
+      } else if (nActiveTool === 'CALC') {
+        openSheet('phone-nothing', 'nCalcSheet');
+      } else {
+        showToast('n', `Lanzando ${nActiveTool}`);
+      }
+    }
+  });
+  nBtnTool.addEventListener('pointerleave', () => clearTimeout(nHoldTimer));
+
+  nToolCapsule.querySelectorAll('.n-tool-opt').forEach((opt) => {
+    opt.addEventListener('click', () => {
+      nActiveTool = opt.dataset.tool;
+      nToolLabel.textContent = nActiveTool;
+      nToolCapsule.querySelectorAll('.n-tool-opt').forEach((o) => o.classList.toggle('selected', o === opt));
+      nToolCapsule.classList.remove('open');
+      showToast('n', `Acceso rápido → ${nActiveTool}`);
+    });
+  });
+
+  /* ========================================================================
+     PHONE 02 INTERACTIONS — CMF STUDIO OS · TACTILE CERAMIC
+     ======================================================================== */
+  // Dual Circular Micro-Gauges Count-Up & Infographic Expand
+  const cWeatherArc = document.getElementById('cWeatherArc');
+  const cBatteryArc = document.getElementById('cBatteryArc');
+  const cWeatherCount = document.getElementById('cWeatherCount');
+  const cBatteryCount = document.getElementById('cBatteryCount');
+
+  function runCmfGaugeCountUp() {
+    const circ = 125.66;
+    cWeatherArc.style.strokeDashoffset = String(circ);
+    cBatteryArc.style.strokeDashoffset = String(circ);
+    requestAnimationFrame(() => {
+      cWeatherArc.style.strokeDashoffset = String(circ * (1 - 0.62));
+      cBatteryArc.style.strokeDashoffset = String(circ * (1 - 0.84));
+    });
+    animateNumber(cWeatherCount, 0, 17, '°', 780);
+    animateNumber(cBatteryCount, 0, 84, '%', 840);
+  }
+  setTimeout(runCmfGaugeCountUp, 180);
+
+  const cInfographic = document.getElementById('cInfographic');
+  const cInfoContent = document.getElementById('cInfoContent');
+  const cWeatherGauge = document.getElementById('cWeatherGauge');
+  const cBatteryGauge = document.getElementById('cBatteryGauge');
+  const cToggleGaugeBtn = document.getElementById('cToggleGauge');
+  let cActiveGauge = null;
+
+  function toggleCmfGauge(type) {
+    if (cActiveGauge === type) {
+      cActiveGauge = null;
+      cInfographic.classList.remove('open');
+      cWeatherGauge.classList.remove('active');
+      cBatteryGauge.classList.remove('active');
+      cToggleGaugeBtn.classList.remove('active-orange');
+      return;
+    }
+    cActiveGauge = type;
+    cWeatherGauge.classList.toggle('active', type === 'weather');
+    cBatteryGauge.classList.toggle('active', type === 'battery');
+    cToggleGaugeBtn.classList.add('active-orange');
+
+    if (type === 'weather') {
+      cInfoContent.innerHTML = `
+        <div class="c-info-head"><span>TELEMETRÍA CLIMA · MADRID</span><span style="color:var(--c-accent);">17°C</span></div>
+        <div class="c-info-stats">
+          <div class="c-stat-pill"><div class="c-stat-k">HUMEDAD</div><div class="c-stat-v">58%</div></div>
+          <div class="c-stat-pill"><div class="c-stat-k">ÍNDICE UV</div><div class="c-stat-v">3 MOD</div></div>
+          <div class="c-stat-pill"><div class="c-stat-k">PRESIÓN</div><div class="c-stat-v">1018 hPa</div></div>
+        </div>
+      `;
+    } else {
+      cInfoContent.innerHTML = `
+        <div class="c-info-head"><span>TELEMETRÍA ENERGÍA · CELL 01</span><span style="color:var(--c-accent);">84%</span></div>
+        <div class="c-info-stats">
+          <div class="c-stat-pill"><div class="c-stat-k">TEMP BAT</div><div class="c-stat-v">31.4°C</div></div>
+          <div class="c-stat-pill"><div class="c-stat-k">AUTONOMÍA</div><div class="c-stat-v">18h 20m</div></div>
+          <div class="c-stat-pill"><div class="c-stat-k">CMF BUDS</div><div class="c-stat-v">92%</div></div>
+        </div>
+      `;
+    }
+    cInfographic.classList.add('open');
+  }
+
+  cWeatherGauge.addEventListener('click', () => toggleCmfGauge('weather'));
+  cBatteryGauge.addEventListener('click', () => toggleCmfGauge('battery'));
+  cToggleGaugeBtn.addEventListener('click', () => toggleCmfGauge(cActiveGauge === 'weather' ? 'battery' : 'weather'));
+
+  // Smart Auto-Collapse + Tactile Vinyl Deck (CMF)
+  const cInstrumentStage = document.getElementById('cInstrumentStage');
+  const cToggleMusicBtn = document.getElementById('cToggleMusic');
+  const cVinyl3d = document.getElementById('cVinyl3d');
+  let cMediaOn = false, cPlaying = true, cTrackIdx = 0;
+  const C_TRACKS = [
+    { t: 'A Walk', a: 'Tycho · Studio Master' },
+    { t: 'Awake', a: 'Tycho · Analog Tape' },
+    { t: 'Daydream', a: 'Tycho · 96kHz FLAC' }
+  ];
+
+  function setCmfMusic(on) {
+    cMediaOn = on;
+    cInstrumentStage.classList.toggle('media-on', on);
+    cToggleMusicBtn.classList.toggle('active-orange', on);
+    if (on) {
+      cInfographic.classList.remove('open');
+      cActiveGauge = null;
+      cWeatherGauge.classList.remove('active');
+      cBatteryGauge.classList.remove('active');
+    } else {
+      cVinyl3d.classList.remove('flipped');
+    }
+  }
+  cToggleMusicBtn.addEventListener('click', () => setCmfMusic(!cMediaOn));
+
+  attachVinylFlip(
+    cVinyl3d,
+    () => { cPlaying = !cPlaying; showToast('c', cPlaying ? 'Deck reproduciendo' : 'Deck en pausa'); },
+    () => {
+      cTrackIdx = (cTrackIdx + 1) % C_TRACKS.length;
+      document.getElementById('cTrackTitle').textContent = C_TRACKS[cTrackIdx].t;
+      document.getElementById('cTrackArtist').textContent = C_TRACKS[cTrackIdx].a;
+    }
+  );
+
+  // Knurled 12-LED Radial LUZ Trigger (CMF)
+  const cLuzDial = document.getElementById('cLuzDial');
+  const cLightCone = document.getElementById('cLightCone');
+  const cLightBadge = document.getElementById('cLightBadge');
+  let cLuzLeds = 0; // 0, 3, 6, 9, 12
+
+  function setCmfLuz(leds) {
+    cLuzLeds = leds;
+    cLuzDial.classList.toggle('lit', leds > 0);
+    if (leds === 0) {
+      cLightCone.style.opacity = '0';
+      cLightBadge.classList.remove('show');
+    } else {
+      const alpha = 0.14 + (leds / 12) * 0.42;
+      cLightCone.style.background = `radial-gradient(ellipse 68% 82% at 50% 91%, rgba(255,140,66,${alpha}) 0%, rgba(255,77,0,${alpha * 0.35}) 45%, transparent 78%)`;
+      cLightCone.style.opacity = '1';
+      cLightBadge.textContent = `LUZ · ${leds}/12 LED`;
+      cLightBadge.classList.add('show');
+    }
+  }
+
+  let cLuzStartY = 0, cLuzHolding = false;
+  cLuzDial.addEventListener('pointerdown', (e) => {
+    cLuzHolding = true;
+    cLuzStartY = e.clientY;
+    cLuzDial.setPointerCapture(e.pointerId);
+    if (cLuzLeds === 0) setCmfLuz(6);
+  });
+  cLuzDial.addEventListener('pointermove', (e) => {
+    if (!cLuzHolding) return;
+    const dy = cLuzStartY - e.clientY;
+    const steps = [0, 3, 6, 9, 12];
+    const idx = Math.max(0, Math.min(4, Math.round((dy + 60) / 35)));
+    setCmfLuz(steps[idx]);
+  });
+  cLuzDial.addEventListener('pointerup', () => {
+    cLuzHolding = false;
+    setTimeout(() => cLightBadge.classList.remove('show'), 900 * speedMul);
+  });
+  cLuzDial.addEventListener('dblclick', () => setCmfLuz(0));
+
+  // CMF AI Pod
+  document.getElementById('cBtnAI').addEventListener('click', () => openSheet('phone-cmf', 'cAiSheet'));
+  document.querySelectorAll('[data-c-prompt]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      document.getElementById('cAiResp').textContent = chip.dataset.cPrompt;
+    });
+  });
+
+  // CMF Right Keywell (Tap -> Launch / Hold 320ms -> 5-Key Horizontal Mechanical Tape Drawer)
+  const cBtnTool = document.getElementById('cBtnTool');
+  const cTapeDrawer = document.getElementById('cTapeDrawer');
+  const cToolLabel = document.getElementById('cToolLabel');
+  let cActiveTool = 'CALC', cHoldTimer = null, cDidHold = false;
+
+  cBtnTool.addEventListener('pointerdown', () => {
+    cDidHold = false;
+    cHoldTimer = setTimeout(() => {
+      cDidHold = true;
+      cTapeDrawer.classList.add('open');
+    }, 320);
+  });
+  cBtnTool.addEventListener('pointerup', () => {
+    clearTimeout(cHoldTimer);
+    if (!cDidHold) {
+      if (cTapeDrawer.classList.contains('open')) {
+        cTapeDrawer.classList.remove('open');
+      } else if (cActiveTool === 'CALC') {
+        openSheet('phone-cmf', 'cCalcSheet');
+      } else {
+        showToast('c', `Lanzando ${cActiveTool}`);
+      }
+    }
+  });
+  cBtnTool.addEventListener('pointerleave', () => clearTimeout(cHoldTimer));
+
+  cTapeDrawer.querySelectorAll('.c-tape-key').forEach((key) => {
+    key.addEventListener('click', () => {
+      cActiveTool = key.dataset.ctool;
+      cToolLabel.textContent = cActiveTool;
+      cTapeDrawer.querySelectorAll('.c-tape-key').forEach((k) => k.classList.toggle('selected', k === key));
+      cTapeDrawer.classList.remove('open');
+      showToast('c', `Tecla asignada → ${cActiveTool}`);
+    });
+  });
+
+  /* ========================================================================
+     WORKING CALCULATOR ENGINE (BOTH PHONES)
+     ======================================================================== */
+  function buildCalculator(gridId, valId, exprId, eqClass) {
+    const grid = document.getElementById(gridId);
+    const valEl = document.getElementById(valId);
+    const exprEl = document.getElementById(exprId);
+    const keys = [
+      'C', '⌫', '%', '÷',
+      '7', '8', '9', '×',
+      '4', '5', '6', '−',
+      '1', '2', '3', '+',
+      '0', '.', '='
+    ];
+    let current = '0', expr = '', resetNext = false;
+
+    function safeEval(str) {
+      const clean = str.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+      if (!/^[0-9+\-*/.%() ]+$/.test(clean)) return 'Error';
+      try {
+        const res = Function(`"use strict"; return (${clean})`)();
+        if (!Number.isFinite(res)) return 'Error';
+        return String(Math.round(res * 1e6) / 1e6);
+      } catch {
+        return 'Error';
+      }
+    }
+
+    grid.innerHTML = '';
+    keys.forEach((k) => {
+      const btn = document.createElement('button');
+      btn.className = 'calc-key';
+      if (['C', '⌫', '%', '÷', '×', '−', '+'].includes(k)) btn.classList.add('op');
+      if (k === '0') btn.classList.add('span-2');
+      if (k === '=') btn.classList.add(eqClass);
+      btn.textContent = k;
+      btn.addEventListener('click', () => {
+        if (k === 'C') {
+          current = '0'; expr = ''; resetNext = false;
+        } else if (k === '⌫') {
+          current = current.length > 1 ? current.slice(0, -1) : '0';
+        } else if (k === '=') {
+          if (expr || current) {
+            const full = expr + current;
+            exprEl.textContent = full + ' =';
+            current = safeEval(full);
+            expr = '';
+            resetNext = true;
+            valEl.textContent = current;
+            return;
+          }
+        } else if (['+', '−', '×', '÷', '%'].includes(k)) {
+          expr = (expr && resetNext ? current : expr + current) + ' ' + k + ' ';
+          resetNext = true;
+        } else {
+          if (resetNext || current === '0') {
+            current = k === '.' ? '0.' : k;
+            resetNext = false;
+          } else {
+            if (k === '.' && current.includes('.')) return;
+            current += k;
+          }
+        }
+        exprEl.textContent = expr;
+        valEl.textContent = current;
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  buildCalculator('nCalcGrid', 'nCalcVal', 'nCalcExpr', 'eq-red');
+  buildCalculator('cCalcGrid', 'cCalcVal', 'cCalcExpr', 'eq-orange');
+
+  /* ========================================================================
+     EXACT-COORDINATE DOT-MATRIX LAUNCH RIPPLE (CMF)
+     ======================================================================== */
+  const cRippleCanvas = document.getElementById('cRippleCanvas');
+  const cRippleCtx = cRippleCanvas.getContext('2d');
+  const ripples = [];
+
+  function triggerCmfRipple(e) {
+    const rect = document.getElementById('phone-cmf').getBoundingClientRect();
+    const x = (e.clientX - rect.left) * 2;
+    const y = (e.clientY - rect.top) * 2;
+    ripples.push({ x, y, start: performance.now() });
+  }
+
+  /* ========================================================================
+     UNIFIED HiDPI CANVAS ANIMATION LOOP (LEDs, VINYLS, EQ, ORBITAL, RIPPLE)
+     ======================================================================== */
+  const nWeatherCtx = document.getElementById('nWeatherCanvas').getContext('2d');
+  const nVinylCtx   = document.getElementById('nVinylCanvas').getContext('2d');
+  const nEqCtx      = document.getElementById('nEqCanvas').getContext('2d');
+  const nAiCtx      = document.getElementById('nAiCanvas').getContext('2d');
+  const cOrbitalCtx = document.getElementById('cOrbitalCanvas').getContext('2d');
+  const cVinylCtx   = document.getElementById('cVinylCanvas').getContext('2d');
+  const cEqCtx      = document.getElementById('cEqCanvas').getContext('2d');
+  const cLuzCtx     = document.getElementById('cLuzCanvas').getContext('2d');
+  const cAiCtx      = document.getElementById('cAiCanvas').getContext('2d');
+
+  // 9x7 Sun+Cloud Weather Pattern
+  const WEATHER_SUN = [
+    [0,0,0,0,1,0,1,0,0],
+    [0,0,0,1,1,1,0,0,0],
+    [0,0,1,1,1,1,1,0,0],
+    [0,1,1,1,1,1,1,1,0],
+    [1,1,1,1,1,1,1,1,1],
+    [0,1,1,1,1,1,1,1,0],
+    [0,0,0,0,0,0,0,0,0],
+  ];
+
+  let vinylAngleN = 0, vinylAngleC = 0;
+  let lastTs = performance.now();
+
+  function drawVinyl(ctx, angle, accentHex, lightMode) {
+    const w = ctx.canvas.width, h = ctx.canvas.height;
+    const cx = w / 2, cy = h / 2, r = w * 0.44;
+    ctx.clearRect(0, 0, w, h);
+
+    // Outer circular progress track
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
+    ctx.strokeStyle = lightMode ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Active progress arc
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 1.32);
+    ctx.strokeStyle = accentHex;
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    // Spinning disc
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r - 2, 0, Math.PI * 2);
+    ctx.fillStyle = '#111116';
+    ctx.fill();
+
+    // Micro grooves
+    for (let gr = r * 0.42; gr < r - 6; gr += 7) {
+      ctx.beginPath();
+      ctx.arc(0, 0, gr, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    // Specular sheen wedge
+    const grad = ctx.createLinearGradient(-r, -r, r, r);
+    grad.addColorStop(0, 'rgba(255,255,255,0.18)');
+    grad.addColorStop(0.5, 'rgba(255,255,255,0)');
+    grad.addColorStop(1, 'rgba(255,255,255,0.12)');
+    ctx.beginPath();
+    ctx.arc(0, 0, r - 3, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Center label
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.31, 0, Math.PI * 2);
+    ctx.fillStyle = accentHex;
+    ctx.fill();
+
+    // Index dot on label
+    ctx.beginPath();
+    ctx.arc(r * 0.17, 0, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+
+    // Spindle hole
+    ctx.beginPath();
+    ctx.arc(0, 0, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#050507';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawEq5x15(ctx, t, accentHex, lightMode, active) {
+    const w = ctx.canvas.width, h = ctx.canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    const cols = 15, rows = 5;
+    const cellW = w / cols, cellH = h / rows;
+    const dotR = Math.min(cellW, cellH) * 0.28;
+    const offColor = lightMode ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.12)';
+    const onColor = lightMode ? '#141418' : '#F4F4F6';
+
+    for (let c = 0; c < cols; c++) {
+      const energy = active
+        ? (Math.sin(t * 0.0055 + c * 0.65) * 0.5 + 0.5) * 0.65 + (Math.cos(t * 0.009 - c * 0.4) * 0.5 + 0.5) * 0.35
+        : 0.16;
+      const litRows = Math.max(1, Math.round(energy * rows));
+      for (let r = 0; r < rows; r++) {
+        const fromBottom = rows - 1 - r;
+        const isLit = fromBottom < litRows;
+        const isPeak = fromBottom === litRows - 1 && litRows >= 4;
+        ctx.beginPath();
+        ctx.arc(c * cellW + cellW / 2, r * cellH + cellH / 2, dotR, 0, Math.PI * 2);
+        ctx.fillStyle = isPeak ? accentHex : (isLit ? onColor : offColor);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawAiWave(ctx, t, accentHex, lightMode) {
+    const w = ctx.canvas.width, h = ctx.canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    const cols = 15, rows = 5;
+    const cellW = w / cols, cellH = h / rows;
+    const dotR = 5.5;
+    const offColor = lightMode ? 'rgba(0,0,0,0.09)' : 'rgba(255,255,255,0.11)';
+
+    for (let c = 0; c < cols; c++) {
+      const waveY = (Math.sin(t * 0.004 + c * 0.5) * 0.5 + 0.5) * (rows - 1);
+      for (let r = 0; r < rows; r++) {
+        const dist = Math.abs(r - waveY);
+        ctx.beginPath();
+        ctx.arc(c * cellW + cellW / 2, r * cellH + cellH / 2, dotR * (dist < 0.9 ? 1.15 : 0.85), 0, Math.PI * 2);
+        if (dist < 0.75) {
+          ctx.fillStyle = accentHex;
+        } else if (dist < 1.55) {
+          ctx.fillStyle = lightMode ? 'rgba(18,18,22,0.55)' : 'rgba(255,255,255,0.55)';
+        } else {
+          ctx.fillStyle = offColor;
+        }
+        ctx.fill();
+      }
+    }
+  }
+
+  function renderFrame(ts) {
+    const dt = (ts - lastTs) / speedMul;
+    lastTs = ts;
+    const light = isLight();
+    const t = ts / speedMul;
+
+    // 1. Nothing 9x7 LED Weather Matrix
+    {
+      const ctx = nWeatherCtx;
+      const w = ctx.canvas.width, h = ctx.canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      const cw = w / 9, ch = h / 7;
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 9; c++) {
+          const isCloud = WEATHER_SUN[r][c] === 1;
+          const isSun = (r <= 2 && c >= 5 && ((r + c) % 2 === 0 || (r === 1 && c === 6)));
+          ctx.beginPath();
+          ctx.arc(c * cw + cw / 2, r * ch + ch / 2, 3.1, 0, Math.PI * 2);
+          if (isSun && !isCloud) {
+            const pulse = 0.55 + 0.45 * Math.sin(t * 0.004 + c);
+            ctx.fillStyle = `rgba(215, 25, 33, ${pulse})`;
+          } else if (isCloud) {
+            ctx.fillStyle = light ? '#141418' : '#F4F4F6';
+          } else {
+            ctx.fillStyle = light ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.09)';
+          }
+          ctx.fill();
+        }
+      }
+    }
+
+    // 2. Vinyl Platters & 5x15 EQs
+    if (nPlaying) vinylAngleN += dt * 0.0014;
+    if (cPlaying) vinylAngleC += dt * 0.0014;
+    drawVinyl(nVinylCtx, vinylAngleN, '#D71921', light);
+    drawVinyl(cVinylCtx, vinylAngleC, '#FF4D00', light);
+    drawEq5x15(nEqCtx, t, '#D71921', light, nPlaying);
+    drawEq5x15(cEqCtx, t, '#FF4D00', light, cPlaying);
+
+    // 3. AI Neural Waves
+    drawAiWave(nAiCtx, t, '#D71921', light);
+    drawAiWave(cAiCtx, t, '#FF4D00', light);
+
+    // 4. CMF 60-LED Orbital Seconds Ring
+    {
+      const ctx = cOrbitalCtx;
+      const w = ctx.canvas.width, h = ctx.canvas.height;
+      const cx = w / 2, cy = h / 2, rad = w * 0.43;
+      ctx.clearRect(0, 0, w, h);
+      const now = new Date();
+      const exactSec = now.getSeconds() + now.getMilliseconds() / 1000;
+      for (let i = 0; i < 60; i++) {
+        const ang = (i / 60) * Math.PI * 2 - Math.PI / 2;
+        const x = cx + Math.cos(ang) * rad;
+        const y = cy + Math.sin(ang) * rad;
+        const isHead = Math.floor(exactSec) === i;
+        const isLit = i <= exactSec;
+        ctx.beginPath();
+        ctx.arc(x, y, isHead ? 3.2 : (i % 5 === 0 ? 2.1 : 1.45), 0, Math.PI * 2);
+        if (isHead) ctx.fillStyle = '#FF4D00';
+        else if (isLit) ctx.fillStyle = light ? 'rgba(22,21,19,0.72)' : 'rgba(243,242,238,0.72)';
+        else ctx.fillStyle = light ? 'rgba(22,21,19,0.14)' : 'rgba(255,255,255,0.14)';
+        ctx.fill();
+      }
+    }
+
+    // 5. CMF 12-LED Radial LUZ Ring
+    {
+      const ctx = cLuzCtx;
+      const w = ctx.canvas.width, h = ctx.canvas.height;
+      const cx = w / 2, cy = h / 2, rad = 48;
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2 - Math.PI / 2;
+        const x = cx + Math.cos(ang) * rad;
+        const y = cy + Math.sin(ang) * rad;
+        const lit = i < cLuzLeds;
+        ctx.beginPath();
+        ctx.arc(x, y, lit ? 3.2 : 2.1, 0, Math.PI * 2);
+        ctx.fillStyle = lit ? '#FF4D00' : (light ? 'rgba(22,21,19,0.18)' : 'rgba(255,255,255,0.18)');
+        ctx.fill();
+      }
+    }
+
+    // 6. CMF Exact-Coordinate Dot-Matrix Launch Ripple
+    if (ripples.length > 0) {
+      const ctx = cRippleCtx;
+      ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+      const dur = 680 * speedMul;
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        const p = (ts - rp.start) / dur;
+        if (p >= 1) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        const radius = easeOutCubic(p) * 340;
+        const alpha = (1 - p) * 0.85;
+        const dots = 28;
+        for (let d = 0; d < dots; d++) {
+          const ang = (d / dots) * Math.PI * 2 + p * 0.35;
+          const dx = rp.x + Math.cos(ang) * radius;
+          const dy = rp.y + Math.sin(ang) * radius;
+          ctx.beginPath();
+          ctx.arc(dx, dy, 3.2 * (1 - p * 0.5), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 77, 0, ${alpha})`;
+          ctx.fill();
+        }
+      }
+    } else {
+      cRippleCtx.clearRect(0, 0, cRippleCanvas.width, cRippleCanvas.height);
+    }
+
+    requestAnimationFrame(renderFrame);
+  }
+  requestAnimationFrame(renderFrame);
+
+  /* ========================================================================
+     SYNCHRONIZED GUIDED DEMO ("DEMO GUIADA")
+     ======================================================================== */
+  const btnDemo = document.getElementById('btnDemo');
+  const btnDemoLabel = document.getElementById('btnDemoLabel');
+  const demoStatus = document.getElementById('demoStatus');
+  let demoRunning = false, demoAbort = false;
+
+  async function runGuidedDemo() {
+    if (demoRunning) {
+      demoAbort = true;
+      return;
+    }
+    demoRunning = true;
+    demoAbort = false;
+    btnDemo.classList.add('running');
+    btnDemoLabel.textContent = 'Detener Demo';
+
+    const step = async (label, fn, pauseMs) => {
+      if (demoAbort) return false;
+      demoStatus.textContent = label;
+      fn();
+      await wait(pauseMs);
+      return !demoAbort;
+    };
+
+    try {
+      // 1. Hero Morph & Gauge Infographic
+      if (!await step('01 · Reloj N-Dot & Telemetría CMF', () => {
+        toggleNothingClock();
+        toggleNothingWeather(true);
+        toggleCmfGauge('weather');
+      }, 1700)) return;
+
+      // 2. Music Morph + Auto-Collapse
+      if (!await step('02 · Liquid Vinyl Morph & Auto-Collapse', () => {
+        toggleNothingWeather(false);
+        setNothingMusic(true);
+        setCmfMusic(true);
+      }, 1500)) return;
+
+      // 3. Flip both vinyls 180°
+      if (!await step('03 · Giro 3D 180° → EQ LED 5×15', () => {
+        nVinyl3d.classList.add('flipped');
+        cVinyl3d.classList.add('flipped');
+      }, 1900)) return;
+
+      // 4. Pause music & Open Inline Folders
+      if (!await step('04 · Carpetas Inline (stagger 40ms)', () => {
+        setNothingMusic(false);
+        setCmfMusic(false);
+        document.getElementById('nFolderFinanzas')?.click();
+        document.getElementById('cFolderIA')?.click();
+      }, 1600)) return;
+
+      // 5. A-Z Rail Lens Glide
+      if (!await step('05 · Índice A–Z 144 Hz con Lente 48px', () => {
+        nAzCtrl.simulate('S');
+        cAzCtrl.simulate('G');
+      }, 1200)) return;
+      if (!await step('05 · Índice A–Z 144 Hz con Lente 48px', () => {
+        nAzCtrl.simulate('W');
+        cAzCtrl.simulate('M');
+      }, 1000)) return;
+      nAzCtrl.stop();
+      cAzCtrl.stop();
+
+      // 6. Volumetric Flashlight & 12-LED Dial
+      if (!await step('06 · Linterna Volumétrica & Dial 12-LED', () => {
+        setNothingLuz(75);
+        setCmfLuz(9);
+      }, 1500)) return;
+
+      // 7. Quick-Tool Switchers (Liquid Capsule & Mechanical Tape Drawer)
+      if (!await step('07 · Switchers Dock (Cápsula & Tape Drawer)', () => {
+        setNothingLuz(0);
+        setCmfLuz(0);
+        nToolCapsule.classList.add('open');
+        cTapeDrawer.classList.add('open');
+      }, 1800)) return;
+
+      // Clean reset
+      nToolCapsule.classList.remove('open');
+      cTapeDrawer.classList.remove('open');
+      toggleNothingClock();
+      if (document.getElementById('nFolderFinanzas')?.classList.contains('open')) document.getElementById('nFolderFinanzas').click();
+      if (document.getElementById('cFolderIA')?.classList.contains('open')) document.getElementById('cFolderIA').click();
+      if (cActiveGauge) toggleCmfGauge(cActiveGauge);
+      demoStatus.textContent = 'Demo completada';
+      await wait(1400);
+    } finally {
+      demoRunning = false;
+      demoAbort = false;
+      btnDemo.classList.remove('running');
+      btnDemoLabel.textContent = 'Demo Guiada';
+      demoStatus.textContent = '';
+    }
+  }
+
+  btnDemo.addEventListener('click', runGuidedDemo);
+})();
+</script>
+</body>
+</html>

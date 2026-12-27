@@ -18,6 +18,7 @@ data class NothingPalette(
     val scrim: Color,
     val accentRed: Color = NothingRed,
     val isDark: Boolean,
+    val isCmfCeramic: Boolean = false,
 )
 
 val NothingRed = Color(0xFFD71921)
@@ -85,6 +86,40 @@ val CmfAnodizedLightPalette = NothingPalette(
     isDark = false,
 )
 
+val CmfStudioCeramicDarkPalette = NothingPalette(
+    background = Color(0xFF0B0B0D),
+    surface = Color(0xFF151518),
+    surfaceElevated = Color(0xFF1E1E23),
+    invertedSurface = Color(0xFF151518),
+    invertedOnSurface = Color(0xFFF5F5F2),
+    textPrimary = Color(0xFFF5F5F2),
+    textSecondary = Color(0xFFA0A0A8),
+    textTertiary = Color(0xFF64646D),
+    border = Color(0x24FFFFFF),
+    dotGrid = Color(0x16FFFFFF),
+    scrim = Color(0xA80B0B0D),
+    accentRed = CmfSignalOrange,
+    isDark = true,
+    isCmfCeramic = true,
+)
+
+val CmfStudioCeramicLightPalette = NothingPalette(
+    background = Color(0xFFF2EFE9),
+    surface = Color(0xFFFAF8F4),
+    surfaceElevated = Color(0xFFFFFFFF),
+    invertedSurface = Color(0xFF141416),
+    invertedOnSurface = Color(0xFFF5F5F2),
+    textPrimary = Color(0xFF141416),
+    textSecondary = Color(0xFF5A5854),
+    textTertiary = Color(0xFF8C8982),
+    border = Color(0x1F141416),
+    dotGrid = Color(0x18141416),
+    scrim = Color(0x47141416),
+    accentRed = CmfSignalOrange,
+    isDark = false,
+    isCmfCeramic = true,
+)
+
 enum class ThemeMode(val label: String) {
     LIGHT("Claro"),
     DARK("Oscuro"),
@@ -93,7 +128,7 @@ enum class ThemeMode(val label: String) {
 }
 
 /**
- * 14 curated Nothing OS x CMF x Niagara visual skins.
+ * 15 curated Nothing OS x CMF x Niagara visual skins.
  */
 enum class NothingSkin(
     val label: String,
@@ -122,5 +157,10 @@ enum class NothingSkin(
         accentOverride = CmfSignalOrange,
         darkPaletteOverride = CmfAnodizedDarkPalette,
         lightPaletteOverride = CmfAnodizedLightPalette,
+    ),
+    CMF_STUDIO_CERAMIC(
+        label = "CMF Studio Cerámica",
+        darkPaletteOverride = CmfStudioCeramicDarkPalette,
+        lightPaletteOverride = CmfStudioCeramicLightPalette,
     ),
 }

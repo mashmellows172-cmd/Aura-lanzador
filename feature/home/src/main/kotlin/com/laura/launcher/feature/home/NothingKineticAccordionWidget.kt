@@ -250,6 +250,29 @@ fun NothingKineticAccordionWidget(
         )
     }
 
+    if (palette.isCmfCeramic && activeTarget == null && !isAzDragging) {
+        CmfDualMicroGaugesBar(
+            weather = weather,
+            batteryFleet = batteryFleet,
+            showIcons = showIcons,
+            onExpandWeather = {
+                manualTarget = "WEATHER"
+                onRefreshWeather()
+            },
+            onExpandBattery = {
+                manualTarget = "BATTERY"
+                onRefreshBattery()
+            },
+            modifier = modifier
+                .fillMaxWidth()
+                .graphicsLayer {
+                    scaleY = azScaleY
+                    alpha = azAlpha
+                },
+        )
+        return
+    }
+
     Row(
         modifier = modifier
             .fillMaxWidth()

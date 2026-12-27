@@ -636,387 +636,42 @@ fun HomeScreen(
                 ),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            // Interactive 4-Face Nothing OS Clock (long-press to switch face, tap for alarms)
-            val isNightOledGuardActive = config.oledNightGuardEnabled && (now.hour >= 22 || now.hour < 7)
-            val oledShiftX = if (isNightOledGuardActive) ((rotationTick % 3) - 1) * 1.5f else 0f
-            val oledShiftY = if (isNightOledGuardActive) (((rotationTick / 3) % 3) - 1) * 1.5f else 0f
-            val hourStr = remember(now) { now.format(DateTimeFormatter.ofPattern("HH")) }
-            val minStr = remember(now) { now.format(DateTimeFormatter.ofPattern("mm")) }
-            val secStr = remember(now) { now.format(DateTimeFormatter.ofPattern("ss")) }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .graphicsLayer {
-                        translationX = oledShiftX
-                        translationY = oledShiftY
-                        alpha = if (isNightOledGuardActive) 0.86f else 1f
-                    }
-                    .padding(top = 6.dp, bottom = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top,
-            ) {
-                Column {
-                    Box(
-                        modifier = Modifier
-                            .graphicsLayer {
-                                if (!focusModeActive) {
-                                    transformOrigin = TransformOrigin(0f, 0.5f)
-                                    val s = config.clockScale.coerceIn(0.75f, 1.30f)
-                                    scaleX = s
-                                    scaleY = s
-                                }
-                            }
-                            .combinedClickable(
-                            onClick = {
-                                if (!focusModeActive) {
-                                    runCatching {
-                                        context.startActivity(
-                                            Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                        )
-                                    }
-                                }
-                            },
-                            onDoubleClick = {
-                                focusModeActive = !focusModeActive
-                                if (focusModeActive) {
-                                    if (focusSecondsLeft <= 0) focusSecondsLeft = 25 * 60
-                                    focusRunning = true
-                                }
-                                if (motion.hapticsEnabled) {
-                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                }
-                            },
-                            onLongClick = {
-                                if (!focusModeActive) {
-                                    clockFaceIndex = (clockFaceIndex + 1) % 5
-                                    if (motion.hapticsEnabled) {
-                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    }
-                                }
-                            },
-                        ),
-                    ) {
-                        AnimatedContent(
-                            targetState = if (focusModeActive) -1 else clockFaceIndex,
-                            transitionSpec = { fadeIn(motion.tweenSpec(180)) togetherWith fadeOut(motion.tweenSpec(140)) },
-                            label = "clock_face",
-                        ) { face ->
-                            when (face) {
-                                -1 -> {
-                                    val mins = (focusSecondsLeft / 60).toString().padStart(2, '0')
-                                    val secs = (focusSecondsLeft % 60).toString().padStart(2, '0')
-                                    val litDots = ((focusSecondsLeft / (25f * 60f)) * 20f).roundToInt().coerceIn(0, 20)
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth(0.86f)
-                                            .clip(RoundedCornerShape(18.dp))
-                                            .background(palette.surface)
-                                            .border(1.dp, palette.accentRed.copy(alpha = 0.65f), RoundedCornerShape(18.dp))
-                                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically,
-                                        ) {
-                                            Text(
-                                                text = if (focusRunning) "ENFOQUE // ACTIVO" else "ENFOQUE // PAUSA",
-                                                color = palette.accentRed,
-                                                fontFamily = monoFont,
-                                                fontSize = 9.sp,
-                                                letterSpacing = 1.sp,
-                                            )
-                                            Text(
-                                                text = "$mins:$secs",
-                                                color = palette.textPrimary,
-                                                fontFamily = monoFont,
-                                                fontSize = 24.sp,
-                                                fontWeight = FontWeight.Bold,
-                                            )
-                                        }
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(3.dp),
-                                        ) {
-                                            repeat(20) { idx ->
-                                                Box(
-                                                    modifier = Modifier
-                                                        .weight(1f)
-                                                        .height(4.dp)
-                                                        .clip(CircleShape)
-                                                        .background(if (idx < litDots) palette.accentRed else palette.dotGrid),
-                                                )
-                                            }
-                                        }
-                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            Text(
-                                                text = if (focusRunning) "PAUSAR" else "REANUDAR",
-                                                color = palette.background,
-                                                fontFamily = monoFont,
-                                                fontSize = 9.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                modifier = Modifier
-                                                    .clip(RoundedCornerShape(999.dp))
-                                                    .background(palette.accentRed)
-                                                    .clickable { focusRunning = !focusRunning }
-                                                    .padding(horizontal = 10.dp, vertical = 4.dp),
-                                            )
-                                            Text(
-                                                text = "REINICIAR",
-                                                color = palette.textPrimary,
-                                                fontFamily = monoFont,
-                                                fontSize = 9.sp,
-                                                modifier = Modifier
-                                                    .clip(RoundedCornerShape(999.dp))
-                                                    .background(palette.surfaceElevated)
-                                                    .border(1.dp, palette.border, RoundedCornerShape(999.dp))
-                                                    .clickable { focusSecondsLeft = 25 * 60 }
-                                                    .padding(horizontal = 10.dp, vertical = 4.dp),
-                                            )
-                                            Text(
-                                                text = "SALIR",
-                                                color = palette.textSecondary,
-                                                fontFamily = monoFont,
-                                                fontSize = 9.sp,
-                                                modifier = Modifier
-                                                    .clip(RoundedCornerShape(999.dp))
-                                                    .border(1.dp, palette.border, RoundedCornerShape(999.dp))
-                                                    .clickable { focusModeActive = false }
-                                                    .padding(horizontal = 10.dp, vertical = 4.dp),
-                                            )
-                                        }
-                                    }
-                                }
-                                1 -> Column(verticalArrangement = Arrangement.spacedBy((-6).dp)) {
-                                    Text(
-                                        text = hourStr,
-                                        color = palette.textPrimary,
-                                        fontFamily = bodyFont,
-                                        fontSize = 44.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        letterSpacing = (-1.5).sp,
-                                    )
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(palette.accentRed))
-                                        Text(
-                                            text = minStr,
-                                            color = palette.textPrimary,
-                                            fontFamily = bodyFont,
-                                            fontSize = 44.sp,
-                                            fontWeight = FontWeight.Light,
-                                            letterSpacing = (-1.5).sp,
-                                        )
-                                    }
-                                }
-                                2 -> Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(
-                                        text = timeStr,
-                                        color = palette.textPrimary,
-                                        fontFamily = bodyFont,
-                                        fontSize = 48.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        letterSpacing = (-1.5).sp,
-                                    )
-                                    Text(
-                                        text = ":$secStr",
-                                        color = palette.accentRed,
-                                        fontFamily = monoFont,
-                                        fontSize = 18.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(bottom = 8.dp),
-                                    )
-                                }
-                                3 -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(palette.accentRed))
-                                    Text(
-                                        text = timeStr,
-                                        color = palette.textPrimary,
-                                        fontFamily = monoFont,
-                                        fontSize = 26.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        letterSpacing = 2.sp,
-                                    )
-                                }
-                                4 -> OrbitalSecondsClockFace(
-                                    timeStr = timeStr,
-                                    seconds = now.second,
-                                )
-                                else -> DotMatrixText(
-                                    text = timeStr,
-                                    dotSize = 6.2.dp,
-                                    dotGap = 1.8.dp,
-                                    charGap = 8.dp,
-                                    color = palette.textPrimary,
-                                    inactiveDotColor = palette.textPrimary.copy(alpha = 0.08f),
-                                    morphOnChange = true,
-                                    accentColor = palette.accentRed,
-                                )
-                            }
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(10.dp))
-                    EditorialStatusRibbon(
-                        dateStr = dateStr,
-                        totalNotifs = totalNotifs,
-                        activeProfileLabel = config.activeProfileLabel,
-                        is144Hz = motion.lock144Hz,
-                        onCycleProfile = {
-                            if (motion.hapticsEnabled) {
-                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            }
-                            callbacks.onCycleProfile()
-                        },
-                        onNotifChipClick = {
-                            if (totalNotifs > 0) {
-                                expandedPackage = null
-                                notificationCenterOpen = true
-                            } else {
-                                expandSystemNotifications(context)
-                            }
-                        },
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(palette.surface)
-                        .border(1.dp, palette.border, CircleShape)
-                        .clickable { callbacks.onOpenSettings() },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    GearGlyphIcon(color = palette.textSecondary)
-                }
-            }
+            HomeHeaderRow(
+                now = now,
+                rotationTick = rotationTick,
+                timeStr = timeStr,
+                dateStr = dateStr,
+                totalNotifs = totalNotifs,
+                config = config,
+                clockFaceIndex = clockFaceIndex,
+                focusModeActive = focusModeActive,
+                focusRunning = focusRunning,
+                focusSecondsLeft = focusSecondsLeft,
+                onClockFaceIndexChange = { clockFaceIndex = it },
+                onFocusModeActiveChange = { focusModeActive = it },
+                onFocusRunningChange = { focusRunning = it },
+                onFocusSecondsLeftChange = { focusSecondsLeft = it },
+                onCycleProfile = callbacks.onCycleProfile,
+                onOpenNotificationCenter = {
+                    expandedPackage = null
+                    notificationCenterOpen = true
+                },
+                onOpenSettings = callbacks.onOpenSettings,
+            )
 
             // CMF Widgets A & B rendered below the clock with Pixel Edit Mode support
             val playingMedia = activeMedia?.takeIf { it.isPlaying }
-            var forceExpandWidgetsWithMedia by remember { mutableStateOf(false) }
-            LaunchedEffect(playingMedia == null) {
-                if (playingMedia == null) forceExpandWidgetsWithMedia = false
-            }
-
-            val enabledWidgets = remember(widgetSpecs) { widgetSpecs.filter { it.enabled } }
-            if (enabledWidgets.isNotEmpty()) {
-                if (playingMedia != null && !forceExpandWidgetsWithMedia) {
-                    val barShape = RoundedCornerShape(14.dp)
-                    val pillShape = RoundedCornerShape(9.dp)
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 10.dp)
-                            .height(36.dp)
-                            .clip(barShape)
-                            .background(palette.surface)
-                            .border(1.dp, palette.border, barShape),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .fillMaxWidth()
-                                .height(1.dp)
-                                .background(
-                                    Brush.horizontalGradient(
-                                        colors = listOf(
-                                            Color.Transparent,
-                                            Color.White.copy(alpha = 0.16f),
-                                            Color.Transparent,
-                                        ),
-                                    ),
-                                ),
-                        )
-                        Row(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(
-                                text = "${weather.tempC}° ${weather.conditionLabel}  ·  ${batteryFleet.phonePct}% BT",
-                                color = palette.textPrimary,
-                                fontFamily = monoFont,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                style = TextStyle(fontFeatureSettings = "tnum"),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(end = 8.dp),
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .clip(pillShape)
-                                    .background(palette.surfaceElevated)
-                                    .border(1.dp, palette.border, pillShape)
-                                    .clickable { forceExpandWidgetsWithMedia = true }
-                                    .padding(horizontal = 8.dp, vertical = 3.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    text = "EXPANDIR ▾",
-                                    color = palette.textSecondary,
-                                    fontFamily = monoFont,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 0.6.sp,
-                                )
-                            }
-                        }
-                    }
-                } else {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 10.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        enabledWidgets.forEachIndexed { idx, spec ->
-                            PixelResizableWidgetContainer(
-                                spec = spec,
-                                editing = editingWidgetId == spec.id,
-                                canMoveUp = idx > 0,
-                                canMoveDown = idx < enabledWidgets.lastIndex,
-                                onEnterEditMode = { editingWidgetId = spec.id },
-                                onExitEditMode = { editingWidgetId = null },
-                                onResize = { hDp, wFrac -> callbacks.onResizeWidget(spec.id, hDp, wFrac) },
-                                onMoveUp = { callbacks.onMoveWidget(spec.id, -1) },
-                                onMoveDown = { callbacks.onMoveWidget(spec.id, 1) },
-                                onHide = {
-                                    if (editingWidgetId == spec.id) editingWidgetId = null
-                                    callbacks.onHideWidget(spec.id)
-                                },
-                            ) {
-                                when (spec.id) {
-                                    WIDGET_ID_KINETIC_ACCORDION -> NothingKineticAccordionWidget(
-                                        weather = weather,
-                                        batteryFleet = batteryFleet,
-                                        isAzDragging = azDragging,
-                                        showIcons = config.showWidgetIcons,
-                                        onRefreshWeather = callbacks.onRefreshWeather,
-                                        onRefreshBattery = callbacks.onRefreshBattery,
-                                    )
-                                    WIDGET_ID_CMF_DOCK -> CmfTelemetryDockWidget(
-                                        weather = weather,
-                                        batteryFleet = batteryFleet,
-                                        onRefreshWeather = callbacks.onRefreshWeather,
-                                        onRefreshBattery = callbacks.onRefreshBattery,
-                                    )
-                                    WIDGET_ID_CMF_SPLIT -> CmfKineticSplitWidget(
-                                        weather = weather,
-                                        batteryFleet = batteryFleet,
-                                        onRefreshWeather = callbacks.onRefreshWeather,
-                                        onRefreshBattery = callbacks.onRefreshBattery,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            HomeWidgetsSection(
+                widgetSpecs = widgetSpecs,
+                hasPlayingMedia = playingMedia != null,
+                weather = weather,
+                batteryFleet = batteryFleet,
+                azDragging = azDragging,
+                showWidgetIcons = config.showWidgetIcons,
+                editingWidgetId = editingWidgetId,
+                onEditingWidgetIdChange = { editingWidgetId = it },
+                callbacks = callbacks,
+            )
 
             // Niagara Favorites + Dynamic Media Player (only occupies space when actively playing)
             val homeListState = rememberLazyListState()
@@ -1487,6 +1142,431 @@ fun HomeScreen(
                 progress = rippleP,
                 origin = launchRippleOrigin,
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun HomeHeaderRow(
+    now: LocalDateTime,
+    rotationTick: Int,
+    timeStr: String,
+    dateStr: String,
+    totalNotifs: Int,
+    config: HomeConfig,
+    clockFaceIndex: Int,
+    focusModeActive: Boolean,
+    focusRunning: Boolean,
+    focusSecondsLeft: Int,
+    onClockFaceIndexChange: (Int) -> Unit,
+    onFocusModeActiveChange: (Boolean) -> Unit,
+    onFocusRunningChange: (Boolean) -> Unit,
+    onFocusSecondsLeftChange: (Int) -> Unit,
+    onCycleProfile: () -> Unit,
+    onOpenNotificationCenter: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    val palette = LocalNothingPalette.current
+    val motion = LocalMotionConfig.current
+    val bodyFont = LocalBodyFontFamily.current
+    val monoFont = LocalMonoFontFamily.current
+    val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
+
+    // Interactive 4-Face Nothing OS Clock (long-press to switch face, tap for alarms)
+    val isNightOledGuardActive = config.oledNightGuardEnabled && (now.hour >= 22 || now.hour < 7)
+    val oledShiftX = if (isNightOledGuardActive) ((rotationTick % 3) - 1) * 1.5f else 0f
+    val oledShiftY = if (isNightOledGuardActive) (((rotationTick / 3) % 3) - 1) * 1.5f else 0f
+    val hourStr = remember(now) { now.format(DateTimeFormatter.ofPattern("HH")) }
+    val minStr = remember(now) { now.format(DateTimeFormatter.ofPattern("mm")) }
+    val secStr = remember(now) { now.format(DateTimeFormatter.ofPattern("ss")) }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                translationX = oledShiftX
+                translationY = oledShiftY
+                alpha = if (isNightOledGuardActive) 0.86f else 1f
+            }
+            .padding(top = 6.dp, bottom = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Top,
+    ) {
+        Column {
+            Box(
+                modifier = Modifier
+                    .graphicsLayer {
+                        if (!focusModeActive) {
+                            transformOrigin = TransformOrigin(0f, 0.5f)
+                            val s = config.clockScale.coerceIn(0.75f, 1.30f)
+                            scaleX = s
+                            scaleY = s
+                        }
+                    }
+                    .combinedClickable(
+                        onClick = {
+                            if (!focusModeActive) {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                    )
+                                }
+                            }
+                        },
+                        onDoubleClick = {
+                            val nextActive = !focusModeActive
+                            onFocusModeActiveChange(nextActive)
+                            if (nextActive) {
+                                if (focusSecondsLeft <= 0) onFocusSecondsLeftChange(25 * 60)
+                                onFocusRunningChange(true)
+                            }
+                            if (motion.hapticsEnabled) {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
+                        },
+                        onLongClick = {
+                            if (!focusModeActive) {
+                                onClockFaceIndexChange((clockFaceIndex + 1) % 5)
+                                if (motion.hapticsEnabled) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                }
+                            }
+                        },
+                    ),
+            ) {
+                AnimatedContent(
+                    targetState = if (focusModeActive) -1 else clockFaceIndex,
+                    transitionSpec = { fadeIn(motion.tweenSpec(180)) togetherWith fadeOut(motion.tweenSpec(140)) },
+                    label = "clock_face",
+                ) { face ->
+                    when (face) {
+                        -1 -> {
+                            val mins = (focusSecondsLeft / 60).toString().padStart(2, '0')
+                            val secs = (focusSecondsLeft % 60).toString().padStart(2, '0')
+                            val litDots = ((focusSecondsLeft / (25f * 60f)) * 20f).roundToInt().coerceIn(0, 20)
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth(0.86f)
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .background(palette.surface)
+                                    .border(1.dp, palette.accentRed.copy(alpha = 0.65f), RoundedCornerShape(18.dp))
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = if (focusRunning) "ENFOQUE // ACTIVO" else "ENFOQUE // PAUSA",
+                                        color = palette.accentRed,
+                                        fontFamily = monoFont,
+                                        fontSize = 9.sp,
+                                        letterSpacing = 1.sp,
+                                    )
+                                    Text(
+                                        text = "$mins:$secs",
+                                        color = palette.textPrimary,
+                                        fontFamily = monoFont,
+                                        fontSize = 24.sp,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                ) {
+                                    repeat(20) { idx ->
+                                        Box(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(4.dp)
+                                                .clip(CircleShape)
+                                                .background(if (idx < litDots) palette.accentRed else palette.dotGrid),
+                                        )
+                                    }
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text(
+                                        text = if (focusRunning) "PAUSAR" else "REANUDAR",
+                                        color = palette.background,
+                                        fontFamily = monoFont,
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(999.dp))
+                                            .background(palette.accentRed)
+                                            .clickable { onFocusRunningChange(!focusRunning) }
+                                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                                    )
+                                    Text(
+                                        text = "REINICIAR",
+                                        color = palette.textPrimary,
+                                        fontFamily = monoFont,
+                                        fontSize = 9.sp,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(999.dp))
+                                            .background(palette.surfaceElevated)
+                                            .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+                                            .clickable { onFocusSecondsLeftChange(25 * 60) }
+                                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                                    )
+                                    Text(
+                                        text = "SALIR",
+                                        color = palette.textSecondary,
+                                        fontFamily = monoFont,
+                                        fontSize = 9.sp,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(999.dp))
+                                            .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+                                            .clickable { onFocusModeActiveChange(false) }
+                                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                                    )
+                                }
+                            }
+                        }
+                        1 -> Column(verticalArrangement = Arrangement.spacedBy((-6).dp)) {
+                            Text(
+                                text = hourStr,
+                                color = palette.textPrimary,
+                                fontFamily = bodyFont,
+                                fontSize = 44.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = (-1.5).sp,
+                            )
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(palette.accentRed))
+                                Text(
+                                    text = minStr,
+                                    color = palette.textPrimary,
+                                    fontFamily = bodyFont,
+                                    fontSize = 44.sp,
+                                    fontWeight = FontWeight.Light,
+                                    letterSpacing = (-1.5).sp,
+                                )
+                            }
+                        }
+                        2 -> Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                text = timeStr,
+                                color = palette.textPrimary,
+                                fontFamily = bodyFont,
+                                fontSize = 48.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = (-1.5).sp,
+                            )
+                            Text(
+                                text = ":$secStr",
+                                color = palette.accentRed,
+                                fontFamily = monoFont,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(bottom = 8.dp),
+                            )
+                        }
+                        3 -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(palette.accentRed))
+                            Text(
+                                text = timeStr,
+                                color = palette.textPrimary,
+                                fontFamily = monoFont,
+                                fontSize = 26.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 2.sp,
+                            )
+                        }
+                        4 -> OrbitalSecondsClockFace(
+                            timeStr = timeStr,
+                            seconds = now.second,
+                        )
+                        else -> DotMatrixText(
+                            text = timeStr,
+                            dotSize = 6.2.dp,
+                            dotGap = 1.8.dp,
+                            charGap = 8.dp,
+                            color = palette.textPrimary,
+                            inactiveDotColor = palette.textPrimary.copy(alpha = 0.08f),
+                            morphOnChange = true,
+                            accentColor = palette.accentRed,
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            EditorialStatusRibbon(
+                dateStr = dateStr,
+                totalNotifs = totalNotifs,
+                activeProfileLabel = config.activeProfileLabel,
+                is144Hz = motion.lock144Hz,
+                onCycleProfile = {
+                    if (motion.hapticsEnabled) {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    }
+                    onCycleProfile()
+                },
+                onNotifChipClick = {
+                    if (totalNotifs > 0) {
+                        onOpenNotificationCenter()
+                    } else {
+                        expandSystemNotifications(context)
+                    }
+                },
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(palette.surface)
+                .border(1.dp, palette.border, CircleShape)
+                .clickable { onOpenSettings() },
+            contentAlignment = Alignment.Center,
+        ) {
+            GearGlyphIcon(color = palette.textSecondary)
+        }
+    }
+}
+
+@Composable
+private fun HomeWidgetsSection(
+    widgetSpecs: List<HomeWidgetSpec>,
+    hasPlayingMedia: Boolean,
+    weather: WeatherState,
+    batteryFleet: BatteryFleetState,
+    azDragging: Boolean,
+    showWidgetIcons: Boolean,
+    editingWidgetId: String?,
+    onEditingWidgetIdChange: (String?) -> Unit,
+    callbacks: HomeCallbacks,
+) {
+    val palette = LocalNothingPalette.current
+    val monoFont = LocalMonoFontFamily.current
+
+    var forceExpandWidgetsWithMedia by remember { mutableStateOf(false) }
+    LaunchedEffect(!hasPlayingMedia) {
+        if (!hasPlayingMedia) forceExpandWidgetsWithMedia = false
+    }
+
+    val enabledWidgets = remember(widgetSpecs) { widgetSpecs.filter { it.enabled } }
+    if (enabledWidgets.isEmpty()) return
+
+    if (hasPlayingMedia && !forceExpandWidgetsWithMedia) {
+        val barShape = RoundedCornerShape(14.dp)
+        val pillShape = RoundedCornerShape(9.dp)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 10.dp)
+                .height(36.dp)
+                .clip(barShape)
+                .background(palette.surface)
+                .border(1.dp, palette.border, barShape),
+        ) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                Color.White.copy(alpha = 0.16f),
+                                Color.Transparent,
+                            ),
+                        ),
+                    ),
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = "${weather.tempC}° ${weather.conditionLabel}  ·  ${batteryFleet.phonePct}% BT",
+                    color = palette.textPrimary,
+                    fontFamily = monoFont,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    style = TextStyle(fontFeatureSettings = "tnum"),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp),
+                )
+                Box(
+                    modifier = Modifier
+                        .clip(pillShape)
+                        .background(palette.surfaceElevated)
+                        .border(1.dp, palette.border, pillShape)
+                        .clickable { forceExpandWidgetsWithMedia = true }
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "EXPANDIR ▾",
+                        color = palette.textSecondary,
+                        fontFamily = monoFont,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.6.sp,
+                    )
+                }
+            }
+        }
+    } else {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            enabledWidgets.forEachIndexed { idx, spec ->
+                PixelResizableWidgetContainer(
+                    spec = spec,
+                    editing = editingWidgetId == spec.id,
+                    canMoveUp = idx > 0,
+                    canMoveDown = idx < enabledWidgets.lastIndex,
+                    onEnterEditMode = { onEditingWidgetIdChange(spec.id) },
+                    onExitEditMode = { onEditingWidgetIdChange(null) },
+                    onResize = { hDp, wFrac -> callbacks.onResizeWidget(spec.id, hDp, wFrac) },
+                    onMoveUp = { callbacks.onMoveWidget(spec.id, -1) },
+                    onMoveDown = { callbacks.onMoveWidget(spec.id, 1) },
+                    onHide = {
+                        if (editingWidgetId == spec.id) onEditingWidgetIdChange(null)
+                        callbacks.onHideWidget(spec.id)
+                    },
+                ) {
+                    when (spec.id) {
+                        WIDGET_ID_KINETIC_ACCORDION -> NothingKineticAccordionWidget(
+                            weather = weather,
+                            batteryFleet = batteryFleet,
+                            isAzDragging = azDragging,
+                            showIcons = showWidgetIcons,
+                            onRefreshWeather = callbacks.onRefreshWeather,
+                            onRefreshBattery = callbacks.onRefreshBattery,
+                        )
+                        WIDGET_ID_CMF_DOCK -> CmfTelemetryDockWidget(
+                            weather = weather,
+                            batteryFleet = batteryFleet,
+                            onRefreshWeather = callbacks.onRefreshWeather,
+                            onRefreshBattery = callbacks.onRefreshBattery,
+                        )
+                        WIDGET_ID_CMF_SPLIT -> CmfKineticSplitWidget(
+                            weather = weather,
+                            batteryFleet = batteryFleet,
+                            onRefreshWeather = callbacks.onRefreshWeather,
+                            onRefreshBattery = callbacks.onRefreshBattery,
+                        )
+                    }
+                }
+            }
         }
     }
 }

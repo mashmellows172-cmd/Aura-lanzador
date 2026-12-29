@@ -124,4 +124,11 @@ class MotionConfigTest {
         assertEquals(1, MotionConfig.fromPreset(MotionPreset.NOTHING).scaledMs(0))
         assertEquals(0, MotionConfig.fromPreset(MotionPreset.OFF).scaledMs(0))
     }
+
+    @Test
+    fun `dohertyMs enforces sub-400ms threshold even on slow presets`() {
+        assertEquals(360, MotionConfig.fromPreset(MotionPreset.CALM).dohertyMs(360))
+        assertEquals(240, MotionConfig.fromPreset(MotionPreset.NOTHING).dohertyMs(240))
+        assertEquals(0, MotionConfig.fromPreset(MotionPreset.OFF).dohertyMs(240))
+    }
 }

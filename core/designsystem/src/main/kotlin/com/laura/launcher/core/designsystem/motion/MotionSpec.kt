@@ -88,6 +88,10 @@ data class MotionConfig(
     fun scaledMs(baseMs: Int): Int =
         if (isOff) 0 else (baseMs / speedScale.coerceIn(0.5f, 2.0f)).roundToInt().coerceAtLeast(1)
 
+    /** Tip #10 (Doherty Threshold): garantiza que el feedback interactivo responda en < 400 ms. */
+    fun dohertyMs(baseMs: Int): Int =
+        if (isOff) 0 else scaledMs(baseMs).coerceAtMost(360)
+
     fun <T> springSpec(visibilityThreshold: T? = null): FiniteAnimationSpec<T> =
         if (isOff) {
             snap()

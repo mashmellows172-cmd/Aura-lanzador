@@ -79,6 +79,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.laura.launcher.core.data.model.AppEntry
+import com.laura.launcher.core.designsystem.motion.pulseToConfirm
 import com.laura.launcher.core.designsystem.theme.LocalDotFontFamily
 import com.laura.launcher.core.designsystem.theme.LocalMonoFontFamily
 import com.laura.launcher.core.designsystem.theme.LocalMotionConfig
@@ -278,38 +279,59 @@ fun NothingProMaxDock(
         }
     }
 
-    val aiInteractionModifier = Modifier.combinedClickable(
-        interactionSource = remember { MutableInteractionSource() },
-        indication = null,
-        onClick = {
-            performHaptic(HapticFeedbackType.TextHandleMove)
-            activePod = if (activePod == ProDockPod.AI) ProDockPod.NONE else ProDockPod.AI
-        },
-        onDoubleClick = {
-            launchAi(selectedAi)
-        },
-    )
+    var aiPulseCount by remember { mutableIntStateOf(0) }
+    var rightToolPulseCount by remember { mutableIntStateOf(0) }
+    var torchPulseCount by remember { mutableIntStateOf(0) }
 
-    val rightToolInteractionModifier = Modifier.combinedClickable(
-        interactionSource = remember { MutableInteractionSource() },
-        indication = null,
-        onClick = { launchQuickTool(selectedRightTool) },
-        onLongClick = {
-            if (motion.hapticsEnabled) {
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-            }
-            activePod = if (activePod == ProDockPod.RIGHT_TOOL_PICKER) {
-                ProDockPod.NONE
-            } else {
-                ProDockPod.RIGHT_TOOL_PICKER
-            }
-        },
-    )
+    val aiInteractionModifier = Modifier
+        .pulseToConfirm(triggerKey = aiPulseCount, cornerRadius = 24.dp, maxSpread = 4.dp)
+        .combinedClickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = null,
+            onClick = {
+                aiPulseCount += 1
+                performHaptic(HapticFeedbackType.TextHandleMove)
+                activePod = if (activePod == ProDockPod.AI) ProDockPod.NONE else ProDockPod.AI
+            },
+            onDoubleClick = {
+                aiPulseCount += 1
+                launchAi(selectedAi)
+            },
+        )
+
+    val rightToolInteractionModifier = Modifier
+        .pulseToConfirm(triggerKey = rightToolPulseCount, cornerRadius = 24.dp, maxSpread = 4.dp)
+        .combinedClickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = null,
+            onClick = {
+                rightToolPulseCount += 1
+                launchQuickTool(selectedRightTool)
+            },
+            onLongClick = {
+                rightToolPulseCount += 1
+                if (motion.hapticsEnabled) {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
+                activePod = if (activePod == ProDockPod.RIGHT_TOOL_PICKER) {
+                    ProDockPod.NONE
+                } else {
+                    ProDockPod.RIGHT_TOOL_PICKER
+                }
+            },
+        )
 
     val latestApplyTorch by rememberUpdatedState(::applyTorchIntensity)
     val latestPerformHaptic by rememberUpdatedState(::performHaptic)
 
-    val torchInteractionModifier = if (torchHoldOnly) {
+    val torchInteractionModifier = Modifier
+        .pulseToConfirm(
+            triggerKey = if (torchLevelPct > 0) torchLevelPct else torchPulseCount,
+            cornerRadius = 24.dp,
+            maxSpread = 4.dp,
+        )
+        .then(
+            if (torchHoldOnly) {
         Modifier.pointerInput(true) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
@@ -351,6 +373,7 @@ fun NothingProMaxDock(
             interactionSource = remember { MutableInteractionSource() },
             indication = null,
             onClick = {
+                torchPulseCount += 1
                 latestPerformHaptic(HapticFeedbackType.TextHandleMove)
                 if (torchLevelPct > 0) {
                     latestApplyTorch(0)
@@ -360,11 +383,13 @@ fun NothingProMaxDock(
                 }
             },
             onLongClick = {
+                torchPulseCount += 1
                 latestPerformHaptic(HapticFeedbackType.LongPress)
                 activePod = if (activePod == ProDockPod.TORCH) ProDockPod.NONE else ProDockPod.TORCH
             },
         )
-    }
+    },
+    )
 
     val animPhaseState: State<Float> = if (motion.isOff) {
         remember { mutableFloatStateOf(0f) }

@@ -24,6 +24,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.graphics.Brush
 import com.laura.launcher.core.designsystem.motion.WaveAnimationStyle
+import com.laura.launcher.core.designsystem.motion.stageFocusBackdrop
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -359,10 +360,18 @@ fun HomeScreen(
         AnimatedContent(
             targetState = config.experience,
             transitionSpec = {
-                fadeIn(motion.tweenSpec(220)) togetherWith fadeOut(motion.tweenSpec(160))
+                fadeIn(motion.tweenSpec(motion.dohertyMs(200))) togetherWith
+                    fadeOut(motion.tweenSpec(motion.dohertyMs(150)))
             },
             label = "launcher_experience_switch",
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .stageFocusBackdrop(
+                    staged = universalSearchOpen ||
+                        notificationCenterOpen ||
+                        contextMenuTarget != null ||
+                        activeFolder != null,
+                ),
         ) { targetExperience ->
             when (targetExperience) {
                 LauncherExperience.NOTHING_PURE_MATRIX -> Experience01PureMatrixScreen(experienceBundle)
@@ -435,8 +444,12 @@ fun HomeScreen(
 
         AnimatedVisibility(
             visible = universalSearchOpen,
-            enter = fadeIn(motion.tweenSpec(160)) + expandVertically(motion.springSpec()),
-            exit = fadeOut(motion.exitTweenSpec(160)) + shrinkVertically(motion.exitTweenSpec(160)),
+            enter = fadeIn(motion.tweenSpec(motion.dohertyMs(180))) +
+                scaleIn(initialScale = 0.97f, animationSpec = motion.springSpec()) +
+                expandVertically(motion.springSpec()),
+            exit = fadeOut(motion.exitTweenSpec(motion.dohertyMs(140))) +
+                scaleOut(targetScale = 0.97f, animationSpec = motion.exitTweenSpec(motion.dohertyMs(140))) +
+                shrinkVertically(motion.exitTweenSpec(motion.dohertyMs(150))),
         ) {
             UniversalSearchOverlay(
                 allApps = allApps,

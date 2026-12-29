@@ -10,6 +10,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -69,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.laura.launcher.core.designsystem.theme.LocalBodyFontFamily
 import com.laura.launcher.core.designsystem.theme.LocalMonoFontFamily
+import com.laura.launcher.core.designsystem.theme.LocalMotionConfig
 import com.laura.launcher.core.designsystem.theme.LocalNothingPalette
 import com.laura.launcher.feature.notifications.LauncherNotification
 import com.laura.launcher.feature.notifications.NotificationQuickAction
@@ -119,18 +122,22 @@ fun NotificationCenterSheet(
         allNotifications.any { it.isClearable }
     }
 
+    val motion = LocalMotionConfig.current
+
     BackHandler(enabled = visible) {
         onClose()
     }
 
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(tween(200)) + slideInVertically(
-            animationSpec = tween(240, easing = SheetEnterEasing),
-        ) { it / 4 },
-        exit = fadeOut(tween(160)) + slideOutVertically(
-            animationSpec = tween(180, easing = SheetExitEasing),
-        ) { it / 4 },
+        enter = fadeIn(tween(motion.dohertyMs(180))) +
+            slideInVertically(animationSpec = motion.springSpec()) { it / 4 } +
+            scaleIn(initialScale = 0.97f, animationSpec = motion.springSpec()),
+        exit = fadeOut(tween(motion.dohertyMs(140))) +
+            slideOutVertically(
+                animationSpec = tween(motion.dohertyMs(170), easing = SheetExitEasing),
+            ) { it / 4 } +
+            scaleOut(targetScale = 0.97f, animationSpec = tween(motion.dohertyMs(150))),
         modifier = modifier.fillMaxSize(),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {

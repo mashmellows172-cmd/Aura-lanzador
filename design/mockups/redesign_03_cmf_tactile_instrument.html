@@ -1,0 +1,3216 @@
+<!DOCTYPE html>
+<html lang="es" data-finish="ceramica">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Lanzador — Propuesta 03 · Instrumento Táctil CMF × Teenage Engineering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. TOKENS DE INGENIERÍA INDUSTRIAL (BRAUN / TE FIELD / CMF BY NOTHING)
+       ========================================================================== */
+    :root {
+      --font-display: 'Archivo', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-ui: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+      /* Sistema de Movimiento Unificado (motion-art-direction: Calm-Sharp Tactile) */
+      --unit-time: 180ms;
+      --dur-press: 90ms;
+      --dur-ui: 180ms;
+      --dur-panel: 360ms;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+      --ease-move: cubic-bezier(0.45, 0, 0.2, 1);
+
+      /* Radios Concéntricos Estrictos (better-ui: outer = inner + padding) */
+      --r-tray: 24px;
+      --pad-tray: 6px;
+      --r-keycap: 18px; /* 24 - 6 = 18 */
+
+      --r-lcd-frame: 18px;
+      --pad-lcd-frame: 5px;
+      --r-lcd-window: 13px; /* 18 - 5 = 13 */
+
+      --r-seg-outer: 14px;
+      --pad-seg: 4px;
+      --r-seg-inner: 10px; /* 14 - 4 = 10 */
+
+      --accent: #FF4D00;
+      --accent-ink: #FFFFFF;
+    }
+
+    /* ACABADO POR DEFECTO: Cerámica Braun Clara */
+    [data-finish="ceramica"] {
+      --stage-bg: #DFDBD2;
+      --stage-grid: rgba(20, 20, 19, 0.055);
+      --panel-bg: #F3F0E9;
+      --chassis-bezel: #D5D0C5;
+      --chassis-edge: #C2BCB0;
+      --chassis-bg: #ECE9E2;
+      --keycap-bg: #F7F5F0;
+      --keycap-active: #EFECE4;
+      --well-bg: #E1DDD4;
+      --lcd-bg: #E4E1D7;
+      --ink-1: #141413;
+      --ink-2: #57544E;
+      --ink-3: #8C877E;
+      --hairline: oklch(0 0 0 / 0.09);
+      --hairline-strong: oklch(0 0 0 / 0.16);
+      --accent-soft: rgba(255, 77, 0, 0.11);
+      --accent-ring: rgba(255, 77, 0, 0.28);
+      --ok: #1F7A3F;
+
+      /* Sombras Táctiles Multicapa (better-ui light recipe + bisel mecánico) */
+      --shadow-keycap:
+        0px 0px 0px 1px oklch(0 0 0 / 0.07),
+        0px 1px 0px 0px oklch(1 0 0 / 0.85) inset,
+        0px 2px 3px -1px oklch(0 0 0 / 0.08),
+        0px 4px 8px -2px oklch(0 0 0 / 0.05);
+      --shadow-keycap-hover:
+        0px 0px 0px 1px oklch(0 0 0 / 0.12),
+        0px 1px 0px 0px oklch(1 0 0 / 0.9) inset,
+        0px 3px 5px -1px oklch(0 0 0 / 0.10);
+      --shadow-keycap-pressed:
+        0px 0px 0px 1px oklch(0 0 0 / 0.13),
+        0px 1px 3px 0px oklch(0 0 0 / 0.12) inset;
+      --shadow-well:
+        0px 0px 0px 1px oklch(0 0 0 / 0.08),
+        0px 2px 4px 0px oklch(0 0 0 / 0.07) inset,
+        0px -1px 0px 0px oklch(1 0 0 / 0.7) inset;
+      --shadow-panel:
+        0px 0px 0px 1px oklch(0 0 0 / 0.07),
+        0px 8px 24px -6px oklch(0 0 0 / 0.08),
+        0px 2px 6px -1px oklch(0 0 0 / 0.05);
+      --shadow-device:
+        0px 0px 0px 1px oklch(0 0 0 / 0.14),
+        0px 28px 60px -16px oklch(0 0 0 / 0.22),
+        0px 10px 22px -6px oklch(0 0 0 / 0.12);
+      --dial-plate: rgba(247, 245, 240, 0.95);
+      --knurl-line: rgba(20, 20, 19, 0.18);
+      color-scheme: light;
+    }
+
+    /* ACABADO 2: Anodizado Carbón */
+    [data-finish="carbon"] {
+      --stage-bg: #08090B;
+      --stage-grid: rgba(244, 244, 246, 0.035);
+      --panel-bg: #121418;
+      --chassis-bezel: #1C1F26;
+      --chassis-edge: #2A2E37;
+      --chassis-bg: #0E0F12;
+      --keycap-bg: #17191E;
+      --keycap-active: #1E2128;
+      --well-bg: #090A0C;
+      --lcd-bg: #121418;
+      --ink-1: #F4F4F6;
+      --ink-2: #9A9EA8;
+      --ink-3: #5E626E;
+      --hairline: oklch(1 0 0 / 0.08);
+      --hairline-strong: oklch(1 0 0 / 0.16);
+      --accent-soft: rgba(255, 77, 0, 0.15);
+      --accent-ring: rgba(255, 77, 0, 0.40);
+      --ok: #34D399;
+
+      /* Sombras Modo Oscuro (better-ui dark ring recipe) */
+      --shadow-keycap:
+        0px 0px 0px 1px oklch(1 0 0 / 0.08),
+        0px 1px 0px 0px oklch(1 0 0 / 0.06) inset;
+      --shadow-keycap-hover:
+        0px 0px 0px 1px oklch(1 0 0 / 0.14),
+        0px 1px 0px 0px oklch(1 0 0 / 0.09) inset;
+      --shadow-keycap-pressed:
+        0px 0px 0px 1px oklch(1 0 0 / 0.12),
+        0px 2px 4px 0px oklch(0 0 0 / 0.55) inset;
+      --shadow-well:
+        0px 0px 0px 1px oklch(1 0 0 / 0.07),
+        0px 2px 5px 0px oklch(0 0 0 / 0.65) inset;
+      --shadow-panel:
+        0px 0px 0px 1px oklch(1 0 0 / 0.08),
+        0px 16px 36px -8px oklch(0 0 0 / 0.6);
+      --shadow-device:
+        0px 0px 0px 1px oklch(1 0 0 / 0.12),
+        0px 30px 70px -14px oklch(0 0 0 / 0.85);
+      --dial-plate: rgba(23, 25, 30, 0.96);
+      --knurl-line: rgba(244, 244, 246, 0.22);
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--stage-bg);
+      background-image:
+        linear-gradient(to right, var(--stage-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--stage-grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink-1);
+      font-family: var(--font-ui);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      transition: background-color var(--dur-panel) var(--ease-out), color var(--dur-ui) var(--ease-out);
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       2. MESA DE TRABAJO EXTERNA (CONTROLES Y GUÍA EN ESPAÑOL)
+       ========================================================================== */
+    .workbench {
+      width: 100%;
+      max-width: 1060px;
+      display: grid;
+      grid-template-columns: minmax(300px, 396px) auto;
+      gap: 44px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 880px) {
+      .workbench {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 28px;
+      }
+    }
+
+    .spec-sheet {
+      background: var(--panel-bg);
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-panel);
+      border-radius: 22px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      transition: background var(--dur-panel) var(--ease-out), box-shadow var(--dur-panel) var(--ease-out);
+    }
+
+    .spec-eyebrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .spec-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .spec-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .spec-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+
+    .spec-sub {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-2);
+    }
+
+    .control-block {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .control-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .seg-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: var(--pad-seg);
+      border-radius: var(--r-seg-outer);
+      background: var(--well-bg);
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-well);
+    }
+
+    .seg-btn {
+      padding: 8px 10px;
+      border-radius: var(--r-seg-inner);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out), transform var(--dur-press) var(--ease-out);
+    }
+
+    .seg-btn:active {
+      transform: translateY(1px);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--keycap-bg);
+      color: var(--ink-1);
+      box-shadow: var(--shadow-keycap);
+    }
+
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid var(--hairline-strong);
+      flex-shrink: 0;
+    }
+
+    .live-bus {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--well-bg);
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-well);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .live-bus-state {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .guide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-top: 1px solid var(--hairline);
+      padding-top: 14px;
+    }
+
+    .guide-item {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 10px;
+      align-items: start;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink-2);
+    }
+
+    .guide-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      height: 20px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .guide-item strong {
+      color: var(--ink-1);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       3. CHASIS DE HARDWARE CMF × TE (MOTOROLA EDGE 50 ULTRA 392×844)
+       ========================================================================== */
+    .hardware-shell {
+      position: relative;
+      padding: 11px;
+      border-radius: 48px;
+      background: linear-gradient(155deg, var(--chassis-bezel), var(--chassis-edge));
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-device);
+      user-select: none;
+      transition: background var(--dur-panel) var(--ease-out), box-shadow var(--dur-panel) var(--ease-out);
+    }
+
+    /* Tornillo industrial CMF inferior izquierdo en el bisel */
+    .cmf-screw {
+      position: absolute;
+      bottom: 20px;
+      left: 4px;
+      width: 5px;
+      height: 16px;
+      border-radius: 3px;
+      background: var(--accent);
+      opacity: 0.85;
+    }
+
+    .screen {
+      position: relative;
+      width: 388px;
+      height: 824px;
+      border-radius: 38px;
+      background: var(--chassis-bg);
+      border: 1px solid var(--hairline-strong);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background var(--dur-panel) var(--ease-out);
+    }
+
+    /* Haz de luz cuando la linterna física está activa */
+    .torch-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 55;
+      opacity: 0;
+      background: radial-gradient(ellipse 90% 34% at 50% 0%, rgba(255, 236, 190, 0.55) 0%, rgba(255, 77, 0, 0.10) 48%, transparent 75%);
+      transition: opacity var(--dur-ui) var(--ease-out);
+    }
+
+    .screen[data-torch-active="true"] .torch-glow {
+      opacity: var(--torch-alpha, 1);
+    }
+
+    /* ==========================================================================
+       4. BARRA DE ESTADO + LECTURA SUPERIOR MECANIZADA (RELOJ + MICRO-DIAL 60T)
+       ========================================================================== */
+    .status-strip {
+      height: 36px;
+      padding: 10px 22px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-2);
+      flex-shrink: 0;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .camera-punch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #0A0A0B;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .top-instrument {
+      padding: 12px 42px 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .clock-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .clock-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-2);
+      text-transform: uppercase;
+    }
+
+    .index-pip {
+      width: 6px;
+      height: 6px;
+      border-radius: 1.5px;
+      background: var(--accent);
+    }
+
+    .split-clock {
+      display: flex;
+      align-items: baseline;
+      font-family: var(--font-display);
+      font-size: 54px;
+      font-weight: 700;
+      line-height: 0.94;
+      letter-spacing: -0.045em;
+      color: var(--ink-1);
+    }
+
+    .clock-sep {
+      color: var(--accent);
+      margin: 0 2px;
+      transition: opacity var(--dur-ui) var(--ease-out);
+    }
+
+    /* Micro-dial circular de 60 marcas */
+    .micro-dial-housing {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--well-bg);
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-well);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .micro-dial-svg {
+      width: 62px;
+      height: 62px;
+      display: block;
+    }
+
+    .micro-dial-readout {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .micro-sec-num {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--ink-1);
+    }
+
+    .micro-sec-lbl {
+      font-family: var(--font-mono);
+      font-size: 7.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       5. VENTANA DE TELEMETRÍA LCD REHUNDIDA (VOLTEO MECÁNICO CLIMA / ENERGÍA)
+       ========================================================================== */
+    .telemetry-wrap {
+      padding: 2px 42px 8px 20px;
+      flex-shrink: 0;
+    }
+
+    .lcd-housing {
+      width: 100%;
+      text-align: left;
+      padding: var(--pad-lcd-frame);
+      border-radius: var(--r-lcd-frame);
+      background: var(--well-bg);
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-well);
+      display: block;
+      transition: transform var(--dur-press) var(--ease-out);
+    }
+
+    .lcd-housing:active {
+      transform: scale(0.992);
+    }
+
+    .lcd-window {
+      border-radius: var(--r-lcd-window);
+      background: var(--lcd-bg);
+      border: 1px solid var(--hairline);
+      padding: 10px 12px 11px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lcd-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink-1);
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--hairline-strong);
+    }
+
+    .lcd-summary {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lcd-flip-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 6px 2px 7px; /* better-ui: 1px-2px menos en lado icono */
+      border-radius: 5px;
+      background: var(--keycap-bg);
+      border: 1px solid var(--hairline);
+      font-size: 9.5px;
+      color: var(--ink-2);
+      flex-shrink: 0;
+    }
+
+    .lcd-flip-chip .chip-led {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .lcd-deck {
+      position: relative;
+      height: 62px;
+      margin-top: 8px;
+    }
+
+    .lcd-pane {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: opacity var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out);
+    }
+
+    .lcd-pane[aria-hidden="true"] {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+    }
+
+    .lcd-pane[aria-hidden="false"] {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .weather-chart-svg {
+      width: 100%;
+      height: 40px;
+      display: block;
+      overflow: visible;
+    }
+
+    .lcd-foot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--ink-2);
+      letter-spacing: 0.03em;
+    }
+
+    /* Barras de Telemetría Batería / Audio */
+    .energy-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .energy-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 42px;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+
+    .energy-lbl {
+      color: var(--ink-2);
+      font-weight: 500;
+    }
+
+    .energy-track {
+      height: 8px;
+      border-radius: 3px;
+      background: var(--well-bg);
+      border: 1px solid var(--hairline);
+      overflow: hidden;
+      padding: 1px;
+    }
+
+    .energy-fill {
+      height: 100%;
+      border-radius: 1.5px;
+      background: var(--ink-1);
+      width: 0%;
+    }
+
+    .energy-fill.accent {
+      background: var(--accent);
+    }
+
+    .energy-val {
+      text-align: right;
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+
+    /* ==========================================================================
+       6. CÁPSULA AUDIO VINILO (0dp ESPACIO MUERTO EN REPOSO)
+       ========================================================================== */
+    .vinyl-slot {
+      padding: 0 42px 0 20px;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: max-height var(--dur-panel) var(--ease-out), opacity var(--dur-ui) var(--ease-out), padding var(--dur-panel) var(--ease-out);
+    }
+
+    .vinyl-slot[data-visible="true"] {
+      max-height: 76px;
+      opacity: 1;
+      padding: 0 42px 8px 20px;
+    }
+
+    .vinyl-module {
+      height: 60px;
+      border-radius: 16px;
+      padding: 7px 10px 7px 8px;
+      background: var(--keycap-bg);
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-keycap);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .vinyl-platter {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #141413;
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 1px oklch(0 0 0 / 0.2);
+    }
+
+    .vinyl-grooves {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(circle at center, rgba(255,255,255,0.09) 0 1px, transparent 1px 4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: platter-spin 5.5s linear infinite;
+    }
+
+    .vinyl-module[data-playing="false"] .vinyl-grooves {
+      animation-play-state: paused;
+    }
+
+    @keyframes platter-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-label {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vinyl-spindle {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #F7F5F0;
+    }
+
+    .vinyl-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .vinyl-track {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vinyl-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bt-pill {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .vinyl-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--well-bg);
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-well);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-1);
+      flex-shrink: 0;
+      transition: transform var(--dur-press) var(--ease-out);
+    }
+
+    .vinyl-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Alineación óptica better-ui en icono Play */
+    .vinyl-btn svg.is-play {
+      transform: translateX(1.5px);
+    }
+
+    /* ==========================================================================
+       7. LIENZO CENTRAL (TRANSICIÓN IN-PLACE: FAVORITOS ↔ DIRECTORIO A–Z)
+       ========================================================================== */
+    .center-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      margin: 2px 42px 8px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stage-header {
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      flex-shrink: 0;
+    }
+
+    .back-home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px 3px 7px; /* better-ui: menor padding lado icono */
+      border-radius: 7px;
+      background: var(--keycap-bg);
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-keycap);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-1);
+      transition: transform var(--dur-press) var(--ease-out);
+    }
+
+    .back-home-btn:active {
+      transform: translateY(1px);
+      box-shadow: var(--shadow-keycap-pressed);
+    }
+
+    .stage-views {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .stage-view {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      transition: opacity var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out);
+    }
+
+    .stage-view[data-active="false"] {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+    }
+
+    .stage-view[data-active="true"] {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* VISTA A: FAVORITOS TÁCTILES (01..05) */
+    .fav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 2px 2px 4px;
+    }
+
+    .fav-list::-webkit-scrollbar,
+    .az-directory-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .fav-card {
+      border-radius: 16px;
+      background: var(--keycap-bg);
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-keycap);
+      transition: box-shadow var(--dur-ui) var(--ease-out), transform var(--dur-press) var(--ease-out);
+    }
+
+    .fav-main-row {
+      display: flex;
+      align-items: stretch;
+      min-height: 54px;
+    }
+
+    .fav-launch-btn {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 10px 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-align: left;
+      border-radius: 15px 0 0 15px;
+      transition: transform var(--dur-press) var(--ease-out);
+    }
+
+    .fav-launch-btn:active {
+      transform: translateY(1.5px);
+    }
+
+    .fav-index {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+      width: 18px;
+      flex-shrink: 0;
+    }
+
+    .fav-glyph {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--well-bg);
+      border: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-1);
+      flex-shrink: 0;
+    }
+
+    .fav-glyph svg,
+    .az-glyph svg {
+      width: 17px;
+      height: 17px;
+      stroke-width: 1.65;
+    }
+
+    .fav-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .fav-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fav-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Pestaña mecánica naranja de notificación */
+    .notif-tab {
+      width: 42px;
+      margin: 5px 5px 5px 0;
+      border-radius: 11px; /* 16 - 5 = 11 concéntrico */
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-ring);
+      color: var(--accent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      flex-shrink: 0;
+      transition: background var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out), transform var(--dur-press) var(--ease-out);
+    }
+
+    .notif-tab:active {
+      transform: scale(0.94);
+    }
+
+    .notif-tab[aria-expanded="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .notif-tab-bar {
+      width: 12px;
+      height: 2.5px;
+      border-radius: 2px;
+      background: currentColor;
+    }
+
+    /* Cajón inline de mensaje (radio concéntrico: 16 - 4 = 12px) */
+    .inline-msg-drawer {
+      margin: 0 4px 4px;
+      border-radius: 12px;
+      background: var(--well-bg);
+      border: 1px solid var(--hairline);
+      padding: 10px 11px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fav-card[data-expanded="true"] .inline-msg-drawer {
+      display: flex;
+      animation: drawer-open var(--dur-ui) var(--ease-out);
+    }
+
+    @keyframes drawer-open {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-sender-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .msg-time {
+      color: var(--ink-3);
+      font-weight: 500;
+    }
+
+    .msg-body {
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--ink-1);
+    }
+
+    .msg-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .msg-action-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: var(--keycap-bg);
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-keycap);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+
+    .msg-action-btn.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* VISTA B: DIRECTORIO A–Z SINCRONIZADO EN EL MISMO LIENZO */
+    .az-directory-panel {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .az-letter-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 13px;
+      border-radius: 16px;
+      background: var(--well-bg);
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-well);
+      flex-shrink: 0;
+    }
+
+    .az-hero-left {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .az-big-char {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--accent);
+    }
+
+    .az-hero-meta {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      letter-spacing: 0.05em;
+    }
+
+    .az-slide-hint {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--keycap-bg);
+      color: var(--ink-2);
+      border: 1px solid var(--hairline);
+      transition: background var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out);
+    }
+
+    .az-slide-hint[data-locked="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: transparent;
+    }
+
+    .az-directory-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 2px 2px 4px;
+    }
+
+    .az-app-row {
+      position: relative;
+      min-height: 54px;
+      padding: 9px 12px;
+      border-radius: 15px;
+      background: var(--keycap-bg);
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-keycap);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-align: left;
+      overflow: hidden;
+      transition: transform var(--dur-ui) var(--ease-out), background var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out);
+    }
+
+    .az-lock-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: transparent;
+      transition: background var(--dur-ui) var(--ease-out), width var(--dur-ui) var(--ease-out);
+    }
+
+    .az-app-row[data-targeted="true"] {
+      box-shadow: 0 0 0 1.5px var(--accent);
+    }
+
+    .az-app-row[data-targeted="true"] .az-lock-bar {
+      background: var(--accent);
+    }
+
+    /* Estado ENGANCHE al deslizar el pulgar a la izquierda (dx < -50px) */
+    .az-app-row[data-slide-locked="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      transform: translateX(-3px);
+      box-shadow: 0 8px 18px -6px rgba(255, 77, 0, 0.45);
+    }
+
+    .az-app-row[data-slide-locked="true"] .az-app-name,
+    .az-app-row[data-slide-locked="true"] .az-app-cat,
+    .az-app-row[data-slide-locked="true"] .az-launch-tag {
+      color: var(--accent-ink);
+    }
+
+    .az-app-row[data-slide-locked="true"] .az-glyph {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: var(--accent-ink);
+    }
+
+    .az-glyph {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--well-bg);
+      border: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-1);
+      flex-shrink: 0;
+    }
+
+    .az-app-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .az-app-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .az-app-cat {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-2);
+    }
+
+    .az-launch-tag {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+    }
+
+    .az-Context-preview {
+      margin-top: auto;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--well-bg);
+      border: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-3);
+    }
+
+    .az-mini-strip {
+      display: flex;
+      gap: 3px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+
+    .az-mini-char {
+      width: 11px;
+      text-align: center;
+      font-size: 9px;
+      color: var(--ink-3);
+    }
+
+    .az-mini-char.current {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       8. RUEDA DE PULGAR MOLETEADA CMF (DERECHA) + ARCO ROTATIVO CURVO (~88px)
+       ========================================================================== */
+    .thumb-wheel-rail {
+      position: absolute;
+      right: 5px;
+      top: 172px;
+      bottom: 104px;
+      width: 30px;
+      z-index: 40;
+      touch-action: none;
+      cursor: ns-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .knurled-strip {
+      width: 22px;
+      height: 100%;
+      border-radius: 11px;
+      background-color: var(--well-bg);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        var(--knurl-line) 0px,
+        var(--knurl-line) 1.5px,
+        transparent 1.5px,
+        transparent 6px
+      );
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-well);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      transition: border-color var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out);
+    }
+
+    .thumb-wheel-rail[data-scrubbing="true"] .knurled-strip {
+      border-color: var(--accent);
+    }
+
+    .wheel-end-cap {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--ink-2);
+      background: var(--keycap-bg);
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 1px var(--hairline);
+    }
+
+    .wheel-carriage {
+      position: absolute;
+      left: 1px;
+      right: 1px;
+      height: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(255, 77, 0, 0.35);
+      pointer-events: none;
+    }
+
+    /* ARCO SEMICIRCULAR ROTATIVO PROYECTADO A LA IZQUIERDA (radio ~88px) */
+    .rotary-arc-projector {
+      position: absolute;
+      right: 22px;
+      top: 0;
+      width: 220px;
+      height: 220px;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0;
+      transform: translate3d(14px, 0, 0) scale(0.92);
+      transform-origin: right center;
+      transition: opacity 150ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .rotary-arc-projector[data-open="true"] {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .rotary-arc-svg {
+      position: absolute;
+      inset: 0;
+      width: 220px;
+      height: 220px;
+      overflow: visible;
+    }
+
+    .rotary-letters-layer {
+      position: absolute;
+      inset: 0;
+    }
+
+    .arc-letter-node {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      margin-left: -13px;
+      margin-top: -13px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      will-change: transform, opacity;
+    }
+
+    .arc-letter-node.is-apex {
+      width: 32px;
+      height: 32px;
+      margin-left: -16px;
+      margin-top: -16px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(255, 77, 0, 0.42);
+    }
+
+    /* ==========================================================================
+       9. DOCK INFERIOR MECANIZADO DE 3 TECLAS (IA · LINTERNA · CALC)
+       ========================================================================== */
+    .dock-zone {
+      padding: 0 20px 16px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 30;
+    }
+
+    .dock-tray {
+      padding: var(--pad-tray);
+      border-radius: var(--r-tray);
+      background: var(--well-bg);
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-well);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .dock-keycap {
+      height: 56px;
+      border-radius: var(--r-keycap); /* 24 - 6 = 18px exacto */
+      background: var(--keycap-bg);
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-keycap);
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      position: relative;
+      touch-action: manipulation;
+      transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out), background var(--dur-ui) var(--ease-out);
+    }
+
+    .dock-keycap:active,
+    .dock-keycap[data-pressed="true"] {
+      transform: translateY(1.5px);
+      box-shadow: var(--shadow-keycap-pressed);
+      background: var(--keycap-active);
+    }
+
+    .dock-keycap[data-lit="true"] {
+      box-shadow: 0 0 0 1.5px var(--accent);
+    }
+
+    .keycap-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--ink-1);
+    }
+
+    .keycap-top svg {
+      width: 16px;
+      height: 16px;
+      stroke-width: 1.7;
+    }
+
+    .torch-pips {
+      display: flex;
+      gap: 2.5px;
+    }
+
+    .torch-pip {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--hairline-strong);
+    }
+
+    .torch-pip.on {
+      background: var(--accent);
+    }
+
+    .keycap-lbl {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink-2);
+    }
+
+    .dock-keycap[data-lit="true"] .keycap-lbl,
+    .dock-keycap[data-lit="true"] .keycap-top {
+      color: var(--accent);
+    }
+
+    /* ==========================================================================
+       10. PANELES MECÁNICOS DEL DOCK (IA DE CAMPO & CALCULADORA BRAUN ET66)
+       ========================================================================== */
+    .instrument-drawer {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 84px;
+      z-index: 50;
+      border-radius: 22px;
+      padding: 14px;
+      background: var(--panel-bg);
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-device);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out);
+    }
+
+    .instrument-drawer[data-open="true"] {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .drawer-title {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .drawer-close {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--well-bg);
+      border: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Calculadora Braun ET66 */
+    .calc-lcd {
+      border-radius: 12px;
+      background: var(--lcd-bg);
+      border: 1px solid var(--hairline-strong);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      text-align: right;
+    }
+
+    .calc-expr {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-3);
+      min-height: 15px;
+    }
+
+    .calc-result {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ink-1);
+      letter-spacing: -0.02em;
+    }
+
+    .calc-keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .calc-key {
+      height: 40px;
+      border-radius: 11px;
+      background: var(--keycap-bg);
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-keycap);
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-1);
+      transition: transform var(--dur-press) var(--ease-out);
+    }
+
+    .calc-key:active {
+      transform: translateY(1.5px);
+      box-shadow: var(--shadow-keycap-pressed);
+    }
+
+    .calc-key.op {
+      color: var(--accent);
+    }
+
+    .calc-key.eq {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* Panel IA de Campo */
+    .ai-engines {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--well-bg);
+      margin-bottom: 10px;
+    }
+
+    .ai-engine-btn {
+      padding: 6px 4px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .ai-engine-btn[aria-selected="true"] {
+      background: var(--keycap-bg);
+      color: var(--accent);
+      box-shadow: var(--shadow-keycap);
+    }
+
+    .ai-output {
+      border-radius: 12px;
+      background: var(--well-bg);
+      border: 1px solid var(--hairline);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink-1);
+      margin-bottom: 9px;
+      min-height: 58px;
+    }
+
+    .ai-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ai-chip {
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: var(--keycap-bg);
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-keycap);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-1);
+    }
+
+    /* Toast Mecánico de Lanzamiento */
+    .hardware-toast {
+      position: absolute;
+      top: 46px;
+      left: 50%;
+      transform: translate(-50%, -14px);
+      z-index: 60;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--ink-1);
+      color: var(--chassis-bg);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      transition: opacity var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out);
+    }
+
+    .hardware-toast[data-visible="true"] {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast-led {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* ==========================================================================
+       11. HOVER EXCLUSIVO EN PUNTEROS CON CAPACIDAD DE HOVER (better-ui)
+       ========================================================================== */
+    @media (hover: hover) {
+      .seg-btn:hover:not([aria-pressed="true"]) {
+        color: var(--ink-1);
+      }
+      .fav-card:hover,
+      .az-app-row:hover:not([data-slide-locked="true"]),
+      .dock-keycap:hover,
+      .calc-key:hover:not(.eq),
+      .ai-chip:hover {
+        box-shadow: var(--shadow-keycap-hover);
+      }
+      .lcd-housing:hover .lcd-flip-chip {
+        color: var(--ink-1);
+        border-color: var(--hairline-strong);
+      }
+      .notif-tab:hover:not([aria-expanded="true"]) {
+        background: rgba(255, 77, 0, 0.2);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="workbench">
+    <!-- ======================================================================
+         HOJA DE CONTROL DE ESTUDIO Y GUÍA DE PRUEBA EN ESPAÑOL
+         ====================================================================== -->
+    <aside class="spec-sheet" aria-label="Controles de vista previa">
+      <div class="spec-eyebrow">
+        <span>PROPUESTA 03 · AURA LANZADOR</span>
+        <span class="spec-tag"><span class="spec-dot"></span>144 HZ</span>
+      </div>
+
+      <div>
+        <h1 class="spec-title">Instrumento Táctil CMF × Teenage Engineering</h1>
+        <p class="spec-sub" style="margin-top: 6px;">
+          Precisión industrial inspirada en Braun Dieter Rams, la serie Field de Teenage Engineering y CMF by Nothing. Retícula suiza limpia, cero cajas grises genéricas y ergonomía mecánica a una mano.
+        </p>
+      </div>
+
+      <!-- Control 1: Acabado de Hardware -->
+      <div class="control-block">
+        <div class="control-label">
+          <span>ACABADO DE HARDWARE</span>
+          <span id="finishReadout" class="tabular">CERÁMICA CLARA</span>
+        </div>
+        <div class="seg-bar" role="group" aria-label="Selector de acabado">
+          <button type="button" class="seg-btn" id="btnFinishCeramica" aria-pressed="true">
+            <span class="swatch-dot" style="background: #ECE9E2;"></span>
+            Cerámica Clara
+          </button>
+          <button type="button" class="seg-btn" id="btnFinishCarbon" aria-pressed="false">
+            <span class="swatch-dot" style="background: #17191E;"></span>
+            Carbón Anodizado
+          </button>
+        </div>
+      </div>
+
+      <!-- Control 2: Audio Vinilo (0dp en reposo) -->
+      <div class="control-block">
+        <div class="control-label">
+          <span>AUDIO VINILO (0DP EN REPOSO)</span>
+          <span id="vinylStateReadout" class="tabular">EN REPOSO</span>
+        </div>
+        <div class="seg-bar" role="group" aria-label="Estado de Audio Vinilo">
+          <button type="button" class="seg-btn" id="btnVinylOff" aria-pressed="true">
+            Reposo (0 dp)
+          </button>
+          <button type="button" class="seg-btn" id="btnVinylOn" aria-pressed="false">
+            <span class="swatch-dot" style="background: #FF4D00;"></span>
+            Audio Vinilo Activo
+          </button>
+        </div>
+      </div>
+
+      <!-- Monitor en vivo del bus de rueda A–Z -->
+      <div class="live-bus tabular">
+        <span>RUEDA A–Z:</span>
+        <span class="live-bus-state" id="wheelTelemetryLabel">EN REPOSO · INICIO</span>
+      </div>
+
+      <!-- Guía clara en español para probar la rueda rotativa A–Z -->
+      <div class="guide-list">
+        <div class="guide-item">
+          <span class="guide-num tabular">01</span>
+          <div>
+            <strong>Rueda Rotativa Curva A–Z:</strong> Mantén pulsada la tira moleteada del borde derecho y arrastra verticalmente. Un arco semicircular (radio <code>88px</code>) gira de la <strong>A a la Z</strong> mientras el lienzo central cambia en el acto sin ventanas emergentes.
+          </div>
+        </div>
+        <div class="guide-item">
+          <span class="guide-num tabular">02</span>
+          <div>
+            <strong>Deslizar a la Izquierda para Abrir:</strong> Sin levantar el dedo de la rueda, desliza hacia la izquierda (<code>dx &lt; -50px</code>) para enganchar la app en naranja CMF <code>#FF4D00</code> y suelta para abrirla. Si sueltas sobre la rueda, el directorio queda estacionado.
+          </div>
+        </div>
+        <div class="guide-item">
+          <span class="guide-num tabular">03</span>
+          <div>
+            <strong>Telemetría LCD y Teclas Físicas:</strong> Toca la ventana LCD para voltear Clima ↔ Energía, las pestañas naranjas para ver mensajes inline, o mantén pulsada <strong>LINTERNA</strong> en el dock inferior.
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         DISPOSITIVO: CHASIS MECANIZADO CMF × TE
+         ====================================================================== -->
+    <section class="hardware-shell" aria-label="Prototipo interactivo Aura Lanzador">
+      <div class="cmf-screw" aria-hidden="true"></div>
+
+      <div class="screen" id="deviceScreen" data-torch-active="false">
+        <div class="torch-glow" id="torchGlow"></div>
+
+        <!-- Toast mecánico de retroalimentación -->
+        <div class="hardware-toast" id="hardwareToast" role="status" aria-live="polite">
+          <span class="toast-led"></span>
+          <span id="hardwareToastText">EJECUTANDO · WHATSAPP</span>
+        </div>
+
+        <!-- Barra de estado superior -->
+        <header class="status-strip tabular">
+          <span id="statusClockSmall">21:39</span>
+          <div class="camera-punch" aria-hidden="true"></div>
+          <div class="status-right">
+            <span>5G</span>
+            <span>84%</span>
+          </div>
+        </header>
+
+        <!-- Lectura superior mecanizada: Reloj dividido + Micro-dial circular de 60 marcas -->
+        <section class="top-instrument" aria-label="Reloj e indicador de segundos">
+          <div class="clock-stack">
+            <div class="clock-meta">
+              <span class="index-pip"></span>
+              <span id="dateReadout">DOM · 28 DIC · MADRID</span>
+            </div>
+            <div class="split-clock tabular">
+              <span id="clockHours">21</span><span class="clock-sep" id="clockColon">:</span><span id="clockMinutes">39</span>
+            </div>
+          </div>
+
+          <div class="micro-dial-housing" title="Micro-dial de 60 marcas en vivo">
+            <svg class="micro-dial-svg" viewBox="0 0 64 64" id="microDialSvg" aria-hidden="true"></svg>
+            <div class="micro-dial-readout tabular">
+              <span class="micro-sec-num" id="clockSeconds">00</span>
+              <span class="micro-sec-lbl">SEG</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Ventana de Telemetría LCD Rehundida (Volteo Mecánico Clima / Batería & Audio) -->
+        <section class="telemetry-wrap" aria-label="Ventana de telemetría LCD">
+          <button type="button" class="lcd-housing" id="lcdToggleBtn" aria-label="Cambiar modo de telemetría entre Clima y Batería">
+            <div class="lcd-window">
+              <div class="lcd-header tabular">
+                <span class="lcd-summary">18° MADRID · 84% BAT · EAR 90%</span>
+                <span class="lcd-flip-chip">
+                  <span class="chip-led"></span>
+                  <span id="lcdModeLabel">01/02 · CLIMA</span>
+                </span>
+              </div>
+
+              <div class="lcd-deck">
+                <!-- PANE 1: Curva meteorológica interpolada por frame -->
+                <div class="lcd-pane" id="lcdWeatherPane" aria-hidden="false">
+                  <svg class="weather-chart-svg" viewBox="0 0 280 38" id="weatherChartSvg" aria-hidden="true"></svg>
+                  <div class="lcd-foot-row tabular">
+                    <span>DESPEJADO · SENSACIÓN 17°</span>
+                    <span>HUM 42% · MÁX 21°</span>
+                  </div>
+                </div>
+
+                <!-- PANE 2: Batería y Audio Bluetooth interpolados por frame -->
+                <div class="lcd-pane" id="lcdEnergyPane" aria-hidden="true">
+                  <div class="energy-grid tabular">
+                    <div class="energy-row">
+                      <span class="energy-lbl">BATERÍA</span>
+                      <div class="energy-track"><div class="energy-fill" id="barBatFill"></div></div>
+                      <span class="energy-val" id="valBatText">84%</span>
+                    </div>
+                    <div class="energy-row">
+                      <span class="energy-lbl">EAR (A) BT</span>
+                      <div class="energy-track"><div class="energy-fill accent" id="barEarFill"></div></div>
+                      <span class="energy-val" id="valEarText">90%</span>
+                    </div>
+                  </div>
+                  <div class="lcd-foot-row tabular" style="margin-top: 2px;">
+                    <span>AUTONOMÍA ~19 H 20 MIN</span>
+                    <span>TEMP 28,4 °C · LDAC</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </button>
+        </section>
+
+        <!-- Cápsula Audio Vinilo (solo ocupa espacio cuando está activa) -->
+        <section class="vinyl-slot" id="vinylSlot" data-visible="false" aria-label="Reproductor Audio Vinilo">
+          <div class="vinyl-module" id="vinylModule" data-playing="true">
+            <div class="vinyl-platter">
+              <div class="vinyl-grooves">
+                <div class="vinyl-label"><div class="vinyl-spindle"></div></div>
+              </div>
+            </div>
+            <div class="vinyl-meta">
+              <div class="vinyl-track" id="vinylTrackTitle">Moderat — A New Error</div>
+              <div class="vinyl-sub tabular">
+                <span class="bt-pill">EAR (A) 90%</span>
+                <span>·</span>
+                <span id="vinylTimeLabel">02:14 / 06:07</span>
+              </div>
+            </div>
+            <button type="button" class="vinyl-btn" id="vinylNextBtn" aria-label="Siguiente pista">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                <line x1="19" y1="5" x2="19" y2="19"></line>
+              </svg>
+            </button>
+            <button type="button" class="vinyl-btn" id="vinylPlayBtn" aria-label="Pausar o reproducir">
+              <svg id="vinylPlayIcon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+                <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- Lienzo Central: Transición limpia in-place entre Favoritos y Directorio A–Z -->
+        <section class="center-stage" aria-label="Aplicaciones principales y directorio A-Z">
+          <div class="stage-header tabular">
+            <span id="stageTitleLabel">FAVORITOS · 01—05</span>
+            <button type="button" class="back-home-btn" id="backHomeBtn" style="display: none;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+              <span>INICIO</span>
+            </button>
+          </div>
+
+          <div class="stage-views">
+            <!-- VISTA 1: FAVORITOS TÁCTILES -->
+            <div class="stage-view" id="favoritesView" data-active="true">
+              <div class="fav-list" id="favoritesList"></div>
+            </div>
+
+            <!-- VISTA 2: DIRECTORIO A–Z EN EL MISMO LIENZO -->
+            <div class="stage-view" id="azDirectoryView" data-active="false">
+              <div class="az-directory-panel">
+                <div class="az-letter-hero tabular">
+                  <div class="az-hero-left">
+                    <span class="az-big-char" id="azBigChar">A</span>
+                    <span class="az-hero-meta" id="azCountMeta">03 APLICACIONES</span>
+                  </div>
+                  <span class="az-slide-hint" id="azSlideHint" data-locked="false">← DESLIZA PARA ABRIR</span>
+                </div>
+
+                <div class="az-directory-scroll" id="azAppsContainer"></div>
+
+                <div class="az-Context-preview tabular">
+                  <div class="az-mini-strip" id="azMiniStrip"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RUEDA DE PULGAR ROTATIVA CMF (BORDE DERECHO) -->
+        <div class="thumb-wheel-rail" id="thumbWheelRail" data-scrubbing="false" role="slider" aria-label="Rueda rotativa alfabética A a Z" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0">
+          <div class="knurled-strip">
+            <span class="wheel-end-cap">A</span>
+            <div class="wheel-carriage tabular" id="wheelCarriage">A–Z</div>
+            <span class="wheel-end-cap">Z</span>
+          </div>
+        </div>
+
+        <!-- PROYECTOR DE ARCO SEMICIRCULAR CURVO (~88px DE RADIO ALREDEDOR DEL PULGAR) -->
+        <div class="rotary-arc-projector" id="rotaryArcProjector" data-open="false" aria-hidden="true">
+          <svg class="rotary-arc-svg" viewBox="0 0 220 220" id="rotaryArcSvg"></svg>
+          <div class="rotary-letters-layer" id="rotaryLettersLayer"></div>
+        </div>
+
+        <!-- PANELES FLOTANTES DEL DOCK: IA DE CAMPO Y CALCULADORA ET66 -->
+        <section class="instrument-drawer" id="aiDrawer" data-open="false" aria-label="Asistente IA de Campo">
+          <div class="drawer-head">
+            <div class="drawer-title">
+              <span class="index-pip"></span>
+              <span>MÓDULO IA DE CAMPO</span>
+            </div>
+            <button type="button" class="drawer-close" id="closeAiDrawer" aria-label="Cerrar asistente IA">✕</button>
+          </div>
+
+          <div class="ai-engines" role="tablist" aria-label="Motor de IA">
+            <button type="button" class="ai-engine-btn" data-engine="GEMINI" aria-selected="true">GEMINI</button>
+            <button type="button" class="ai-engine-btn" data-engine="CLAUDE" aria-selected="false">CLAUDE</button>
+            <button type="button" class="ai-engine-btn" data-engine="CHATGPT" aria-selected="false">CHATGPT</button>
+            <button type="button" class="ai-engine-btn" data-engine="DEEPSEEK" aria-selected="false">DEEPSEEK</button>
+          </div>
+
+          <div class="ai-output" id="aiOutputBox">
+            Motor <strong>GEMINI</strong> en espera. Selecciona una consulta rápida o dicta comando de voz.
+          </div>
+
+          <div class="ai-prompts">
+            <button type="button" class="ai-chip" data-prompt="Resumen de mis 3 mensajes pendientes: Laura confirma cena a las 22:00 en Malasaña y el estudio envió los planos.">Resumir mensajes</button>
+            <button type="button" class="ai-chip" data-prompt="Agenda despejada hasta las 22:00. Tiempo estimado a Malasaña en línea 1: 18 minutos.">Ruta y agenda</button>
+            <button type="button" class="ai-chip" data-prompt="Modo concentración activado durante 45 min. Solo llamadas favoritas permitidas.">Modo enfoque 45m</button>
+          </div>
+        </section>
+
+        <section class="instrument-drawer" id="calcDrawer" data-open="false" aria-label="Calculadora táctil">
+          <div class="drawer-head">
+            <div class="drawer-title">
+              <span class="index-pip"></span>
+              <span>CALCULADORA TÁCTIL ET-66</span>
+            </div>
+            <button type="button" class="drawer-close" id="closeCalcDrawer" aria-label="Cerrar calculadora">✕</button>
+          </div>
+
+          <div class="calc-lcd tabular">
+            <div class="calc-expr" id="calcExprDisplay">144 × 12</div>
+            <div class="calc-result" id="calcResultDisplay">1.728</div>
+          </div>
+
+          <div class="calc-keypad" id="calcKeypad">
+            <button type="button" class="calc-key" data-k="C">C</button>
+            <button type="button" class="calc-key" data-k="±">±</button>
+            <button type="button" class="calc-key op" data-k="%">%</button>
+            <button type="button" class="calc-key op" data-k="/">÷</button>
+
+            <button type="button" class="calc-key" data-k="7">7</button>
+            <button type="button" class="calc-key" data-k="8">8</button>
+            <button type="button" class="calc-key" data-k="9">9</button>
+            <button type="button" class="calc-key op" data-k="*">×</button>
+
+            <button type="button" class="calc-key" data-k="4">4</button>
+            <button type="button" class="calc-key" data-k="5">5</button>
+            <button type="button" class="calc-key" data-k="6">6</button>
+            <button type="button" class="calc-key op" data-k="-">−</button>
+
+            <button type="button" class="calc-key" data-k="1">1</button>
+            <button type="button" class="calc-key" data-k="2">2</button>
+            <button type="button" class="calc-key" data-k="3">3</button>
+            <button type="button" class="calc-key op" data-k="+">+</button>
+
+            <button type="button" class="calc-key" data-k="0" style="grid-column: span 2;">0</button>
+            <button type="button" class="calc-key" data-k=".">,</button>
+            <button type="button" class="calc-key eq" data-k="=">=</button>
+          </div>
+        </section>
+
+        <!-- DOCK INFERIOR MECANIZADO DE 3 TECLAS -->
+        <footer class="dock-zone" aria-label="Dock de herramientas de hardware">
+          <div class="dock-tray">
+            <!-- Tecla 1: IA -->
+            <button type="button" class="dock-keycap" id="dockAiBtn" data-lit="false">
+              <div class="keycap-top">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"></path>
+                </svg>
+                <span class="tabular" style="font-family: var(--font-mono); font-size: 9px; color: var(--ink-3);">01</span>
+              </div>
+              <span class="keycap-lbl">IA</span>
+            </button>
+
+            <!-- Tecla 2: LINTERNA (Mantener para haz instantáneo o pulso para niveles) -->
+            <button type="button" class="dock-keycap" id="dockTorchBtn" data-lit="false">
+              <div class="keycap-top">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 3h8l-1.5 6v11a1.5 1.5 0 0 1-1.5 1.5h-2A1.5 1.5 0 0 1 9.5 20V9L8 3z"></path>
+                  <line x1="8" y1="6" x2="16" y2="6"></line>
+                  <line x1="12" y1="12" x2="12" y2="14"></line>
+                </svg>
+                <div class="torch-pips" id="torchPips">
+                  <span class="torch-pip"></span>
+                  <span class="torch-pip"></span>
+                  <span class="torch-pip"></span>
+                </div>
+              </div>
+              <span class="keycap-lbl" id="torchKeyLabel">LINTERNA</span>
+            </button>
+
+            <!-- Tecla 3: CALCULADORA -->
+            <button type="button" class="dock-keycap" id="dockCalcBtn" data-lit="false">
+              <div class="keycap-top">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="3" width="16" height="18" rx="2.5"></rect>
+                  <line x1="8" y1="7.5" x2="16" y2="7.5"></line>
+                  <circle cx="8.5" cy="12" r="0.8" fill="currentColor"></circle>
+                  <circle cx="12" cy="12" r="0.8" fill="currentColor"></circle>
+                  <circle cx="15.5" cy="12" r="0.8" fill="currentColor"></circle>
+                  <circle cx="8.5" cy="16.5" r="0.8" fill="currentColor"></circle>
+                  <circle cx="12" cy="16.5" r="0.8" fill="currentColor"></circle>
+                  <circle cx="15.5" cy="16.5" r="0.8" fill="currentColor"></circle>
+                </svg>
+                <span class="tabular" style="font-family: var(--font-mono); font-size: 9px; color: var(--ink-3);">03</span>
+              </div>
+              <span class="keycap-lbl">CALC</span>
+            </button>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ======================================================================
+         1. ICONOS MONOCROMOS GEOMÉTRICOS (100% currentColor, better-ui)
+         ====================================================================== */
+      const ICONS = {
+        chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+        camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+        mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m22 7-10 6L2 7"/></svg>',
+        compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+        disc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 7a5 5 0 0 1 5 5"/></svg>',
+        notes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
+        gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+        folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
+        globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14.5 14.5 0 0 1 0 18 14.5 14.5 0 0 1 0-18z"/></svg>',
+        calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+        card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+        terminal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>'
+      };
+
+      /* ======================================================================
+         2. DATOS 100% EN ESPAÑOL (FAVORITOS 01..05 + DIRECTORIO COMPLETO A–Z)
+         ====================================================================== */
+      const FAVORITES = [
+        {
+          id: 'whatsapp',
+          idx: '01',
+          name: 'WhatsApp',
+          sub: 'Comunicación · Cifrado',
+          icon: 'chat',
+          notif: {
+            count: '02',
+            sender: 'LAURA · HACE 3 MIN',
+            body: '«¿Nos vemos a las 22:00 en Malasaña? Ya tengo la mesa junto a la ventana.»'
+          }
+        },
+        {
+          id: 'camara',
+          idx: '02',
+          name: 'Cámara Leica RAW',
+          sub: 'Óptica 50 mm · DNG 14-bit',
+          icon: 'camera',
+          notif: null
+        },
+        {
+          id: 'correo',
+          idx: '03',
+          name: 'Proton Correo',
+          sub: 'Bandeja prioritaria',
+          icon: 'mail',
+          notif: {
+            count: '01',
+            sender: 'ESTUDIO RAMS · 20:45',
+            body: '«Adjuntamos los planos finales mecanizados del chasis cerámico rev. 04.»'
+          }
+        },
+        {
+          id: 'mapas',
+          idx: '04',
+          name: 'Mapas & Metro',
+          sub: 'Madrid · Tráfico fluido',
+          icon: 'compass',
+          notif: null
+        },
+        {
+          id: 'musica',
+          idx: '05',
+          name: 'Fonoteca Vinilo',
+          sub: 'FLAC · Nothing Ear (a)',
+          icon: 'disc',
+          notif: null
+        }
+      ];
+
+      const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+      const AZ_CATALOG = {
+        A: [
+          { name: 'Ajustes de Aura', cat: 'Sistema · 144 Hz', icon: 'gear' },
+          { name: 'Archivos de Campo', cat: 'Almacenamiento local', icon: 'folder' },
+          { name: 'Agenda Suiza', cat: 'Productividad', icon: 'calendar' }
+        ],
+        B: [
+          { name: 'Banca Móvil BBVA', cat: 'Finanzas', icon: 'card' },
+          { name: 'Bitácora de Notas', cat: 'Escritura Markdown', icon: 'notes' }
+        ],
+        C: [
+          { name: 'Cámara Leica RAW', cat: 'Fotografía', icon: 'camera' },
+          { name: 'Calendario Editorial', cat: 'Organización', icon: 'calendar' },
+          { name: 'Calculadora Científica', cat: 'Utilidades', icon: 'terminal' }
+        ],
+        D: [
+          { name: 'DeepSeek Asistente', cat: 'Inteligencia Artificial', icon: 'terminal' },
+          { name: 'Documentos PDF', cat: 'Lectura técnica', icon: 'notes' }
+        ],
+        E: [
+          { name: 'Ecualizador Nothing X', cat: 'Audio LDAC · Ear (a)', icon: 'disc' },
+          { name: 'Explorador Web', cat: 'Navegación privada', icon: 'globe' }
+        ],
+        F: [
+          { name: 'Fonoteca Vinilo', cat: 'Música sin pérdida', icon: 'disc' },
+          { name: 'Fotos & Carrete', cat: 'Galería RAW', icon: 'camera' }
+        ],
+        G: [
+          { name: 'Gemini Studio', cat: 'Inteligencia Artificial', icon: 'terminal' },
+          { name: 'Grabadora de Campo TP-7', cat: 'Audio 96 kHz', icon: 'disc' }
+        ],
+        H: [
+          { name: 'Hogar Inteligente', cat: 'Domótica Matter', icon: 'gear' },
+          { name: 'Hojas de Cálculo', cat: 'Oficina', icon: 'notes' }
+        ],
+        I: [
+          { name: 'Iberia Vuelos', cat: 'Viajes · Tarjeta embarque', icon: 'compass' },
+          { name: 'Inspector de Red', cat: 'Diagnóstico Wi-Fi 7', icon: 'terminal' }
+        ],
+        J: [
+          { name: 'Jornada & Tiempos', cat: 'Cronógrafo de proyectos', icon: 'calendar' }
+        ],
+        K: [
+          { name: 'Kobo Lectura Tinta', cat: 'Libros EPUB', icon: 'notes' },
+          { name: 'Keep Notas Rápidas', cat: 'Sincronización', icon: 'folder' }
+        ],
+        L: [
+          { name: 'Linterna de Precisión', cat: 'Control de intensidad', icon: 'gear' },
+          { name: 'Lector RSS Minimal', cat: 'Prensa diaria', icon: 'globe' }
+        ],
+        M: [
+          { name: 'Mapas & Metro Madrid', cat: 'Navegación urbana', icon: 'compass' },
+          { name: 'Mensajes RCS', cat: 'Comunicación', icon: 'chat' },
+          { name: 'Metrónomo OP-1', cat: 'Instrumento musical', icon: 'disc' }
+        ],
+        N: [
+          { name: 'Notas Obsidian', cat: 'Segundo cerebro', icon: 'notes' },
+          { name: 'Navegador Firefox', cat: 'Web abierta', icon: 'globe' }
+        ],
+        O: [
+          { name: 'Osciloscopio Acústico', cat: 'Medición en vivo', icon: 'terminal' },
+          { name: 'Oficina Móvil', cat: 'Documentos', icon: 'folder' }
+        ],
+        P: [
+          { name: 'Proton Correo', cat: 'Correo cifrado', icon: 'mail' },
+          { name: 'Perplexity Búsqueda', cat: 'Investigación IA', icon: 'globe' },
+          { name: 'Podcasts de Diseño', cat: 'Audio', icon: 'disc' }
+        ],
+        Q: [
+          { name: 'QR Escáner Óptico', cat: 'Lectura instantánea', icon: 'camera' }
+        ],
+        R: [
+          { name: 'Reloj Mundial & Crono', cat: 'Tiempo atómico', icon: 'calendar' },
+          { name: 'Radio Exterior FM', cat: 'Emisoras en directo', icon: 'disc' }
+        ],
+        S: [
+          { name: 'Signal Privado', cat: 'Mensajería segura', icon: 'chat' },
+          { name: 'Sintetizador Bolsillo', cat: 'Teenage Engineering', icon: 'disc' }
+        ],
+        T: [
+          { name: 'Telegram', cat: 'Canales y chats', icon: 'chat' },
+          { name: 'Terminal Linux', cat: 'Consola SSH', icon: 'terminal' },
+          { name: 'Tarjeta Transporte', cat: 'NFC Madrid', icon: 'card' }
+        ],
+        U: [
+          { name: 'Unidades & Conversor', cat: 'Ingeniería métrica', icon: 'terminal' }
+        ],
+        V: [
+          { name: 'Viajes Renfe AVE', cat: 'Billetes ferroviarios', icon: 'compass' },
+          { name: 'Visor CAD 3D', cat: 'Modelos STEP / STL', icon: 'folder' }
+        ],
+        W: [
+          { name: 'WhatsApp', cat: 'Mensajería instantánea', icon: 'chat' },
+          { name: 'Wallet Pagos NFC', cat: 'Tarjetas sin contacto', icon: 'card' }
+        ],
+        X: [
+          { name: 'Xataka & Prensa Tech', cat: 'Lectura limpia', icon: 'globe' }
+        ],
+        Y: [
+          { name: 'YouTube Sin Distracción', cat: 'Vídeo suscripciones', icon: 'disc' }
+        ],
+        Z: [
+          { name: 'Zonas Horarias', cat: 'Coordinación global', icon: 'globe' },
+          { name: 'Zoom Reuniones', cat: 'Videoconferencia', icon: 'camera' }
+        ]
+      };
+
+      /* ======================================================================
+         3. UTILIDADES Y TOAST MECÁNICO
+         ====================================================================== */
+      const toastEl = document.getElementById('hardwareToast');
+      const toastTextEl = document.getElementById('hardwareToastText');
+      let toastTimer = null;
+
+      function showHardwareToast(message) {
+        toastTextEl.textContent = message;
+        toastEl.dataset.visible = 'true';
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.dataset.visible = 'false';
+        }, 1700);
+      }
+
+      function vibrateTick(ms = 8) {
+        if (navigator.vibrate) {
+          try { navigator.vibrate(ms); } catch (_) {}
+        }
+      }
+
+      /* ======================================================================
+         4. RELOJ EN VIVO + MICRO-DIAL CIRCULAR DE 60 MARCAS
+         ====================================================================== */
+      const microDialSvg = document.getElementById('microDialSvg');
+      const tickLines = [];
+
+      function buildMicroDial() {
+        const ns = 'http://www.w3.org/2000/svg';
+        const cx = 32;
+        const cy = 32;
+        for (let i = 0; i < 60; i++) {
+          const angle = ((i * 6) - 90) * (Math.PI / 180);
+          const isMajor = i % 5 === 0;
+          const rOuter = 29;
+          const rInner = isMajor ? 23.2 : 25.4;
+          const line = document.createElementNS(ns, 'line');
+          line.setAttribute('x1', (cx + Math.cos(angle) * rInner).toFixed(2));
+          line.setAttribute('y1', (cy + Math.sin(angle) * rInner).toFixed(2));
+          line.setAttribute('x2', (cx + Math.cos(angle) * rOuter).toFixed(2));
+          line.setAttribute('y2', (cy + Math.sin(angle) * rOuter).toFixed(2));
+          line.setAttribute('stroke-width', isMajor ? '1.5' : '1');
+          line.setAttribute('stroke-linecap', 'round');
+          microDialSvg.appendChild(line);
+          tickLines.push(line);
+        }
+      }
+
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = now.getSeconds();
+
+        document.getElementById('clockHours').textContent = hh;
+        document.getElementById('clockMinutes').textContent = mm;
+        document.getElementById('statusClockSmall').textContent = `${hh}:${mm}`;
+        document.getElementById('clockSeconds').textContent = String(ss).padStart(2, '0');
+
+        const days = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
+        const months = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+        document.getElementById('dateReadout').textContent =
+          `${days[now.getDay()]} · ${String(now.getDate()).padStart(2, '0')} ${months[now.getMonth()]} · MADRID`;
+
+        for (let i = 0; i < 60; i++) {
+          const line = tickLines[i];
+          if (i === ss) {
+            line.setAttribute('stroke', 'var(--accent)');
+            line.setAttribute('stroke-width', '2.2');
+          } else if (i < ss) {
+            line.setAttribute('stroke', 'var(--ink-1)');
+            line.setAttribute('stroke-opacity', '0.68');
+            line.setAttribute('stroke-width', i % 5 === 0 ? '1.4' : '1');
+          } else {
+            line.setAttribute('stroke', 'var(--ink-3)');
+            line.setAttribute('stroke-opacity', '0.28');
+            line.setAttribute('stroke-width', i % 5 === 0 ? '1.4' : '1');
+          }
+        }
+      }
+
+      buildMicroDial();
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      /* ======================================================================
+         5. TELEMETRÍA LCD CON ANIMACIÓN DETERMINISTA POR FRAME (chart-animation)
+         ====================================================================== */
+      const WEATHER_SERIES = [
+        { hour: '15H', temp: 16 },
+        { hour: '18H', temp: 20 },
+        { hour: '21H', temp: 18 },
+        { hour: '00H', temp: 15 },
+        { hour: '03H', temp: 13 }
+      ];
+
+      const weatherSvg = document.getElementById('weatherChartSvg');
+      let lcdMode = 'weather'; // 'weather' | 'energy'
+      let chartAnimRaf = null;
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function renderWeatherFrame(progress) {
+        const p = easeOutCubic(Math.min(1, Math.max(0, progress)));
+        const w = 280;
+        const h = 38;
+        const padX = 16;
+        const minT = 11;
+        const maxT = 22;
+
+        const pts = WEATHER_SERIES.map((d, idx) => {
+          const x = padX + (idx / (WEATHER_SERIES.length - 1)) * (w - padX * 2);
+          const interpTemp = minT + (d.temp - minT) * p;
+          const norm = (interpTemp - minT) / (maxT - minT);
+          const y = (h - 11) - norm * (h - 20);
+          return { x, y, hour: d.hour, val: Math.round(interpTemp), active: idx === 2 };
+        });
+
+        const polyPoints = pts.map(pt => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
+        const areaPoints = `${pts[0].x.toFixed(1)},${h - 8} ${polyPoints} ${pts[pts.length - 1].x.toFixed(1)},${h - 8}`;
+
+        weatherSvg.innerHTML = `
+          <polygon points="${areaPoints}" fill="var(--accent-soft)" />
+          <polyline points="${polyPoints}" fill="none" stroke="var(--ink-1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          ${pts.map(pt => `
+            <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${pt.active ? 3.5 : 2.2}" fill="${pt.active ? 'var(--accent)' : 'var(--keycap-bg)'}" stroke="${pt.active ? 'var(--accent)' : 'var(--ink-1)'}" stroke-width="1.4" />
+            <text x="${pt.x.toFixed(1)}" y="${h - 1}" text-anchor="middle" fill="${pt.active ? 'var(--accent)' : 'var(--ink-3)'}" font-family="var(--font-mono)" font-size="8" font-weight="600">${pt.hour} ${pt.val}°</text>
+          `).join('')}
+        `;
+      }
+
+      function renderEnergyFrame(progress) {
+        const p = easeOutCubic(Math.min(1, Math.max(0, progress)));
+        const bat = Math.round(84 * p);
+        const ear = Math.round(90 * p);
+        const fmt = new Intl.NumberFormat('es-ES');
+
+        document.getElementById('barBatFill').style.width = `${(84 * p).toFixed(1)}%`;
+        document.getElementById('barEarFill').style.width = `${(90 * p).toFixed(1)}%`;
+        document.getElementById('valBatText').textContent = `${fmt.format(bat)}%`;
+        document.getElementById('valEarText').textContent = `${fmt.format(ear)}%`;
+      }
+
+      function animateLcdChart(targetMode) {
+        if (chartAnimRaf) cancelAnimationFrame(chartAnimRaf);
+        const totalFrames = 24;
+        let frame = 0;
+
+        function step() {
+          frame++;
+          const t = Math.min(1, frame / totalFrames);
+          if (targetMode === 'weather') {
+            renderWeatherFrame(t);
+          } else {
+            renderEnergyFrame(t);
+          }
+          if (frame < totalFrames) {
+            chartAnimRaf = requestAnimationFrame(step);
+          }
+        }
+        step();
+      }
+
+      renderWeatherFrame(1);
+      renderEnergyFrame(1);
+
+      document.getElementById('lcdToggleBtn').addEventListener('click', () => {
+        vibrateTick(10);
+        lcdMode = lcdMode === 'weather' ? 'energy' : 'weather';
+        const isWeather = lcdMode === 'weather';
+        document.getElementById('lcdWeatherPane').setAttribute('aria-hidden', String(!isWeather));
+        document.getElementById('lcdEnergyPane').setAttribute('aria-hidden', String(isWeather));
+        document.getElementById('lcdModeLabel').textContent = isWeather ? '01/02 · CLIMA' : '02/02 · ENERGÍA';
+        animateLcdChart(lcdMode);
+      });
+
+      /* ======================================================================
+         6. LISTA DE FAVORITOS TÁCTILES + PESTAÑAS NARANJAS DE NOTIFICACIÓN
+         ====================================================================== */
+      const favoritesListEl = document.getElementById('favoritesList');
+
+      function renderFavorites() {
+        favoritesListEl.innerHTML = '';
+        FAVORITES.forEach((app) => {
+          const card = document.createElement('div');
+          card.className = 'fav-card';
+          card.dataset.expanded = 'false';
+
+          const mainRow = document.createElement('div');
+          mainRow.className = 'fav-main-row';
+
+          const launchBtn = document.createElement('button');
+          launchBtn.type = 'button';
+          launchBtn.className = 'fav-launch-btn';
+          if (!app.notif) launchBtn.style.borderRadius = '15px';
+          launchBtn.innerHTML = `
+            <span class="fav-index tabular">${app.idx}</span>
+            <span class="fav-glyph">${ICONS[app.icon]}</span>
+            <span class="fav-text">
+              <span class="fav-name">${app.name}</span>
+              <span class="fav-sub">${app.sub}</span>
+            </span>
+          `;
+          launchBtn.addEventListener('click', () => {
+            vibrateTick(12);
+            showHardwareToast(`EJECUTANDO · ${app.name.toUpperCase()}`);
+          });
+          mainRow.appendChild(launchBtn);
+
+          if (app.notif) {
+            const tabBtn = document.createElement('button');
+            tabBtn.type = 'button';
+            tabBtn.className = 'notif-tab tabular';
+            tabBtn.setAttribute('aria-expanded', 'false');
+            tabBtn.setAttribute('aria-label', `Ver notificaciones de ${app.name}`);
+            tabBtn.innerHTML = `
+              <span class="notif-tab-bar"></span>
+              <span>${app.notif.count}</span>
+            `;
+
+            const drawer = document.createElement('div');
+            drawer.className = 'inline-msg-drawer';
+            drawer.innerHTML = `
+              <div class="msg-sender-line tabular">
+                <span>${app.notif.sender}</span>
+                <span class="msg-time">CIFRADO</span>
+              </div>
+              <p class="msg-body">${app.notif.body}</p>
+              <div class="msg-actions">
+                <button type="button" class="msg-action-btn primary" data-act="reply">RESPONDER</button>
+                <button type="button" class="msg-action-btn" data-act="dismiss">MARCAR LEÍDO</button>
+              </div>
+            `;
+
+            tabBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              vibrateTick(10);
+              const nextOpen = card.dataset.expanded !== 'true';
+              card.dataset.expanded = String(nextOpen);
+              tabBtn.setAttribute('aria-expanded', String(nextOpen));
+            });
+
+            drawer.querySelector('[data-act="reply"]').addEventListener('click', () => {
+              vibrateTick(12);
+              card.dataset.expanded = 'false';
+              tabBtn.setAttribute('aria-expanded', 'false');
+              showHardwareToast(`RESPUESTA RÁPIDA · ${app.name.toUpperCase()}`);
+            });
+
+            drawer.querySelector('[data-act="dismiss"]').addEventListener('click', () => {
+              vibrateTick(8);
+              app.notif = null;
+              renderFavorites();
+              showHardwareToast('NOTIFICACIÓN ARCHIVADA');
+            });
+
+            mainRow.appendChild(tabBtn);
+            card.appendChild(mainRow);
+            card.appendChild(drawer);
+          } else {
+            card.appendChild(mainRow);
+          }
+
+          favoritesListEl.appendChild(card);
+        });
+      }
+
+      renderFavorites();
+
+      /* ======================================================================
+         7. GESTO FIRMA A–Z: RUEDA ROTATIVA CURVA (~88px) + DESLIZAR PARA ABRIR
+         ====================================================================== */
+      const wheelRail = document.getElementById('thumbWheelRail');
+      const wheelCarriage = document.getElementById('wheelCarriage');
+      const arcProjector = document.getElementById('rotaryArcProjector');
+      const arcSvg = document.getElementById('rotaryArcSvg');
+      const arcLettersLayer = document.getElementById('rotaryLettersLayer');
+      const favoritesView = document.getElementById('favoritesView');
+      const azDirectoryView = document.getElementById('azDirectoryView');
+      const stageTitleLabel = document.getElementById('stageTitleLabel');
+      const backHomeBtn = document.getElementById('backHomeBtn');
+      const azBigChar = document.getElementById('azBigChar');
+      const azCountMeta = document.getElementById('azCountMeta');
+      const azSlideHint = document.getElementById('azSlideHint');
+      const azAppsContainer = document.getElementById('azAppsContainer');
+      const azMiniStrip = document.getElementById('azMiniStrip');
+      const wheelTelemetryLabel = document.getElementById('wheelTelemetryLabel');
+      const screenEl = document.getElementById('deviceScreen');
+
+      const ARC_RADIUS = 88; // Radio exacto solicitado ~88px alrededor del pulgar
+      const ARC_CX = 212;    // Centro del arco junto al canto derecho
+      const ARC_CY = 110;    // Centro vertical local del proyector 220×220
+      const STEP_DEG = 17;   // Separación angular entre letras en la rueda
+
+      let wheelActive = false;
+      let activePointerId = null;
+      let startX = 0;
+      let lockEntryY = 0;
+      let continuousIndex = 0; // 0.0 (A) -> 25.0 (Z)
+      let currentLetterIdx = 0;
+      let selectedAppIdx = 0;
+      let slideLocked = false;
+
+      // Construir mini tira A-Z inferior del directorio
+      function buildAzMiniStrip() {
+        azMiniStrip.innerHTML = ALPHABET.map((ch, idx) =>
+          `<span class="az-mini-char ${idx === currentLetterIdx ? 'current' : ''}" data-mini-idx="${idx}">${ch}</span>`
+        ).join('');
+      }
+      buildAzMiniStrip();
+
+      // Construir plato mecánico semicircular del arco SVG (radio 88px)
+      function drawRotaryArcBase(fractionalOffset, isLocked) {
+        const ns = 'http://www.w3.org/2000/svg';
+        // Semicírculo izquierdo de 96° a 264° centrado en (ARC_CX, ARC_CY)
+        const rOuter = ARC_RADIUS + 20;
+        const rTrack = ARC_RADIUS;
+        const rInner = ARC_RADIUS - 20;
+
+        function polar(r, deg) {
+          const rad = (deg * Math.PI) / 180;
+          return {
+            x: ARC_CX + Math.cos(rad) * r,
+            y: ARC_CY + Math.sin(rad) * r
+          };
+        }
+
+        const pOutStart = polar(rOuter, 96);
+        const pOutEnd = polar(rOuter, 264);
+        const pInEnd = polar(rInner, 264);
+        const pInStart = polar(rInner, 96);
+
+        const trackStart = polar(rTrack, 100);
+        const trackEnd = polar(rTrack, 260);
+
+        let ticksMarkup = '';
+        for (let k = -6; k <= 6; k++) {
+          const deg = 180 + (k - fractionalOffset) * (STEP_DEG * 0.5);
+          if (deg < 98 || deg > 262) continue;
+          const t1 = polar(rOuter - 4, deg);
+          const t2 = polar(rOuter - 1, deg);
+          ticksMarkup += `<line x1="${t1.x.toFixed(1)}" y1="${t1.y.toFixed(1)}" x2="${t2.x.toFixed(1)}" y2="${t2.y.toFixed(1)}" stroke="var(--ink-3)" stroke-width="1.2" stroke-opacity="0.55" />`;
+        }
+
+        const apexOuter = polar(rOuter + 3, 180);
+        const lockBeamEnd = isLocked ? 22 : (ARC_CX - rTrack - 18);
+
+        arcSvg.innerHTML = `
+          <path d="M ${pOutStart.x.toFixed(1)} ${pOutStart.y.toFixed(1)}
+                   A ${rOuter} ${rOuter} 0 0 1 ${pOutEnd.x.toFixed(1)} ${pOutEnd.y.toFixed(1)}
+                   L ${pInEnd.x.toFixed(1)} ${pInEnd.y.toFixed(1)}
+                   A ${rInner} ${rInner} 0 0 0 ${pInStart.x.toFixed(1)} ${pInStart.y.toFixed(1)} Z"
+                fill="var(--dial-plate)"
+                stroke="var(--hairline-strong)"
+                stroke-width="1" />
+          <path d="M ${trackStart.x.toFixed(1)} ${trackStart.y.toFixed(1)}
+                   A ${rTrack} ${rTrack} 0 0 1 ${trackEnd.x.toFixed(1)} ${trackEnd.y.toFixed(1)}"
+                fill="none"
+                stroke="var(--hairline)"
+                stroke-width="1"
+                stroke-dasharray="2 3" />
+          ${ticksMarkup}
+          <line x1="${apexOuter.x.toFixed(1)}" y1="${ARC_CY}" x2="${lockBeamEnd.toFixed(1)}" y2="${ARC_CY}"
+                stroke="var(--accent)"
+                stroke-width="${isLocked ? '2' : '1.2'}"
+                stroke-dasharray="${isLocked ? 'none' : '2 2'}" />
+        `;
+      }
+
+      // Posicionar letras A–Z a lo largo del arco curvo de 88px de radio
+      function renderRotaryArcLetters(contIdx, isLocked) {
+        const nearest = Math.round(contIdx);
+        const frac = contIdx - nearest;
+        drawRotaryArcBase(frac, isLocked);
+
+        arcLettersLayer.innerHTML = '';
+        for (let idx = 0; idx < 26; idx++) {
+          const delta = idx - contIdx;
+          if (Math.abs(delta) > 4.4) continue;
+
+          // 180° es el ápice izquierdo exacto frente al pulgar
+          const deg = 180 + delta * STEP_DEG;
+          const rad = (deg * Math.PI) / 180;
+          const x = ARC_CX + Math.cos(rad) * ARC_RADIUS;
+          const y = ARC_CY + Math.sin(rad) * ARC_RADIUS;
+
+          const node = document.createElement('div');
+          const isApex = idx === nearest;
+          node.className = `arc-letter-node ${isApex ? 'is-apex' : ''}`;
+          node.textContent = ALPHABET[idx];
+
+          const normDist = Math.min(1, Math.abs(delta) / 4.4);
+          const opacity = isApex ? 1 : (1 - normDist * 0.78);
+          const scale = isApex ? (isLocked ? 1.08 : 1) : (0.94 - normDist * 0.2);
+
+          node.style.left = `${x.toFixed(1)}px`;
+          node.style.top = `${y.toFixed(1)}px`;
+          node.style.opacity = opacity.toFixed(2);
+          node.style.transform = `scale(${scale.toFixed(2)})`;
+          arcLettersLayer.appendChild(node);
+        }
+      }
+
+      // Sincronizar el directorio central in-place con la letra exacta
+      function renderAzDirectoryForLetter(letterIdx, targetRowIdx, isLocked) {
+        const letter = ALPHABET[letterIdx];
+        const apps = AZ_CATALOG[letter] || [];
+        const clampedRow = Math.max(0, Math.min(apps.length - 1, targetRowIdx));
+
+        azBigChar.textContent = letter;
+        azCountMeta.textContent = `${String(apps.length).padStart(2, '0')} ${apps.length === 1 ? 'APLICACIÓN' : 'APLICACIONES'}`;
+        azSlideHint.dataset.locked = String(isLocked);
+        azSlideHint.textContent = isLocked ? 'SOLTAR PARA ABRIR →' : '← DESLIZA PARA ABRIR';
+
+        azAppsContainer.innerHTML = '';
+        apps.forEach((app, rowIdx) => {
+          const isTarget = rowIdx === clampedRow;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'az-app-row';
+          btn.dataset.targeted = String(isTarget);
+          btn.dataset.slideLocked = String(isTarget && isLocked);
+          btn.innerHTML = `
+            <span class="az-lock-bar"></span>
+            <span class="az-glyph">${ICONS[app.icon]}</span>
+            <span class="az-app-info">
+              <div class="az-app-name">${app.name}</div>
+              <div class="az-app-cat">${app.cat}</div>
+            </span>
+            <span class="az-launch-tag tabular">${isTarget && isLocked ? 'ENGANCHADO' : `${letter}·0${rowIdx + 1}`}</span>
+          `;
+          btn.addEventListener('click', () => {
+            vibrateTick(12);
+            showHardwareToast(`EJECUTANDO · ${app.name.toUpperCase()}`);
+            returnToHomeCanvas();
+          });
+          azAppsContainer.appendChild(btn);
+        });
+
+        azMiniStrip.querySelectorAll('.az-mini-char').forEach((el, idx) => {
+          el.classList.toggle('current', idx === letterIdx);
+        });
+      }
+
+      function setCanvasMode(mode) {
+        const isAz = mode === 'az';
+        favoritesView.dataset.active = String(!isAz);
+        azDirectoryView.dataset.active = String(isAz);
+        backHomeBtn.style.display = isAz ? 'inline-flex' : 'none';
+        stageTitleLabel.textContent = isAz
+          ? `DIRECTORIO A–Z · ÍNDICE [${ALPHABET[currentLetterIdx]}]`
+          : 'FAVORITOS · 01—05';
+      }
+
+      function returnToHomeCanvas() {
+        slideLocked = false;
+        wheelCarriage.textContent = 'A–Z';
+        wheelCarriage.style.top = '50%';
+        setCanvasMode('home');
+        wheelTelemetryLabel.textContent = 'EN REPOSO · INICIO';
+      }
+
+      backHomeBtn.addEventListener('click', () => {
+        vibrateTick(8);
+        returnToHomeCanvas();
+      });
+
+      function updateWheelFromPointer(clientX, clientY) {
+        const railRect = wheelRail.getBoundingClientRect();
+        const screenRect = screenEl.getBoundingClientRect();
+        const pad = 22;
+        const usableH = Math.max(1, railRect.height - pad * 2);
+
+        const dx = clientX - startX;
+
+        // Transición con histéresis para enganche horizontal (dx < -50px)
+        if (!slideLocked && dx < -50) {
+          slideLocked = true;
+          lockEntryY = clientY;
+          vibrateTick(15);
+        } else if (slideLocked && dx > -38) {
+          slideLocked = false;
+          vibrateTick(8);
+        }
+
+        if (!slideLocked) {
+          // Giro continuo A (0) -> Z (25) a lo largo de la pista moleteada
+          const relY = Math.max(0, Math.min(usableH, clientY - (railRect.top + pad)));
+          const norm = relY / usableH;
+          continuousIndex = norm * 25;
+          const nextLetter = Math.round(continuousIndex);
+
+          if (nextLetter !== currentLetterIdx) {
+            currentLetterIdx = nextLetter;
+            selectedAppIdx = 0;
+            vibrateTick(6);
+          }
+
+          // Mover carro físico naranja de la rueda
+          const carriagePct = 10 + norm * 80;
+          wheelCarriage.style.top = `${carriagePct.toFixed(1)}%`;
+          wheelCarriage.textContent = ALPHABET[currentLetterIdx];
+        } else {
+          // Mientras está enganchado a la izquierda, la letra queda bloqueada sin deslizamientos accidentales
+          // y un desplazamiento vertical de ±28px permite elegir entre las apps de esa misma letra
+          const apps = AZ_CATALOG[ALPHABET[currentLetterIdx]] || [];
+          if (apps.length > 1) {
+            const subStep = Math.round((clientY - lockEntryY) / 30);
+            const nextSub = Math.max(0, Math.min(apps.length - 1, subStep));
+            if (nextSub !== selectedAppIdx) {
+              selectedAppIdx = nextSub;
+              vibrateTick(8);
+            }
+          }
+        }
+
+        // Posicionar proyector del arco semicircular centrado verticalmente en el pulgar
+        const thumbScreenY = Math.max(150, Math.min(screenRect.height - 150, clientY - screenRect.top));
+        arcProjector.style.top = `${(thumbScreenY - ARC_CY).toFixed(1)}px`;
+
+        setCanvasMode('az');
+        renderRotaryArcLetters(slideLocked ? currentLetterIdx : continuousIndex, slideLocked);
+        renderAzDirectoryForLetter(currentLetterIdx, selectedAppIdx, slideLocked);
+
+        const activeLetter = ALPHABET[currentLetterIdx];
+        const targetApp = (AZ_CATALOG[activeLetter] || [])[selectedAppIdx];
+        wheelTelemetryLabel.textContent = slideLocked
+          ? `ENGANCHE ← ${targetApp ? targetApp.name.toUpperCase() : activeLetter}`
+          : `GIRO · LETRA [${activeLetter}] · DX ${Math.round(dx)}PX`;
+        wheelRail.setAttribute('aria-valuenow', String(currentLetterIdx));
+      }
+
+      wheelRail.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        closeDockDrawers();
+        wheelActive = true;
+        activePointerId = e.pointerId;
+        startX = e.clientX;
+        slideLocked = false;
+        selectedAppIdx = 0;
+
+        try { wheelRail.setPointerCapture(e.pointerId); } catch (_) {}
+        wheelRail.dataset.scrubbing = 'true';
+        arcProjector.dataset.open = 'true';
+        vibrateTick(10);
+        updateWheelFromPointer(e.clientX, e.clientY);
+      });
+
+      wheelRail.addEventListener('pointermove', (e) => {
+        if (!wheelActive || e.pointerId !== activePointerId) return;
+        e.preventDefault();
+        updateWheelFromPointer(e.clientX, e.clientY);
+      });
+
+      function finishWheelGesture(e) {
+        if (!wheelActive || (e && e.pointerId !== activePointerId)) return;
+        wheelActive = false;
+        try { wheelRail.releasePointerCapture(activePointerId); } catch (_) {}
+        activePointerId = null;
+
+        wheelRail.dataset.scrubbing = 'false';
+        arcProjector.dataset.open = 'false';
+
+        const letter = ALPHABET[currentLetterIdx];
+        const apps = AZ_CATALOG[letter] || [];
+        const chosenApp = apps[Math.min(apps.length - 1, selectedAppIdx)];
+
+        if (slideLocked && chosenApp) {
+          // Deslizó a la izquierda: lanzar en un solo gesto fluido y volver a Inicio
+          vibrateTick(18);
+          showHardwareToast(`EJECUTANDO · ${chosenApp.name.toUpperCase()}`);
+          returnToHomeCanvas();
+        } else {
+          // Soltó sobre la rueda: dejar directorio estacionado en esa letra
+          slideLocked = false;
+          renderAzDirectoryForLetter(currentLetterIdx, selectedAppIdx, false);
+          wheelTelemetryLabel.textContent = `ESTACIONADO · LETRA [${letter}]`;
+        }
+      }
+
+      wheelRail.addEventListener('pointerup', finishWheelGesture);
+      wheelRail.addEventListener('pointercancel', finishWheelGesture);
+
+      /* ======================================================================
+         8. DOCK MECÁNICO DE 3 TECLAS (IA · LINTERNA HOLD-TO-LIGHT · CALC)
+         ====================================================================== */
+      const aiDrawer = document.getElementById('aiDrawer');
+      const calcDrawer = document.getElementById('calcDrawer');
+      const dockAiBtn = document.getElementById('dockAiBtn');
+      const dockTorchBtn = document.getElementById('dockTorchBtn');
+      const dockCalcBtn = document.getElementById('dockCalcBtn');
+      const torchKeyLabel = document.getElementById('torchKeyLabel');
+      const torchPips = document.getElementById('torchPips').querySelectorAll('.torch-pip');
+
+      function closeDockDrawers() {
+        aiDrawer.dataset.open = 'false';
+        calcDrawer.dataset.open = 'false';
+        dockAiBtn.dataset.lit = 'false';
+        dockCalcBtn.dataset.lit = 'false';
+      }
+
+      // 8A. Módulo IA de Campo
+      dockAiBtn.addEventListener('click', () => {
+        vibrateTick(10);
+        const willOpen = aiDrawer.dataset.open !== 'true';
+        closeDockDrawers();
+        aiDrawer.dataset.open = String(willOpen);
+        dockAiBtn.dataset.lit = String(willOpen);
+      });
+
+      document.getElementById('closeAiDrawer').addEventListener('click', closeDockDrawers);
+
+      let currentAiEngine = 'GEMINI';
+      document.querySelectorAll('.ai-engine-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          vibrateTick(8);
+          currentAiEngine = btn.dataset.engine;
+          document.querySelectorAll('.ai-engine-btn').forEach(b =>
+            b.setAttribute('aria-selected', String(b === btn))
+          );
+          document.getElementById('aiOutputBox').innerHTML =
+            `Motor <strong>${currentAiEngine}</strong> sincronizado. Selecciona una acción rápida.`;
+        });
+      });
+
+      document.querySelectorAll('.ai-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          vibrateTick(10);
+          document.getElementById('aiOutputBox').innerHTML =
+            `<strong>${currentAiEngine}:</strong> ${chip.dataset.prompt}`;
+        });
+      });
+
+      // 8B. Linterna Física (Hold-to-Light + Ciclo de 3 niveles al pulsar)
+      let torchStep = 0; // 0 = OFF, 1 = 35%, 2 = 70%, 3 = 100%
+      let holdTorchActive = false;
+      let holdTimer = null;
+
+      function syncTorchVisual(level, isMomentary) {
+        const active = level > 0;
+        screenEl.dataset.torchActive = String(active);
+        const alphas = [0, 0.45, 0.72, 1];
+        screenEl.style.setProperty('--torch-alpha', String(alphas[level] || 0));
+        dockTorchBtn.dataset.lit = String(active);
+
+        torchPips.forEach((pip, idx) => {
+          pip.classList.toggle('on', idx < level);
+        });
+
+        if (isMomentary) {
+          torchKeyLabel.textContent = 'HAZ 100%';
+        } else if (level === 0) {
+          torchKeyLabel.textContent = 'LINTERNA';
+        } else {
+          const labels = ['', 'LUZ 35%', 'LUZ 70%', 'LUZ MÁX'];
+          torchKeyLabel.textContent = labels[level];
+        }
+      }
+
+      dockTorchBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        dockTorchBtn.dataset.pressed = 'true';
+        holdTorchActive = false;
+        holdTimer = setTimeout(() => {
+          holdTorchActive = true;
+          vibrateTick(16);
+          syncTorchVisual(3, true);
+          showHardwareToast('LINTERNA · PULSACIÓN MANTENIDA 100%');
+        }, 210);
+      });
+
+      function releaseTorchKey() {
+        dockTorchBtn.dataset.pressed = 'false';
+        if (holdTimer) {
+          clearTimeout(holdTimer);
+          holdTimer = null;
+        }
+        if (holdTorchActive) {
+          // Al soltar tras mantener pulsado, apaga el haz momentáneo (o vuelve al nivel previo)
+          holdTorchActive = false;
+          vibrateTick(8);
+          syncTorchVisual(torchStep, false);
+        } else {
+          // Toque corto: cicla niveles mecánicos 0 -> 1 -> 2 -> 3 -> 0
+          torchStep = (torchStep + 1) % 4;
+          vibrateTick(10);
+          syncTorchVisual(torchStep, false);
+        }
+      }
+
+      dockTorchBtn.addEventListener('pointerup', releaseTorchKey);
+      dockTorchBtn.addEventListener('pointercancel', () => {
+        dockTorchBtn.dataset.pressed = 'false';
+        if (holdTimer) clearTimeout(holdTimer);
+        holdTorchActive = false;
+        syncTorchVisual(torchStep, false);
+      });
+
+      // 8C. Calculadora Táctil Braun ET-66
+      dockCalcBtn.addEventListener('click', () => {
+        vibrateTick(10);
+        const willOpen = calcDrawer.dataset.open !== 'true';
+        closeDockDrawers();
+        calcDrawer.dataset.open = String(willOpen);
+        dockCalcBtn.dataset.lit = String(willOpen);
+      });
+
+      document.getElementById('closeCalcDrawer').addEventListener('click', closeDockDrawers);
+
+      let calcCurrent = '1728';
+      let calcPrev = null;
+      let calcOp = null;
+      let calcResetNext = true;
+
+      const calcExprDisplay = document.getElementById('calcExprDisplay');
+      const calcResultDisplay = document.getElementById('calcResultDisplay');
+
+      function formatSpanishNumber(numStr) {
+        const n = Number(numStr);
+        if (!Number.isFinite(n)) return 'ERROR';
+        return new Intl.NumberFormat('es-ES', { maximumFractionDigits: 6 }).format(n);
+      }
+
+      function computeCalc(a, b, op) {
+        if (op === '+') return a + b;
+        if (op === '-') return a - b;
+        if (op === '*') return a * b;
+        if (op === '/') return b === 0 ? NaN : a / b;
+        return b;
+      }
+
+      const opSymbols = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
+      document.getElementById('calcKeypad').addEventListener('click', (e) => {
+        const btn = e.target.closest('.calc-key');
+        if (!btn) return;
+        vibrateTick(8);
+        const k = btn.dataset.k;
+
+        if (k >= '0' && k <= '9') {
+          if (calcResetNext) {
+            calcCurrent = k;
+            calcResetNext = false;
+          } else if (calcCurrent.length < 11) {
+            calcCurrent = calcCurrent === '0' ? k : calcCurrent + k;
+          }
+        } else if (k === '.') {
+          if (calcResetNext) {
+            calcCurrent = '0.';
+            calcResetNext = false;
+          } else if (!calcCurrent.includes('.')) {
+            calcCurrent += '.';
+          }
+        } else if (k === 'C') {
+          calcCurrent = '0';
+          calcPrev = null;
+          calcOp = null;
+          calcResetNext = false;
+          calcExprDisplay.textContent = 'MEMORIA LIMPIA';
+        } else if (k === '±') {
+          calcCurrent = String(Number(calcCurrent) * -1);
+        } else if (k === '%') {
+          calcCurrent = String(Number(calcCurrent) / 100);
+        } else if (['+', '-', '*', '/'].includes(k)) {
+          if (calcPrev !== null && calcOp && !calcResetNext) {
+            calcPrev = computeCalc(calcPrev, Number(calcCurrent), calcOp);
+            calcCurrent = String(calcPrev);
+          } else {
+            calcPrev = Number(calcCurrent);
+          }
+          calcOp = k;
+          calcResetNext = true;
+          calcExprDisplay.textContent = `${formatSpanishNumber(calcPrev)} ${opSymbols[k]}`;
+        } else if (k === '=' && calcOp && calcPrev !== null) {
+          const rhs = Number(calcCurrent);
+          const res = computeCalc(calcPrev, rhs, calcOp);
+          calcExprDisplay.textContent = `${formatSpanishNumber(calcPrev)} ${opSymbols[calcOp]} ${formatSpanishNumber(rhs)} =`;
+          calcCurrent = String(res);
+          calcPrev = null;
+          calcOp = null;
+          calcResetNext = true;
+        }
+
+        calcResultDisplay.textContent = formatSpanishNumber(calcCurrent);
+      });
+
+      /* ======================================================================
+         9. CONTROLES EXTERNOS DE MESA DE TRABAJO (ACABADO + AUDIO VINILO)
+         ====================================================================== */
+      const btnCeramica = document.getElementById('btnFinishCeramica');
+      const btnCarbon = document.getElementById('btnFinishCarbon');
+      const finishReadout = document.getElementById('finishReadout');
+
+      function applyFinish(finish) {
+        document.documentElement.setAttribute('data-finish', finish);
+        const isCeramica = finish === 'ceramica';
+        btnCeramica.setAttribute('aria-pressed', String(isCeramica));
+        btnCarbon.setAttribute('aria-pressed', String(!isCeramica));
+        finishReadout.textContent = isCeramica ? 'CERÁMICA CLARA' : 'CARBÓN ANODIZADO';
+      }
+
+      btnCeramica.addEventListener('click', () => applyFinish('ceramica'));
+      btnCarbon.addEventListener('click', () => applyFinish('carbon'));
+
+      // Audio Vinilo (0dp en reposo vs activo)
+      const btnVinylOff = document.getElementById('btnVinylOff');
+      const btnVinylOn = document.getElementById('btnVinylOn');
+      const vinylSlot = document.getElementById('vinylSlot');
+      const vinylModule = document.getElementById('vinylModule');
+      const vinylStateReadout = document.getElementById('vinylStateReadout');
+
+      const VINYL_TRACKS = [
+        { title: 'Moderat — A New Error', time: '02:14 / 06:07' },
+        { title: 'Ryuichi Sakamoto — andata', time: '01:42 / 04:39' },
+        { title: 'Kraftwerk — Computer Love', time: '03:08 / 07:15' }
+      ];
+      let trackIdx = 0;
+      let isPlaying = true;
+
+      function setVinylVisibility(visible) {
+        vinylSlot.dataset.visible = String(visible);
+        btnVinylOff.setAttribute('aria-pressed', String(!visible));
+        btnVinylOn.setAttribute('aria-pressed', String(visible));
+        vinylStateReadout.textContent = visible ? 'REPRODUCIENDO' : 'EN REPOSO';
+      }
+
+      btnVinylOff.addEventListener('click', () => setVinylVisibility(false));
+      btnVinylOn.addEventListener('click', () => setVinylVisibility(true));
+
+      document.getElementById('vinylPlayBtn').addEventListener('click', () => {
+        vibrateTick(10);
+        isPlaying = !isPlaying;
+        vinylModule.dataset.playing = String(isPlaying);
+        const iconSvg = document.getElementById('vinylPlayIcon');
+        if (isPlaying) {
+          iconSvg.classList.remove('is-play');
+          iconSvg.innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect>';
+        } else {
+          // Alineación óptica better-ui (translateX 1.5px en triángulo play)
+          iconSvg.classList.add('is-play');
+          iconSvg.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+        }
+      });
+
+      document.getElementById('vinylNextBtn').addEventListener('click', () => {
+        vibrateTick(10);
+        trackIdx = (trackIdx + 1) % VINYL_TRACKS.length;
+        document.getElementById('vinylTrackTitle').textContent = VINYL_TRACKS[trackIdx].title;
+        document.getElementById('vinylTimeLabel').textContent = VINYL_TRACKS[trackIdx].time;
+      });
+    })();
+  </script>
+</body>
+</html>

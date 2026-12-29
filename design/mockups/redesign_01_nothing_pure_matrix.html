@@ -1,0 +1,3233 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aura Lanzador — Propuesta 01: Nothing Pure Matrix (Zero-Box Canvas)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Doto:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       NOTHING OS 3.0 PURE MATRIX — ZERO-BOX EDITORIAL ARCHITECTURE
+       Motion Spec (Calm × Sharp):
+       - Enter / Settle: cubic-bezier(0.16, 1, 0.3, 1)
+       - Exit:           cubic-bezier(0.7, 0, 0.84, 0)
+       - Reposition:     cubic-bezier(0.65, 0, 0.35, 1)
+       - Base unit:      180ms (micro 140ms, drawer 320ms, hero 460ms)
+       ========================================================================== */
+    :root {
+      --red: #D71921;
+      --red-soft: rgba(215, 25, 33, 0.18);
+      --font-sans: 'Instrument Sans', 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Space Grotesk', 'Instrument Sans', sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+      --font-dot: 'Doto', 'IBM Plex Mono', monospace;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+      --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+
+      --dur-micro: 140ms;
+      --dur-region: 320ms;
+      --dur-hero: 460ms;
+    }
+
+    /* Studio Stage & Theme Variables */
+    [data-theme="dark"] {
+      --stage-bg: #070707;
+      --stage-grid: rgba(255, 255, 255, 0.045);
+      --stage-panel: #0D0D0D;
+      --stage-line: rgba(255, 255, 255, 0.11);
+      --stage-text: #F5F5F5;
+      --stage-muted: #8C8C8C;
+
+      /* Phone Canvas: Pure #000000 OLED — ZERO gray card surfaces */
+      --canvas: #000000;
+      --ink: #FFFFFF;
+      --ink-secondary: rgba(255, 255, 255, 0.62);
+      --ink-tertiary: rgba(255, 255, 255, 0.34);
+      --ink-ghost: rgba(255, 255, 255, 0.14);
+      --hairline: rgba(255, 255, 255, 0.15);
+      --hairline-strong: rgba(255, 255, 255, 0.32);
+      --invert-bg: #FFFFFF;
+      --invert-ink: #000000;
+      --dock-bg: rgba(0, 0, 0, 0.86);
+      --sheet-bg: rgba(0, 0, 0, 0.96);
+      --torch-beam: radial-gradient(ellipse 88% 55% at 50% 0%, rgba(255, 250, 236, 0.42) 0%, rgba(255, 244, 214, 0.14) 48%, rgba(0, 0, 0, 0) 100%);
+      --bezel-outer: #1B1B1B;
+      --bezel-ring: rgba(255, 255, 255, 0.14);
+      color-scheme: dark;
+    }
+
+    [data-theme="light"] {
+      --stage-bg: #E5E3DD;
+      --stage-grid: rgba(0, 0, 0, 0.05);
+      --stage-panel: #EFEDE8;
+      --stage-line: rgba(0, 0, 0, 0.12);
+      --stage-text: #111111;
+      --stage-muted: #5C5B57;
+
+      /* Phone Canvas: Nothing Paper Light — Pure warm editorial sheet, ZERO nested boxes */
+      --canvas: #F5F4F0;
+      --ink: #0A0A0A;
+      --ink-secondary: rgba(10, 10, 10, 0.62);
+      --ink-tertiary: rgba(10, 10, 10, 0.36);
+      --ink-ghost: rgba(10, 10, 10, 0.13);
+      --hairline: rgba(10, 10, 10, 0.14);
+      --hairline-strong: rgba(10, 10, 10, 0.34);
+      --invert-bg: #0A0A0A;
+      --invert-ink: #F5F4F0;
+      --dock-bg: rgba(245, 244, 240, 0.9);
+      --sheet-bg: rgba(245, 244, 240, 0.97);
+      --torch-beam: radial-gradient(ellipse 88% 55% at 50% 0%, rgba(215, 25, 33, 0.24) 0%, rgba(255, 196, 120, 0.14) 48%, rgba(245, 244, 240, 0) 100%);
+      --bezel-outer: #262523;
+      --bezel-ring: rgba(0, 0, 0, 0.22);
+      color-scheme: light;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--stage-bg);
+      background-image: radial-gradient(var(--stage-grid) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--stage-text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      transition: background-color var(--dur-region) var(--ease-out), color var(--dur-region) var(--ease-out);
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       EXTERNAL STUDIO WORKBENCH (Controls + Editorial Gesture Guide)
+       ========================================================================== */
+    .workbench {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-height: 100vh;
+    }
+
+    .studio-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--stage-line);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--red);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-tag::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--stage-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .control-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .studio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 32px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--stage-line);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--stage-text);
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .studio-pill .dot-state {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--stage-muted);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .studio-pill[aria-pressed="true"] .dot-state {
+      background: var(--red);
+    }
+
+    @media (hover: hover) {
+      .studio-pill:hover {
+        border-color: var(--stage-text);
+      }
+    }
+
+    /* Main Stage Grid: Phone Center + Editorial Notes Right */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 36px;
+      align-items: center;
+      flex: 1;
+    }
+
+    @media (max-width: 920px) {
+      .stage-grid {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    .phone-pedestal {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Editorial Sidebar Notes (Unboxed Swiss Spec) */
+    .editorial-notes {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 340px;
+    }
+
+    .note-block {
+      padding-top: 14px;
+      border-top: 1px solid var(--stage-line);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .note-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--stage-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .note-kicker span.accent {
+      color: var(--red);
+    }
+
+    .note-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .note-copy {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--stage-muted);
+    }
+
+    .note-copy strong {
+      color: var(--stage-text);
+      font-weight: 500;
+    }
+
+    .live-gesture-readout {
+      padding-top: 12px;
+      border-top: 1px solid var(--stage-line);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--stage-muted);
+      display: flex;
+      justify-content: space-between;
+      letter-spacing: 0.05em;
+    }
+
+    .live-gesture-readout b {
+      color: var(--stage-text);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       MOTOROLA EDGE 50 ULTRA HARDWARE FRAME (1220×2712 -> 392×862 Viewport)
+       ========================================================================== */
+    .device-chassis {
+      position: relative;
+      width: 412px;
+      height: 882px;
+      padding: 10px;
+      border-radius: 54px;
+      background: var(--bezel-outer);
+      border: 1px solid var(--bezel-ring);
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.55),
+        0 4px 16px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 440px) {
+      .device-chassis {
+        transform: scale(0.88);
+        transform-origin: top center;
+        margin-bottom: -95px;
+      }
+    }
+
+    /* Outer radius (54px) = inner radius (44px) + padding (10px) -> better-ui concentric rule */
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 44px;
+      background: var(--canvas);
+      color: var(--ink);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background-color var(--dur-region) var(--ease-out), color var(--dur-region) var(--ease-out);
+      user-select: none;
+    }
+
+    /* Punch-hole lens */
+    .camera-punch {
+      position: absolute;
+      top: 11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #050505;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 70;
+      pointer-events: none;
+    }
+
+    /* Flashlight Torch Beam Layer (Hold-to-light on Dock) */
+    .torch-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--torch-beam);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 55;
+      transition: opacity 180ms var(--ease-out);
+    }
+
+    .torch-glyph-bar {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%) scaleX(0.3);
+      width: 170px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: #FFFDF7;
+      box-shadow: 0 0 24px 6px rgba(255, 246, 218, 0.85);
+      opacity: 0;
+      z-index: 65;
+      pointer-events: none;
+      transition: opacity 140ms var(--ease-out), transform 220ms var(--ease-out);
+    }
+
+    [data-theme="light"] .torch-glyph-bar {
+      background: var(--red);
+      box-shadow: 0 0 22px 4px rgba(215, 25, 33, 0.55);
+    }
+
+    .screen.torch-on .torch-overlay {
+      opacity: var(--torch-level, 1);
+    }
+
+    .screen.torch-on .torch-glyph-bar {
+      opacity: 1;
+      transform: translateX(-50%) scaleX(var(--torch-scale, 1));
+    }
+
+    /* Whisper Status Bar */
+    .status-bar {
+      height: 38px;
+      padding: 10px 26px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: var(--ink-secondary);
+      z-index: 40;
+      flex-shrink: 0;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .hz-badge {
+      font-size: 9.5px;
+      color: var(--ink-tertiary);
+      letter-spacing: 0.1em;
+    }
+
+    /* ==========================================================================
+       TOP EDITORIAL ZONE — 100% UNBOXED ON PURE CANVAS
+       ========================================================================== */
+    .editorial-header {
+      padding: 14px 28px 0 26px;
+      display: flex;
+      flex-direction: column;
+      z-index: 25;
+      flex-shrink: 0;
+      transition: opacity 220ms var(--ease-out), transform 260ms var(--ease-out);
+    }
+
+    /* Subtle compact shift when full A-Z directory is active */
+    .screen.az-mode .editorial-header {
+      padding-top: 6px;
+    }
+
+    .clock-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .clock-trigger {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+      text-align: left;
+      color: var(--ink);
+      padding: 2px 0 6px;
+      position: relative;
+      transition: transform var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+    }
+
+    .clock-trigger:active {
+      transform: scale(0.985);
+    }
+
+    /* Face A: Nothing Dot-Matrix 58px */
+    .clock-digits {
+      font-family: var(--font-dot);
+      font-size: 58px;
+      font-weight: 700;
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: baseline;
+      transition: opacity 180ms var(--ease-out), transform 220ms var(--ease-out);
+    }
+
+    /* Face B: Thin Swiss Grotesk 58px */
+    .clock-trigger[data-face="swiss"] .clock-digits {
+      font-family: var(--font-display);
+      font-weight: 300;
+      letter-spacing: -0.055em;
+    }
+
+    .clock-colon {
+      color: var(--red);
+      margin: 0 1px;
+      animation: colonPulse 2s infinite steps(1, end);
+    }
+
+    @keyframes colonPulse {
+      0%, 55% { opacity: 1; }
+      56%, 100% { opacity: 0.24; }
+    }
+
+    .clock-face-tag {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+      padding-bottom: 4px;
+      transition: color var(--dur-micro) var(--ease-out);
+    }
+
+    @media (hover: hover) {
+      .clock-trigger:hover + .clock-face-tag,
+      .clock-face-tag:hover {
+        color: var(--ink-secondary);
+      }
+    }
+
+    /* 1px Calibrated Hairline Battery Tick Bar (Lit length = 84% battery!) */
+    .battery-rule-btn {
+      width: 100%;
+      padding: 8px 0 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+    }
+
+    .calibrated-track {
+      position: relative;
+      width: 100%;
+      height: 1px;
+      background: var(--hairline);
+    }
+
+    /* Millimeter calibration ticks along the 1px hairline */
+    .calibrated-ticks {
+      position: absolute;
+      inset: -3px 0;
+      background-image: repeating-linear-gradient(
+        to right,
+        var(--ink-ghost) 0,
+        var(--ink-ghost) 1px,
+        transparent 1px,
+        transparent 10%
+      );
+      pointer-events: none;
+    }
+
+    .calibrated-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 1px;
+      width: 84%;
+      background: var(--ink);
+      transition: width 480ms var(--ease-out);
+    }
+
+    /* Razor 5px vertical terminal needle at exact 84% battery point */
+    .calibrated-fill::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: -2px;
+      width: 2px;
+      height: 5px;
+      background: var(--red);
+    }
+
+    /* Whisper-Quiet Inline Telemetry Line */
+    .telemetry-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .telem-sep {
+      color: var(--ink-tertiary);
+    }
+
+    .telem-btn {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      padding: 3px 0;
+      border-bottom: 1px solid transparent;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .telem-btn[aria-expanded="true"] {
+      color: var(--ink);
+      border-bottom-color: var(--red);
+    }
+
+    @media (hover: hover) {
+      .telem-btn:hover {
+        color: var(--ink);
+      }
+    }
+
+    /* ==========================================================================
+       BORDERLESS DOT-MATRIX INFOGRAPHIC DRAWER (Zero Gray Cards!)
+       Animated Infographic Reveal Hierarchy:
+       1. Title / Insight -> 2. Matrix Icon Pop -> 3. Counter -> 4. Spline Curve -> 5. Labels
+       ========================================================================== */
+    .infographic-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows var(--dur-region) var(--ease-out);
+    }
+
+    .infographic-collapse.open {
+      grid-template-rows: 1fr;
+    }
+
+    .infographic-inner {
+      overflow: hidden;
+    }
+
+    .infographic-stage {
+      margin-top: 10px;
+      padding: 12px 0 13px;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .info-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .info-tabs {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .info-tab {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+      padding-bottom: 2px;
+      border-bottom: 1px solid transparent;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .info-tab.active {
+      color: var(--ink);
+      border-bottom-color: var(--red);
+    }
+
+    .info-close {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--ink-tertiary);
+      padding: 2px 4px;
+    }
+
+    .info-hero-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .info-glyph-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .matrix-pictogram {
+      width: 38px;
+      height: 30px;
+      color: var(--ink);
+      transform: scale(0.84);
+      opacity: 0;
+      transition: transform 360ms cubic-bezier(0.34, 1.48, 0.64, 1), opacity 220ms var(--ease-out);
+    }
+
+    .infographic-collapse.open .matrix-pictogram {
+      transform: scale(1);
+      opacity: 1;
+      transition-delay: 50ms;
+    }
+
+    .info-headline-stat {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .info-big-num {
+      font-family: var(--font-dot);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .info-insight-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .info-insight-primary {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .info-insight-sub {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.06em;
+      color: var(--ink-secondary);
+    }
+
+    /* 7-Hour Rain & Temp Curve SVG */
+    .curve-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .weather-svg {
+      width: 100%;
+      height: 58px;
+      overflow: visible;
+      display: block;
+    }
+
+    .curve-line {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1.35;
+      stroke-dasharray: 340;
+      stroke-dashoffset: 340;
+      transition: stroke-dashoffset 620ms var(--ease-out);
+    }
+
+    .infographic-collapse.open .curve-line {
+      stroke-dashoffset: 0;
+      transition-delay: 140ms;
+    }
+
+    .hour-axis {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      color: var(--ink-tertiary);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hour-axis span.peak {
+      color: var(--red);
+    }
+
+    /* Energy & Bluetooth Matrix Panel */
+    .energy-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding-top: 2px;
+    }
+
+    .energy-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .energy-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.11em;
+      color: var(--ink-tertiary);
+      text-transform: uppercase;
+    }
+
+    .energy-val {
+      font-family: var(--font-dot);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dot-meter {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .dot-meter i {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--ink-ghost);
+      display: block;
+    }
+
+    .dot-meter i.on {
+      background: var(--ink);
+    }
+
+    .dot-meter i.red {
+      background: var(--red);
+    }
+
+    /* ==========================================================================
+       CONDITIONAL MINIMAL VINYL LINE (0px Dead Space When Paused!)
+       ========================================================================== */
+    .vinyl-collapse {
+      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transition:
+        grid-template-rows var(--dur-region) var(--ease-out),
+        opacity 200ms var(--ease-out);
+    }
+
+    .vinyl-collapse.paused {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .vinyl-inner {
+      overflow: hidden;
+    }
+
+    .vinyl-strip {
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .vinyl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .vinyl-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    /* Continuous rotation uses linear strictly per animation-principles */
+    .micro-disc {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.25px solid var(--ink);
+      position: relative;
+      flex-shrink: 0;
+      animation: vinylSpin 5.5s linear infinite;
+    }
+
+    .micro-disc::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      border: 1px dashed var(--ink-tertiary);
+    }
+
+    .micro-disc::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 5px;
+      height: 5px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    @keyframes vinylSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-meta {
+      font-size: 12.5px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vinyl-meta span {
+      color: var(--ink-secondary);
+    }
+
+    .vinyl-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .vinyl-time {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-tertiary);
+      letter-spacing: 0.05em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vinyl-icon-btn {
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-secondary);
+      transition: color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .vinyl-icon-btn:active {
+      transform: scale(0.9);
+    }
+
+    @media (hover: hover) {
+      .vinyl-icon-btn:hover {
+        color: var(--ink);
+      }
+    }
+
+    .vinyl-progress-track {
+      position: relative;
+      width: 100%;
+      height: 1px;
+      background: var(--hairline);
+    }
+
+    .vinyl-progress-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 1px;
+      width: 62%;
+      background: var(--ink-secondary);
+    }
+
+    .vinyl-progress-fill::after {
+      content: "";
+      position: absolute;
+      right: -2px;
+      top: -1.5px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    /* ==========================================================================
+       MAIN CONTENT STAGE: IN-PLACE CROSSFADE (FAVORITES <-> A-Z STREAM)
+       ========================================================================== */
+    .canvas-body {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Shared Canvas Layers */
+    .favorites-layer,
+    .az-directory-layer {
+      position: absolute;
+      inset: 0;
+      padding: 18px 54px 86px 26px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      transition:
+        opacity 210ms var(--ease-out),
+        transform 240ms var(--ease-out);
+    }
+
+    .favorites-layer::-webkit-scrollbar,
+    .az-directory-layer::-webkit-scrollbar {
+      display: none;
+    }
+
+    .favorites-layer {
+      opacity: 1;
+      transform: translateY(0);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .screen.az-mode .favorites-layer {
+      opacity: 0;
+      transform: translateX(-10px);
+      pointer-events: none;
+    }
+
+    .az-directory-layer {
+      opacity: 0;
+      transform: translateX(10px);
+      pointer-events: none;
+      z-index: 12;
+      padding-top: 8px;
+    }
+
+    .screen.az-mode .az-directory-layer {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    /* Favorites Stream Typography & 1.5px Monochrome Vector Icons */
+    .fav-section-tag {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+      margin-bottom: 10px;
+    }
+
+    .fav-item-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .fav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+      padding: 8px 0;
+      position: relative;
+      transition: transform var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+    }
+
+    .fav-main-btn {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      padding: 4px 0;
+    }
+
+    .fav-main-btn:active {
+      transform: translateX(3px);
+    }
+
+    .app-glyph {
+      width: 20px;
+      height: 20px;
+      color: var(--ink-secondary);
+      flex-shrink: 0;
+      transition: color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .app-label {
+      font-family: var(--font-sans);
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      color: var(--ink);
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+
+    @media (hover: hover) {
+      .fav-main-btn:hover .app-glyph {
+        color: var(--ink);
+      }
+      .fav-main-btn:hover .app-label {
+        transform: translateX(2px);
+      }
+    }
+
+    /* Pulsing 5px Nothing Red Notification Dot (with 34x34 accessible hit target) */
+    .notif-hit {
+      width: 34px;
+      height: 34px;
+      margin-right: -8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .notif-red-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--red);
+      position: relative;
+    }
+
+    .notif-red-dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1px solid var(--red);
+      opacity: 0;
+      animation: redPulse 2.4s var(--ease-out) infinite;
+    }
+
+    @keyframes redPulse {
+      0% { transform: scale(0.5); opacity: 0.75; }
+      75%, 100% { transform: scale(1.75); opacity: 0; }
+    }
+
+    /* Sleek Borderless Inline Quick-Reply & Dismiss Drawer */
+    .inline-notif-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 260ms var(--ease-out);
+    }
+
+    .inline-notif-collapse.open {
+      grid-template-rows: 1fr;
+    }
+
+    .inline-notif-inner {
+      overflow: hidden;
+    }
+
+    .inline-notif-tray {
+      margin: 2px 0 12px 35px;
+      padding: 10px 0 11px 12px;
+      border-left: 1px solid var(--red);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .notif-meta-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+    }
+
+    .notif-dismiss-btn {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.1em;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+    }
+
+    @media (hover: hover) {
+      .notif-dismiss-btn:hover {
+        color: var(--red);
+      }
+    }
+
+    .notif-preview-text {
+      font-size: 13px;
+      line-height: 1.42;
+      color: var(--ink);
+    }
+
+    .notif-quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quick-chip {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink-secondary);
+      transition: border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    @media (hover: hover) {
+      .quick-chip:hover {
+        border-color: var(--ink);
+        color: var(--ink);
+      }
+    }
+
+    .quick-reply-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .quick-reply-input {
+      flex: 1;
+      font-size: 12px;
+      padding: 4px 0;
+      border-bottom: 1px solid var(--hairline);
+      color: var(--ink);
+    }
+
+    .quick-reply-input::placeholder {
+      color: var(--ink-tertiary);
+    }
+
+    .quick-reply-send {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--red);
+      padding: 3px 4px;
+    }
+
+    /* ==========================================================================
+       IN-PLACE A-Z DIRECTORY STREAM (1:1 Scrubbing + Slide-Left Inverted Lock!)
+       ========================================================================== */
+    .az-sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: var(--canvas);
+      padding: 4px 0 9px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .az-back-btn {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 0;
+    }
+
+    .az-status-hint {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+    }
+
+    .az-status-hint.aiming {
+      color: var(--red);
+    }
+
+    .az-letter-group {
+      padding: 8px 0 6px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .az-letter-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .az-letter-tag {
+      font-family: var(--font-dot);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--red);
+      width: 18px;
+    }
+
+    .az-letter-rule {
+      flex: 1;
+      height: 1px;
+      background: var(--hairline);
+    }
+
+    .az-app-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 40px;
+      padding: 0 10px;
+      margin: 0 -10px;
+      border-radius: 6px;
+      color: var(--ink);
+      transition:
+        background-color 90ms var(--ease-out),
+        color 90ms var(--ease-out),
+        transform 110ms var(--ease-out);
+    }
+
+    .az-app-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .az-app-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--ink-tertiary);
+      flex-shrink: 0;
+    }
+
+    .az-app-name {
+      font-size: 16.5px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .az-launch-tag {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0;
+      color: var(--red);
+      transition: opacity 90ms var(--ease-out);
+    }
+
+    /* Slide-Left-to-Launch Crisp Inverted Highlight! */
+    .az-app-row.target-locked {
+      background: var(--invert-bg);
+      color: var(--invert-ink);
+      transform: translateX(-4px);
+    }
+
+    .az-app-row.target-locked .az-app-dot {
+      background: var(--red);
+      transform: scale(1.4);
+    }
+
+    .az-app-row.target-locked .az-launch-tag {
+      opacity: 1;
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    @media (hover: hover) {
+      .az-app-row:hover:not(.target-locked) {
+        background: var(--ink-ghost);
+      }
+    }
+
+    /* ==========================================================================
+       SIGNATURE RIGHT 48px RAIL — CURVED THUMB ARC (-46px Gaussian Peak!)
+       ========================================================================== */
+    .az-rail-zone {
+      position: absolute;
+      top: 152px;
+      bottom: 84px;
+      right: 0;
+      width: 48px;
+      z-index: 38;
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      cursor: ns-resize;
+    }
+
+    .az-rail-node {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .az-rail-glyph {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      color: var(--ink-tertiary);
+      transition: color 90ms linear;
+    }
+
+    /* Whisper micro-dots at rest for intermediate letters */
+    .az-rail-node.rest-dot .az-rail-glyph {
+      font-size: 0;
+      width: 2.5px;
+      height: 2.5px;
+      border-radius: 50%;
+      background: var(--ink-ghost);
+    }
+
+    /* When dragging A-Z rail, reveal every letter A..Z along the curved thumb arc */
+    .screen.az-scrubbing .az-rail-node.rest-dot .az-rail-glyph {
+      font-size: 9.5px;
+      width: auto;
+      height: auto;
+      background: transparent;
+    }
+
+    .az-rail-node.active .az-rail-glyph {
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    /* Floating Doto Letter Indicator ahead of the Curved Thumb Arc */
+    .az-floating-beacon {
+      position: absolute;
+      right: 78px;
+      top: 0;
+      transform: translate3d(12px, 0, 0) scale(0.86);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 42;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: opacity 130ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+
+    .screen.az-scrubbing .az-floating-beacon {
+      opacity: 1;
+    }
+
+    .beacon-letter {
+      font-family: var(--font-dot);
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--ink);
+      min-width: 32px;
+      text-align: right;
+    }
+
+    .beacon-hairline {
+      width: 18px;
+      height: 1px;
+      background: var(--red);
+      transition: width 120ms var(--ease-out);
+    }
+
+    .screen.az-aiming .beacon-hairline {
+      width: 34px;
+    }
+
+    .screen.az-aiming .beacon-letter {
+      color: var(--red);
+    }
+
+    /* ==========================================================================
+       MINIMAL FLOATING HAIRLINE DOCK (IA · LINTERNA · CALC)
+       Concentric radii: outer pill 999px (padding 4px) -> inner buttons 999px
+       ========================================================================== */
+    .dock-anchor {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 18px;
+      display: flex;
+      justify-content: center;
+      z-index: 45;
+      pointer-events: none;
+    }
+
+    .hairline-dock {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--dock-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline-strong);
+    }
+
+    .dock-btn {
+      height: 34px;
+      padding: 0 15px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      touch-action: none;
+      transition:
+        background-color var(--dur-micro) var(--ease-out),
+        color var(--dur-micro) var(--ease-out),
+        transform var(--dur-micro) var(--ease-out);
+    }
+
+    .dock-btn:active {
+      transform: scale(0.96);
+    }
+
+    .dock-btn.active {
+      background: var(--invert-bg);
+      color: var(--invert-ink);
+    }
+
+    .dock-btn.torch-active {
+      background: var(--red);
+      color: #FFFFFF;
+    }
+
+    .dock-sep {
+      width: 1px;
+      height: 14px;
+      background: var(--hairline);
+    }
+
+    @media (hover: hover) {
+      .dock-btn:hover:not(.active):not(.torch-active) {
+        color: var(--ink);
+      }
+    }
+
+    /* ==========================================================================
+       BORDERLESS BOTTOM HAIRLINE SHEETS (IA & MINI-CALCULADORA + TORCH HUD)
+       ========================================================================== */
+    .torch-hud {
+      position: absolute;
+      left: 26px;
+      right: 26px;
+      bottom: 68px;
+      padding: 8px 0;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink);
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      z-index: 44;
+      transition: opacity 150ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .screen.torch-on .torch-hud {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .bottom-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 18px 26px 74px;
+      background: var(--sheet-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--hairline-strong);
+      z-index: 43;
+      transform: translateY(104%);
+      opacity: 0;
+      pointer-events: none;
+      overscroll-behavior: contain;
+      transition:
+        transform var(--dur-region) var(--ease-out),
+        opacity 220ms var(--ease-out);
+    }
+
+    .bottom-sheet.open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sheet-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sheet-title::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .sheet-close {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--ink-tertiary);
+      padding: 3px 4px;
+    }
+
+    /* Mini-Calculator Sheet (Zero Gray Boxes — Pure Hairline Grid) */
+    .calc-display {
+      padding: 6px 0 14px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .calc-expr {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-tertiary);
+      min-height: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .calc-result {
+      font-family: var(--font-dot);
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .calc-keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--hairline);
+      border-left: 1px solid var(--hairline);
+    }
+
+    .calc-key {
+      height: 42px;
+      border-right: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 100ms var(--ease-out), color 100ms var(--ease-out);
+    }
+
+    .calc-key.op {
+      color: var(--ink-secondary);
+    }
+
+    .calc-key.eq {
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    .calc-key:active {
+      background: var(--invert-bg);
+      color: var(--invert-ink);
+    }
+
+    /* IA Assistant Sheet */
+    .ia-models {
+      display: flex;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+
+    .ia-model-btn {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+      padding-bottom: 3px;
+      border-bottom: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .ia-model-btn.active {
+      color: var(--ink);
+      border-bottom-color: var(--red);
+    }
+
+    .ia-response {
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--ink);
+      min-height: 46px;
+      margin-bottom: 12px;
+    }
+
+    .ia-prompt-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--hairline-strong);
+      padding-bottom: 6px;
+    }
+
+    .ia-input {
+      flex: 1;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .ia-input::placeholder {
+      color: var(--ink-tertiary);
+    }
+
+    .ia-ask-btn {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--red);
+    }
+
+    /* ==========================================================================
+       LAUNCH FEEDBACK OVERLAY (Pure Editorial Canvas Confirmation)
+       ========================================================================== */
+    .launch-screen {
+      position: absolute;
+      inset: 0;
+      background: var(--canvas);
+      z-index: 60;
+      padding: 64px 28px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      transform: scale(0.97);
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out), transform 280ms var(--ease-out);
+    }
+
+    .launch-screen.active {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .launch-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--red);
+    }
+
+    .launch-app-title {
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 300;
+      letter-spacing: -0.04em;
+      margin-top: 8px;
+      color: var(--ink);
+    }
+
+    .launch-gesture-badge {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+    }
+
+    .launch-return-btn {
+      align-self: flex-start;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink);
+      padding: 8px 0;
+      border-bottom: 1px solid var(--red);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="workbench">
+    <!-- External Studio Controls -->
+    <header class="studio-topbar">
+      <div class="brand-lockup">
+        <span class="brand-tag">Propuesta 01</span>
+        <h1 class="brand-title">Nothing Pure Matrix — Zero-Box Canvas</h1>
+        <span class="brand-sub">Motorola Edge 50 Ultra · 144 Hz</span>
+      </div>
+
+      <div class="control-cluster">
+        <button type="button" class="studio-pill" id="btnAudioToggle" aria-pressed="true">
+          <span class="dot-state"></span>
+          <span id="lblAudio">Audio: ON</span>
+        </button>
+        <button type="button" class="studio-pill" id="btnThemeToggle" aria-pressed="false">
+          <span class="dot-state"></span>
+          <span id="lblTheme">Piel: OLED Negro</span>
+        </button>
+        <button type="button" class="studio-pill" id="btnVinylToggle" aria-pressed="true">
+          <span class="dot-state"></span>
+          <span id="lblVinyl">Vinilo: Activo</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-grid">
+      <!-- Phone Frame -->
+      <section class="phone-pedestal" aria-label="Prototipo interactivo Aura Lanzador">
+        <div class="device-chassis">
+          <div class="screen" id="phoneScreen">
+            <div class="camera-punch"></div>
+            <div class="torch-glyph-bar"></div>
+            <div class="torch-overlay" id="torchOverlay"></div>
+
+            <!-- Whisper Status Bar -->
+            <div class="status-bar">
+              <span class="tnum">5G · MOVISTAR</span>
+              <div class="status-right">
+                <span class="hz-badge tnum">144HZ</span>
+                <span class="tnum">84%</span>
+              </div>
+            </div>
+
+            <!-- TOP EDITORIAL ZONE (100% Unboxed!) -->
+            <header class="editorial-header">
+              <div class="clock-row">
+                <button
+                  type="button"
+                  class="clock-trigger"
+                  id="clockTrigger"
+                  data-face="dot"
+                  title="Toca para alternar Dot-Matrix vs Swiss Grotesk Fina"
+                >
+                  <span class="clock-digits tnum">
+                    <span id="clockHH">21</span><span class="clock-colon">:</span><span id="clockMM">42</span>
+                  </span>
+                </button>
+                <span class="clock-face-tag" id="clockFaceTag">DOT-MATRIX 3.0</span>
+              </div>
+
+              <!-- 1px Calibrated Hairline Battery Tick Bar (84% lit) -->
+              <button
+                type="button"
+                class="battery-rule-btn"
+                id="batteryBarBtn"
+                aria-label="Batería al 84 por ciento. Toca para ver telemetría energética"
+              >
+                <div class="calibrated-track">
+                  <div class="calibrated-ticks"></div>
+                  <div class="calibrated-fill" style="width: 84%;"></div>
+                </div>
+              </button>
+
+              <!-- Whisper-Quiet Inline Telemetry -->
+              <div class="telemetry-strip tnum">
+                <span>DOM 27 DIC</span>
+                <span class="telem-sep">·</span>
+                <button type="button" class="telem-btn" id="btnWeatherDrawer" aria-expanded="false">
+                  18° LLUVIA LIGERA
+                </button>
+                <span class="telem-sep">·</span>
+                <button type="button" class="telem-btn" id="btnEnergyDrawer" aria-expanded="false">
+                  EAR (a) 90%
+                </button>
+              </div>
+
+              <!-- In-Place Borderless Dot-Matrix Infographic Drawer -->
+              <div class="infographic-collapse" id="infographicDrawer">
+                <div class="infographic-inner">
+                  <div class="infographic-stage">
+                    <div class="info-top-bar">
+                      <div class="info-tabs">
+                        <button type="button" class="info-tab active" data-tab="weather" id="tabWeather">
+                          CLIMA · CURVA 7H
+                        </button>
+                        <button type="button" class="info-tab" data-tab="energy" id="tabEnergy">
+                          ENERGÍA · 84%
+                        </button>
+                      </div>
+                      <button type="button" class="info-close" id="btnCloseInfographic">CERRAR ×</button>
+                    </div>
+
+                    <!-- Panel Clima 7H -->
+                    <div id="panelWeather">
+                      <div class="info-hero-row">
+                        <div class="info-glyph-group">
+                          <!-- 9x7 Dot-Matrix Rain Cloud SVG -->
+                          <svg class="matrix-pictogram" viewBox="0 0 36 28" fill="currentColor" aria-hidden="true">
+                            <circle cx="14" cy="4" r="1.5"/><circle cx="18" cy="4" r="1.5"/><circle cx="22" cy="4" r="1.5"/>
+                            <circle cx="10" cy="8" r="1.5"/><circle cx="14" cy="8" r="1.5"/><circle cx="18" cy="8" r="1.5"/><circle cx="22" cy="8" r="1.5"/><circle cx="26" cy="8" r="1.5"/>
+                            <circle cx="6" cy="12" r="1.5"/><circle cx="10" cy="12" r="1.5"/><circle cx="14" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/><circle cx="22" cy="12" r="1.5"/><circle cx="26" cy="12" r="1.5"/><circle cx="30" cy="12" r="1.5"/>
+                            <circle cx="10" cy="18" r="1.5" fill="#D71921"/><circle cx="18" cy="18" r="1.5" fill="#D71921"/><circle cx="26" cy="18" r="1.5" fill="#D71921"/>
+                            <circle cx="8" cy="23" r="1.5" fill="#D71921"/><circle cx="16" cy="23" r="1.5" fill="#D71921"/><circle cx="24" cy="23" r="1.5" fill="#D71921"/>
+                          </svg>
+                          <div class="info-headline-stat">
+                            <span class="info-big-num tnum" id="weatherCounter">18°</span>
+                          </div>
+                        </div>
+                        <div class="info-insight-copy">
+                          <span class="info-insight-primary tnum">LLUVIA CESA EN 35 MIN</span>
+                          <span class="info-insight-sub tnum">SENSACIÓN 16° · HUMEDAD 78% · 2.4 MM</span>
+                        </div>
+                      </div>
+
+                      <div class="curve-wrap" style="margin-top: 10px;">
+                        <svg class="weather-svg" viewBox="0 0 310 58" preserveAspectRatio="none" aria-label="Curva de lluvia y temperatura de 7 horas">
+                          <!-- Subtle baseline -->
+                          <line x1="0" y1="52" x2="310" y2="52" stroke="var(--hairline)" stroke-width="1" />
+                          <!-- Dot-matrix rain columns per hour -->
+                          <g fill="#D71921">
+                            <!-- 19H (70%) -->
+                            <circle cx="20" cy="47" r="1.5"/><circle cx="20" cy="42" r="1.5"/><circle cx="20" cy="37" r="1.5"/>
+                            <!-- 20H (85% peak) -->
+                            <circle cx="68" cy="47" r="1.5"/><circle cx="68" cy="42" r="1.5"/><circle cx="68" cy="37" r="1.5"/><circle cx="68" cy="32" r="1.5"/>
+                            <!-- 21H (45%) -->
+                            <circle cx="116" cy="47" r="1.5"/><circle cx="116" cy="42" r="1.5"/>
+                            <!-- 22H (15%) -->
+                            <circle cx="164" cy="47" r="1.5" opacity="0.55"/>
+                            <!-- 23H..01H dry -->
+                            <circle cx="212" cy="47" r="1" fill="var(--ink-ghost)"/>
+                            <circle cx="260" cy="47" r="1" fill="var(--ink-ghost)"/>
+                            <circle cx="300" cy="47" r="1" fill="var(--ink-ghost)"/>
+                          </g>
+                          <!-- 7-hour temperature hairline spline -->
+                          <path
+                            class="curve-line"
+                            d="M 20 20 C 44 21, 52 25, 68 26 C 90 27, 100 22, 116 19 C 136 15, 148 13, 164 14 C 184 15, 196 19, 212 22 C 232 25, 244 28, 260 30 C 278 31, 290 33, 300 34"
+                          />
+                          <!-- Key temperature nodes -->
+                          <circle cx="20" cy="20" r="2.2" fill="var(--ink)" />
+                          <circle cx="68" cy="26" r="2.6" fill="#D71921" />
+                          <circle cx="164" cy="14" r="2.2" fill="var(--ink)" />
+                          <circle cx="300" cy="34" r="2.2" fill="var(--ink)" />
+                          <!-- Inline micro labels -->
+                          <text x="16" y="13" fill="var(--ink-secondary)" font-family="var(--font-mono)" font-size="8.5">18°</text>
+                          <text x="63" y="19" fill="#D71921" font-family="var(--font-mono)" font-size="8.5">17°</text>
+                          <text x="159" y="8" fill="var(--ink)" font-family="var(--font-mono)" font-size="8.5">19°</text>
+                          <text x="288" y="27" fill="var(--ink-secondary)" font-family="var(--font-mono)" font-size="8.5">15°</text>
+                        </svg>
+                        <div class="hour-axis">
+                          <span>19H</span>
+                          <span class="peak">20H · 85%</span>
+                          <span>21H</span>
+                          <span>22H</span>
+                          <span>23H</span>
+                          <span>00H</span>
+                          <span>01H</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Panel Energía & Audio BT -->
+                    <div id="panelEnergy" hidden>
+                      <div class="energy-grid">
+                        <div class="energy-col">
+                          <span class="energy-label">TELÉFONO</span>
+                          <span class="energy-val tnum" id="battCounter">84%</span>
+                          <div class="dot-meter" aria-hidden="true">
+                            <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i>
+                          </div>
+                          <span class="info-insight-sub tnum">~19H 20M · 30.8°C</span>
+                        </div>
+                        <div class="energy-col">
+                          <span class="energy-label">EAR (a) · LDAC</span>
+                          <span class="energy-val tnum">90%</span>
+                          <div class="dot-meter" aria-hidden="true">
+                            <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="red"></i><i></i>
+                          </div>
+                          <span class="info-insight-sub tnum">IZQ 90% · DER 92%</span>
+                        </div>
+                        <div class="energy-col">
+                          <span class="energy-label">ESTUCHE CMF</span>
+                          <span class="energy-val tnum">65%</span>
+                          <div class="dot-meter" aria-hidden="true">
+                            <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i>
+                          </div>
+                          <span class="info-insight-sub tnum">ANC ADAPTATIVO</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Conditional Minimal Vinyl Line (Collapses cleanly to 0px when paused!) -->
+              <div class="vinyl-collapse" id="vinylCollapse">
+                <div class="vinyl-inner">
+                  <div class="vinyl-strip">
+                    <div class="vinyl-row">
+                      <div class="vinyl-left">
+                        <div class="micro-disc" aria-hidden="true"></div>
+                        <div class="vinyl-meta">
+                          Midnight City <span>— M83</span>
+                        </div>
+                      </div>
+                      <div class="vinyl-controls">
+                        <span class="vinyl-time tnum">02:31</span>
+                        <button
+                          type="button"
+                          class="vinyl-icon-btn"
+                          id="btnPauseInline"
+                          title="Pausar (colapsa a 0px sin espacio muerto)"
+                          aria-label="Pausar reproducción"
+                        >
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                            <line x1="9" y1="6" x2="9" y2="18"></line>
+                            <line x1="15" y1="6" x2="15" y2="18"></line>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="vinyl-progress-track">
+                      <div class="vinyl-progress-fill"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            <!-- MAIN IN-PLACE CANVAS BODY (Favorites Stream <-> Full A-Z Directory) -->
+            <div class="canvas-body" id="canvasBody">
+              <!-- Layer 1: Home Favorites Stream -->
+              <div class="favorites-layer" id="favoritesLayer">
+                <div class="fav-section-tag">ESENCIALES</div>
+                <div id="favoritesContainer"></div>
+              </div>
+
+              <!-- Layer 2: In-Place Full A-Z Directory (Zero Box Modal!) -->
+              <div class="az-directory-layer" id="azDirectoryLayer">
+                <div class="az-sticky-header">
+                  <button type="button" class="az-back-btn" id="btnAzBack">
+                    <span>←</span>
+                    <span>INICIO</span>
+                  </button>
+                  <span class="az-status-hint" id="azHeaderHint">DESLIZA ← PARA LANZAR</span>
+                </div>
+                <div id="azListContainer"></div>
+              </div>
+
+              <!-- Floating Doto Beacon along the Thumb Arc -->
+              <div class="az-floating-beacon" id="azBeacon" aria-hidden="true">
+                <span class="beacon-letter" id="azBeaconLetter">A</span>
+                <span class="beacon-hairline"></span>
+              </div>
+
+              <!-- Right 48px Interactive A-Z Curved Arc Rail -->
+              <div
+                class="az-rail-zone"
+                id="azRail"
+                role="slider"
+                aria-label="Índice alfabético curvo A a Z"
+                aria-valuemin="0"
+                aria-valuemax="25"
+                aria-valuenow="0"
+              ></div>
+            </div>
+
+            <!-- Hold-to-Light Torch Intensity HUD -->
+            <div class="torch-hud tnum" id="torchHud">
+              <span>HAZ GLYPH · LINTERNA</span>
+              <span id="torchPct">75%</span>
+            </div>
+
+            <!-- Borderless IA Sheet -->
+            <section class="bottom-sheet" id="iaSheet" aria-label="Asistente IA">
+              <div class="sheet-header">
+                <span class="sheet-title">NÚCLEO IA DIRECTO</span>
+                <button type="button" class="sheet-close" data-close-sheet="iaSheet">CERRAR ×</button>
+              </div>
+              <div class="ia-models" id="iaModelTabs">
+                <button type="button" class="ia-model-btn active" data-model="GEMINI">GEMINI 2.5</button>
+                <button type="button" class="ia-model-btn" data-model="DEEPSEEK">DEEPSEEK R1</button>
+                <button type="button" class="ia-model-btn" data-model="CHATGPT">CHATGPT</button>
+                <button type="button" class="ia-model-btn" data-model="PERPLEXITY">PERPLEXITY</button>
+              </div>
+              <div class="ia-response" id="iaResponse">
+                Listo en lienzo puro. Tu próxima reunión es mañana a las 09:30 y la lluvia amaina en 35 minutos.
+              </div>
+              <form class="ia-prompt-row" id="iaForm">
+                <input
+                  type="text"
+                  class="ia-input"
+                  id="iaInput"
+                  placeholder="Pregunta en español a tu motor activo..."
+                  autocomplete="off"
+                />
+                <button type="submit" class="ia-ask-btn">ENVIAR →</button>
+              </form>
+            </section>
+
+            <!-- Borderless Mini-Calculator Sheet -->
+            <section class="bottom-sheet" id="calcSheet" aria-label="Calculadora Nothing">
+              <div class="sheet-header">
+                <span class="sheet-title">CALCULADORA MATRICIAL</span>
+                <button type="button" class="sheet-close" data-close-sheet="calcSheet">CERRAR ×</button>
+              </div>
+              <div class="calc-display">
+                <div class="calc-expr tnum" id="calcExpr">144 × 18</div>
+                <div class="calc-result tnum" id="calcResult">2592</div>
+              </div>
+              <div class="calc-keypad" id="calcKeypad">
+                <button type="button" class="calc-key op" data-k="C">C</button>
+                <button type="button" class="calc-key op" data-k="±">±</button>
+                <button type="button" class="calc-key op" data-k="%">%</button>
+                <button type="button" class="calc-key op" data-k="÷">÷</button>
+                <button type="button" class="calc-key" data-k="7">7</button>
+                <button type="button" class="calc-key" data-k="8">8</button>
+                <button type="button" class="calc-key" data-k="9">9</button>
+                <button type="button" class="calc-key op" data-k="×">×</button>
+                <button type="button" class="calc-key" data-k="4">4</button>
+                <button type="button" class="calc-key" data-k="5">5</button>
+                <button type="button" class="calc-key" data-k="6">6</button>
+                <button type="button" class="calc-key op" data-k="-">−</button>
+                <button type="button" class="calc-key" data-k="1">1</button>
+                <button type="button" class="calc-key" data-k="2">2</button>
+                <button type="button" class="calc-key" data-k="3">3</button>
+                <button type="button" class="calc-key op" data-k="+">+</button>
+                <button type="button" class="calc-key" data-k="0" style="grid-column: span 2;">0</button>
+                <button type="button" class="calc-key" data-k=".">.</button>
+                <button type="button" class="calc-key eq" data-k="=">=</button>
+              </div>
+            </section>
+
+            <!-- Minimal Floating Hairline Dock -->
+            <nav class="dock-anchor" aria-label="Acciones rápidas del dock">
+              <div class="hairline-dock">
+                <button type="button" class="dock-btn" id="dockIaBtn">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M12 3v18M3 12h18M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7"/>
+                  </svg>
+                  <span>IA</span>
+                </button>
+                <span class="dock-sep"></span>
+                <button
+                  type="button"
+                  class="dock-btn"
+                  id="dockTorchBtn"
+                  title="Mantén pulsado para encender el haz de linterna gradual"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                    <path d="M8 3h8l-2 6v12h-4V9L8 3z"/>
+                    <line x1="12" y1="13" x2="12" y2="15"/>
+                  </svg>
+                  <span>LINTERNA</span>
+                </button>
+                <span class="dock-sep"></span>
+                <button type="button" class="dock-btn" id="dockCalcBtn">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <rect x="4" y="3" width="16" height="18" rx="2"/>
+                    <line x1="8" y1="8" x2="16" y2="8"/>
+                    <line x1="8" y1="13" x2="10" y2="13"/><line x1="14" y1="13" x2="16" y2="13"/>
+                    <line x1="8" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="16" y2="17"/>
+                  </svg>
+                  <span>CALC</span>
+                </button>
+              </div>
+            </nav>
+
+            <!-- Clean Editorial App Launch Confirmation Canvas -->
+            <div class="launch-screen" id="launchScreen">
+              <div>
+                <div class="launch-kicker" id="launchOriginTag">LANZAMIENTO EN 1 GESTO · 144 HZ</div>
+                <h2 class="launch-app-title" id="launchAppTitle">Spotify</h2>
+                <div class="launch-gesture-badge tnum" id="launchAppMeta">
+                  LIENZO PURO NOTHING OS 3.0 · LATENCIA CERO
+                </div>
+              </div>
+              <button type="button" class="launch-return-btn" id="btnReturnHome">
+                ← VOLVER AL LIENZO
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editorial Architecture & Gesture Guide (Spanish) -->
+      <aside class="editorial-notes" aria-label="Guía de interacción Nothing Pure Matrix">
+        <div class="note-block">
+          <div class="note-kicker">
+            <span>01 · GESTO INSIGNIA</span>
+            <span class="accent">ARCO CURVO A–Z</span>
+          </div>
+          <h2 class="note-title">Lanzamiento Niagara en 1 Gesto Continuo</h2>
+          <p class="note-copy">
+            Pulsa y arrastra verticalmente sobre el riel derecho (<strong>A · · Z</strong>): la lista completa aparece <strong>in-place sobre el mismo negro OLED</strong> mientras las letras se curvan hacia la izquierda (<strong>-46 px</strong>) rodeando tu pulgar. Sin levantar el dedo, <strong>desliza hacia la izquierda (&lt; -55 px)</strong> sobre una app para invertirla y suelta para abrirla al instante.
+          </p>
+        </div>
+
+        <div class="note-block">
+          <div class="note-kicker">
+            <span>02 · EDITORIAL SIN CAJAS</span>
+            <span>0 TARJETAS GRISES</span>
+          </div>
+          <h2 class="note-title">Luz Tipográfica + Regla Calibrada al 84%</h2>
+          <p class="note-copy">
+            Toca el reloj de <strong>58 px</strong> para alternar entre matriz <strong>Doto</strong> y <strong>Space Grotesk Fina</strong>. El trazo de <strong>1 px</strong> bajo la hora mide exactamente el <strong>84%</strong> de batería; toca <strong>18° LLUVIA LIGERA</strong> o <strong>EAR (a) 90%</strong> para desplegar la infografía matricial de 7 horas sin marcos pesados.
+          </p>
+        </div>
+
+        <div class="note-block">
+          <div class="note-kicker">
+            <span>03 · CERO ESPACIO MUERTO</span>
+            <span>PUNTOS ROJOS &amp; DOCK</span>
+          </div>
+          <h2 class="note-title">Vinilo Colapsable, Respuesta Inline y Haz</h2>
+          <p class="note-copy">
+            Pausa <strong>Midnight City — M83</strong> para comprobar cómo colapsa a <strong>0 px reales</strong>. Toca el punto rojo <strong>#D71921</strong> en WhatsApp o Notas para responder o descartar inline, y <strong>mantén pulsado LINTERNA</strong> en el dock para proyectar el haz gradual.
+          </p>
+        </div>
+
+        <div class="live-gesture-readout tnum">
+          <span>ESTADO DEL RIEL A–Z</span>
+          <b id="gestureTelemetry">EN REPOSO · INICIO</b>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. TACTILE HARDWARE AUDIO SYNTH (Teenage Engineering / Nothing Clicks)
+         ======================================================================== */
+      const Sound = {
+        enabled: true,
+        ctx: null,
+        ensure() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) this.ctx = new Ctx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        },
+        tick(freq = 1150, dur = 0.014, gainVal = 0.032) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.55, now + dur);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.004);
+        },
+        lock() {
+          this.tick(1560, 0.018, 0.045);
+        },
+        launch() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [740, 1110].forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now + idx * 0.045);
+            gain.gain.setValueAtTime(0.04, now + idx * 0.045);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.045 + 0.075);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.045);
+            osc.stop(now + idx * 0.045 + 0.08);
+          });
+        }
+      };
+
+      /* ========================================================================
+         2. DATA: CLEAN 1.5px MONOCHROME ICONS (currentColor) & SPANISH APPS
+         ======================================================================== */
+      const ICONS = {
+        whatsapp: '<svg class="app-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L4 20l1.2-3.3A8.5 8.5 0 1 1 20 11.5z"/><path d="M9.5 9.8c.4 1.8 2.1 3.5 3.9 3.9l1.3-.9c.3-.2.7-.2 1 0l1.1.8"/></svg>',
+        spotify: '<svg class="app-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 10.2c2.8-.9 5.8-.7 8.4.7"/><path d="M8.7 13.2c2.2-.6 4.6-.5 6.6.5"/><path d="M9.5 16c1.6-.4 3.3-.3 4.8.4"/></svg>',
+        camara: '<svg class="app-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.6-2h6.8l1.6 2h3A1.5 1.5 0 0 1 21.5 10v8A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18v-8A1.5 1.5 0 0 1 4 8.5z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
+        notas: '<svg class="app-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l4 4v13H6z"/><path d="M14.5 3.5v4.5H19"/><line x1="9" y1="12" x2="15.5" y2="12"/><line x1="9" y1="15.5" x2="13.5" y2="15.5"/></svg>',
+        calendario: '<svg class="app-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><line x1="3.5" y1="9.5" x2="20.5" y2="9.5"/><line x1="8" y1="3.2" x2="8" y2="6.5"/><line x1="16" y1="3.2" x2="16" y2="6.5"/><circle cx="12" cy="14.5" r="1.2" fill="currentColor"/></svg>',
+        mapas: '<svg class="app-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s6-5.4 6-10.2A6 6 0 0 0 6 10.3c0 4.8 6 10.2 6 10.2z"/><circle cx="12" cy="10.2" r="2.2"/></svg>',
+        navegador: '<svg class="app-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><polygon points="15.5,8.5 13.4,13.4 8.5,15.5 10.6,10.6"/></svg>'
+      };
+
+      const FAVORITES = [
+        {
+          id: 'whatsapp',
+          name: 'WhatsApp',
+          icon: ICONS.whatsapp,
+          notif: {
+            sender: 'LAURA · HACE 3 MIN',
+            text: '¿Nos vemos en el estudio a las 20:30? Llevo las muestras tipográficas.',
+            replies: ['Ahí estaré', 'En 10 min', 'Perfecto']
+          }
+        },
+        { id: 'spotify', name: 'Spotify', icon: ICONS.spotify, notif: null },
+        { id: 'camara', name: 'Cámara', icon: ICONS.camara, notif: null },
+        {
+          id: 'notas',
+          name: 'Notas',
+          icon: ICONS.notas,
+          notif: {
+            sender: 'RECORDATORIO · HOY',
+            text: 'Exportar respaldo JSON de Aura Lanzador y calibrar motor 144 Hz.',
+            replies: ['Hecho', 'Posponer 1 h']
+          }
+        },
+        { id: 'calendario', name: 'Calendario', icon: ICONS.calendario, notif: null },
+        { id: 'mapas', name: 'Mapas', icon: ICONS.mapas, notif: null },
+        { id: 'navegador', name: 'Navegador', icon: ICONS.navegador, notif: null }
+      ];
+
+      // Full A-Z Spanish App Directory (Every single letter A->Z populated for true 1:1 scrubbing!)
+      const AZ_CATALOG = {
+        A: ['Ajustes', 'Archivos', 'Authenticator'],
+        B: ['Banca Móvil', 'Biblioteca', 'Brújula'],
+        C: ['Calculadora', 'Calendario', 'Cámara', 'Contactos'],
+        D: ['DeepSeek', 'Diccionario RAE', 'Documentos'],
+        E: ['Editor Glyph', 'Escáner QR'],
+        F: ['Fotos', 'Frecuencia'],
+        G: ['Galería Nothing', 'Gemini', 'Grabadora'],
+        H: ['Herramientas', 'Hogar'],
+        I: ['Impresora', 'Instagram'],
+        J: ['Juegos'],
+        K: ['Keep Notas', 'Komoot'],
+        L: ['Lectura', 'Linterna Glyph'],
+        M: ['Mapas', 'Mensajes', 'Música'],
+        N: ['Navegador', 'Notas', 'Nothing X'],
+        O: ['Obsidian', 'Oficina'],
+        P: ['Perplexity', 'Podcasts', 'Teléfono'],
+        Q: ['Qr Studio'],
+        R: ['Reloj', 'Reproductor'],
+        S: ['Salud', 'Signal', 'Spotify'],
+        T: ['Tareas', 'Telegram', 'Tiempo'],
+        U: ['Utilidades'],
+        V: ['Viajes', 'Voz'],
+        W: ['Wallet', 'WhatsApp'],
+        X: ['X (Twitter)'],
+        Y: ['YouTube', 'YouTube Music'],
+        Z: ['Zoom']
+      };
+
+      const LETTERS = Object.keys(AZ_CATALOG); // A..Z (26 letters)
+      const ANCHOR_SET = new Set(['A', 'D', 'G', 'J', 'M', 'P', 'S', 'V', 'Z']);
+
+      /* ========================================================================
+         3. DOM REFERENCES
+         ======================================================================== */
+      const screenEl = document.getElementById('phoneScreen');
+      const favoritesContainer = document.getElementById('favoritesContainer');
+      const azDirectoryLayer = document.getElementById('azDirectoryLayer');
+      const azListContainer = document.getElementById('azListContainer');
+      const azRail = document.getElementById('azRail');
+      const azBeacon = document.getElementById('azBeacon');
+      const azBeaconLetter = document.getElementById('azBeaconLetter');
+      const azHeaderHint = document.getElementById('azHeaderHint');
+      const gestureTelemetry = document.getElementById('gestureTelemetry');
+
+      const launchScreen = document.getElementById('launchScreen');
+      const launchAppTitle = document.getElementById('launchAppTitle');
+      const launchOriginTag = document.getElementById('launchOriginTag');
+      const launchAppMeta = document.getElementById('launchAppMeta');
+
+      /* ========================================================================
+         4. RENDER FAVORITES STREAM + INLINE RED-DOT QUICK REPLY
+         ======================================================================== */
+      let openNotifId = null;
+
+      function renderFavorites() {
+        favoritesContainer.innerHTML = '';
+        FAVORITES.forEach((item) => {
+          const group = document.createElement('div');
+          group.className = 'fav-item-group';
+
+          const row = document.createElement('div');
+          row.className = 'fav-row';
+
+          const mainBtn = document.createElement('button');
+          mainBtn.type = 'button';
+          mainBtn.className = 'fav-main-btn';
+          mainBtn.innerHTML = `${item.icon}<span class="app-label">${item.name}</span>`;
+          mainBtn.addEventListener('click', () => {
+            launchApp(item.name, 'FAVORITOS DE INICIO · TOQUE DIRECTO');
+          });
+          row.appendChild(mainBtn);
+
+          if (item.notif) {
+            const dotBtn = document.createElement('button');
+            dotBtn.type = 'button';
+            dotBtn.className = 'notif-hit';
+            dotBtn.setAttribute('aria-label', `Abrir notificación de ${item.name}`);
+            dotBtn.innerHTML = '<span class="notif-red-dot"></span>';
+            dotBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              Sound.tick(980, 0.016);
+              openNotifId = openNotifId === item.id ? null : item.id;
+              syncNotifDrawers();
+            });
+            row.appendChild(dotBtn);
+          }
+
+          group.appendChild(row);
+
+          if (item.notif) {
+            const collapse = document.createElement('div');
+            collapse.className = 'inline-notif-collapse' + (openNotifId === item.id ? ' open' : '');
+            collapse.dataset.notifFor = item.id;
+
+            const chipsHtml = item.notif.replies
+              .map((r) => `<button type="button" class="quick-chip" data-reply="${r}">${r}</button>`)
+              .join('');
+
+            collapse.innerHTML = `
+              <div class="inline-notif-inner">
+                <div class="inline-notif-tray">
+                  <div class="notif-meta-line">
+                    <span>${item.notif.sender}</span>
+                    <button type="button" class="notif-dismiss-btn" data-dismiss="${item.id}">DESCARTAR ×</button>
+                  </div>
+                  <p class="notif-preview-text">${item.notif.text}</p>
+                  <div class="notif-quick-actions">${chipsHtml}</div>
+                  <form class="quick-reply-form" data-form="${item.id}">
+                    <input type="text" class="quick-reply-input" placeholder="Respuesta rápida..." />
+                    <button type="submit" class="quick-reply-send">ENVIAR</button>
+                  </form>
+                </div>
+              </div>
+            `;
+
+            collapse.addEventListener('click', (e) => {
+              const dismissBtn = e.target.closest('[data-dismiss]');
+              if (dismissBtn) {
+                dismissNotification(item.id);
+                return;
+              }
+              const chip = e.target.closest('[data-reply]');
+              if (chip) {
+                sendQuickReply(item, chip.dataset.reply, collapse);
+              }
+            });
+
+            const form = collapse.querySelector('form');
+            form.addEventListener('submit', (e) => {
+              e.preventDefault();
+              const inp = form.querySelector('input');
+              const val = inp.value.trim();
+              if (!val) return;
+              sendQuickReply(item, val, collapse);
+            });
+
+            group.appendChild(collapse);
+          }
+
+          favoritesContainer.appendChild(group);
+        });
+      }
+
+      function syncNotifDrawers() {
+        document.querySelectorAll('.inline-notif-collapse').forEach((el) => {
+          el.classList.toggle('open', el.dataset.notifFor === openNotifId);
+        });
+      }
+
+      function sendQuickReply(item, replyText, collapseEl) {
+        Sound.lock();
+        const tray = collapseEl.querySelector('.inline-notif-tray');
+        tray.innerHTML = `
+          <div class="notif-meta-line">
+            <span style="color: var(--red);">ENVIADO · ${item.name.toUpperCase()}</span>
+          </div>
+          <p class="notif-preview-text">“${replyText}”</p>
+        `;
+        setTimeout(() => dismissNotification(item.id), 680);
+      }
+
+      function dismissNotification(id) {
+        Sound.tick(720, 0.016);
+        const target = FAVORITES.find((f) => f.id === id);
+        if (target) target.notif = null;
+        if (openNotifId === id) openNotifId = null;
+        renderFavorites();
+      }
+
+      renderFavorites();
+
+      /* ========================================================================
+         5. RENDER IN-PLACE A-Z DIRECTORY & RIGHT 48px CURVED THUMB RAIL
+         ======================================================================== */
+      const sectionEls = {};
+      const allAzRowEls = [];
+
+      function buildAzDirectory() {
+        azListContainer.innerHTML = '';
+        LETTERS.forEach((letter) => {
+          const group = document.createElement('section');
+          group.className = 'az-letter-group';
+          group.dataset.letter = letter;
+
+          const divider = document.createElement('div');
+          divider.className = 'az-letter-divider';
+          divider.innerHTML = `<span class="az-letter-tag">${letter}</span><span class="az-letter-rule"></span>`;
+          group.appendChild(divider);
+
+          AZ_CATALOG[letter].forEach((appName) => {
+            const row = document.createElement('div');
+            row.className = 'az-app-row';
+            row.dataset.app = appName;
+            row.dataset.letter = letter;
+            row.innerHTML = `
+              <div class="az-app-left">
+                <span class="az-app-dot"></span>
+                <span class="az-app-name">${appName}</span>
+              </div>
+              <span class="az-launch-tag">SOLTAR → ABRIR</span>
+            `;
+            row.addEventListener('click', () => {
+              launchApp(appName, `DIRECTORIO A–Z · SECCIÓN ${letter}`);
+            });
+            group.appendChild(row);
+            allAzRowEls.push(row);
+          });
+
+          azListContainer.appendChild(group);
+          sectionEls[letter] = group;
+        });
+
+        // Calibrated bottom breathing space so Z aligns horizontally with the bottom of the rail
+        const spacer = document.createElement('div');
+        spacer.style.height = '64px';
+        azListContainer.appendChild(spacer);
+      }
+
+      const railNodes = [];
+      function buildAzRail() {
+        azRail.innerHTML = '';
+        LETTERS.forEach((letter, idx) => {
+          const node = document.createElement('div');
+          const isAnchor = ANCHOR_SET.has(letter);
+          node.className = 'az-rail-node' + (isAnchor ? '' : ' rest-dot');
+          node.dataset.index = String(idx);
+          node.innerHTML = `<span class="az-rail-glyph">${letter}</span>`;
+          azRail.appendChild(node);
+          railNodes.push(node);
+        });
+      }
+
+      buildAzDirectory();
+      buildAzRail();
+
+      /* ========================================================================
+         6. SIGNATURE NIAGARA 1-GESTURE CURVED ARC ENGINE
+            - Gaussian leftward curve (-46px peak) around the thumb
+            - 1:1 instant scrubbing A -> Z
+            - Slide-left (dx < -55px) locks target app in inverted contrast &
+              releasing launches immediately in ONE continuous gesture!
+         ======================================================================== */
+      const azState = {
+        dragging: false,
+        pointerId: null,
+        startX: 0,
+        activeIndex: -1,
+        aimingLeft: false,
+        lockedRow: null
+      };
+
+      const GAUSSIAN_PEAK_PX = -46;
+      const GAUSSIAN_SIGMA = 44;
+      const SLIDE_LEFT_THRESHOLD = -55;
+
+      function clearLockedRow() {
+        if (azState.lockedRow) {
+          azState.lockedRow.classList.remove('target-locked');
+          azState.lockedRow = null;
+        }
+      }
+
+      function resetRailTransforms() {
+        railNodes.forEach((node) => {
+          node.style.transform = '';
+          node.style.opacity = '';
+          node.classList.remove('active');
+        });
+      }
+
+      function enterAzMode() {
+        closeAllSheets();
+        screenEl.classList.add('az-mode');
+      }
+
+      function exitAzMode() {
+        clearLockedRow();
+        resetRailTransforms();
+        screenEl.classList.remove('az-mode', 'az-scrubbing', 'az-aiming');
+        azHeaderHint.textContent = 'DESLIZA ← PARA LANZAR';
+        azHeaderHint.classList.remove('aiming');
+        gestureTelemetry.textContent = 'EN REPOSO · INICIO';
+      }
+
+      function updateCurvedArc(clientY, clientX) {
+        const railRect = azRail.getBoundingClientRect();
+        const bodyRect = document.getElementById('canvasBody').getBoundingClientRect();
+        const pad = 8;
+        const usableTop = railRect.top + pad;
+        const usableHeight = Math.max(1, railRect.height - pad * 2);
+
+        const clampedY = Math.min(Math.max(clientY, usableTop), usableTop + usableHeight);
+        const progress = (clampedY - usableTop) / usableHeight; // 0.0 -> 1.0 (A -> Z)
+        const letterIdx = Math.min(25, Math.max(0, Math.round(progress * 25)));
+        const activeLetter = LETTERS[letterIdx];
+
+        // 1. Displace every rail letter along smooth Gaussian thumb curve (-46px peak)
+        railNodes.forEach((node, idx) => {
+          const nodeCenterY = usableTop + (idx / 25) * usableHeight;
+          const dy = nodeCenterY - clampedY;
+          const g = Math.exp(-(dy * dy) / (2 * GAUSSIAN_SIGMA * GAUSSIAN_SIGMA));
+          const tx = GAUSSIAN_PEAK_PX * g;
+          const scale = 1 + 0.34 * g;
+          const alpha = 0.28 + 0.72 * g;
+
+          node.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0) scale(${scale.toFixed(3)})`;
+          node.style.opacity = alpha.toFixed(3);
+          node.classList.toggle('active', idx === letterIdx);
+        });
+
+        // 2. Position floating Doto letter beacon ahead of the curved arc
+        const beaconY = clampedY - bodyRect.top - 22;
+        const beaconOffsetX = azState.aimingLeft ? -14 : 0;
+        azBeacon.style.transform = `translate3d(${beaconOffsetX}px, ${beaconY.toFixed(1)}px, 0) scale(1)`;
+        azBeaconLetter.textContent = activeLetter;
+        azRail.setAttribute('aria-valuenow', String(letterIdx));
+
+        // 3. Check horizontal slide-left displacement (dx < -55px)
+        const dx = clientX - azState.startX;
+        const isSlidingLeft = dx < SLIDE_LEFT_THRESHOLD;
+
+        if (!isSlidingLeft) {
+          // Pure 1:1 vertical scrubbing across A..Z
+          if (azState.aimingLeft) {
+            azState.aimingLeft = false;
+            screenEl.classList.remove('az-aiming');
+            azHeaderHint.textContent = 'DESLIZA ← PARA LANZAR';
+            azHeaderHint.classList.remove('aiming');
+            clearLockedRow();
+          }
+
+          if (letterIdx !== azState.activeIndex) {
+            azState.activeIndex = letterIdx;
+            Sound.tick(860 + letterIdx * 18, 0.012, 0.026);
+          }
+
+          // True Niagara 1:1 thumb-aligned continuous scroll (A at top -> Z at bottom, directly beside thumb!)
+          const targetSection = sectionEls[activeLetter];
+          if (targetSection) {
+            const listRect = azDirectoryLayer.getBoundingClientRect();
+            const exactPos = progress * 25;
+            const lowIdx = Math.min(25, Math.floor(exactPos));
+            const highIdx = Math.min(25, lowIdx + 1);
+            const frac = exactPos - lowIdx;
+
+            const secA = sectionEls[LETTERS[lowIdx]];
+            const secB = sectionEls[LETTERS[highIdx]];
+            const interpSectionTop = secA.offsetTop + (secB.offsetTop - secA.offsetTop) * frac;
+
+            const thumbYInList = clampedY - listRect.top;
+            const maxScroll = Math.max(0, azDirectoryLayer.scrollHeight - azDirectoryLayer.clientHeight);
+            const desiredScroll = interpSectionTop - thumbYInList + 24;
+            azDirectoryLayer.scrollTop = Math.min(maxScroll, Math.max(0, desiredScroll));
+          }
+
+          gestureTelemetry.textContent = `ARCO ${activeLetter} · DX ${Math.round(dx)}PX`;
+        } else {
+          // SLIDE-LEFT-TO-LAUNCH MODE (dx < -55px): Aim directly onto visible app row!
+          if (!azState.aimingLeft) {
+            azState.aimingLeft = true;
+            screenEl.classList.add('az-aiming');
+            azHeaderHint.textContent = 'SUELTA PARA ABRIR EN 1 GESTO';
+            azHeaderHint.classList.add('aiming');
+          }
+
+          // Find closest visible app row to pointer's Y coordinate
+          const listRect = azDirectoryLayer.getBoundingClientRect();
+          let bestRow = null;
+          let bestDist = Infinity;
+
+          for (let i = 0; i < allAzRowEls.length; i++) {
+            const row = allAzRowEls[i];
+            const r = row.getBoundingClientRect();
+            if (r.bottom < listRect.top + 34 || r.top > listRect.bottom - 12) continue;
+            const center = (r.top + r.bottom) * 0.5;
+            const dist = Math.abs(center - clientY);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestRow = row;
+            }
+          }
+
+          if (bestRow && bestRow !== azState.lockedRow) {
+            clearLockedRow();
+            azState.lockedRow = bestRow;
+            bestRow.classList.add('target-locked');
+            azBeaconLetter.textContent = bestRow.dataset.letter || activeLetter;
+            Sound.lock();
+          }
+
+          const lockedName = azState.lockedRow ? azState.lockedRow.dataset.app.toUpperCase() : activeLetter;
+          gestureTelemetry.textContent = `FIJADO: ${lockedName} (${Math.round(dx)}PX)`;
+        }
+      }
+
+      azRail.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        azRail.setPointerCapture(e.pointerId);
+        azState.dragging = true;
+        azState.pointerId = e.pointerId;
+        azState.startX = e.clientX;
+        azState.activeIndex = -1;
+        azState.aimingLeft = false;
+        clearLockedRow();
+
+        enterAzMode();
+        screenEl.classList.add('az-scrubbing');
+        updateCurvedArc(e.clientY, e.clientX);
+      });
+
+      azRail.addEventListener('pointermove', (e) => {
+        if (!azState.dragging || e.pointerId !== azState.pointerId) return;
+        e.preventDefault();
+        updateCurvedArc(e.clientY, e.clientX);
+      });
+
+      function finishAzGesture(e) {
+        if (!azState.dragging || (e && e.pointerId !== azState.pointerId)) return;
+        if (azRail.hasPointerCapture(azState.pointerId)) {
+          azRail.releasePointerCapture(azState.pointerId);
+        }
+        azState.dragging = false;
+        screenEl.classList.remove('az-scrubbing', 'az-aiming');
+        resetRailTransforms();
+
+        // If released while slid leftward onto a targeted app -> 1-GESTURE LAUNCH!
+        if (azState.aimingLeft && azState.lockedRow) {
+          const appName = azState.lockedRow.dataset.app;
+          const letter = azState.lockedRow.dataset.letter;
+          clearLockedRow();
+          exitAzMode();
+          launchApp(appName, `ARCO CURVO EN 1 GESTO · SECCIÓN ${letter}`);
+          return;
+        }
+
+        // Released on the rail -> Keep A-Z directory open right at that exact letter!
+        clearLockedRow();
+        azHeaderHint.textContent = 'TOCA ← INICIO O UNA APP';
+        azHeaderHint.classList.remove('aiming');
+        const currentLetter = LETTERS[Math.max(0, azState.activeIndex)] || 'A';
+        gestureTelemetry.textContent = `DIRECTORIO ABIERTO EN '${currentLetter}'`;
+      }
+
+      azRail.addEventListener('pointerup', finishAzGesture);
+      azRail.addEventListener('pointercancel', finishAzGesture);
+
+      document.getElementById('btnAzBack').addEventListener('click', () => {
+        Sound.tick(760, 0.014);
+        exitAzMode();
+      });
+
+      // Tap empty area at bottom of A-Z directory returns cleanly to Home
+      azDirectoryLayer.addEventListener('click', (e) => {
+        if (e.target === azDirectoryLayer) {
+          Sound.tick(760, 0.014);
+          exitAzMode();
+        }
+      });
+
+      /* ========================================================================
+         7. CLOCK FACE MORPH (Dot-Matrix Doto <-> Thin Swiss Grotesk) + LIVE TIME
+         ======================================================================== */
+      const clockTrigger = document.getElementById('clockTrigger');
+      const clockFaceTag = document.getElementById('clockFaceTag');
+      const clockHH = document.getElementById('clockHH');
+      const clockMM = document.getElementById('clockMM');
+
+      function updateRealClock() {
+        const now = new Date();
+        clockHH.textContent = String(now.getHours()).padStart(2, '0');
+        clockMM.textContent = String(now.getMinutes()).padStart(2, '0');
+      }
+      updateRealClock();
+      setInterval(updateRealClock, 15000);
+
+      clockTrigger.addEventListener('click', () => {
+        Sound.tick(1280, 0.016);
+        const isDot = clockTrigger.dataset.face === 'dot';
+        clockTrigger.dataset.face = isDot ? 'swiss' : 'dot';
+        clockFaceTag.textContent = isDot ? 'SWISS GROTESK FINA' : 'DOT-MATRIX 3.0';
+      });
+
+      /* ========================================================================
+         8. BORDERLESS INFOGRAPHIC DRAWER + EASED NUMBER COUNTER
+         ======================================================================== */
+      const infographicDrawer = document.getElementById('infographicDrawer');
+      const btnWeatherDrawer = document.getElementById('btnWeatherDrawer');
+      const btnEnergyDrawer = document.getElementById('btnEnergyDrawer');
+      const batteryBarBtn = document.getElementById('batteryBarBtn');
+      const tabWeather = document.getElementById('tabWeather');
+      const tabEnergy = document.getElementById('tabEnergy');
+      const panelWeather = document.getElementById('panelWeather');
+      const panelEnergy = document.getElementById('panelEnergy');
+
+      let activeInfoTab = null;
+
+      function animateCounter(el, target, suffix) {
+        const start = performance.now();
+        const duration = 420;
+        function step(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3); // cubic ease-out per animated-infographic
+          el.textContent = Math.round(target * eased) + suffix;
+          if (t < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      function setInfographicState(tab) {
+        Sound.tick(1040, 0.015);
+        if (tab === null) {
+          activeInfoTab = null;
+          infographicDrawer.classList.remove('open');
+          btnWeatherDrawer.setAttribute('aria-expanded', 'false');
+          btnEnergyDrawer.setAttribute('aria-expanded', 'false');
+          return;
+        }
+
+        activeInfoTab = tab;
+        infographicDrawer.classList.add('open');
+        const isWeather = tab === 'weather';
+        panelWeather.hidden = !isWeather;
+        panelEnergy.hidden = isWeather;
+        tabWeather.classList.toggle('active', isWeather);
+        tabEnergy.classList.toggle('active', !isWeather);
+        btnWeatherDrawer.setAttribute('aria-expanded', String(isWeather));
+        btnEnergyDrawer.setAttribute('aria-expanded', String(!isWeather));
+
+        if (isWeather) {
+          animateCounter(document.getElementById('weatherCounter'), 18, '°');
+        } else {
+          animateCounter(document.getElementById('battCounter'), 84, '%');
+        }
+      }
+
+      btnWeatherDrawer.addEventListener('click', () => {
+        setInfographicState(activeInfoTab === 'weather' ? null : 'weather');
+      });
+      btnEnergyDrawer.addEventListener('click', () => {
+        setInfographicState(activeInfoTab === 'energy' ? null : 'energy');
+      });
+      batteryBarBtn.addEventListener('click', () => {
+        setInfographicState(activeInfoTab === 'energy' ? null : 'energy');
+      });
+      tabWeather.addEventListener('click', () => setInfographicState('weather'));
+      tabEnergy.addEventListener('click', () => setInfographicState('energy'));
+      document.getElementById('btnCloseInfographic').addEventListener('click', () => {
+        setInfographicState(null);
+      });
+
+      /* ========================================================================
+         9. CONDITIONAL MINIMAL VINYL LINE (0px Collapse Toggle)
+         ======================================================================== */
+      const vinylCollapse = document.getElementById('vinylCollapse');
+      const btnVinylToggle = document.getElementById('btnVinylToggle');
+      const lblVinyl = document.getElementById('lblVinyl');
+      let vinylPlaying = true;
+
+      function setVinylPlaying(state) {
+        vinylPlaying = state;
+        Sound.tick(vinylPlaying ? 1180 : 680, 0.016);
+        vinylCollapse.classList.toggle('paused', !vinylPlaying);
+        btnVinylToggle.setAttribute('aria-pressed', String(vinylPlaying));
+        lblVinyl.textContent = vinylPlaying ? 'Vinilo: Activo' : 'Vinilo: En Pausa (0px)';
+      }
+
+      document.getElementById('btnPauseInline').addEventListener('click', () => {
+        setVinylPlaying(false);
+      });
+      btnVinylToggle.addEventListener('click', () => {
+        setVinylPlaying(!vinylPlaying);
+      });
+
+      /* ========================================================================
+         10. MINIMAL FLOATING HAIRLINE DOCK: IA · HOLD-TO-LIGHT TORCH · CALC
+         ======================================================================== */
+      const iaSheet = document.getElementById('iaSheet');
+      const calcSheet = document.getElementById('calcSheet');
+      const dockIaBtn = document.getElementById('dockIaBtn');
+      const dockCalcBtn = document.getElementById('dockCalcBtn');
+      const dockTorchBtn = document.getElementById('dockTorchBtn');
+      const torchPct = document.getElementById('torchPct');
+
+      function closeAllSheets() {
+        iaSheet.classList.remove('open');
+        calcSheet.classList.remove('open');
+        dockIaBtn.classList.remove('active');
+        dockCalcBtn.classList.remove('active');
+      }
+
+      dockIaBtn.addEventListener('click', () => {
+        Sound.tick(1120, 0.015);
+        const opening = !iaSheet.classList.contains('open');
+        closeAllSheets();
+        if (opening) {
+          iaSheet.classList.add('open');
+          dockIaBtn.classList.add('active');
+        }
+      });
+
+      dockCalcBtn.addEventListener('click', () => {
+        Sound.tick(1120, 0.015);
+        const opening = !calcSheet.classList.contains('open');
+        closeAllSheets();
+        if (opening) {
+          calcSheet.classList.add('open');
+          dockCalcBtn.classList.add('active');
+        }
+      });
+
+      document.querySelectorAll('[data-close-sheet]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          Sound.tick(760, 0.014);
+          closeAllSheets();
+        });
+      });
+
+      // Hold-to-light Beam on LINTERNA (ramps 25% -> 50% -> 75% -> MÁX 100% while held!)
+      let torchRaf = null;
+      let torchHoldStart = 0;
+
+      function startTorchBeam(e) {
+        e.preventDefault();
+        closeAllSheets();
+        dockTorchBtn.setPointerCapture(e.pointerId);
+        torchHoldStart = performance.now();
+        screenEl.classList.add('torch-on');
+        dockTorchBtn.classList.add('torch-active');
+        Sound.tick(1420, 0.018);
+
+        function ramp(now) {
+          const elapsed = now - torchHoldStart;
+          const pct = Math.min(100, Math.round(30 + (elapsed / 950) * 70));
+          const stepLabel = pct >= 98 ? 'MÁX 100%' : `${pct}%`;
+          torchPct.textContent = stepLabel;
+          screenEl.style.setProperty('--torch-level', (pct / 100).toFixed(2));
+          screenEl.style.setProperty('--torch-scale', (0.45 + (pct / 100) * 0.55).toFixed(2));
+          if (screenEl.classList.contains('torch-on')) {
+            torchRaf = requestAnimationFrame(ramp);
+          }
+        }
+        torchRaf = requestAnimationFrame(ramp);
+      }
+
+      function stopTorchBeam(e) {
+        if (!screenEl.classList.contains('torch-on')) return;
+        if (e && dockTorchBtn.hasPointerCapture(e.pointerId)) {
+          dockTorchBtn.releasePointerCapture(e.pointerId);
+        }
+        if (torchRaf) cancelAnimationFrame(torchRaf);
+        screenEl.classList.remove('torch-on');
+        dockTorchBtn.classList.remove('torch-active');
+        Sound.tick(640, 0.014);
+      }
+
+      dockTorchBtn.addEventListener('pointerdown', startTorchBeam);
+      dockTorchBtn.addEventListener('pointerup', stopTorchBeam);
+      dockTorchBtn.addEventListener('pointercancel', stopTorchBeam);
+
+      // Working IA Model Switcher & Prompt
+      let currentModel = 'GEMINI';
+      const MODEL_REPLIES = {
+        GEMINI: 'Gemini 2.5: Agenda despejada esta noche. La lluvia ligera cesa a las 20:20 y tus Ear (a) tienen 90% de carga.',
+        DEEPSEEK: 'DeepSeek R1: Análisis listo. A 144 Hz sobre OLED negro puro el consumo de pantalla cae un 41% frente a fondos grises.',
+        CHATGPT: 'ChatGPT: He redactado una respuesta breve para Laura confirmando la cita a las 20:30 en el estudio.',
+        PERPLEXITY: 'Perplexity: Pronóstico verificado: frente débil de 2.4 mm desplazándose al este; cielo despejado desde las 22:00.'
+      };
+
+      document.getElementById('iaModelTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-model]');
+        if (!btn) return;
+        Sound.tick(1060, 0.014);
+        currentModel = btn.dataset.model;
+        document.querySelectorAll('.ia-model-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.getElementById('iaResponse').textContent = MODEL_REPLIES[currentModel];
+      });
+
+      document.getElementById('iaForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('iaInput');
+        const q = input.value.trim();
+        if (!q) return;
+        Sound.lock();
+        document.getElementById('iaResponse').textContent = `${currentModel}: “${q}” → Procesado al instante en modo Zero-Box editorial.`;
+        input.value = '';
+      });
+
+      // Working Swiss Matrix Mini-Calculator
+      const calcState = { current: '2592', prev: null, op: null, expr: '144 × 18', resetNext: true };
+      const calcExprEl = document.getElementById('calcExpr');
+      const calcResEl = document.getElementById('calcResult');
+
+      function computeCalc(a, b, op) {
+        if (op === '+') return a + b;
+        if (op === '-') return a - b;
+        if (op === '×') return a * b;
+        if (op === '÷') return b === 0 ? 0 : a / b;
+        return b;
+      }
+
+      function formatCalcNum(n) {
+        if (!Number.isFinite(n)) return '0';
+        const str = Number(n.toPrecision(10)).toString();
+        return str.length > 11 ? n.toExponential(4) : str;
+      }
+
+      document.getElementById('calcKeypad').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-k]');
+        if (!btn) return;
+        const k = btn.dataset.k;
+        Sound.tick(960, 0.012);
+
+        if (/^[0-9]$/.test(k)) {
+          if (calcState.resetNext || calcState.current === '0') {
+            calcState.current = k;
+            calcState.resetNext = false;
+          } else if (calcState.current.length < 10) {
+            calcState.current += k;
+          }
+        } else if (k === '.') {
+          if (calcState.resetNext) {
+            calcState.current = '0.';
+            calcState.resetNext = false;
+          } else if (!calcState.current.includes('.')) {
+            calcState.current += '.';
+          }
+        } else if (k === 'C') {
+          calcState.current = '0';
+          calcState.prev = null;
+          calcState.op = null;
+          calcState.expr = '';
+          calcState.resetNext = false;
+        } else if (k === '±') {
+          calcState.current = formatCalcNum(parseFloat(calcState.current || '0') * -1);
+        } else if (k === '%') {
+          calcState.current = formatCalcNum(parseFloat(calcState.current || '0') / 100);
+        } else if (['+', '-', '×', '÷'].includes(k)) {
+          const curVal = parseFloat(calcState.current || '0');
+          if (calcState.prev !== null && calcState.op && !calcState.resetNext) {
+            calcState.prev = computeCalc(calcState.prev, curVal, calcState.op);
+            calcState.current = formatCalcNum(calcState.prev);
+          } else {
+            calcState.prev = curVal;
+          }
+          calcState.op = k;
+          calcState.expr = `${formatCalcNum(calcState.prev)} ${k}`;
+          calcState.resetNext = true;
+        } else if (k === '=') {
+          if (calcState.prev !== null && calcState.op) {
+            const curVal = parseFloat(calcState.current || '0');
+            const res = computeCalc(calcState.prev, curVal, calcState.op);
+            calcState.expr = `${formatCalcNum(calcState.prev)} ${calcState.op} ${formatCalcNum(curVal)}`;
+            calcState.current = formatCalcNum(res);
+            calcState.prev = null;
+            calcState.op = null;
+            calcState.resetNext = true;
+          }
+        }
+
+        calcExprEl.textContent = calcState.expr;
+        calcResEl.textContent = calcState.current;
+      });
+
+      /* ========================================================================
+         11. APP LAUNCH OVERLAY & EXTERNAL STUDIO CONTROLS (Audio & Skin)
+         ======================================================================== */
+      function launchApp(appName, originDesc) {
+        closeAllSheets();
+        Sound.launch();
+        launchAppTitle.textContent = appName;
+        launchOriginTag.textContent = originDesc;
+        launchAppMeta.textContent = `EJECUTANDO ${appName.toUpperCase()} · LIENZO PURO 144 HZ`;
+        launchScreen.classList.add('active');
+      }
+
+      document.getElementById('btnReturnHome').addEventListener('click', () => {
+        Sound.tick(840, 0.014);
+        launchScreen.classList.remove('active');
+      });
+
+      // Audio ON/OFF
+      const btnAudioToggle = document.getElementById('btnAudioToggle');
+      const lblAudio = document.getElementById('lblAudio');
+      btnAudioToggle.addEventListener('click', () => {
+        Sound.enabled = !Sound.enabled;
+        btnAudioToggle.setAttribute('aria-pressed', String(Sound.enabled));
+        lblAudio.textContent = Sound.enabled ? 'Audio: ON' : 'Audio: OFF';
+        if (Sound.enabled) Sound.tick(1200, 0.016);
+      });
+
+      // Skin: OLED Negro / Papel Nothing Claro
+      const btnThemeToggle = document.getElementById('btnThemeToggle');
+      const lblTheme = document.getElementById('lblTheme');
+      btnThemeToggle.addEventListener('click', () => {
+        const html = document.documentElement;
+        const nextTheme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', nextTheme);
+        const isLight = nextTheme === 'light';
+        btnThemeToggle.setAttribute('aria-pressed', String(isLight));
+        lblTheme.textContent = isLight ? 'Piel: Papel Nothing Claro' : 'Piel: OLED Negro';
+        Sound.tick(1020, 0.016);
+      });
+
+      // Keyboard Escape returns from Launch Screen, Sheets, or A-Z Mode
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (launchScreen.classList.contains('active')) {
+            launchScreen.classList.remove('active');
+          } else if (iaSheet.classList.contains('open') || calcSheet.classList.contains('open')) {
+            closeAllSheets();
+          } else if (screenEl.classList.contains('az-mode')) {
+            exitAzMode();
+          } else if (activeInfoTab !== null) {
+            setInfographicState(null);
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

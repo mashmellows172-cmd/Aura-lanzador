@@ -100,11 +100,7 @@ fun EditorialStatusRibbon(
     val motion = LocalMotionConfig.current
     val monoFont = LocalMonoFontFamily.current
     val haptics = LocalHapticFeedback.current
-    val scrollState = rememberScrollState()
-
     val hasNotifs = totalNotifs > 0
-    val notifLabel = if (hasNotifs) "$totalNotifs NOTIF" else "SIN NOTIF"
-    val refreshLabel = if (is144Hz) "144 HZ" else "60 HZ"
 
     val ledPulseAlpha = if (hasNotifs && !motion.isOff) {
         val transition = rememberInfiniteTransition(label = "editorial_notif_led")
@@ -122,60 +118,54 @@ fun EditorialStatusRibbon(
         1f
     }
 
+    // Pure Nothing OS minimal status line: unboxed date + quiet notification counter only when unread
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .horizontalScroll(scrollState),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        StaggeredRibbonSlot(index = 0) {
-            EditorialMicroPill(
-                text = dateStr.uppercase(),
-                monoFont = monoFont,
-                accentActive = false,
-                onClick = null,
-            )
-        }
+        Text(
+            text = dateStr.uppercase(),
+            color = palette.textSecondary,
+            fontFamily = monoFont,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = 1.4.sp,
+            style = TabularNumsTextStyle,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
 
-        StaggeredRibbonSlot(index = 1) {
-            EditorialMicroPill(
-                text = notifLabel,
-                monoFont = monoFont,
-                accentActive = hasNotifs,
-                leadingDotColor = if (hasNotifs) palette.accentRed else null,
-                leadingDotAlpha = ledPulseAlpha,
-                onClick = {
-                    if (motion.hapticsEnabled) {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        if (hasNotifs) {
+            Row(
+                modifier = Modifier
+                    .clip(PillShape)
+                    .clickable {
+                        if (motion.hapticsEnabled) {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        }
+                        onNotifChipClick()
                     }
-                    onNotifChipClick()
-                },
-            )
-        }
-
-        StaggeredRibbonSlot(index = 2) {
-            EditorialMicroPill(
-                text = activeProfileLabel.uppercase(),
-                monoFont = monoFont,
-                accentActive = false,
-                onClick = {
-                    if (motion.hapticsEnabled) {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    }
-                    onCycleProfile()
-                },
-            )
-        }
-
-        StaggeredRibbonSlot(index = 3) {
-            EditorialMicroPill(
-                text = refreshLabel,
-                monoFont = monoFont,
-                accentActive = false,
-                textColor = if (is144Hz) palette.textPrimary else palette.textSecondary,
-                onClick = null,
-            )
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(5.dp)
+                        .graphicsLayer { alpha = ledPulseAlpha }
+                        .clip(CircleShape)
+                        .background(palette.accentRed),
+                )
+                Text(
+                    text = "$totalNotifs",
+                    color = palette.textPrimary,
+                    fontFamily = monoFont,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    style = TabularNumsTextStyle,
+                )
+            }
         }
     }
 }

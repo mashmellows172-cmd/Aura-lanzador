@@ -9,6 +9,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -51,7 +52,10 @@ private data class DeepSeekChoice(
 
 @Singleton
 class GeminiClient @Inject constructor() {
-    private val http = OkHttpClient()
+    private val http = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(35, TimeUnit.SECONDS)
+        .build()
     private val json = Json { ignoreUnknownKeys = true }
 
     suspend fun ask(
@@ -78,10 +82,17 @@ class GeminiClient @Inject constructor() {
                 http.newCall(req).execute().use { resp ->
                     val raw = resp.body?.string().orEmpty()
                     if (resp.code == 401) {
-                        error("Clave de DeepSeek inválida (401). Verifica tu clave sk-... en Ajustes o toca 'APP OFICIAL'.")
+                        error("Clave de DeepSeek inválida. Verifica tu clave sk-... en Ajustes o toca 'APP OFICIAL'.")
                     }
                     if (!resp.isSuccessful) {
-                        error("DeepSeek HTTP ${resp.code}: ${raw.take(240)}")
+                        error(
+                            when (resp.code) {
+                                402 -> "Sin saldo disponible en tu cuenta de DeepSeek. Revisa tu crédito o toca 'APP OFICIAL'."
+                                429 -> "Límite de solicitudes de DeepSeek alcanzado. Intenta de nuevo en unos segundos."
+                                in 500..599 -> "El servicio de DeepSeek no está disponible temporalmente. Intenta más tarde."
+                                else -> "No se pudo obtener respuesta de DeepSeek (código ${resp.code})."
+                            },
+                        )
                     }
                     val parsed = json.decodeFromString<DeepSeekResponse>(raw)
                     parsed.choices.firstOrNull()?.message?.content?.ifBlank { null } ?: "Sin respuesta."
@@ -96,7 +107,6 @@ class GeminiClient @Inject constructor() {
                     primary,
                     "gemini-2.5-flash",
                     "gemini-2.5-flash-lite",
-                    "gemini-3.8-flash",
                     "gemini-2.0-flash",
                 ).distinct()
 
@@ -116,15 +126,17 @@ class GeminiClient @Inject constructor() {
                             ?: "Sin respuesta."
                         break
                     } else {
-                        lastError = if (code == 401 || code == 403) {
-                            "Clave de Gemini inválida ($code). Pega una clave válida de AI Studio o DeepSeek (sk-...) en Ajustes, o toca 'APP OFICIAL'."
-                        } else {
-                            "Gemini HTTP $code ($candidateModel): ${raw.take(200)}"
+                        lastError = when (code) {
+                            401, 403 -> "Clave de Gemini inválida. Pega una clave válida de AI Studio o DeepSeek (sk-...) en Ajustes, o toca 'APP OFICIAL'."
+                            404 -> "El modelo de Gemini seleccionado no está disponible. Prueba otro en Ajustes."
+                            429 -> "Límite de uso de Gemini alcanzado. Intenta de nuevo en unos momentos."
+                            in 500..599 -> "El servicio de Gemini no está disponible temporalmente. Intenta más tarde."
+                            else -> "No se pudo obtener respuesta de Gemini (código $code)."
                         }
                         if (code !in listOf(404, 429, 500, 503)) break
                     }
                 }
-                answer ?: error(lastError ?: "Error desconocido de Gemini")
+                answer ?: error(lastError ?: "No se pudo conectar con Gemini.")
             }
         }
     }

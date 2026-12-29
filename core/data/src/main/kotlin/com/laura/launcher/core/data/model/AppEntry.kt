@@ -29,8 +29,18 @@ data class AppFolder(
     val packages: List<String> = emptyList(),
 )
 
+@Serializable
+data class DockSlotSpec(
+    val type: String,
+    val packageName: String = "",
+    val label: String = "",
+)
+
+const val DEFAULT_DOCK_SLOTS_JSON =
+    """[{"type":"AI"},{"type":"TORCH"},{"type":"CALC"}]"""
+
 const val DEFAULT_WIDGET_LAYOUT_JSON =
-    """[{"id":"CMF_DOCK","enabled":true,"order":0,"heightDp":116,"widthFraction":1.0},{"id":"CMF_SPLIT","enabled":true,"order":1,"heightDp":124,"widthFraction":1.0}]"""
+    """[{"id":"NOTHING_KINETIC_ACCORDION","enabled":true,"order":0,"heightDp":110,"widthFraction":1.0},{"id":"CMF_DOCK","enabled":false,"order":1,"heightDp":116,"widthFraction":1.0},{"id":"CMF_SPLIT","enabled":false,"order":2,"heightDp":124,"widthFraction":1.0}]"""
 
 @Serializable
 data class LauncherPreferences(
@@ -82,4 +92,7 @@ data class LauncherPreferences(
     val foldersJson: String = "[]",
     val widgetLayoutJson: String = DEFAULT_WIDGET_LAYOUT_JSON,
     val profileMode: String = "AUTO",
+    val experienceName: String = "NOTHING_PURE_MATRIX",
+    val selectedAiProvider: String = "CLAUDE",
+    val dockSlotsJson: String = DEFAULT_DOCK_SLOTS_JSON,
 )

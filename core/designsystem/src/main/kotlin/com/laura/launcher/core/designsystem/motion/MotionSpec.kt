@@ -9,6 +9,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Immutable
 import kotlin.math.roundToInt
 
+val CalmSharpEasing: CubicBezierEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+
 enum class MotionPreset(val label: String) {
     CALM("Calma"),
     NOTHING("Nothing"),
@@ -63,8 +65,25 @@ data class MotionConfig(
     val oledChromaMood: String = "OLED_PURO",
     val oledVignetteIntensity: Float = 0.65f,
     val oledDotMaskEnabled: Boolean = true,
+    val glyphEdgesEnabled: Boolean = true,
 ) {
     val isOff: Boolean get() = preset == MotionPreset.OFF
+
+    fun withPresetPreservingToggles(newPreset: MotionPreset): MotionConfig =
+        fromPreset(newPreset).copy(
+            oledContrastVignetteEnabled = oledContrastVignetteEnabled,
+            oledChromaMood = oledChromaMood,
+            oledVignetteIntensity = oledVignetteIntensity,
+            oledDotMaskEnabled = oledDotMaskEnabled,
+            dotGridRippleEnabled = dotGridRippleEnabled,
+            folderStaggerUnfold = folderStaggerUnfold,
+            atmosphericDotGridEnabled = atmosphericDotGridEnabled,
+            launchRippleEnabled = launchRippleEnabled,
+            waveStyle = waveStyle,
+            hapticsEnabled = hapticsEnabled,
+            lock144Hz = lock144Hz,
+            glyphEdgesEnabled = glyphEdgesEnabled,
+        )
 
     fun scaledMs(baseMs: Int): Int =
         if (isOff) 0 else (baseMs / speedScale.coerceIn(0.5f, 2.0f)).roundToInt().coerceAtLeast(1)
@@ -90,7 +109,7 @@ data class MotionConfig(
         if (isOff) snap() else tween(durationMillis = scaledMs(baseMs), easing = ExitEasing)
 
     companion object {
-        private val EnterEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+        private val EnterEasing = CalmSharpEasing
         private val ExitEasing = CubicBezierEasing(0.7f, 0f, 0.84f, 0f)
         fun fromPreset(preset: MotionPreset): MotionConfig = when (preset) {
             MotionPreset.CALM -> MotionConfig(

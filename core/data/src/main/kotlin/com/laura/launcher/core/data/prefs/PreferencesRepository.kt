@@ -3,14 +3,17 @@ package com.laura.launcher.core.data.prefs
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.laura.launcher.core.data.model.DEFAULT_DOCK_SLOTS_JSON
 import com.laura.launcher.core.data.model.DEFAULT_WIDGET_LAYOUT_JSON
 import com.laura.launcher.core.data.model.LauncherPreferences
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -78,9 +81,15 @@ class PreferencesRepository @Inject constructor(
         val FOLDERS_JSON = stringPreferencesKey("folders_json")
         val WIDGET_LAYOUT_JSON = stringPreferencesKey("widget_layout_json")
         val PROFILE_MODE = stringPreferencesKey("profile_mode")
+        val SIMPLIFIED_HOME_V1 = booleanPreferencesKey("simplified_home_v1")
+        val EXPERIENCE = stringPreferencesKey("launcher_experience")
+        val SELECTED_AI_PROVIDER = stringPreferencesKey("selected_ai_provider")
+        val DOCK_SLOTS_JSON = stringPreferencesKey("dock_slots_json")
     }
 
-    val preferences: Flow<LauncherPreferences> = context.dataStore.data.map { p ->
+    val preferences: Flow<LauncherPreferences> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { p ->
         LauncherPreferences(
             themeModeName = p[Keys.THEME_MODE] ?: "AUTO_SYSTEM",
             skinName = p[Keys.SKIN] ?: "AUTO_DINAMICO",
@@ -128,9 +137,15 @@ class PreferencesRepository @Inject constructor(
             geminiModel = p[Keys.GEMINI_MODEL] ?: "deepseek-chat",
             appAliases = decodeAliases(p[Keys.APP_ALIASES]),
             foldersJson = p[Keys.FOLDERS_JSON]?.takeIf { it.isNotBlank() } ?: "[]",
-            widgetLayoutJson = p[Keys.WIDGET_LAYOUT_JSON]?.takeIf { it.isNotBlank() }
-                ?: DEFAULT_WIDGET_LAYOUT_JSON,
+            widgetLayoutJson = if (p[Keys.SIMPLIFIED_HOME_V1] == true) {
+                p[Keys.WIDGET_LAYOUT_JSON]?.takeIf { it.isNotBlank() } ?: DEFAULT_WIDGET_LAYOUT_JSON
+            } else {
+                DEFAULT_WIDGET_LAYOUT_JSON
+            },
             profileMode = p[Keys.PROFILE_MODE] ?: "AUTO",
+            experienceName = p[Keys.EXPERIENCE] ?: "NOTHING_PURE_MATRIX",
+            selectedAiProvider = p[Keys.SELECTED_AI_PROVIDER] ?: "CLAUDE",
+            dockSlotsJson = p[Keys.DOCK_SLOTS_JSON]?.takeIf { it.isNotBlank() } ?: DEFAULT_DOCK_SLOTS_JSON,
         )
     }
 
@@ -319,6 +334,16 @@ class PreferencesRepository @Inject constructor(
         context.dataStore.edit { it[Keys.GEMINI_MODEL] = model }
     }
 
+    suspend fun setSelectedAiProvider(providerId: String) {
+        context.dataStore.edit { it[Keys.SELECTED_AI_PROVIDER] = providerId }
+    }
+
+    suspend fun saveDockSlotsJson(jsonStr: String) {
+        context.dataStore.edit {
+            it[Keys.DOCK_SLOTS_JSON] = jsonStr.ifBlank { DEFAULT_DOCK_SLOTS_JSON }
+        }
+    }
+
     suspend fun setAppAlias(packageName: String, alias: String) {
         context.dataStore.edit { prefs ->
             val current = decodeAliases(prefs[Keys.APP_ALIASES]).toMutableMap()
@@ -339,11 +364,30 @@ class PreferencesRepository @Inject constructor(
     suspend fun saveWidgetLayoutJson(json: String) {
         context.dataStore.edit {
             it[Keys.WIDGET_LAYOUT_JSON] = json.ifBlank { DEFAULT_WIDGET_LAYOUT_JSON }
+            it[Keys.SIMPLIFIED_HOME_V1] = true
         }
     }
 
     suspend fun setProfileMode(mode: String) {
         context.dataStore.edit { it[Keys.PROFILE_MODE] = mode }
+    }
+
+    suspend fun applyCompleteExperience(
+        experienceName: String,
+        skinName: String,
+        themeModeName: String,
+        fontPackName: String,
+        motionPresetName: String,
+        waveStyleName: String,
+    ) {
+        context.dataStore.edit {
+            it[Keys.EXPERIENCE] = experienceName
+            it[Keys.SKIN] = skinName
+            it[Keys.THEME_MODE] = themeModeName
+            it[Keys.FONT_PACK] = fontPackName
+            it[Keys.MOTION_PRESET] = motionPresetName
+            it[Keys.WAVE_STYLE] = waveStyleName
+        }
     }
 
     fun exportConfigJson(prefs: LauncherPreferences): String = json.encodeToString(prefs)
@@ -365,6 +409,10 @@ class PreferencesRepository @Inject constructor(
             prefs[Keys.APP_OPEN_STYLE] = imported.appOpenStyleName
             prefs[Keys.HAPTICS] = imported.hapticsEnabled
             prefs[Keys.LOCK_144HZ] = imported.lock144Hz
+            prefs[Keys.DOT_GRID_RIPPLE] = imported.dotGridRippleEnabled
+            prefs[Keys.FOLDER_UNFOLD] = imported.folderStaggerUnfold
+            prefs[Keys.ATMOS_DOT_GRID] = imported.atmosphericDotGridEnabled
+            prefs[Keys.LAUNCH_RIPPLE] = imported.launchRippleEnabled
             prefs[Keys.OLED_CONTRAST_VIGNETTE] = imported.oledContrastVignetteEnabled
             prefs[Keys.OLED_CHROMA_MOOD] = imported.oledChromaMood
             prefs[Keys.OLED_VIGNETTE_INTENSITY] = imported.oledVignetteIntensity.coerceIn(0f, 1f)
@@ -373,11 +421,22 @@ class PreferencesRepository @Inject constructor(
             prefs[Keys.LEFT_HANDED] = imported.leftHandedScroller
             prefs[Keys.TEMP_NOTIF_APPS] = imported.showTempNotificationApps
             prefs[Keys.DRAWER_ICONS] = imported.showDrawerIcons
+            prefs[Keys.HOME_ICONS] = imported.showHomeIcons
+            prefs[Keys.WIDGET_ICONS] = imported.showWidgetIcons
+            prefs[Keys.APP_TEXT_SCALE] = imported.appTextScale.coerceIn(0.80f, 1.35f)
+            prefs[Keys.CLOCK_SCALE] = imported.clockScale.coerceIn(0.75f, 1.30f)
             prefs[Keys.MONO_ICONS] = imported.showMonochromeIcons
+            prefs[Keys.DOT_MATRIX_ICONS] = imported.showDotMatrixIcons
+            prefs[Keys.DOCK_PILL_STYLE] = imported.dockPillStyleName
             prefs[Keys.DOCK_RIGHT_TOOL] = imported.dockRightTool
             prefs[Keys.SWIPE_DOWN] = imported.swipeDownAction
             prefs[Keys.SWIPE_UP] = imported.swipeUpAction
             prefs[Keys.DOUBLE_TAP] = imported.doubleTapAction
+            prefs[Keys.TORCH_HOLD_ONLY] = imported.torchHoldOnly
+            prefs[Keys.OLED_NIGHT_GUARD] = imported.oledNightGuardEnabled
+            prefs[Keys.APP_USAGE_JSON] = json.encodeToString(imported.appUsageCounts)
+            prefs[Keys.AZ_RAIL_HEIGHT] = imported.azRailHeightFraction.coerceIn(0.38f, 0.84f)
+            prefs[Keys.AZ_RAIL_BOTTOM] = imported.azRailBottomOffsetDp.coerceIn(64, 220)
             prefs[Keys.FAVORITES] = imported.favoritePackages.joinToString(",")
             prefs[Keys.HIDDEN] = imported.hiddenPackages.joinToString(",")
             prefs[Keys.GEMINI_MODEL] = imported.geminiModel
@@ -385,6 +444,11 @@ class PreferencesRepository @Inject constructor(
             prefs[Keys.FOLDERS_JSON] = imported.foldersJson.ifBlank { "[]" }
             prefs[Keys.WIDGET_LAYOUT_JSON] =
                 imported.widgetLayoutJson.ifBlank { DEFAULT_WIDGET_LAYOUT_JSON }
+            prefs[Keys.SIMPLIFIED_HOME_V1] = true
+            prefs[Keys.PROFILE_MODE] = imported.profileMode
+            prefs[Keys.EXPERIENCE] = imported.experienceName
+            prefs[Keys.SELECTED_AI_PROVIDER] = imported.selectedAiProvider
+            prefs[Keys.DOCK_SLOTS_JSON] = imported.dockSlotsJson.ifBlank { DEFAULT_DOCK_SLOTS_JSON }
         }
         return true
     }

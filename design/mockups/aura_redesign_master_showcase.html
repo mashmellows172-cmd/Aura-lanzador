@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Lanzador — Estudio Comparativo de Rediseño Completo (4 Propuestas)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #09090b;
+      color: #f4f4f6;
+      font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(12, 12, 15, 0.86);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .brand-kicker {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #ff5400;
+    }
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tab-btn {
+      appearance: none;
+      background: rgba(255, 255, 255, 0.05);
+      color: #a1a1aa;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tab-btn.active {
+      background: #f4f4f6;
+      color: #09090b;
+      border-color: #f4f4f6;
+      font-weight: 600;
+    }
+    .stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    iframe.full-frame {
+      flex: 1;
+      width: 100%;
+      min-height: calc(100vh - 70px);
+      border: none;
+      background: #09090b;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-kicker">REDISEÑO DESDE CERO · GESTO A–Z EN ARCO CONTINUO CORREGIDO</span>
+      <h1>Aura Lanzador — 4 Direcciones Estéticas Completas</h1>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="loadConcept(0, 'redesign_01_nothing_pure_matrix.html')">01 · Nothing Pure Matrix (Sin Cajas)</button>
+      <button class="tab-btn" onclick="loadConcept(1, 'redesign_02_ios_spatial_glass.html')">02 · iOS 18 Liquid Glass × Nothing</button>
+      <button class="tab-btn" onclick="loadConcept(2, 'redesign_03_cmf_tactile_instrument.html')">03 · CMF × Teenage Engineering</button>
+      <button class="tab-btn" onclick="loadConcept(3, 'redesign_04_claude_editorial_atelier.html')">04 · Claude Editorial Atelier</button>
+    </nav>
+  </header>
+  <main class="stage">
+    <iframe class="full-frame" id="previewFrame" src="redesign_01_nothing_pure_matrix.html" title="Vista interactiva"></iframe>
+  </main>
+  <script>
+    const btns = document.querySelectorAll('.tab-btn');
+    const frame = document.getElementById('previewFrame');
+    function loadConcept(idx, file) {
+      btns.forEach((b, i) => b.classList.toggle('active', i === idx));
+      frame.src = file;
+    }
+  </script>
+</body>
+</html>

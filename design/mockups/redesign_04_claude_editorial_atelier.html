@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="papiro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Lanzador — Propuesta 04 · Claude Editorial Atelier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-serif: 'Newsreader', Georgia, serif;
+      --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --ease-out: cubic-bezier(0.18, 1, 0.3, 1);
+      --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+      --r-artifact: 22px;
+      --pad-artifact: 10px;
+      --r-artifact-inner: 12px;
+      --r-dock: 24px;
+      --pad-dock: 5px;
+      --r-dock-inner: 19px;
+    }
+
+    [data-theme="papiro"] {
+      --stage-bg: #E5E2D9;
+      --ground: #F4F3EE;
+      --card: #FAF9F5;
+      --sand: #EBE8DF;
+      --border: #DEDAD0;
+      --border-strong: #C8C2B5;
+      --ink: #141413;
+      --ink-2: #66645E;
+      --ink-3: #9C988E;
+      --terracotta: #D97757;
+      --terracotta-soft: rgba(217, 119, 87, 0.13);
+      --dot-ink: rgba(20, 20, 19, 0.065);
+      --shadow-card: 0 2px 10px rgba(20, 20, 19, 0.04);
+      --shadow-dock: 0 10px 28px rgba(20, 20, 19, 0.10), 0 2px 6px rgba(20, 20, 19, 0.05);
+      --shadow-device: 0 32px 72px -18px rgba(20, 20, 19, 0.25), 0 0 0 1px rgba(20, 20, 19, 0.08);
+      --bezel: #1E1D1A;
+      color-scheme: light;
+    }
+
+    [data-theme="nocturno"] {
+      --stage-bg: #0F0E0D;
+      --ground: #191816;
+      --card: #23221F;
+      --sand: #2D2B27;
+      --border: #3A3732;
+      --border-strong: #4D4841;
+      --ink: #F2EFE9;
+      --ink-2: #A8A39A;
+      --ink-3: #6D685F;
+      --terracotta: #DE7C5A;
+      --terracotta-soft: rgba(222, 124, 90, 0.18);
+      --dot-ink: rgba(242, 239, 233, 0.065);
+      --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.22);
+      --shadow-dock: 0 14px 32px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-device: 0 36px 80px -18px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(242, 239, 233, 0.09);
+      --bezel: #0B0A09;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--stage-bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+      gap: 36px;
+      flex-wrap: wrap;
+      transition: background 240ms var(--ease-out), color 240ms var(--ease-out);
+    }
+
+    /* Studio Folio Notes Column */
+    .atelier-aside {
+      width: 340px;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .atelier-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .atelier-aside h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 34px;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .atelier-aside p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+
+    .control-deck {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-artifact);
+      padding: var(--pad-artifact);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .control-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      flex: 1;
+      min-width: 110px;
+      border: 1px solid var(--border);
+      background: var(--sand);
+      color: var(--ink);
+      border-radius: var(--r-artifact-inner);
+      padding: 9px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: transform 120ms var(--ease-out), background 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    .ctrl-btn.active {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: #FFFFFF;
+    }
+
+    .ctrl-btn:active { transform: scale(0.97); }
+
+    .spec-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .spec-cell {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .spec-cell span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      color: var(--ink-3);
+      margin-bottom: 3px;
+    }
+
+    .spec-cell strong {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    /* Motorola Edge 50 Ultra Frame */
+    .phone-chassis {
+      width: 392px;
+      height: 836px;
+      border-radius: 46px;
+      padding: 10px;
+      background: var(--bezel);
+      box-shadow: var(--shadow-device);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 37px;
+      background: var(--ground);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background 220ms var(--ease-out);
+    }
+
+    /* Warm Paper Dot-Grain Stipple */
+    .paper-grain {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 38%;
+      pointer-events: none;
+      background-image: radial-gradient(var(--dot-ink) 1.15px, transparent 1.15px);
+      background-size: 14px 14px;
+      -webkit-mask-image: radial-gradient(ellipse 75% 95% at 50% 0%, #000 18%, transparent 100%);
+      mask-image: radial-gradient(ellipse 75% 95% at 50% 0%, #000 18%, transparent 100%);
+    }
+
+    /* Amber Optical Torch Beam */
+    .torch-beam {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 180ms var(--ease-out);
+      background: radial-gradient(ellipse 85% 55% at 50% 0%, rgba(217, 119, 87, 0.28), rgba(255, 214, 165, 0.12) 42%, transparent 72%);
+      z-index: 4;
+    }
+
+    .torch-beam-bar {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 3px;
+      border-radius: 0 0 999px 999px;
+      background: var(--terracotta);
+      box-shadow: 0 0 14px 3px rgba(217, 119, 87, 0.45);
+      transition: width 180ms var(--ease-out);
+    }
+
+    .status-spacer {
+      height: 22px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 3;
+    }
+
+    .camera-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #0F0E0D;
+      margin-top: 6px;
+    }
+
+    /* Header */
+    .folio-header {
+      padding: 6px 20px 0;
+      position: relative;
+      z-index: 3;
+      transition: opacity 180ms var(--ease-out);
+    }
+
+    .folio-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .starburst-spin {
+      animation: spinSlow 28s linear infinite;
+      transform-origin: center;
+      flex-shrink: 0;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .greeting-text {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.09em;
+      color: var(--ink-2);
+    }
+
+    .chip-folio {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--sand);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 7px;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: 0.07em;
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+
+    .date-mono {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.06em;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .notif-seal {
+      background: var(--terracotta);
+      color: #FFF;
+      border-radius: 999px;
+      padding: 2px 6px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .settings-pill {
+      background: var(--sand);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+
+    .hero-clock-wrap {
+      margin-top: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .hero-clock {
+      font-family: var(--font-serif);
+      font-weight: 300;
+      font-size: 60px;
+      line-height: 1.02;
+      letter-spacing: -1.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hero-clock .sec-mono {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: 0;
+      color: var(--terracotta);
+      align-self: flex-end;
+      margin-bottom: 8px;
+    }
+
+    /* Claude Artifact Card (22 / 10 / 12) */
+    .artifact-card {
+      margin-top: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-artifact);
+      padding: var(--pad-artifact);
+      box-shadow: var(--shadow-card);
+      transition: background 220ms var(--ease-out), border-color 220ms var(--ease-out);
+    }
+
+    .artifact-summary {
+      display: flex;
+      align-items: center;
+      border-radius: var(--r-artifact-inner);
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    .artifact-col {
+      flex: 1;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .artifact-divider {
+      width: 1px;
+      height: 26px;
+      background: var(--border);
+      margin: 0 10px;
+    }
+
+    .artifact-big {
+      font-family: var(--font-serif);
+      font-weight: 300;
+      font-size: 25px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .artifact-sub {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .artifact-toggle-tag {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: 0.06em;
+      color: var(--terracotta);
+      text-align: right;
+    }
+
+    .artifact-sheet {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeSlide 240ms var(--ease-out);
+    }
+
+    .artifact-sheet.open { display: flex; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tab-rail {
+      display: flex;
+      gap: 4px;
+      background: var(--sand);
+      border-radius: var(--r-artifact-inner);
+      padding: 3px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      border-radius: 9px;
+      padding: 6px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .spline-box {
+      background: var(--sand);
+      border-radius: var(--r-artifact-inner);
+      padding: 10px;
+    }
+
+    .spline-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .metric-cell {
+      background: var(--sand);
+      border-radius: var(--r-artifact-inner);
+      padding: 7px 9px;
+    }
+
+    .metric-cell span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      letter-spacing: 0.08em;
+      color: var(--ink-3);
+    }
+
+    .metric-cell strong {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .literary-note {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--ink-2);
+      margin: 0 2px;
+    }
+
+    .energy-box {
+      background: var(--sand);
+      border-radius: var(--r-artifact-inner);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--terracotta);
+    }
+
+    .bt-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .bt-segs {
+      display: flex;
+      gap: 2px;
+      margin-left: auto;
+    }
+
+    .bt-seg {
+      width: 7px;
+      height: 5px;
+      border-radius: 2px;
+      background: var(--border);
+    }
+
+    .bt-seg.on { background: var(--terracotta); }
+
+    /* Audio Manuscript Strip (0px when hidden) */
+    .audio-strip {
+      display: none;
+      margin-top: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 10px;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .audio-strip.visible { display: flex; }
+
+    .vinyl-disc {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    .vinyl-disc.spinning {
+      animation: spinSlow 4.2s linear infinite;
+    }
+
+    .audio-meta { flex: 1; min-width: 0; }
+    .audio-title {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 14px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .audio-artist {
+      font-size: 11px;
+      color: var(--ink-2);
+    }
+
+    .audio-btn {
+      border: none;
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 5px 9px;
+      cursor: pointer;
+    }
+
+    .audio-next, .audio-close {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      cursor: pointer;
+      padding: 4px 5px;
+    }
+
+    /* Main Stage (Favorites + In-Place A-Z Directory + Curved Rail) */
+    .main-stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .fav-stream, .az-directory {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      padding: 14px 54px 102px 22px;
+      scrollbar-width: none;
+      transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+    }
+
+    .fav-stream::-webkit-scrollbar, .az-directory::-webkit-scrollbar { display: none; }
+
+    .az-directory {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(16px);
+      display: flex;
+      flex-direction: column;
+      padding-top: 8px;
+    }
+
+    .main-stage.dir-open .fav-stream {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-18px);
+    }
+
+    .main-stage.dir-open .az-directory {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .stream-kicker {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      color: var(--ink-3);
+      margin-bottom: 6px;
+    }
+
+    .app-row {
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      border-radius: 14px;
+      padding: 0 6px;
+      transition: transform 140ms var(--ease-out), background 140ms var(--ease-out);
+    }
+
+    .app-row:active { transform: scale(0.97); }
+    .app-row.targeted { background: var(--terracotta-soft); }
+
+    .app-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .app-label {
+      font-size: 17px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .inline-drawer {
+      display: none;
+      margin: 2px 0 8px 46px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .inline-drawer.open { display: flex; }
+
+    .quick-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .quick-pill {
+      background: var(--sand);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 10.5px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    /* A-Z Directory Header */
+    .az-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .back-btn {
+      background: var(--sand);
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .az-hint {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: var(--ink-3);
+    }
+
+    .az-hint.armed { color: var(--terracotta); font-weight: 600; }
+
+    .az-search {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 12px;
+      margin-bottom: 8px;
+    }
+
+    .az-search input {
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      width: 100%;
+    }
+
+    .az-math-res {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      color: var(--terracotta);
+      white-space: nowrap;
+      margin-left: 8px;
+    }
+
+    .az-list {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: none;
+      padding-bottom: 90px;
+    }
+
+    .az-list::-webkit-scrollbar { display: none; }
+
+    .az-initial {
+      width: 20px;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      color: var(--terracotta);
+      flex-shrink: 0;
+    }
+
+    .launch-pill {
+      background: var(--terracotta);
+      color: #FFF;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 4px 9px;
+      white-space: nowrap;
+    }
+
+    /* Curved A-Z Rail + Warm Vellum Loupe */
+    .az-rail {
+      position: absolute;
+      top: 10px;
+      bottom: 92px;
+      right: 4px;
+      width: 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      touch-action: none;
+      user-select: none;
+      z-index: 6;
+      cursor: ns-resize;
+    }
+
+    .rail-item {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--ink-3);
+      will-change: transform, opacity;
+    }
+
+    .rail-dot {
+      width: 2.5px;
+      height: 2.5px;
+      border-radius: 50%;
+      background: var(--border-strong);
+    }
+
+    .rail-item.active {
+      font-family: var(--font-serif);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--terracotta);
+    }
+
+    .folio-loupe {
+      position: absolute;
+      right: 76px;
+      top: 10px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1.2px solid var(--border-strong);
+      box-shadow: var(--shadow-dock);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 26px;
+      color: var(--terracotta);
+      pointer-events: none;
+      z-index: 7;
+    }
+
+    .folio-loupe.visible { display: flex; }
+    .folio-loupe.armed {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: #FFF;
+    }
+
+    /* Claude Prompt Composer Dock (24 / 5 / 19) */
+    .bottom-layer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 0 16px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .bottom-layer > * { pointer-events: auto; }
+
+    .torch-hud {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--ink);
+      box-shadow: var(--shadow-card);
+    }
+
+    .torch-hud.visible { display: flex; }
+
+    .calc-sheet {
+      display: none;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-artifact);
+      padding: var(--pad-artifact);
+      box-shadow: var(--shadow-dock);
+      animation: fadeSlide 200ms var(--ease-out);
+    }
+
+    .calc-sheet.open { display: block; }
+
+    .calc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 6px 6px;
+    }
+
+    .calc-display {
+      text-align: right;
+      padding: 4px 8px 10px;
+    }
+
+    .calc-expr {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    .calc-res {
+      font-family: var(--font-serif);
+      font-weight: 300;
+      font-size: 36px;
+      line-height: 1.05;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .calc-key {
+      height: 38px;
+      border-radius: var(--r-artifact-inner);
+      border: 1px solid var(--border);
+      background: var(--ground);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .calc-key.op {
+      background: var(--sand);
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+    }
+
+    .calc-key.eq {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: #FFF;
+      font-weight: 600;
+    }
+
+    .composer-dock {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-dock);
+      padding: var(--pad-dock);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow-dock);
+    }
+
+    .dock-prompt {
+      flex: 1.55;
+      height: 42px;
+      border-radius: var(--r-dock-inner);
+      background: var(--sand);
+      border: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 13px;
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .dock-tool {
+      flex: 0.78;
+      height: 42px;
+      border-radius: var(--r-dock-inner);
+      background: transparent;
+      border: none;
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .dock-tool.torch-on {
+      background: var(--terracotta);
+      color: #FFF;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .dock-tool.calc-on {
+      background: var(--ink);
+      color: var(--card);
+      font-weight: 600;
+    }
+
+    /* Toast Feedback */
+    .launch-toast {
+      position: absolute;
+      top: 56px;
+      left: 50%;
+      transform: translate(-50%, -10px);
+      background: var(--ink);
+      color: var(--card);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+      z-index: 15;
+      white-space: nowrap;
+    }
+
+    .launch-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <aside class="atelier-aside">
+    <div class="atelier-tag">
+      <svg width="15" height="15" viewBox="0 0 24 24" class="starburst-spin" aria-hidden="true">
+        <g stroke="#D97757" stroke-width="2.1" stroke-linecap="round">
+          <line x1="12" y1="2.5" x2="12" y2="21.5" />
+          <line x1="2.5" y1="12" x2="21.5" y2="12" />
+          <line x1="5.3" y1="5.3" x2="18.7" y2="18.7" />
+          <line x1="18.7" y1="5.3" x2="5.3" y2="18.7" />
+          <line x1="8.7" y1="3.1" x2="15.3" y2="20.9" />
+          <line x1="20.9" y1="8.7" x2="3.1" y2="15.3" />
+        </g>
+      </svg>
+      Propuesta 04 · Aura Lanzador
+    </div>
+    <h1>Claude Editorial Atelier</h1>
+    <p>
+      Papel cálido Papiro y Espresso Nocturno inspirados en Anthropic, tipografía literaria
+      en serif, tarjeta Artefacto unificada, índice curvo A–Z de un solo gesto y dock estilo
+      compositor Claude.
+    </p>
+
+    <div class="control-deck">
+      <div class="control-row">
+        <button class="ctrl-btn active" id="btnPapiro">PAPIRO · DÍA</button>
+        <button class="ctrl-btn" id="btnNocturno">NOCTURNO · ESPRESSO</button>
+      </div>
+      <div class="control-row">
+        <button class="ctrl-btn" id="btnMediaToggle">REPRODUCTOR (0dp / ACTIVO)</button>
+        <button class="ctrl-btn" id="btnAzToggle">ÍNDICE A–Z</button>
+      </div>
+    </div>
+
+    <div class="spec-list">
+      <div class="spec-cell"><span>RADIOS ARTEFACTO</span><strong>22 / 10 / 12 dp</strong></div>
+      <div class="spec-cell"><span>RADIOS COMPOSITOR</span><strong>24 / 5 / 19 dp</strong></div>
+      <div class="spec-cell"><span>ACENTO TERRACOTA</span><strong>#D97757 / #DE7C5A</strong></div>
+      <div class="spec-cell"><span>GESTO A–Z</span><strong>Curva + Deslizar ←</strong></div>
+    </div>
+  </aside>
+
+  <main class="phone-chassis">
+    <div class="phone-screen" id="phoneScreen">
+      <div class="paper-grain"></div>
+      <div class="torch-beam" id="torchBeam"><div class="torch-beam-bar" id="torchBeamBar" style="width: 0"></div></div>
+      <div class="launch-toast" id="launchToast"></div>
+
+      <div class="status-spacer"><div class="camera-dot"></div></div>
+
+      <header class="folio-header" id="folioHeader">
+        <div class="folio-topbar">
+          <div class="topbar-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" class="starburst-spin" aria-hidden="true">
+              <g stroke="var(--terracotta)" stroke-width="2" stroke-linecap="round">
+                <line x1="12" y1="2.5" x2="12" y2="21.5" />
+                <line x1="2.5" y1="12" x2="21.5" y2="12" />
+                <line x1="5.3" y1="5.3" x2="18.7" y2="18.7" />
+                <line x1="18.7" y1="5.3" x2="5.3" y2="18.7" />
+                <line x1="8.7" y1="3.1" x2="15.3" y2="20.9" />
+                <line x1="20.9" y1="8.7" x2="3.1" y2="15.3" />
+              </g>
+            </svg>
+            <span class="greeting-text" id="greetingLabel">BUENAS TARDES</span>
+            <button class="chip-folio" id="chipTheme">
+              <span id="chipThemeLabel">PAPIRO</span>
+            </button>
+          </div>
+          <div class="topbar-right">
+            <span class="date-mono" id="dateLabel">LUN 28 DIC</span>
+            <span class="notif-seal" id="topNotifSeal">2</span>
+            <button class="settings-pill" id="btnSettings">AJUSTES</button>
+          </div>
+        </div>
+
+        <div class="hero-clock-wrap" id="clockWrap" title="Toca para cambiar carátula">
+          <div class="hero-clock" id="heroClock">18:42</div>
+        </div>
+
+        <section class="artifact-card">
+          <div class="artifact-summary" id="artifactSummary">
+            <div class="artifact-col">
+              <span class="artifact-big">22°</span>
+              <span class="artifact-sub">Despejado</span>
+            </div>
+            <div class="artifact-divider"></div>
+            <div class="artifact-col">
+              <span class="artifact-big">84%</span>
+              <div>
+                <div class="date-mono" style="font-size: 9.5px">Ear (a) 92%</div>
+                <div class="artifact-toggle-tag" id="artifactToggleTag">ARTEFACTO +</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="artifact-sheet" id="artifactSheet">
+            <div class="tab-rail">
+              <button class="tab-btn active" data-tab="clima">Clima</button>
+              <button class="tab-btn" data-tab="energia">Energía</button>
+            </div>
+
+            <div id="tabClima">
+              <div class="spline-box">
+                <div class="spline-row">
+                  <span>22°</span><span>23°</span><span>22°</span><span>20°</span><span>18°</span><span>17°</span><span>16°</span>
+                </div>
+                <svg viewBox="0 0 300 62" width="100%" height="62" style="display:block;margin:6px 0">
+                  <defs>
+                    <linearGradient id="terraFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#D97757" stop-opacity="0.28" />
+                      <stop offset="100%" stop-color="#D97757" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M12,18 C34,18 38,10 58,10 C78,10 86,18 104,18 C126,18 134,30 152,30 C174,30 182,42 200,42 C222,42 230,48 248,48 C268,48 274,52 288,52 L288,62 L12,62 Z" fill="url(#terraFill)" />
+                  <path d="M12,18 C34,18 38,10 58,10 C78,10 86,18 104,18 C126,18 134,30 152,30 C174,30 182,42 200,42 C222,42 230,48 248,48 C268,48 274,52 288,52" fill="none" stroke="var(--terracotta)" stroke-width="2.2" stroke-linecap="round" />
+                  <circle cx="12" cy="18" r="4.5" fill="var(--card)" stroke="var(--terracotta)" stroke-width="2.2" />
+                  <circle cx="58" cy="10" r="3" fill="var(--terracotta)" />
+                  <circle cx="104" cy="18" r="3" fill="var(--terracotta)" />
+                  <circle cx="152" cy="30" r="3" fill="var(--terracotta)" />
+                  <circle cx="200" cy="42" r="3" fill="var(--terracotta)" />
+                  <circle cx="248" cy="48" r="3" fill="var(--terracotta)" />
+                  <circle cx="288" cy="52" r="3" fill="var(--terracotta)" />
+                </svg>
+                <div class="spline-row" style="color: var(--ink-3)">
+                  <span style="color: var(--terracotta)">Ahora</span><span>19h</span><span>20h</span><span>21h</span><span>22h</span><span>23h</span><span>00h</span>
+                </div>
+              </div>
+              <div class="metrics-grid" style="margin-top: 8px">
+                <div class="metric-cell"><span>SENSACIÓN</span><strong>22°</strong></div>
+                <div class="metric-cell"><span>HUMEDAD</span><strong>45%</strong></div>
+                <div class="metric-cell"><span>VIENTO</span><strong>12 km/h</strong></div>
+              </div>
+              <p class="literary-note" style="margin-top: 8px">
+                Atmósfera tranquila y luz amable; condiciones equilibradas para caminar sin prisa.
+              </p>
+            </div>
+
+            <div id="tabEnergia" style="display:none">
+              <div class="energy-box">
+                <div class="spline-row">
+                  <span style="color: var(--ink-2)">TELÉFONO · AUTONOMÍA</span>
+                  <span>84% · 30,2 °C · ~15h 24m</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width: 84%"></div></div>
+                <div class="bt-row">
+                  <span>Nothing Ear (a)</span>
+                  <div class="bt-segs">
+                    <div class="bt-seg on"></div><div class="bt-seg on"></div><div class="bt-seg on"></div>
+                    <div class="bt-seg on"></div><div class="bt-seg on"></div><div class="bt-seg on"></div>
+                    <div class="bt-seg on"></div><div class="bt-seg on"></div><div class="bt-seg on"></div>
+                    <div class="bt-seg"></div>
+                  </div>
+                  <span class="date-mono">92%</span>
+                </div>
+                <div class="bt-row">
+                  <span>CMF Watch Pro 2</span>
+                  <div class="bt-segs">
+                    <div class="bt-seg on"></div><div class="bt-seg on"></div><div class="bt-seg on"></div>
+                    <div class="bt-seg on"></div><div class="bt-seg on"></div><div class="bt-seg on"></div>
+                    <div class="bt-seg on"></div><div class="bt-seg"></div><div class="bt-seg"></div>
+                    <div class="bt-seg"></div>
+                  </div>
+                  <span class="date-mono">71%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="audio-strip" id="audioStrip">
+          <svg class="vinyl-disc spinning" id="vinylDisc" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="17" fill="#1F1D1B" />
+            <circle cx="18" cy="18" r="12" fill="none" stroke="#3A3632" stroke-width="1" />
+            <circle cx="18" cy="18" r="6.5" fill="var(--terracotta)" />
+            <circle cx="18" cy="18" r="2" fill="var(--card)" />
+          </svg>
+          <div class="audio-meta">
+            <div class="audio-title">Clair de Lune — Debussy</div>
+            <div class="audio-artist">Seong-Jin Cho · Spotify</div>
+          </div>
+          <button class="audio-btn" id="audioPlayBtn">PAUSA</button>
+          <button class="audio-next" id="audioNextBtn">SIG ›</button>
+          <button class="audio-close" id="audioCloseBtn" style="display:none">×</button>
+        </div>
+      </header>
+
+      <section class="main-stage" id="mainStage">
+        <div class="fav-stream" id="favStream">
+          <div class="stream-kicker">ESENCIALES</div>
+          <div id="favoritesList"></div>
+        </div>
+
+        <div class="az-directory" id="azDirectory">
+          <div class="az-head-row">
+            <button class="back-btn" id="btnBackHome">← Inicio</button>
+            <span class="az-hint" id="azHint">DESLIZA ← PARA ABRIR</span>
+          </div>
+          <div class="az-search">
+            <input type="text" id="azInput" placeholder="Buscar aplicación o calcular (ej. 125*14)..." />
+            <span class="az-math-res" id="azMathRes"></span>
+          </div>
+          <div class="az-list" id="azList"></div>
+        </div>
+
+        <div class="folio-loupe" id="folioLoupe">A</div>
+        <div class="az-rail" id="azRail"></div>
+      </section>
+
+      <div class="bottom-layer">
+        <div class="torch-hud" id="torchHud">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--terracotta)"></span>
+          <span id="torchHudText">LINTERNA ÁMBAR · 35%</span>
+        </div>
+
+        <div class="calc-sheet" id="calcSheet">
+          <div class="calc-head">
+            <div class="topbar-left">
+              <svg width="13" height="13" viewBox="0 0 24 24">
+                <g stroke="var(--terracotta)" stroke-width="2.2" stroke-linecap="round">
+                  <line x1="12" y1="2.5" x2="12" y2="21.5" />
+                  <line x1="2.5" y1="12" x2="21.5" y2="12" />
+                  <line x1="5.3" y1="5.3" x2="18.7" y2="18.7" />
+                  <line x1="18.7" y1="5.3" x2="5.3" y2="18.7" />
+                </g>
+              </svg>
+              <span class="greeting-text">ARTEFACTO · CÁLCULO</span>
+            </div>
+            <button class="audio-close" id="btnCloseCalc">Cerrar ×</button>
+          </div>
+          <div class="calc-display">
+            <div class="calc-expr" id="calcExpr">0</div>
+            <div class="calc-res" id="calcRes">0</div>
+          </div>
+          <div class="calc-grid" id="calcGrid"></div>
+        </div>
+
+        <div class="composer-dock">
+          <button class="dock-prompt" id="btnPromptIa">
+            <svg width="15" height="15" viewBox="0 0 24 24">
+              <g stroke="var(--terracotta)" stroke-width="2.1" stroke-linecap="round">
+                <line x1="12" y1="2.5" x2="12" y2="21.5" />
+                <line x1="2.5" y1="12" x2="21.5" y2="12" />
+                <line x1="5.3" y1="5.3" x2="18.7" y2="18.7" />
+                <line x1="18.7" y1="5.3" x2="5.3" y2="18.7" />
+                <line x1="8.7" y1="3.1" x2="15.3" y2="20.9" />
+                <line x1="20.9" y1="8.7" x2="3.1" y2="15.3" />
+              </g>
+            </svg>
+            <span>Preguntar a IA...</span>
+          </button>
+          <button class="dock-tool" id="btnTorch">Linterna</button>
+          <button class="dock-tool" id="btnCalc">Cálculo</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const APPS = [
+      { name: 'Ajustes', pkg: 'com.android.settings', kind: 'settings' },
+      { name: 'Banca', pkg: 'com.bank', kind: 'bank' },
+      { name: 'Calendario', pkg: 'com.google.calendar', kind: 'calendar' },
+      { name: 'Cámara', pkg: 'com.motorola.camera', kind: 'camera' },
+      { name: 'Claude', pkg: 'com.anthropic.claude', kind: 'ai' },
+      { name: 'Correo', pkg: 'com.google.gm', kind: 'mail' },
+      { name: 'Documentos', pkg: 'com.docs', kind: 'notes' },
+      { name: 'Fotos', pkg: 'com.google.photos', kind: 'gallery' },
+      { name: 'Mapas', pkg: 'com.google.maps', kind: 'maps' },
+      { name: 'Mensajes', pkg: 'com.google.messaging', kind: 'chat' },
+      { name: 'Música', pkg: 'com.spotify.music', kind: 'music' },
+      { name: 'Navegador', pkg: 'com.android.chrome', kind: 'browser' },
+      { name: 'Notas', pkg: 'com.notes', kind: 'notes' },
+      { name: 'Reloj', pkg: 'com.deskclock', kind: 'clock' },
+      { name: 'Teléfono', pkg: 'com.dialer', kind: 'phone' },
+      { name: 'Terminal', pkg: 'com.termux', kind: 'terminal' },
+      { name: 'WhatsApp', pkg: 'com.whatsapp', kind: 'chat', unread: 2 },
+      { name: 'YouTube', pkg: 'com.youtube', kind: 'video' }
+    ];
+
+    const FAVORITES = ['Teléfono', 'Mensajes', 'WhatsApp', 'Cámara', 'Claude', 'Música', 'Navegador'];
+    const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const ANCHORS = new Set(['A', 'D', 'G', 'J', 'M', 'P', 'S', 'V', 'Z']);
+
+    function iconSvg(kind) {
+      const inner = {
+        phone: '<path d="M13 14c1.5 3.5 4.5 6.5 8 8l2.5-2.5c.4-.4 1-.5 1.5-.3 1.4.5 2.8.8 4.2.8.6 0 1 .4 1 1v3.5c0 .6-.4 1-1 1C17.5 25.5 10.5 18.5 10.5 9.8c0-.6.4-1 1-1H15c.6 0 1 .4 1 1 0 1.4.3 2.8.8 4.2.2.5.1 1.1-.3 1.5L13 14z" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/>',
+        chat: '<path d="M10 12h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H17l-5 4v-4h-2a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="14.5" cy="18.5" r="1.2" fill="var(--terracotta)"/><circle cx="18" cy="18.5" r="1.2" fill="var(--terracotta)"/><circle cx="21.5" cy="18.5" r="1.2" fill="var(--terracotta)"/>',
+        camera: '<rect x="9" y="13" width="18" height="12" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.6"/><circle cx="18" cy="19" r="3.5" fill="none" stroke="var(--terracotta)" stroke-width="1.6"/><path d="M14 13l1.5-2.5h5L22 13" fill="none" stroke="var(--ink)" stroke-width="1.5"/>',
+        ai: '<g stroke="var(--terracotta)" stroke-width="1.8" stroke-linecap="round"><line x1="18" y1="9.5" x2="18" y2="26.5"/><line x1="9.5" y1="18" x2="26.5" y2="18"/><line x1="12" y1="12" x2="24" y2="24"/><line x1="24" y1="12" x2="12" y2="24"/></g>',
+        music: '<path d="M15 24V13l10-2.5V22" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="24.5" r="2.5" fill="var(--terracotta)"/><circle cx="23" cy="22.5" r="2.5" fill="var(--terracotta)"/>',
+        browser: '<circle cx="18" cy="18" r="8.5" fill="none" stroke="var(--ink)" stroke-width="1.6"/><ellipse cx="18" cy="18" rx="4" ry="8.5" fill="none" stroke="var(--terracotta)" stroke-width="1.3"/><line x1="9.5" y1="18" x2="26.5" y2="18" stroke="var(--ink)" stroke-width="1.3"/>',
+        notes: '<rect x="11" y="10" width="14" height="16" rx="2" fill="none" stroke="var(--ink)" stroke-width="1.6"/><line x1="14" y1="15" x2="22" y2="15" stroke="var(--terracotta)" stroke-width="1.6" stroke-linecap="round"/><line x1="14" y1="19" x2="22" y2="19" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round"/><line x1="14" y1="23" x2="19" y2="23" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round"/>'
+      }[kind] || '<circle cx="18" cy="18" r="7.5" fill="none" stroke="var(--ink)" stroke-width="1.6"/><circle cx="18" cy="18" r="2.5" fill="var(--terracotta)"/>';
+
+      return `<svg width="36" height="36" viewBox="0 0 36 36" style="flex-shrink:0">
+        <rect x="0.75" y="0.75" width="34.5" height="34.5" rx="11" fill="var(--sand)" stroke="var(--border)" stroke-width="1"/>
+        ${inner}
+      </svg>`;
+    }
+
+    // Theme switching
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('chipThemeLabel').textContent = theme === 'nocturno' ? 'NOCTURNO' : 'PAPIRO';
+      document.getElementById('btnPapiro').classList.toggle('active', theme === 'papiro');
+      document.getElementById('btnNocturno').classList.toggle('active', theme === 'nocturno');
+    }
+
+    document.getElementById('btnPapiro').onclick = () => setTheme('papiro');
+    document.getElementById('btnNocturno').onclick = () => setTheme('nocturno');
+    document.getElementById('chipTheme').onclick = () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      setTheme(cur === 'papiro' ? 'nocturno' : 'papiro');
+    };
+
+    // Toast feedback
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('launchToast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    // Clock (3 Literary Faces)
+    let clockFace = 0;
+    function renderClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      const el = document.getElementById('heroClock');
+      if (clockFace === 0) {
+        el.innerHTML = `${hh}:${mm}`;
+      } else if (clockFace === 1) {
+        el.innerHTML = `${hh} <svg width="18" height="18" viewBox="0 0 24 24"><g stroke="var(--terracotta)" stroke-width="2.1" stroke-linecap="round"><line x1="12" y1="2.5" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="21.5" y2="12"/><line x1="5.3" y1="5.3" x2="18.7" y2="18.7"/><line x1="18.7" y1="5.3" x2="5.3" y2="18.7"/></g></svg> ${mm}`;
+      } else {
+        el.innerHTML = `${hh}:${mm}<span class="sec-mono">:${ss}</span>`;
+      }
+      const h = now.getHours();
+      document.getElementById('greetingLabel').textContent = h >= 5 && h <= 12 ? 'BUENOS DÍAS' : h <= 19 ? 'BUENAS TARDES' : 'BUENAS NOCHES';
+    }
+    setInterval(renderClock, 1000);
+    renderClock();
+    document.getElementById('clockWrap').onclick = () => {
+      clockFace = (clockFace + 1) % 3;
+      renderClock();
+    };
+
+    // Artifact Telemetry Card
+    let artifactOpen = false;
+    document.getElementById('artifactSummary').onclick = () => {
+      artifactOpen = !artifactOpen;
+      document.getElementById('artifactSheet').classList.toggle('open', artifactOpen);
+      document.getElementById('artifactToggleTag').textContent = artifactOpen ? 'CERRAR −' : 'ARTEFACTO +';
+    };
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        document.getElementById('tabClima').style.display = tab === 'clima' ? 'block' : 'none';
+        document.getElementById('tabEnergia').style.display = tab === 'energia' ? 'block' : 'none';
+      };
+    });
+
+    // Audio Manuscript Strip (0dp idle -> active)
+    let mediaActive = false;
+    let mediaPlaying = true;
+    function syncMedia() {
+      const strip = document.getElementById('audioStrip');
+      strip.classList.toggle('visible', mediaActive);
+      document.getElementById('btnMediaToggle').classList.toggle('active', mediaActive);
+      document.getElementById('vinylDisc').classList.toggle('spinning', mediaActive && mediaPlaying);
+      document.getElementById('audioPlayBtn').textContent = mediaPlaying ? 'PAUSA' : 'REPRO';
+      document.getElementById('audioCloseBtn').style.display = mediaPlaying ? 'none' : 'inline-block';
+    }
+    document.getElementById('btnMediaToggle').onclick = () => { mediaActive = !mediaActive; mediaPlaying = true; syncMedia(); };
+    document.getElementById('audioPlayBtn').onclick = () => { mediaPlaying = !mediaPlaying; syncMedia(); };
+    document.getElementById('audioNextBtn').onclick = () => showToast('SIGUIENTE PISTA');
+    document.getElementById('audioCloseBtn').onclick = () => { mediaActive = false; syncMedia(); };
+
+    // Favorites Stream + Inline Notification Drawer
+    const favListEl = document.getElementById('favoritesList');
+    let notifDrawerOpen = false;
+    FAVORITES.forEach(name => {
+      const app = APPS.find(a => a.name === name);
+      if (!app) return;
+      const row = document.createElement('div');
+      row.className = 'app-row';
+      row.innerHTML = `
+        <div class="app-left">${iconSvg(app.kind)}<span class="app-label">${app.name}</span></div>
+        ${app.unread ? `<span class="notif-seal" data-notif="1">${app.unread}</span>` : ''}
+      `;
+      row.onclick = (e) => {
+        if (e.target.dataset.notif) {
+          notifDrawerOpen = !notifDrawerOpen;
+          document.getElementById('whatsappDrawer').classList.toggle('open', notifDrawerOpen);
+          return;
+        }
+        showToast('ABRIENDO ' + app.name.toUpperCase());
+      };
+      favListEl.appendChild(row);
+
+      if (app.unread) {
+        const drawer = document.createElement('div');
+        drawer.id = 'whatsappDrawer';
+        drawer.className = 'inline-drawer';
+        drawer.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong style="font-size:12.5px">Laura · Estudio</strong>
+            <span style="font-family:var(--font-mono);font-size:9px;color:var(--terracotta);cursor:pointer" id="dismissNotif">DESCARTAR</span>
+          </div>
+          <div style="font-size:12px;color:var(--ink-2)">¿Revisamos la paleta Terracotta para la versión final?</div>
+          <div class="quick-pills">
+            <span class="quick-pill">Voy ahora</span>
+            <span class="quick-pill">En 5 min</span>
+            <span class="quick-pill">Ok</span>
+          </div>
+        `;
+        favListEl.appendChild(drawer);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.target.id === 'dismissNotif' || e.target.classList.contains('quick-pill')) {
+        notifDrawerOpen = false;
+        const d = document.getElementById('whatsappDrawer');
+        if (d) d.classList.remove('open');
+        showToast(e.target.classList.contains('quick-pill') ? 'RESPUESTA ENVIADA: ' + e.target.textContent.toUpperCase() : 'NOTIFICACIÓN DESCARTADA');
+      }
+    });
+
+    // A-Z Directory + 1-Gesture Curved Rail
+    const azListEl = document.getElementById('azList');
+    const azInput = document.getElementById('azInput');
+    let targetedIdx = -1;
+
+    function renderAzList(filter = '') {
+      azListEl.innerHTML = '';
+      const q = filter.trim().toLowerCase();
+      const filtered = q ? APPS.filter(a => a.name.toLowerCase().includes(q)) : APPS;
+      filtered.forEach((app, idx) => {
+        const first = idx === 0 || filtered[idx - 1].name[0] !== app.name[0];
+        const row = document.createElement('div');
+        row.className = 'app-row';
+        row.dataset.idx = idx;
+        row.dataset.name = app.name;
+        row.innerHTML = `
+          <div class="app-left">
+            <span class="az-initial">${first ? app.name[0] : ''}</span>
+            ${iconSvg(app.kind)}
+            <span class="app-label">${app.name}</span>
+          </div>
+          <span class="launch-pill" style="display:none">Soltar · Abrir</span>
+        `;
+        row.onclick = () => {
+          closeDirectory();
+          showToast('ABRIENDO ' + app.name.toUpperCase());
+        };
+        azListEl.appendChild(row);
+      });
+    }
+    renderAzList();
+
+    function evalMathSimple(expr) {
+      const clean = expr.replace(/\s+/g, '').replace(/,/g, '.');
+      if (!/[+\-*/]/.test(clean) || !/^[0-9+\-*/().]+$/.test(clean)) return '';
+      try {
+        const val = Function('"use strict"; return (' + clean + ')')();
+        if (typeof val === 'number' && Number.isFinite(val)) return '= ' + Number(val.toFixed(4));
+      } catch (_) {}
+      return '';
+    }
+
+    azInput.oninput = () => {
+      renderAzList(azInput.value);
+      document.getElementById('azMathRes').textContent = evalMathSimple(azInput.value);
+    };
+
+    const mainStage = document.getElementById('mainStage');
+    const folioHeader = document.getElementById('folioHeader');
+    function openDirectory() {
+      mainStage.classList.add('dir-open');
+      document.getElementById('btnAzToggle').classList.add('active');
+    }
+    function closeDirectory() {
+      mainStage.classList.remove('dir-open');
+      document.getElementById('btnAzToggle').classList.remove('active');
+      clearTargeted();
+    }
+    document.getElementById('btnAzToggle').onclick = () => {
+      mainStage.classList.contains('dir-open') ? closeDirectory() : openDirectory();
+    };
+    document.getElementById('btnBackHome').onclick = closeDirectory;
+
+    function clearTargeted() {
+      targetedIdx = -1;
+      document.querySelectorAll('#azList .app-row').forEach(r => {
+        r.classList.remove('targeted');
+        r.querySelector('.launch-pill').style.display = 'none';
+      });
+    }
+
+    // Build Rail
+    const railEl = document.getElementById('azRail');
+    const loupeEl = document.getElementById('folioLoupe');
+    const railItems = ALPHABET.map((letter, idx) => {
+      const item = document.createElement('div');
+      item.className = 'rail-item';
+      item.dataset.idx = idx;
+      item.innerHTML = ANCHORS.has(letter) ? letter : '<span class="rail-dot"></span>';
+      railEl.appendChild(item);
+      return item;
+    });
+
+    let scrubbing = false;
+    let startX = 0;
+    let armed = false;
+
+    function updateRailFromPointer(clientX, clientY) {
+      const rect = railEl.getBoundingClientRect();
+      const relY = Math.max(0, Math.min(rect.height, clientY - rect.top));
+      const dx = startX - clientX;
+      armed = dx >= 46;
+      const activeIdx = Math.max(0, Math.min(25, Math.floor((relY / rect.height) * 26)));
+      const activeLetter = ALPHABET[activeIdx];
+
+      railItems.forEach((el, idx) => {
+        const centerY = ((idx + 0.5) / 26) * rect.height;
+        const dy = centerY - relY;
+        const g = Math.exp(-(dy * dy) / (2 * 44 * 44));
+        el.style.transform = `translateX(${-42 * g}px) scale(${1 + 0.34 * g})`;
+        el.style.opacity = String(0.3 + 0.7 * g);
+        el.classList.toggle('active', idx === activeIdx);
+        el.textContent = ALPHABET[idx];
+      });
+
+      loupeEl.classList.add('visible');
+      loupeEl.classList.toggle('armed', armed);
+      loupeEl.textContent = activeLetter;
+      loupeEl.style.transform = `translate(${armed ? -12 : 0}px, ${relY - 25}px)`;
+
+      document.getElementById('azHint').textContent = armed ? 'SOLTAR · ABRIR' : 'DESLIZA ← PARA ABRIR';
+      document.getElementById('azHint').classList.toggle('armed', armed);
+
+      if (!armed) {
+        clearTargeted();
+        const targetRow = Array.from(document.querySelectorAll('#azList .app-row')).find(r => r.dataset.name[0] >= activeLetter);
+        if (targetRow) targetRow.scrollIntoView({ block: 'start' });
+      } else {
+        const rows = Array.from(document.querySelectorAll('#azList .app-row'));
+        let best = null;
+        let bestDist = Infinity;
+        rows.forEach((r, i) => {
+          const rb = r.getBoundingClientRect();
+          const dist = Math.abs((rb.top + rb.height / 2) - clientY);
+          if (dist < bestDist) { bestDist = dist; best = { r, i }; }
+        });
+        clearTargeted();
+        if (best) {
+          targetedIdx = best.i;
+          best.r.classList.add('targeted');
+          best.r.querySelector('.launch-pill').style.display = 'inline-block';
+        }
+      }
+    }
+
+    function endRailScrub() {
+      if (!scrubbing) return;
+      const launchTarget = armed && targetedIdx >= 0 ? document.querySelectorAll('#azList .app-row')[targetedIdx] : null;
+      scrubbing = false;
+      armed = false;
+      loupeEl.classList.remove('visible', 'armed');
+      document.getElementById('azHint').textContent = 'DESLIZA ← PARA ABRIR';
+      document.getElementById('azHint').classList.remove('armed');
+      railItems.forEach((el, idx) => {
+        el.style.transform = '';
+        el.style.opacity = '';
+        el.classList.remove('active');
+        el.innerHTML = ANCHORS.has(ALPHABET[idx]) ? ALPHABET[idx] : '<span class="rail-dot"></span>';
+      });
+      if (launchTarget) {
+        const name = launchTarget.dataset.name;
+        closeDirectory();
+        showToast('LANZADO EN 1 GESTO: ' + name.toUpperCase());
+      }
+    }
+
+    railEl.addEventListener('pointerdown', (e) => {
+      railEl.setPointerCapture(e.pointerId);
+      scrubbing = true;
+      startX = e.clientX;
+      openDirectory();
+      updateRailFromPointer(e.clientX, e.clientY);
+    });
+    railEl.addEventListener('pointermove', (e) => { if (scrubbing) updateRailFromPointer(e.clientX, e.clientY); });
+    railEl.addEventListener('pointerup', endRailScrub);
+    railEl.addEventListener('pointercancel', endRailScrub);
+
+    // Torch + Composer Dock + Artifact Calculator
+    let torchPct = 0;
+    const torchBtn = document.getElementById('btnTorch');
+    torchBtn.onclick = () => {
+      torchPct = torchPct === 0 ? 35 : torchPct === 35 ? 70 : torchPct === 70 ? 100 : 0;
+      const on = torchPct > 0;
+      torchBtn.classList.toggle('torch-on', on);
+      torchBtn.textContent = !on ? 'Linterna' : torchPct === 100 ? 'MÁX' : torchPct + '%';
+      document.getElementById('torchBeam').style.opacity = String(torchPct / 100);
+      document.getElementById('torchBeamBar').style.width = (torchPct * 1.55) + 'px';
+      document.getElementById('torchHud').classList.toggle('visible', on && !calcOpen);
+      document.getElementById('torchHudText').textContent = `LINTERNA ÁMBAR · ${torchPct === 100 ? 'MÁX 100%' : torchPct + '%'}`;
+    };
+
+    let calcOpen = false;
+    let calcExpr = '';
+    const calcBtn = document.getElementById('btnCalc');
+    const calcSheet = document.getElementById('calcSheet');
+    function toggleCalc(force) {
+      calcOpen = force !== undefined ? force : !calcOpen;
+      calcBtn.classList.toggle('calc-on', calcOpen);
+      calcSheet.classList.toggle('open', calcOpen);
+      document.getElementById('torchHud').classList.toggle('visible', torchPct > 0 && !calcOpen);
+    }
+    calcBtn.onclick = () => toggleCalc();
+    document.getElementById('btnCloseCalc').onclick = () => toggleCalc(false);
+    document.getElementById('btnPromptIa').onclick = () => showToast('ABRIENDO COMPOSITOR IA');
+    document.getElementById('btnSettings').onclick = () => showToast('AJUSTES DE AURA');
+    document.getElementById('topNotifSeal').onclick = () => showToast('CENTRO DE NOTIFICACIONES (2)');
+
+    const CALC_KEYS = ['C', '()', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', '.', '⌫', '='];
+    const calcGrid = document.getElementById('calcGrid');
+    CALC_KEYS.forEach(k => {
+      const b = document.createElement('button');
+      b.className = 'calc-key' + (k === '=' ? ' eq' : ['C', '()', '%', '÷', '×', '−', '+', '⌫'].includes(k) ? ' op' : '');
+      b.textContent = k;
+      b.onclick = () => {
+        if (k === 'C') calcExpr = '';
+        else if (k === '⌫') calcExpr = calcExpr.slice(0, -1);
+        else if (k === '()') {
+          const open = (calcExpr.match(/\(/g) || []).length;
+          const close = (calcExpr.match(/\)/g) || []).length;
+          calcExpr += open > close && /[0-9)]$/.test(calcExpr) ? ')' : '(';
+        } else if (k === '=') {
+          const norm = calcExpr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+          const res = evalMathSimple(norm).replace('= ', '');
+          if (res) calcExpr = res;
+        } else {
+          calcExpr += k;
+        }
+        const norm = calcExpr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+        const live = evalMathSimple(norm).replace('= ', '');
+        document.getElementById('calcExpr').textContent = calcExpr || '0';
+        document.getElementById('calcRes').textContent = live || calcExpr || '0';
+      };
+      calcGrid.appendChild(b);
+    });
+  </script>
+</body>
+</html>

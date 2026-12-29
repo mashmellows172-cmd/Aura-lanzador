@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Lanzador — Nothing Monochrome Pure (Referencia Dribbble)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Codystar:wght@400&family=Doto:wght@500;700;900&family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-stage: #121212;
+      --oled: #080808;
+      --surface-dark: #141414;
+      --surface-white: #ffffff;
+      --ink-on-black: #ffffff;
+      --ink-muted-on-black: rgba(255, 255, 255, 0.56);
+      --ink-on-white: #0c0c0c;
+      --ink-muted-on-white: rgba(12, 12, 12, 0.48);
+      --hairline-dark: rgba(255, 255, 255, 0.14);
+      --hairline-light: rgba(12, 12, 12, 0.1);
+      --accent: #ffffff;
+      --accent-dot: #0c0c0c;
+      --r-card: 8px;
+      --r-btn: 6px;
+      --r-pill: 999px;
+      --gutter: 9px;
+      --ease-sharp: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-dot: 'Doto', 'Codystar', monospace;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    body.with-red-accent {
+      --accent: #d71921;
+      --accent-dot: #d71921;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, #1c1c1c 0%, #090909 65%);
+      color: var(--ink-on-black);
+      font-family: var(--font-ui);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 48px;
+      gap: 24px;
+    }
+
+    /* Header controls */
+    .studio-bar {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 18px;
+      background: #101010;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+    }
+
+    .studio-title {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .studio-title h1 {
+      font-family: var(--font-dot);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .studio-title p {
+      font-size: 12px;
+      color: var(--ink-muted-on-black);
+      letter-spacing: 0.03em;
+    }
+
+    .studio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      background: transparent;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: var(--r-btn);
+      padding: 8px 13px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 180ms var(--ease-sharp), color 180ms var(--ease-sharp), border-color 180ms var(--ease-sharp);
+    }
+
+    .ctrl-btn.active {
+      background: #ffffff;
+      color: #080808;
+      border-color: #ffffff;
+      font-weight: 700;
+    }
+
+    @media (hover: hover) {
+      .ctrl-btn:hover:not(.active) {
+        border-color: rgba(255, 255, 255, 0.6);
+      }
+    }
+
+    /* Phones showcase */
+    .showcase {
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 348px));
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .phone-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .phone-caption {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted-on-black);
+    }
+
+    /* Device frame: Motorola Edge 50 Ultra proportions */
+    .phone {
+      width: 342px;
+      height: 724px;
+      background: var(--oled);
+      border-radius: 38px;
+      padding: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .screen {
+      flex: 1;
+      background: var(--oled);
+      border-radius: 26px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 14px 12px;
+      overflow: hidden;
+    }
+
+    /* Status bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.85);
+      padding: 0 4px 14px;
+      user-select: none;
+    }
+
+    .punch-hole {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #141414;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Top agenda header */
+    .agenda-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 0 2px;
+    }
+
+    .agenda-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .agenda-title {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .agenda-time {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted-on-black);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--r-btn);
+      border: 1px solid transparent;
+      background: transparent;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 160ms var(--ease-sharp), transform 160ms var(--ease-sharp);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* ICONIC ASYMMETRIC INVERTED-WHITE BENTO */
+    .bento {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gutter);
+      margin-bottom: 16px;
+    }
+
+    .bento-left {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gutter);
+    }
+
+    .white-card {
+      background: var(--surface-white);
+      color: var(--ink-on-white);
+      border-radius: var(--r-card);
+      padding: 12px 12px 11px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 200ms var(--ease-sharp), box-shadow 200ms var(--ease-sharp);
+      user-select: none;
+    }
+
+    .white-card:active {
+      transform: scale(0.975);
+    }
+
+    /* Weather Card */
+    .weather-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .dot-num-md {
+      font-family: var(--font-dot);
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .weather-sub {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-on-white);
+    }
+
+    .weather-extra {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid var(--hairline-light);
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--ink-muted-on-white);
+    }
+
+    .white-card.expanded .weather-extra {
+      display: flex;
+    }
+
+    /* Alarm / Battery Card */
+    .micro-label {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--ink-muted-on-white);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .alarm-time {
+      font-family: var(--font-dot);
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      line-height: 1.05;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .days-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.04em;
+    }
+
+    .day {
+      color: rgba(12, 12, 12, 0.28);
+      font-weight: 400;
+    }
+
+    .day.on {
+      color: #0c0c0c;
+      font-weight: 700;
+    }
+
+    /* Tall Stacked Clock Card */
+    .clock-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 10px 11px;
+      text-align: center;
+    }
+
+    .clock-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin: auto 0;
+    }
+
+    .clock-digits {
+      font-family: var(--font-dot);
+      font-size: 54px;
+      font-weight: 900;
+      line-height: 0.88;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-on-white);
+    }
+
+    .clock-colon {
+      display: flex;
+      gap: 7px;
+      margin: 6px 0 7px;
+    }
+
+    .colon-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent-dot);
+      animation: pulseColon 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseColon {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .clock-date {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink-muted-on-white);
+      margin-top: 6px;
+    }
+
+    /* 3-COLUMN TELEMETRY STRIP */
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 2px 14px;
+      border-bottom: 1px solid var(--hairline-dark);
+      margin-bottom: 12px;
+    }
+
+    .tele-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tele-label {
+      font-size: 8.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted-on-black);
+    }
+
+    .tele-val {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .seg-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+      margin-top: 2px;
+    }
+
+    .seg {
+      height: 5px;
+      border-radius: 1.5px;
+      background: rgba(255, 255, 255, 0.18);
+      transition: background 280ms var(--ease-sharp);
+    }
+
+    .seg.on {
+      background: #ffffff;
+    }
+
+    .seg.accent-on {
+      background: var(--accent);
+    }
+
+    .clean-btn {
+      appearance: none;
+      background: #ffffff;
+      color: #080808;
+      border: none;
+      border-radius: var(--r-btn);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-dot);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 160ms var(--ease-sharp), opacity 160ms var(--ease-sharp);
+    }
+
+    .clean-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* NIAGARA MONOCHROME FAVORITES + A-Z RAIL */
+    .niagara-zone {
+      flex: 1;
+      display: flex;
+      position: relative;
+      min-height: 0;
+      margin-bottom: 10px;
+    }
+
+    .fav-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      padding-right: 24px;
+    }
+
+    .fav-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 7px 8px;
+      border-radius: var(--r-btn);
+      cursor: pointer;
+      transition: background 160ms var(--ease-sharp), transform 180ms var(--ease-sharp);
+    }
+
+    .fav-row:active {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateX(3px);
+    }
+
+    @media (hover: hover) {
+      .fav-row:hover {
+        background: rgba(255, 255, 255, 0.06);
+      }
+    }
+
+    .mono-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: #141414;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .fav-name {
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      flex: 1;
+    }
+
+    .fav-notif {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: #080808;
+      background: #ffffff;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .az-rail {
+      width: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+      user-select: none;
+    }
+
+    .az-char {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      color: rgba(255, 255, 255, 0.44);
+      line-height: 1;
+      cursor: pointer;
+      padding: 1px 3px;
+      transition: color 140ms, transform 140ms;
+    }
+
+    .az-char.active {
+      color: #ffffff;
+      font-weight: 700;
+      transform: scale(1.35);
+    }
+
+    /* DOTTED SEARCH BAR (Exact Dribbble signature) */
+    .dotted-search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px dotted rgba(255, 255, 255, 0.72);
+      border-radius: var(--r-pill);
+      padding: 8px 14px;
+      margin-bottom: 14px;
+      background: transparent;
+    }
+
+    .dotted-search input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      letter-spacing: 0.06em;
+      width: 100%;
+    }
+
+    .dotted-search input::placeholder {
+      color: rgba(255, 255, 255, 0.42);
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+    }
+
+    /* 5 MONOCHROME CIRCULAR DOCK ICONS */
+    .mono-dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 6px 4px;
+    }
+
+    .dock-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #161616;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 160ms var(--ease-sharp), color 160ms var(--ease-sharp), transform 160ms var(--ease-sharp);
+    }
+
+    .dock-circle.active-torch {
+      background: #ffffff;
+      color: #080808;
+      box-shadow: 0 0 22px rgba(255, 255, 255, 0.55);
+    }
+
+    .dock-circle:active {
+      transform: scale(0.9);
+    }
+
+    /* ==================== SCREEN 2: SETTINGS (DRIBBBLE HALO + WHITE LIST CARDS) ==================== */
+    .settings-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 2px;
+      scrollbar-width: none;
+    }
+    .settings-scroll::-webkit-scrollbar { display: none; }
+
+    .halo-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 0 14px;
+      position: relative;
+    }
+
+    .halo-wrap {
+      width: 124px;
+      height: 124px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      margin-bottom: 10px;
+    }
+
+    .halo-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      animation: spinSlow 36s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .avatar-core {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #2b2b2b, #0e0e0e);
+      border: 1.5px solid #ffffff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-dot);
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffffff;
+      position: relative;
+      z-index: 2;
+    }
+
+    .profile-name {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 3px;
+    }
+
+    .profile-sub {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted-on-black);
+    }
+
+    .settings-search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .settings-search-input {
+      flex: 1;
+      background: #141414;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--r-btn);
+      padding: 9px 11px;
+      color: #ffffff;
+      font-size: 11px;
+      outline: none;
+    }
+
+    .settings-search-input::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .search-white-btn {
+      background: #ffffff;
+      color: #080808;
+      border: none;
+      border-radius: var(--r-btn);
+      padding: 0 12px;
+      font-family: var(--font-dot);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+
+    .white-group {
+      background: #ffffff;
+      color: #0c0c0c;
+      border-radius: var(--r-card);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .white-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 13px;
+      border-bottom: 1px solid var(--hairline-light);
+      cursor: pointer;
+      transition: background 140ms;
+    }
+
+    .white-row:last-child {
+      border-bottom: none;
+    }
+
+    .white-row:active {
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    .white-row-title {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #0c0c0c;
+      flex: 1;
+    }
+
+    .white-row-meta {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--ink-muted-on-white);
+      text-transform: uppercase;
+    }
+
+    /* ==================== SCREEN 3: A-Z DRAWER MONOCHROME ==================== */
+    .az-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 2px 2px 10px;
+      border-bottom: 1px solid var(--hairline-dark);
+      margin-bottom: 10px;
+    }
+
+    .az-big-letter {
+      font-family: var(--font-dot);
+      font-size: 44px;
+      font-weight: 900;
+      line-height: 1;
+      color: #ffffff;
+    }
+
+    .az-count {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted-on-black);
+      text-transform: uppercase;
+    }
+
+    .az-app-card {
+      background: #ffffff;
+      color: #080808;
+      border-radius: var(--r-card);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-weight: 600;
+      font-size: 12.5px;
+      letter-spacing: 0.02em;
+    }
+
+    .az-app-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #ffffff;
+      color: #080808;
+      padding: 9px 16px;
+      border-radius: var(--r-btn);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms var(--ease-sharp), transform 200ms var(--ease-sharp);
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="studio-bar">
+    <div class="studio-title">
+      <h1>AURA · NOTHING MONOCHROME PURE</h1>
+      <p>Adaptación fiel de Dribbble (18182851-Nothing-UI) para Aura Lanzador · OLED #080808 + Tarjetas Invertidas #FFFFFF (8px)</p>
+    </div>
+    <div class="studio-controls">
+      <button class="ctrl-btn active" id="btnPureBw">Monocromo Puro (0% Rojo)</button>
+      <button class="ctrl-btn" id="btnRedMicro">Acento Micro #D71921</button>
+    </div>
+  </header>
+
+  <main class="showcase">
+    <!-- ==================== PANTALLA 1: INICIO ==================== -->
+    <section class="phone-col">
+      <div class="phone-caption">01 · Inicio — Bento Invertido + Telemetría</div>
+      <div class="phone">
+        <div class="screen">
+          <div class="status-bar">
+            <span id="statusClock">22:56</span>
+            <div class="punch-hole"></div>
+            <span>5G · 92%</span>
+          </div>
+
+          <!-- Agenda Header -->
+          <div class="agenda-row">
+            <div class="agenda-text">
+              <div class="agenda-title">REUNIÓN CON RAY</div>
+              <div class="agenda-time">23:10 — 23:40</div>
+            </div>
+            <button class="icon-btn" title="Ajustes" onclick="showToast('AJUSTES DE AURA')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Asymmetric 2-Column Inverted White Bento -->
+          <div class="bento">
+            <div class="bento-left">
+              <!-- Weather Card -->
+              <div class="white-card" id="weatherCard" onclick="toggleWeather()">
+                <div class="weather-top">
+                  <span class="dot-num-md">12°C</span>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.5 19H9a5 5 0 1 1 .9-9.92A6 6 0 0 1 21 11.5a4.5 4.5 0 0 1-3.5 7.5z"></path>
+                  </svg>
+                </div>
+                <div class="weather-sub">DÍA NUBLADO</div>
+                <div class="weather-extra">
+                  <span>SENSACIÓN 10° · HUM 74%</span>
+                  <span>TIP: LLEVA ABRIGO LIGERO</span>
+                </div>
+              </div>
+
+              <!-- Alarm / Energy Card -->
+              <div class="white-card" id="alarmCard" onclick="toggleAlarmMode()">
+                <div class="micro-label">
+                  <span id="alarmLabel">ALARMA</span>
+                  <span id="alarmBadge">ON</span>
+                </div>
+                <div class="alarm-time" id="alarmMain">11:45 AM</div>
+                <div class="days-row" id="alarmDays">
+                  <span class="day on">L</span>
+                  <span class="day on">M</span>
+                  <span class="day on">X</span>
+                  <span class="day on">J</span>
+                  <span class="day on">V</span>
+                  <span class="day">S</span>
+                  <span class="day">D</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tall Stacked Dot-Matrix Clock Card -->
+            <div class="white-card clock-card" onclick="cycleClockStyle()">
+              <div class="clock-stack">
+                <div class="clock-digits" id="clockHour">22</div>
+                <div class="clock-colon">
+                  <span class="colon-dot"></span>
+                  <span class="colon-dot"></span>
+                </div>
+                <div class="clock-digits" id="clockMin">56</div>
+              </div>
+              <div class="clock-date" id="clockDate">LUN, 2 MAY, 2026</div>
+            </div>
+          </div>
+
+          <!-- 3-Column Dark System Telemetry Strip -->
+          <div class="telemetry-strip">
+            <div class="tele-col">
+              <div class="tele-label">ALMACENAMIENTO</div>
+              <div class="tele-val">62 GB / 256 GB</div>
+              <div class="seg-bar">
+                <span class="seg on"></span>
+                <span class="seg on"></span>
+                <span class="seg"></span>
+                <span class="seg"></span>
+              </div>
+            </div>
+            <div class="tele-col">
+              <div class="tele-label">MEMORIA</div>
+              <div class="tele-val" id="ramVal">7.2 GB / 8 GB</div>
+              <div class="seg-bar" id="ramSegs">
+                <span class="seg on"></span>
+                <span class="seg on"></span>
+                <span class="seg on"></span>
+                <span class="seg accent-on"></span>
+              </div>
+            </div>
+            <button class="clean-btn" onclick="cleanRam()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v7"></path>
+                <path d="M5 10h14l-1.5 11h-11z"></path>
+              </svg>
+              LIMPIAR
+            </button>
+          </div>
+
+          <!-- Compact Niagara Monochrome Favorites + A-Z -->
+          <div class="niagara-zone">
+            <div class="fav-list">
+              <div class="fav-row" onclick="showToast('ABRIENDO WHATSAPP')">
+                <div class="mono-badge">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                </div>
+                <span class="fav-name">WhatsApp</span>
+                <span class="fav-notif">3</span>
+              </div>
+              <div class="fav-row" onclick="showToast('ABRIENDO SPOTIFY')">
+                <div class="mono-badge">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M8 15c2.5-1 5.5-1 8 0"/><path d="M7.5 12c3-1 6-1 9 0"/><path d="M7 9c3.5-1 6.5-1 10 0"/></svg>
+                </div>
+                <span class="fav-name">Spotify</span>
+              </div>
+              <div class="fav-row" onclick="showToast('ABRIENDO CÁMARA')">
+                <div class="mono-badge">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                </div>
+                <span class="fav-name">Cámara</span>
+              </div>
+              <div class="fav-row" onclick="showToast('ABRIENDO CORREO')">
+                <div class="mono-badge">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                </div>
+                <span class="fav-name">Correo</span>
+                <span class="fav-notif">1</span>
+              </div>
+            </div>
+            <div class="az-rail" id="azRail">
+              <span class="az-char active">A</span>
+              <span class="az-char">D</span>
+              <span class="az-char">G</span>
+              <span class="az-char">K</span>
+              <span class="az-char">M</span>
+              <span class="az-char">P</span>
+              <span class="az-char">S</span>
+              <span class="az-char">W</span>
+              <span class="az-char">Z</span>
+            </div>
+          </div>
+
+          <!-- Dotted Outline Search Pill -->
+          <div class="dotted-search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <input type="text" placeholder="BUSCAR APPS O IA..." />
+          </div>
+
+          <!-- 5 Monochrome Circular Dock Icons -->
+          <div class="mono-dock">
+            <button class="dock-circle" title="Teléfono" onclick="showToast('TELÉFONO')">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </button>
+            <button class="dock-circle" title="Mensajes" onclick="showToast('MENSAJES')">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </button>
+            <button class="dock-circle" title="IA Rápida" onclick="showToast('ASISTENTE IA')">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z"/></svg>
+            </button>
+            <button class="dock-circle" id="torchBtn" title="Mantén pulsado: Linterna" onpointerdown="setTorch(true)" onpointerup="setTorch(false)" onpointerleave="setTorch(false)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><line x1="6" y1="6" x2="18" y2="6"/></svg>
+            </button>
+            <button class="dock-circle" title="Calculadora" onclick="showToast('CALCULADORA NOTHING')">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="10" y2="16"/><line x1="14" y1="16" x2="16" y2="16"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANTALLA 2: AJUSTES ==================== -->
+    <section class="phone-col">
+      <div class="phone-caption">02 · Ajustes — Halo Radial + Listas Blancas</div>
+      <div class="phone">
+        <div class="screen">
+          <div class="status-bar">
+            <span>22:56</span>
+            <div class="punch-hole"></div>
+            <span>5G · 92%</span>
+          </div>
+
+          <div class="settings-scroll">
+            <!-- Concentric Dot-Matrix Halo Avatar -->
+            <div class="halo-header">
+              <div class="halo-wrap">
+                <svg class="halo-svg" id="haloSvg" viewBox="0 0 124 124"></svg>
+                <div class="avatar-core">A·U</div>
+              </div>
+              <div class="profile-name">AURA LANZADOR</div>
+              <div class="profile-sub">EDGE 50 ULTRA · 144 HZ OLED</div>
+            </div>
+
+            <!-- Dark Search + White SEARCH button -->
+            <div class="settings-search-row">
+              <input class="settings-search-input" type="text" placeholder="Buscar ajuste..." />
+              <button class="search-white-btn" onclick="showToast('BUSCANDO EN AJUSTES')">BUSCAR</button>
+            </div>
+
+            <!-- Grouped Solid White List Cards -->
+            <div class="white-group">
+              <div class="white-row" onclick="showToast('PIEL ACTIVA: MONOCROMO PURO')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>
+                <span class="white-row-title">Apariencia y Pieles</span>
+                <span class="white-row-meta">Puro B/N</span>
+              </div>
+              <div class="white-row" onclick="showToast('MOTOR A–Z 144 HZ')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h4l3-7 4 14 3-7h2"/></svg>
+                <span class="white-row-title">Motor A–Z y Motion</span>
+                <span class="white-row-meta">144 Hz</span>
+              </div>
+              <div class="white-row" onclick="showToast('BENTO INVERTIDO ACTIVO')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="18" rx="1.5"/></svg>
+                <span class="white-row-title">Widgets e Inicio</span>
+                <span class="white-row-meta">Bento</span>
+              </div>
+            </div>
+
+            <div class="white-group">
+              <div class="white-row" onclick="showToast('NOTIFICACIONES EN VIVO')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span class="white-row-title">Notificaciones</span>
+                <span class="white-row-meta">Activo</span>
+              </div>
+              <div class="white-row" onclick="showToast('CONTRASTE ADAPTATIVO OLED')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                <span class="white-row-title">Contraste OLED</span>
+                <span class="white-row-meta">100%</span>
+              </div>
+              <div class="white-row" onclick="showToast('IA Y RESPALDO JSON')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v20M2 12h20"/></svg>
+                <span class="white-row-title">IA y Respaldo</span>
+                <span class="white-row-meta">JSON</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANTALLA 3: CAJÓN A-Z ==================== -->
+    <section class="phone-col">
+      <div class="phone-caption">03 · Cajón A–Z — Alto Contraste Invertido</div>
+      <div class="phone">
+        <div class="screen">
+          <div class="status-bar">
+            <span>22:56</span>
+            <div class="punch-hole"></div>
+            <span>5G · 92%</span>
+          </div>
+
+          <div class="az-header">
+            <div class="az-big-letter">M</div>
+            <div class="az-count">14 APLICACIONES</div>
+          </div>
+
+          <div style="flex: 1; display: flex; flex-direction: column;">
+            <div class="az-app-card" onclick="showToast('MAPAS')">
+              <span>Mapas</span>
+              <span style="font-family: var(--font-mono); font-size: 10px;">FRECUENTE</span>
+            </div>
+            <div class="az-app-row" onclick="showToast('MENSAJES')">
+              <span>Mensajes</span>
+              <span style="font-family: var(--font-mono); font-size: 10px; opacity: 0.45;">02</span>
+            </div>
+            <div class="az-app-row" onclick="showToast('MERCADO LIBRE')">
+              <span>Mercado Libre</span>
+            </div>
+            <div class="az-app-row" onclick="showToast('MÚSICA')">
+              <span>Música</span>
+            </div>
+            <div class="az-app-row" onclick="showToast('NOTAS')">
+              <span>Notas</span>
+            </div>
+            <div class="az-app-row" onclick="showToast('NOTHING X')">
+              <span>Nothing X</span>
+            </div>
+          </div>
+
+          <div class="dotted-search" style="margin-bottom: 4px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <input type="text" placeholder="FILTRAR A–Z..." />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Draw concentric dot-matrix radial halo in Settings SVG
+    (function buildHalo() {
+      const svg = document.getElementById('haloSvg');
+      const cx = 62, cy = 62;
+      const rings = [
+        { r: 42, count: 24, size: 1.5, op: 0.72 },
+        { r: 50, count: 30, size: 1.35, op: 0.44 },
+        { r: 58, count: 36, size: 1.15, op: 0.22 }
+      ];
+      rings.forEach(ring => {
+        for (let i = 0; i < ring.count; i++) {
+          const a = (i / ring.count) * Math.PI * 2;
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', (cx + Math.cos(a) * ring.r).toFixed(2));
+          c.setAttribute('cy', (cy + Math.sin(a) * ring.r).toFixed(2));
+          c.setAttribute('r', ring.size);
+          c.setAttribute('fill', '#ffffff');
+          c.setAttribute('opacity', ring.op);
+          svg.appendChild(c);
+        }
+      });
+    })();
+
+    // Live clock update
+    function syncClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clockHour').textContent = hh;
+      document.getElementById('clockMin').textContent = mm;
+      document.getElementById('statusClock').textContent = `${hh}:${mm}`;
+      const days = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
+      const months = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+      document.getElementById('clockDate').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}, ${now.getFullYear()}`;
+    }
+    syncClock();
+    setInterval(syncClock, 15000);
+
+    // Accent toggle
+    const btnPure = document.getElementById('btnPureBw');
+    const btnRed = document.getElementById('btnRedMicro');
+    btnPure.addEventListener('click', () => {
+      document.body.classList.remove('with-red-accent');
+      btnPure.classList.add('active');
+      btnRed.classList.remove('active');
+      showToast('MODO MONOCROMO PURO (0% ROJO)');
+    });
+    btnRed.addEventListener('click', () => {
+      document.body.classList.add('with-red-accent');
+      btnRed.classList.add('active');
+      btnPure.classList.remove('active');
+      showToast('MODO ACENTO MICRO #D71921');
+    });
+
+    // Interactive cards
+    function toggleWeather() {
+      document.getElementById('weatherCard').classList.toggle('expanded');
+    }
+
+    let showingBattery = false;
+    function toggleAlarmMode() {
+      showingBattery = !showingBattery;
+      const lbl = document.getElementById('alarmLabel');
+      const badge = document.getElementById('alarmBadge');
+      const main = document.getElementById('alarmMain');
+      const days = document.getElementById('alarmDays');
+      if (showingBattery) {
+        lbl.textContent = 'BATERÍA';
+        badge.textContent = '34°C';
+        main.textContent = '92% · 14H';
+        days.innerHTML = '<span class="day on">EAR (A) 88%</span><span class="day on">BT</span>';
+      } else {
+        lbl.textContent = 'ALARMA';
+        badge.textContent = 'ON';
+        main.textContent = '11:45 AM';
+        days.innerHTML = '<span class="day on">L</span><span class="day on">M</span><span class="day on">X</span><span class="day on">J</span><span class="day on">V</span><span class="day">S</span><span class="day">D</span>';
+      }
+    }
+
+    let ramCleaned = false;
+    function cleanRam() {
+      const valEl = document.getElementById('ramVal');
+      const segs = document.querySelectorAll('#ramSegs .seg');
+      const from = ramCleaned ? 4.1 : 7.2;
+      const to = ramCleaned ? 7.2 : 4.1;
+      ramCleaned = !ramCleaned;
+      const start = performance.now();
+      const dur = 420;
+      function frame(now) {
+        const t = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const cur = (from + (to - from) * eased).toFixed(1);
+        valEl.textContent = `${cur} GB / 8 GB`;
+        if (t < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+      segs.forEach((s, i) => {
+        s.className = 'seg';
+        if (ramCleaned) {
+          if (i < 2) s.classList.add('on');
+        } else {
+          if (i < 3) s.classList.add('on');
+          if (i === 3) s.classList.add('accent-on');
+        }
+      });
+      showToast(ramCleaned ? '3.1 GB LIBERADOS' : 'MEMORIA EN CARGA NORMAL');
+    }
+
+    function setTorch(on) {
+      const btn = document.getElementById('torchBtn');
+      btn.classList.toggle('active-torch', on);
+      if (on) showToast('LINTERNA ACTIVA (MANTÉN PULSADO)');
+    }
+
+    function cycleClockStyle() {
+      showToast('RELOJ DOT-MATRIX APILADO');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+  </script>
+</body>
+</html>

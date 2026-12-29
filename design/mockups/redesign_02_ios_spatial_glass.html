@@ -1,0 +1,3278 @@
+<!DOCTYPE html>
+<html lang="es" data-wallpaper="obsidian" data-music="off" data-speed="1">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Lanzador — Propuesta 02: iOS 18 Spatial Liquid Glass × Nothing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       REDISEÑO 02 — iOS 18 SPATIAL LIQUID GLASS × NOTHING MONOCHROME
+       Skills: better-ui · motion-art-direction · animation-principles · 100% ES
+       ========================================================================== */
+    :root {
+      /* Locked Motion Spec — Calm-Soft Spatial Springs (Zero exit bounce) */
+      --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+      --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+      --motion-scale: 1;
+
+      --dur-micro: calc(160ms * var(--motion-scale));
+      --dur-ui: calc(340ms * var(--motion-scale));
+      --dur-hero: calc(480ms * var(--motion-scale));
+      --dur-exit: calc(220ms * var(--motion-scale));
+
+      /* Typography */
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+      --font-dot: 'Space Mono', monospace;
+
+      /* Studio Stage (External Environment) — Obsidiana Default */
+      --stage-bg: #050608;
+      --stage-glow-1: rgba(210, 220, 245, 0.07);
+      --stage-glow-2: rgba(140, 155, 185, 0.045);
+      --stage-ink: #F5F6FA;
+      --stage-ink-2: rgba(245, 246, 250, 0.66);
+      --stage-ink-3: rgba(245, 246, 250, 0.42);
+      --stage-glass: rgba(255, 255, 255, 0.055);
+      --stage-rim: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 0.5px rgba(255, 255, 255, 0.10), 0 16px 40px rgba(0, 0, 0, 0.42);
+
+      /* Hardware Titanium Frame (Concentric: 54px outer - 8px bezel = 46px screen) */
+      --frame-outer-r: 54px;
+      --frame-bezel: 8px;
+      --screen-r: 46px;
+      --titanium-bezel: linear-gradient(155deg, #474A53 0%, #1C1E24 28%, #0E1014 64%, #353840 100%);
+      --titanium-shadow:
+        0 44px 100px -20px rgba(0, 0, 0, 0.85),
+        0 18px 40px -12px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.34),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.78);
+
+      /* Spatial Wallpaper & True Optical Liquid Glass — Obsidiana Espacial */
+      --wp-base: #07080C;
+      --wp-grad-1: radial-gradient(320px 320px at 22% 18%, rgba(214, 224, 246, 0.22), transparent 72%);
+      --wp-grad-2: radial-gradient(360px 340px at 84% 46%, rgba(162, 176, 206, 0.18), transparent 74%);
+      --wp-grad-3: radial-gradient(340px 280px at 36% 86%, rgba(202, 210, 228, 0.15), transparent 72%);
+
+      --ink-primary: rgba(255, 255, 255, 0.96);
+      --ink-secondary: rgba(255, 255, 255, 0.64);
+      --ink-tertiary: rgba(255, 255, 255, 0.40);
+      --ink-on-solid: #090A0E;
+      --solid-accent: #F5F6FA;
+      --nothing-red: #D71921;
+
+      /* Multi-Layer Optical Liquid Glass Tokens (Zero flat gray boxes) */
+      --glass-surface: rgba(255, 255, 255, 0.065);
+      --glass-surface-elevated: rgba(255, 255, 255, 0.095);
+      --glass-surface-sheet: rgba(18, 21, 28, 0.56);
+      --glass-surface-pill: rgba(255, 255, 255, 0.085);
+      --glass-surface-active: rgba(255, 255, 255, 0.16);
+      --glass-loupe: rgba(255, 255, 255, 0.13);
+
+      --glass-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 0 0 0.5px rgba(255, 255, 255, 0.10),
+        0 16px 36px rgba(0, 0, 0, 0.35);
+
+      --glass-shadow-hover:
+        inset 0 1px 0 rgba(255, 255, 255, 0.30),
+        inset 0 0 0 0.5px rgba(255, 255, 255, 0.16),
+        0 18px 40px rgba(0, 0, 0, 0.42);
+
+      --glass-shadow-subtle:
+        inset 0 1px 0 rgba(255, 255, 255, 0.20),
+        inset 0 0 0 0.5px rgba(255, 255, 255, 0.10),
+        0 8px 20px rgba(0, 0, 0, 0.24);
+
+      --glass-shadow-sheet:
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        inset 0 0 0 0.5px rgba(255, 255, 255, 0.13),
+        0 28px 64px rgba(0, 0, 0, 0.55);
+
+      --ring-track: rgba(255, 255, 255, 0.12);
+      --divider-line: rgba(255, 255, 255, 0.08);
+      --scrim-bg: rgba(4, 5, 9, 0.38);
+      --image-outline: oklch(1 0 0 / 0.1);
+    }
+
+    /* ==========================================================================
+       SWITCHABLE WALLPAPER: PERLA iOS (Light Spatial Liquid Glass)
+       ========================================================================== */
+    html[data-wallpaper="pearl"] {
+      --stage-bg: #DCE0E8;
+      --stage-glow-1: rgba(255, 255, 255, 0.75);
+      --stage-glow-2: rgba(175, 188, 212, 0.35);
+      --stage-ink: #12141A;
+      --stage-ink-2: rgba(18, 20, 26, 0.66);
+      --stage-ink-3: rgba(18, 20, 26, 0.44);
+      --stage-glass: rgba(255, 255, 255, 0.54);
+      --stage-rim: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 0.5px rgba(18, 20, 26, 0.08), 0 16px 36px rgba(18, 24, 38, 0.10);
+
+      --titanium-bezel: linear-gradient(155deg, #F6F7FA 0%, #C9CED8 32%, #9EA5B4 66%, #E5E8F0 100%);
+      --titanium-shadow:
+        0 40px 90px -20px rgba(22, 28, 45, 0.28),
+        0 16px 36px -10px rgba(22, 28, 45, 0.18),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.95),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.18);
+
+      --wp-base: #E5E9F1;
+      --wp-grad-1: radial-gradient(320px 320px at 18% 16%, rgba(255, 255, 255, 0.96), transparent 72%);
+      --wp-grad-2: radial-gradient(360px 340px at 86% 44%, rgba(182, 195, 218, 0.62), transparent 74%);
+      --wp-grad-3: radial-gradient(340px 300px at 34% 86%, rgba(255, 255, 255, 0.88), transparent 72%);
+
+      --ink-primary: rgba(15, 18, 24, 0.94);
+      --ink-secondary: rgba(15, 18, 24, 0.60);
+      --ink-tertiary: rgba(15, 18, 24, 0.38);
+      --ink-on-solid: #F7F8FA;
+      --solid-accent: #14171F;
+
+      --glass-surface: rgba(255, 255, 255, 0.46);
+      --glass-surface-elevated: rgba(255, 255, 255, 0.62);
+      --glass-surface-sheet: rgba(244, 246, 251, 0.72);
+      --glass-surface-pill: rgba(255, 255, 255, 0.56);
+      --glass-surface-active: rgba(255, 255, 255, 0.82);
+      --glass-loupe: rgba(255, 255, 255, 0.74);
+
+      --glass-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.88),
+        inset 0 0 0 0.5px rgba(15, 18, 24, 0.08),
+        0 14px 32px rgba(20, 28, 46, 0.10);
+
+      --glass-shadow-hover:
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        inset 0 0 0 0.5px rgba(15, 18, 24, 0.12),
+        0 18px 38px rgba(20, 28, 46, 0.14);
+
+      --glass-shadow-subtle:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        inset 0 0 0 0.5px rgba(15, 18, 24, 0.07),
+        0 6px 16px rgba(20, 28, 46, 0.08);
+
+      --glass-shadow-sheet:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 0 0 0.5px rgba(15, 18, 24, 0.09),
+        0 28px 60px rgba(18, 24, 40, 0.18);
+
+      --ring-track: rgba(15, 18, 24, 0.10);
+      --divider-line: rgba(15, 18, 24, 0.08);
+      --scrim-bg: rgba(215, 220, 232, 0.36);
+      --image-outline: oklch(0 0 0 / 0.1);
+    }
+
+    html[data-speed="slow"] {
+      --motion-scale: 2.5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--stage-bg);
+      color: var(--stage-ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color var(--dur-hero) var(--ease-spring), color var(--dur-ui) var(--ease-spring);
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(900px 600px at 18% 12%, var(--stage-glow-1), transparent 70%),
+        radial-gradient(800px 600px at 84% 82%, var(--stage-glow-2), transparent 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    svg * {
+      vector-effect: non-scaling-stroke;
+    }
+
+    /* ==========================================================================
+       STUDIO STAGE LAYOUT (Controls & Spanish Guide + Flagship Device)
+       ========================================================================== */
+    .studio-shell {
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: minmax(300px, 370px) auto;
+      gap: 48px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 900px) {
+      .studio-shell {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 28px;
+      }
+      .studio-panel {
+        max-width: 420px;
+        order: 2;
+      }
+    }
+
+    .studio-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .studio-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      padding: 6px 12px 6px 10px;
+      border-radius: 999px;
+      background: var(--stage-glass);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid transparent;
+      box-shadow: var(--stage-rim);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--stage-ink-2);
+    }
+
+    .studio-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--nothing-red);
+      box-shadow: 0 0 8px rgba(215, 25, 33, 0.7);
+    }
+
+    .studio-title {
+      font-size: 28px;
+      font-weight: 300;
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+    }
+
+    .studio-title strong {
+      font-weight: 600;
+    }
+
+    .studio-subtitle {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--stage-ink-2);
+    }
+
+    /* Concentric Control Card: 24px outer - 14px padding = 10px inner */
+    .control-card {
+      border-radius: 24px;
+      padding: 14px;
+      background: var(--stage-glass);
+      backdrop-filter: blur(30px) saturate(160%);
+      -webkit-backdrop-filter: blur(30px) saturate(160%);
+      border: 1px solid transparent;
+      box-shadow: var(--stage-rim);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--stage-ink-3);
+      padding-inline: 2px;
+    }
+
+    /* Segmented Pill: 12px outer - 3px padding = 9px inner */
+    .segmented-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 12px;
+      background: rgba(127, 134, 150, 0.12);
+      border: 1px solid transparent;
+    }
+
+    .seg-btn {
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--stage-ink-2);
+      transition: background-color var(--dur-micro) var(--ease-spring), color var(--dur-micro) var(--ease-spring), box-shadow var(--dur-micro) var(--ease-spring), transform var(--dur-micro) var(--ease-spring);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--solid-accent);
+      color: var(--ink-on-solid);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    .seg-btn:active {
+      transform: scale(0.97);
+    }
+
+    .guide-card {
+      border-radius: 24px;
+      padding: 16px;
+      background: var(--stage-glass);
+      backdrop-filter: blur(30px) saturate(160%);
+      -webkit-backdrop-filter: blur(30px) saturate(160%);
+      border: 1px solid transparent;
+      box-shadow: var(--stage-rim);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .guide-header {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--stage-ink-3);
+    }
+
+    .guide-step {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 10px;
+      align-items: start;
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--stage-ink-2);
+    }
+
+    .guide-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(127, 134, 150, 0.16);
+      color: var(--stage-ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .guide-step strong {
+      color: var(--stage-ink);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       PHONE HARDWARE CHASSIS & LIVING SPATIAL SCREEN (392 × 852)
+       ========================================================================== */
+    .phone-chassis {
+      width: 396px;
+      height: 856px;
+      padding: var(--frame-bezel);
+      border-radius: var(--frame-outer-r);
+      background: var(--titanium-bezel);
+      box-shadow: var(--titanium-shadow);
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: box-shadow var(--dur-hero) var(--ease-spring);
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: var(--screen-r);
+      background-color: var(--wp-base);
+      position: relative;
+      overflow: hidden;
+      color: var(--ink-primary);
+      transition: background-color var(--dur-hero) var(--ease-spring), color var(--dur-ui) var(--ease-spring);
+      isolation: isolate;
+    }
+
+    /* Living Architectural Wallpaper + Animated Caustic Orbs + Dot-Matrix Canvas */
+    .wallpaper-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .caustic-bloom {
+      position: absolute;
+      inset: -18%;
+      background-image: var(--wp-grad-1), var(--wp-grad-2), var(--wp-grad-3);
+      animation: spatialDrift 18s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    @keyframes spatialDrift {
+      0% { transform: translate3d(-2%, -1.5%, 0) scale(1); }
+      50% { transform: translate3d(2.5%, 2%, 0) scale(1.05); }
+      100% { transform: translate3d(-1.5%, 3%, 0) scale(0.98); }
+    }
+
+    #causticCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.92;
+    }
+
+    /* Flashlight Optical Beam Overlay (Linterna Hold-to-Glow) */
+    .flashlight-beam {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        radial-gradient(360px 520px at 50% 94%, rgba(255, 252, 240, 0.72), rgba(255, 255, 255, 0.16) 52%, transparent 78%);
+      transition: opacity 120ms linear;
+      mix-blend-mode: screen;
+    }
+
+    html[data-wallpaper="pearl"] .flashlight-beam {
+      mix-blend-mode: normal;
+      background:
+        radial-gradient(360px 520px at 50% 94%, rgba(255, 248, 214, 0.88), rgba(255, 252, 235, 0.35) 54%, transparent 78%);
+    }
+
+    /* ==========================================================================
+       STATUS BAR & DYNAMIC SENSOR PILL
+       ========================================================================== */
+    .status-bar {
+      position: relative;
+      z-index: 30;
+      height: 48px;
+      padding: 12px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dynamic-pill {
+      position: absolute;
+      left: 50%;
+      top: 11px;
+      transform: translateX(-50%);
+      width: 96px;
+      height: 27px;
+      border-radius: 999px;
+      background: #040507;
+      box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 9px;
+      transition: width var(--dur-ui) var(--ease-spring);
+    }
+
+    html[data-music="on"] .dynamic-pill {
+      width: 114px;
+      justify-content: space-between;
+      padding-inline: 10px;
+    }
+
+    .pill-lens {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, #242B42 0%, #0A0C12 70%);
+      box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+    }
+
+    .pill-mini-eq {
+      display: none;
+      align-items: center;
+      gap: 2px;
+      height: 11px;
+    }
+
+    html[data-music="on"] .pill-mini-eq {
+      display: inline-flex;
+    }
+
+    .pill-mini-eq span {
+      width: 2px;
+      border-radius: 99px;
+      background: #F5F6FA;
+      animation: eqPulse 0.9s ease-in-out infinite alternate;
+    }
+    .pill-mini-eq span:nth-child(1) { height: 5px; animation-delay: 0ms; }
+    .pill-mini-eq span:nth-child(2) { height: 10px; animation-delay: 160ms; }
+    .pill-mini-eq span:nth-child(3) { height: 7px; animation-delay: 320ms; }
+
+    @keyframes eqPulse {
+      from { transform: scaleY(0.45); opacity: 0.65; }
+      to { transform: scaleY(1); opacity: 1; }
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       HOME STAGE (Scales 0.96 & Blurs smoothly during A-Z Optical Wave)
+       ========================================================================== */
+    .home-stage {
+      position: absolute;
+      inset: 48px 0 0 0;
+      z-index: 5;
+      padding: 10px 20px 104px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform-origin: 45% 48%;
+      transition:
+        transform var(--dur-ui) var(--ease-spring),
+        filter var(--dur-ui) var(--ease-spring),
+        opacity var(--dur-ui) var(--ease-spring);
+      will-change: transform, filter, opacity;
+    }
+
+    .phone-screen.az-open .home-stage {
+      transform: scale(0.96);
+      filter: blur(16px);
+      opacity: 0.20;
+      pointer-events: none;
+    }
+
+    /* Clock Block — Nothing × SF Display (64px weight 300, -0.04em tracking) */
+    .clock-section {
+      padding: 8px 4px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      cursor: pointer;
+    }
+
+    .date-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      margin-bottom: 2px;
+    }
+
+    .date-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--nothing-red);
+    }
+
+    .hero-clock-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .hero-clock {
+      font-size: 64px;
+      font-weight: 300;
+      letter-spacing: -0.04em;
+      line-height: 1.02;
+      font-variant-numeric: tabular-nums;
+      transition: transform var(--dur-micro) var(--ease-spring), opacity var(--dur-micro) var(--ease-spring);
+    }
+
+    .clock-section:active .hero-clock {
+      transform: scale(0.985);
+    }
+
+    .hero-clock.face-dot {
+      font-family: var(--font-dot);
+      font-size: 56px;
+      font-weight: 400;
+      letter-spacing: -0.05em;
+    }
+
+    .clock-colon {
+      display: inline-block;
+      animation: colonBreathe 2s ease-in-out infinite;
+    }
+
+    @keyframes colonBreathe {
+      0%, 100% { opacity: 0.95; }
+      50% { opacity: 0.35; }
+    }
+
+    .clock-sec-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--nothing-red);
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity var(--dur-micro) var(--ease-spring), transform var(--dur-micro) var(--ease-spring);
+    }
+
+    .clock-sec-pill.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       2 SYMMETRIC CONCENTRIC GLASS SQUIRCLES (24px radius, 10px gap)
+       Outer = 24px, Padding = 14px => Inner elements = 10px (or 999px pill)
+       ========================================================================== */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .glass-squircle {
+      border-radius: 24px;
+      padding: 14px;
+      height: 144px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(30px) saturate(160%);
+      -webkit-backdrop-filter: blur(30px) saturate(160%);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform var(--dur-micro) var(--ease-spring),
+        background-color var(--dur-micro) var(--ease-spring),
+        box-shadow var(--dur-micro) var(--ease-spring);
+    }
+
+    .glass-squircle:active {
+      transform: scale(0.97);
+    }
+
+    .squircle-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    /* Left Tile: Clima */
+    .weather-temp {
+      font-size: 36px;
+      font-weight: 300;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .weather-glyph-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px; /* Concentric: 24 - 14 = 10px */
+      background: var(--glass-surface-pill);
+      border: 1px solid transparent;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-primary);
+    }
+
+    .cloud-drift {
+      animation: cloudFloat 4.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes cloudFloat {
+      from { transform: translateX(-1px); }
+      to { transform: translateX(1.5px); }
+    }
+
+    .rain-drop {
+      animation: rainFall 1.3s linear infinite;
+    }
+    .rain-drop.d2 { animation-delay: 0.42s; }
+    .rain-drop.d3 { animation-delay: 0.84s; }
+
+    @keyframes rainFall {
+      0% { transform: translate(1px, -2px); opacity: 0; }
+      35% { opacity: 0.9; }
+      100% { transform: translate(-2px, 4px); opacity: 0; }
+    }
+
+    .weather-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tile-primary-line {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tile-secondary-line {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.02em;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Right Tile: Energía & Audio */
+    .energy-ring-box {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .energy-ring-svg {
+      width: 46px;
+      height: 46px;
+      transform: rotate(-90deg);
+    }
+
+    .energy-ring-track {
+      stroke: var(--ring-track);
+    }
+
+    .energy-ring-fill {
+      stroke: var(--ink-primary);
+      stroke-linecap: round;
+      transition: stroke-dashoffset var(--dur-hero) var(--ease-spring);
+    }
+
+    .energy-pct-text {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: var(--ink-primary);
+    }
+
+    /* Mini Play Button inside Right Tile (34px pill, optical triangle +1.5px) */
+    .mini-play-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--glass-surface-pill);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-primary);
+      transition:
+        transform var(--dur-micro) var(--ease-spring),
+        background-color var(--dur-micro) var(--ease-spring);
+    }
+
+    .mini-play-btn:active {
+      transform: scale(0.90);
+    }
+
+    .play-triangle-nudge {
+      transform: translateX(1.5px); /* better-ui optical alignment */
+    }
+
+    html[data-music="on"] .mini-play-btn {
+      background: var(--solid-accent);
+      color: var(--ink-on-solid);
+    }
+
+    .bt-audio-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .bt-chip-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .bt-live-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--ink-secondary);
+    }
+
+    html[data-music="on"] .bt-live-dot {
+      background: var(--nothing-red);
+      box-shadow: 0 0 6px rgba(215, 25, 33, 0.8);
+    }
+
+    /* ==========================================================================
+       AIRY FAVORITES LIST (38px frosted badges + 17px medium + notif pill)
+       ========================================================================== */
+    .favorites-section {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 6px;
+      padding-right: 16px; /* Clears right A-Z optical rail cleanly */
+    }
+
+    .fav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px 6px 6px;
+      border-radius: 25px; /* Concentric: 19px inner badge radius + 6px pad */
+      border: 1px solid transparent;
+      transition:
+        background-color var(--dur-micro) var(--ease-spring),
+        transform var(--dur-micro) var(--ease-spring),
+        box-shadow var(--dur-micro) var(--ease-spring);
+      cursor: pointer;
+    }
+
+    .fav-row:active {
+      transform: scale(0.98);
+      background: var(--glass-surface);
+    }
+
+    .fav-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .app-frosted-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-primary);
+      flex-shrink: 0;
+      transition: transform var(--dur-micro) var(--ease-spring), background-color var(--dur-micro) var(--ease-spring);
+    }
+
+    .app-label {
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: -0.016em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Translucent Notification Count Pill (Tap opens iOS frosted stack) */
+    .notif-pill {
+      min-width: 28px;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: var(--glass-surface-elevated);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow-subtle);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition:
+        transform var(--dur-micro) var(--ease-spring),
+        background-color var(--dur-micro) var(--ease-spring);
+    }
+
+    .notif-pill::before {
+      content: "";
+      width: 4.5px;
+      height: 4.5px;
+      border-radius: 999px;
+      background: var(--nothing-red);
+    }
+
+    .notif-pill:active {
+      transform: scale(0.90);
+    }
+
+    /* ==========================================================================
+       SIGNATURE FIXED A-Z GESTURE (iOS Haptic Optical Scrubber + Curved Wave)
+       ========================================================================== */
+    /* In-Place Translucent A-Z App Stream */
+    .az-stream-overlay {
+      position: absolute;
+      inset: 48px 0 98px 0;
+      z-index: 12;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.02);
+      transition:
+        opacity var(--dur-ui) var(--ease-spring),
+        transform var(--dur-ui) var(--ease-spring);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-screen.az-open .az-stream-overlay {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .az-top-bar {
+      padding: 8px 52px 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Button with leading icon: 2px less padding on icon side (12px start, 14px end) */
+    .az-back-pill {
+      padding: 7px 14px 7px 12px;
+      border-radius: 999px;
+      background: var(--glass-surface-elevated);
+      backdrop-filter: blur(28px) saturate(170%);
+      -webkit-backdrop-filter: blur(28px) saturate(170%);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow-subtle);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink-primary);
+      transition: transform var(--dur-micro) var(--ease-spring);
+    }
+
+    .az-back-pill:active {
+      transform: scale(0.94);
+    }
+
+    .az-gesture-status {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid transparent;
+    }
+
+    .az-gesture-status.armed {
+      background: var(--solid-accent);
+      color: var(--ink-on-solid);
+      font-weight: 600;
+    }
+
+    .az-scroll-list {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      padding: 6px 54px 48px 18px;
+      position: relative;
+    }
+
+    .az-scroll-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .az-letter-section {
+      margin-bottom: 10px;
+    }
+
+    .az-section-header {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--ink-tertiary);
+      padding: 6px 10px 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .az-section-header::after {
+      content: "";
+      flex: 1;
+      height: 0.5px;
+      background: var(--divider-line);
+    }
+
+    .az-app-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 12px 7px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition:
+        background-color 110ms var(--ease-spring),
+        transform 110ms var(--ease-spring),
+        box-shadow 110ms var(--ease-spring);
+      cursor: pointer;
+    }
+
+    .az-app-row.slide-targeted {
+      background: var(--glass-surface-active);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      box-shadow: var(--glass-shadow);
+      transform: translateX(4px) scale(1.02);
+    }
+
+    .az-row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .az-badge-sm {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      flex-shrink: 0;
+    }
+
+    .az-app-name {
+      font-size: 15.5px;
+      font-weight: 500;
+      letter-spacing: -0.014em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .az-launch-tag {
+      opacity: 0;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--solid-accent);
+      color: var(--ink-on-solid);
+      transform: scale(0.9);
+      transition: opacity 110ms var(--ease-spring), transform 110ms var(--ease-spring);
+      flex-shrink: 0;
+    }
+
+    .az-app-row.slide-targeted .az-launch-tag {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Right-Edge Slim Translucent iOS Pill Track + Curved Wave Letters */
+    .az-rail-hitzone {
+      position: absolute;
+      top: 126px;
+      bottom: 112px;
+      right: 0;
+      width: 46px;
+      z-index: 25;
+      touch-action: none;
+      cursor: ns-resize;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 6px;
+    }
+
+    .az-pill-track {
+      width: 18px;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      position: relative;
+      transition:
+        width var(--dur-micro) var(--ease-spring),
+        background-color var(--dur-micro) var(--ease-spring),
+        box-shadow var(--dur-micro) var(--ease-spring);
+    }
+
+    .az-rail-hitzone.dragging .az-pill-track {
+      width: 22px;
+      background: var(--glass-surface-elevated);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .az-letter-node {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--ink-tertiary);
+      pointer-events: none;
+      will-change: transform, color, opacity;
+      transition: color 90ms linear;
+      position: relative;
+    }
+
+    .az-letter-node.active {
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    .az-letter-node.active::after {
+      content: "";
+      position: absolute;
+      right: -5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3.5px;
+      height: 3.5px;
+      border-radius: 999px;
+      background: var(--nothing-red);
+    }
+
+    /* Translucent Frosted Magnifying Loupe (backdrop-filter: blur(24px)) */
+    .az-frosted-loupe {
+      position: absolute;
+      right: 92px;
+      top: 0;
+      width: 58px;
+      height: 58px;
+      border-radius: 999px;
+      background: var(--glass-loupe);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow-sheet);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 26;
+      opacity: 0;
+      transform: translate3d(14px, 0, 0) scale(0.72);
+      transition:
+        opacity 150ms var(--ease-spring),
+        background-color 150ms var(--ease-spring);
+      will-change: transform, opacity;
+    }
+
+    .az-frosted-loupe.visible {
+      opacity: 1;
+    }
+
+    .az-loupe-char {
+      font-size: 25px;
+      font-weight: 300;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--ink-primary);
+    }
+
+    .az-loupe-count {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       iOS × NOTHING FLOATING GLASS DOCK (Full-capsule 999px, 3 actuators)
+       ========================================================================== */
+    .floating-dock-wrap {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 18px;
+      z-index: 22;
+      display: flex;
+      justify-content: center;
+    }
+
+    .floating-glass-dock {
+      width: 100%;
+      padding: 6px;
+      border-radius: 999px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(32px) saturate(175%);
+      -webkit-backdrop-filter: blur(32px) saturate(175%);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    .dock-actuator {
+      height: 48px;
+      border-radius: 999px;
+      padding: 0 12px 0 10px; /* Optical alignment: 2px tighter on icon side */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+      background: transparent;
+      border: 1px solid transparent;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+      transition:
+        transform var(--dur-micro) var(--ease-spring),
+        background-color var(--dur-micro) var(--ease-spring),
+        color var(--dur-micro) var(--ease-spring),
+        box-shadow var(--dur-micro) var(--ease-spring);
+    }
+
+    .dock-actuator:active {
+      transform: scale(0.94);
+    }
+
+    .dock-actuator.active {
+      background: var(--solid-accent);
+      color: var(--ink-on-solid);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .torch-fill-meter {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 250, 225, 0.26);
+      transform-origin: left center;
+      transform: scaleX(0);
+      pointer-events: none;
+    }
+
+    /* Torch Intensity Floating Pill HUD */
+    .torch-hud-pill {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px) scale(0.92);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--glass-surface-elevated);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink-primary);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 28;
+      transition: opacity 150ms var(--ease-spring), transform 150ms var(--ease-spring);
+    }
+
+    .torch-hud-pill.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    /* ==========================================================================
+       SPATIAL FROSTED SHEETS & OVERLAYS (Concentric: 34px outer - 16px pad = 18px)
+       ========================================================================== */
+    .spatial-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: var(--scrim-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-ui) var(--ease-spring);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 14px;
+    }
+
+    .spatial-scrim.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .spatial-sheet {
+      border-radius: 34px;
+      padding: 16px;
+      background: var(--glass-surface-sheet);
+      backdrop-filter: blur(38px) saturate(180%);
+      -webkit-backdrop-filter: blur(38px) saturate(180%);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow-sheet);
+      max-height: 82%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      transform: translateY(28px) scale(0.96);
+      opacity: 0;
+      transition:
+        transform var(--dur-hero) var(--ease-spring),
+        opacity var(--dur-ui) var(--ease-spring);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .spatial-sheet::-webkit-scrollbar {
+      display: none;
+    }
+
+    .spatial-scrim.open .spatial-sheet {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .sheet-grabber {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--ink-tertiary);
+      align-self: center;
+      margin-bottom: -2px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sheet-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sheet-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .sheet-title {
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .sheet-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--glass-surface-pill);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-secondary);
+    }
+
+    /* Inner card inside 34px sheet with 16px padding => 18px concentric radius */
+    .sheet-inner-card {
+      border-radius: 18px;
+      padding: 14px;
+      background: var(--glass-surface);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Weather Sheet Details */
+    .weather-hero-strip {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .weather-big-deg {
+      font-size: 52px;
+      font-weight: 300;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .hourly-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-secondary);
+    }
+
+    .weather-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .weather-stat-pill {
+      border-radius: 18px;
+      padding: 11px 10px;
+      background: var(--glass-surface);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .stat-k {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .stat-v {
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    /* Notification Stack (Swipe-to-dismiss cards) */
+    .notif-stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .notif-card {
+      border-radius: 18px;
+      padding: 13px;
+      background: var(--glass-surface-elevated);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      touch-action: pan-y;
+      cursor: grab;
+      will-change: transform, opacity;
+      transition: transform 240ms var(--ease-spring), opacity 220ms var(--ease-spring);
+    }
+
+    .notif-card.dragging {
+      transition: none;
+      cursor: grabbing;
+    }
+
+    .notif-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .notif-time {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--ink-secondary);
+    }
+
+    .notif-body {
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--ink-secondary);
+    }
+
+    .swipe-hint {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-align: center;
+      color: var(--ink-tertiary);
+      letter-spacing: 0.04em;
+    }
+
+    /* Frosted Calculator Grid */
+    .calc-display-box {
+      border-radius: 18px;
+      padding: 14px 16px;
+      background: var(--glass-surface);
+      border: 1px solid transparent;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .calc-expr {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      min-height: 16px;
+      color: var(--ink-secondary);
+    }
+
+    .calc-val {
+      font-size: 36px;
+      font-weight: 300;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .calc-key {
+      height: 48px;
+      border-radius: 18px;
+      background: var(--glass-surface);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow-subtle);
+      font-size: 18px;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 110ms var(--ease-spring), background-color 110ms var(--ease-spring);
+    }
+
+    .calc-key:active {
+      transform: scale(0.92);
+      background: var(--glass-surface-active);
+    }
+
+    .calc-key.op {
+      background: var(--glass-surface-elevated);
+      font-weight: 500;
+    }
+
+    .calc-key.eq {
+      background: var(--solid-accent);
+      color: var(--ink-on-solid);
+      font-weight: 600;
+    }
+
+    .calc-key.span-2 {
+      grid-column: span 2;
+    }
+
+    /* Spatial IA Sheet */
+    .ia-prompt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .ia-chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--glass-surface);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow-subtle);
+      font-size: 12px;
+      color: var(--ink-primary);
+      transition: transform var(--dur-micro) var(--ease-spring), background-color var(--dur-micro) var(--ease-spring);
+    }
+
+    .ia-chip:active {
+      transform: scale(0.95);
+    }
+
+    .ia-response-box {
+      border-radius: 18px;
+      padding: 14px;
+      background: var(--glass-surface);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow-subtle);
+      font-size: 13.5px;
+      line-height: 1.52;
+      color: var(--ink-primary);
+    }
+
+    /* Audio & Battery Spatial Sheet */
+    .device-battery-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .device-bat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .device-bat-bar {
+      width: 84px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--ring-track);
+      overflow: hidden;
+    }
+
+    .device-bat-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--ink-primary);
+    }
+
+    .media-transport-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding-top: 4px;
+    }
+
+    .transport-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: var(--glass-surface-elevated);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform var(--dur-micro) var(--ease-spring);
+    }
+
+    .transport-btn.primary {
+      width: 54px;
+      height: 54px;
+      background: var(--solid-accent);
+      color: var(--ink-on-solid);
+    }
+
+    .transport-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Spring App Launch Preview Window */
+    .app-launch-window {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      padding: 58px 22px 24px;
+      background: var(--glass-surface-sheet);
+      backdrop-filter: blur(44px) saturate(185%);
+      -webkit-backdrop-filter: blur(44px) saturate(185%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.86);
+      transition:
+        opacity var(--dur-ui) var(--ease-spring),
+        transform var(--dur-hero) var(--ease-spring);
+    }
+
+    .app-launch-window.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .launched-hero-badge {
+      width: 76px;
+      height: 76px;
+      border-radius: 24px;
+      background: var(--glass-surface-elevated);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 500;
+    }
+
+    .home-indicator-pill {
+      padding: 9px 22px;
+      border-radius: 999px;
+      background: var(--glass-surface-elevated);
+      border: 1px solid transparent;
+      box-shadow: var(--glass-shadow-subtle);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* Home Bottom Bar Indicator */
+    .ios-home-bar {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 124px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--ink-tertiary);
+      z-index: 24;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       HOVER STATES — STRICTLY GATED BY @media (hover: hover) (better-ui)
+       ========================================================================== */
+    @media (hover: hover) {
+      .seg-btn:hover:not([aria-pressed="true"]) {
+        color: var(--stage-ink);
+        background: rgba(127, 134, 150, 0.14);
+      }
+      .glass-squircle:hover {
+        background: var(--glass-surface-elevated);
+        box-shadow: var(--glass-shadow-hover);
+      }
+      .fav-row:hover {
+        background: var(--glass-surface);
+        box-shadow: var(--glass-shadow-subtle);
+      }
+      .fav-row:hover .app-frosted-badge {
+        background: var(--glass-surface-elevated);
+      }
+      .notif-pill:hover {
+        background: var(--glass-surface-active);
+      }
+      .az-app-row:hover:not(.slide-targeted) {
+        background: var(--glass-surface);
+      }
+      .dock-actuator:hover:not(.active) {
+        background: var(--glass-surface-pill);
+      }
+      .ia-chip:hover,
+      .calc-key:hover:not(.eq),
+      .sheet-close-btn:hover,
+      .az-back-pill:hover {
+        background: var(--glass-surface-active);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="studio-shell">
+    <!-- ======================================================================
+         EXTERNAL PREVIEW CONTROLS & SPANISH GESTURE INSTRUCTIONS
+         ====================================================================== -->
+    <aside class="studio-panel" aria-label="Controles de Vista Previa">
+      <div class="studio-badge">
+        <span class="studio-badge-dot"></span>
+        <span>Propuesta 02 · Liquid Glass 144 Hz</span>
+      </div>
+
+      <div>
+        <h1 class="studio-title">iOS 18 <strong>Spatial Glass</strong><br />× Nothing Monochrome</h1>
+      </div>
+
+      <p class="studio-subtitle">
+        Refracción óptica multicapa real (<code>blur(30px) saturate(160%)</code>) sobre papel tapiz vivo con cáusticas de matriz de puntos, radios concéntricos exactos y cero cajas grises planas.
+      </p>
+
+      <section class="control-card" aria-label="Ajustes del Prototipo">
+        <div class="control-group">
+          <span class="control-label">Fondo Espacial</span>
+          <div class="segmented-control" role="group" aria-label="Selector de Fondo">
+            <button type="button" class="seg-btn" id="btnObsidian" aria-pressed="true">
+              Obsidiana Espacial
+            </button>
+            <button type="button" class="seg-btn" id="btnPearl" aria-pressed="false">
+              Perla iOS
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Música Activa</span>
+          <div class="segmented-control" role="group" aria-label="Estado de Música">
+            <button type="button" class="seg-btn" id="btnMusicOff" aria-pressed="true">
+              En Reposo
+            </button>
+            <button type="button" class="seg-btn" id="btnMusicOn" aria-pressed="false">
+              Reproduciendo
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Física de Movimiento</span>
+          <div class="segmented-control" role="group" aria-label="Velocidad de Animación">
+            <button type="button" class="seg-btn" id="btnSpeedNormal" aria-pressed="true">
+              144 Hz Fluido
+            </button>
+            <button type="button" class="seg-btn" id="btnSpeedSlow" aria-pressed="false">
+              0.4× Inspección
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="guide-card" aria-label="Instrucciones de Interacción">
+        <span class="guide-header">Cómo Probar los Gestos</span>
+        <div class="guide-step">
+          <span class="guide-num">1</span>
+          <p><strong>Onda Óptica A–Z + Apertura en 1 Gesto:</strong> Mantén pulsada la cápsula derecha y arrastra verticalmente (<code>A → Z</code>) para abrir la onda curva y la lupa esmerilada. Sin soltar, <strong>desliza a la izquierda</strong> sobre cualquier app y suelta para abrirla al instante.</p>
+        </div>
+        <div class="guide-step">
+          <span class="guide-num">2</span>
+          <p><strong>Pila Esmerilada de Notificaciones:</strong> Toca las píldoras translúcidas (<code>3</code>, <code>1</code>, <code>2</code>) en Favoritos y <strong>arrastra horizontalmente</strong> cada tarjeta para descartarla.</p>
+        </div>
+        <div class="guide-step">
+          <span class="guide-num">3</span>
+          <p><strong>Mosaicos &amp; Dock Táctil:</strong> Toca <strong>Clima</strong> para la curva horaria, <strong>Energía</strong> para audio Bluetooth, o <strong>mantén pulsada Linterna</strong> para modular el haz óptico.</p>
+        </div>
+      </section>
+    </aside>
+
+    <!-- ======================================================================
+         DEVICE CHASSIS: iOS SPATIAL LIQUID GLASS × NOTHING LAUNCHER
+         ====================================================================== -->
+    <section class="phone-chassis" aria-label="Dispositivo Aura Lanzador">
+      <div class="phone-screen" id="phoneScreen">
+        <!-- Living Spatial Wallpaper (Caustics + Animated Dot-Matrix Canvas) -->
+        <div class="wallpaper-layer" aria-hidden="true">
+          <div class="caustic-bloom"></div>
+          <canvas id="causticCanvas"></canvas>
+        </div>
+
+        <!-- Optical Flashlight Refraction Beam -->
+        <div class="flashlight-beam" id="flashlightBeam" aria-hidden="true"></div>
+
+        <!-- iOS-Proportioned Status Bar -->
+        <header class="status-bar">
+          <span id="statusClock">9:41</span>
+
+          <div class="dynamic-pill" aria-hidden="true">
+            <div class="pill-mini-eq">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="pill-lens"></div>
+          </div>
+
+          <div class="status-icons" aria-label="Estado de red y batería">
+            <!-- Cellular Bars -->
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <line x1="2" y1="9.5" x2="2" y2="10.5" />
+              <line x1="5.6" y1="7.5" x2="5.6" y2="10.5" />
+              <line x1="9.2" y1="5" x2="9.2" y2="10.5" />
+              <line x1="12.8" y1="2.2" x2="12.8" y2="10.5" />
+            </svg>
+            <!-- Wi-Fi -->
+            <svg width="15" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M1.8 4.6C5.3 1.6 10.7 1.6 14.2 4.6" />
+              <path d="M4.3 7.2C6.5 5.3 9.5 5.3 11.7 7.2" />
+              <circle cx="8" cy="9.8" r="1" fill="currentColor" stroke="none" />
+            </svg>
+            <!-- iOS Battery -->
+            <svg width="23" height="12" viewBox="0 0 25 12" fill="none">
+              <rect x="0.75" y="1.25" width="20.5" height="9.5" rx="3.2" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2" />
+              <rect x="2.4" y="2.9" width="14.6" height="6.2" rx="1.8" fill="currentColor" />
+              <path d="M22.6 4.3C23.4 4.6 23.4 7.4 22.6 7.7" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.3" stroke-linecap="round" />
+            </svg>
+          </div>
+        </header>
+
+        <!-- ==================================================================
+             MAIN HOME STAGE (Clock + 2 Concentric Squircles + Airy Favorites)
+             ================================================================== -->
+        <div class="home-stage" id="homeStage">
+          <div>
+            <!-- Clock Header (Tap cycles SF Spatial / Dot-Matrix Hybrid / Segundos) -->
+            <div class="clock-section" id="clockSection" role="button" tabindex="0" aria-label="Reloj principal, toca para alternar estilo">
+              <div class="date-eyebrow">
+                <span class="date-dot"></span>
+                <span id="dateLabel">DOMINGO 27 DE DICIEMBRE</span>
+              </div>
+              <div class="hero-clock-row">
+                <div class="hero-clock" id="heroClock">09<span class="clock-colon">:</span>41</div>
+                <span class="clock-sec-pill" id="clockSeconds">:28</span>
+              </div>
+            </div>
+
+            <!-- 2 Symmetric Concentric Glass Squircles (24px radius, 10px gap) -->
+            <div class="bento-grid">
+              <!-- Left Tile: Clima -->
+              <button type="button" class="glass-squircle" id="weatherTile" aria-label="Abrir detalles del clima en Madrid">
+                <div class="squircle-top">
+                  <span class="weather-temp">18°</span>
+                  <span class="weather-glyph-wrap" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path class="cloud-drift" d="M6.8 15.5H16.6A3.9 3.9 0 0 0 17.1 7.8A5.2 5.2 0 0 0 7.1 6.7A3.8 3.8 0 0 0 6.8 15.5Z" />
+                      <line class="rain-drop" x1="8.5" y1="18" x2="7.5" y2="20.4" />
+                      <line class="rain-drop d2" x1="12.4" y1="18" x2="11.4" y2="20.4" />
+                      <line class="rain-drop d3" x1="16.2" y1="18" x2="15.2" y2="20.4" />
+                    </svg>
+                  </span>
+                </div>
+                <div class="weather-meta">
+                  <span class="tile-primary-line">Madrid · Lluvia 16h</span>
+                  <span class="tile-secondary-line">MÁX 20° · MÍN 11°</span>
+                </div>
+              </button>
+
+              <!-- Right Tile: Energía & Audio -->
+              <div class="glass-squircle" id="energyTile" role="button" tabindex="0" aria-label="Abrir panel de energía y audio Bluetooth">
+                <div class="squircle-top">
+                  <div class="energy-ring-box" aria-label="Batería al 84 por ciento">
+                    <svg class="energy-ring-svg" viewBox="0 0 46 46" fill="none">
+                      <circle class="energy-ring-track" cx="23" cy="23" r="19" stroke-width="3.2" />
+                      <circle class="energy-ring-fill" cx="23" cy="23" r="19" stroke-width="3.2" stroke-dasharray="119.38" stroke-dashoffset="19.1" />
+                    </svg>
+                    <span class="energy-pct-text">84%</span>
+                  </div>
+
+                  <button type="button" class="mini-play-btn" id="miniPlayBtn" aria-label="Reproducir o pausar música">
+                    <svg id="miniPlaySvg" class="play-triangle-nudge" width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                      <path d="M4 2.8L13.2 8L4 13.2V2.8Z" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="bt-audio-footer">
+                  <div class="bt-chip-row">
+                    <span class="bt-live-dot"></span>
+                    <span id="btHeadline">Ear (a) · 90%</span>
+                  </div>
+                  <span class="tile-secondary-line" id="btSubline">AUDIO LISTO · LDAC</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Airy Favorites List -->
+          <nav class="favorites-section" id="favoritesList" aria-label="Aplicaciones favoritas"></nav>
+        </div>
+
+        <!-- ==================================================================
+             IN-PLACE TRANSLUCENT A–Z APP STREAM
+             ================================================================== -->
+        <section class="az-stream-overlay" id="azStreamOverlay" aria-label="Índice alfabético de aplicaciones">
+          <div class="az-top-bar">
+            <button type="button" class="az-back-pill" id="azCloseBtn">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 3.5L5.5 8L10 12.5" />
+              </svg>
+              <span>Inicio</span>
+            </button>
+            <span class="az-gesture-status" id="azGestureStatus">A–Z · Desliza ← para abrir</span>
+          </div>
+          <div class="az-scroll-list" id="azScrollList"></div>
+        </section>
+
+        <!-- ==================================================================
+             RIGHT-EDGE iOS HAPTIC OPTICAL SCRUBBER + CURVED WAVE + LOUPE
+             ================================================================== -->
+        <div class="az-frosted-loupe" id="azLoupe" aria-hidden="true">
+          <span class="az-loupe-char" id="azLoupeChar">A</span>
+          <span class="az-loupe-count" id="azLoupeCount">3 apps</span>
+        </div>
+
+        <div class="az-rail-hitzone" id="azRailHitzone" role="slider" aria-label="Barra alfabética A a Z" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0" tabindex="0">
+          <div class="az-pill-track" id="azPillTrack"></div>
+        </div>
+
+        <!-- Torch Intensity HUD Pill -->
+        <div class="torch-hud-pill" id="torchHudPill" aria-live="polite">LINTERNA · OFF</div>
+
+        <!-- ==================================================================
+             iOS × NOTHING FLOATING GLASS DOCK (IA · Linterna · Calculadora)
+             ================================================================== -->
+        <div class="floating-dock-wrap">
+          <div class="floating-glass-dock" role="toolbar" aria-label="Dock inferior de acciones rápidas">
+            <!-- Actuator 1: IA -->
+            <button type="button" class="dock-actuator" id="dockIaBtn" aria-label="Abrir Asistente de Inteligencia Espacial">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3L14.2 9.8L21 12L14.2 14.2L12 21L9.8 14.2L3 12L9.8 9.8L12 3Z" />
+              </svg>
+              <span>IA</span>
+            </button>
+
+            <!-- Actuator 2: Linterna (Hold-to-glow + Tap toggle) -->
+            <button type="button" class="dock-actuator" id="dockTorchBtn" aria-pressed="false" aria-label="Linterna: toca para encender o mantén pulsado para regular intensidad">
+              <span class="torch-fill-meter" id="torchFillMeter"></span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H16L14.5 9V20A1.5 1.5 0 0 1 13 21.5H11A1.5 1.5 0 0 1 9.5 20V9L8 3Z" />
+                <line x1="8.5" y1="6.5" x2="15.5" y2="6.5" />
+                <circle cx="12" cy="13.5" r="1" fill="currentColor" />
+              </svg>
+              <span id="dockTorchLabel">Linterna</span>
+            </button>
+
+            <!-- Actuator 3: Calculadora -->
+            <button type="button" class="dock-actuator" id="dockCalcBtn" aria-label="Abrir Calculadora Esmerilada">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4.5" y="3" width="15" height="18" rx="3.5" />
+                <line x1="8" y1="7.5" x2="16" y2="7.5" />
+                <circle cx="8.8" cy="12" r="0.8" fill="currentColor" />
+                <circle cx="12" cy="12" r="0.8" fill="currentColor" />
+                <circle cx="15.2" cy="12" r="0.8" fill="currentColor" />
+                <circle cx="8.8" cy="16" r="0.8" fill="currentColor" />
+                <circle cx="12" cy="16" r="0.8" fill="currentColor" />
+                <circle cx="15.2" cy="16" r="0.8" fill="currentColor" />
+              </svg>
+              <span>Cálculo</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ios-home-bar" aria-hidden="true"></div>
+
+        <!-- ==================================================================
+             DYNAMIC FROSTED GLASS MODAL SCRIM & SHEET CONTAINER
+             ================================================================== -->
+        <div class="spatial-scrim" id="spatialScrim" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+          <div class="spatial-sheet" id="spatialSheet"></div>
+        </div>
+
+        <!-- ==================================================================
+             SPRING APP LAUNCH PREVIEW WINDOW
+             ================================================================== -->
+        <div class="app-launch-window" id="appLaunchWindow" aria-hidden="true">
+          <div style="text-align:center; margin-top: 72px; display:flex; flex-direction:column; align-items:center; gap:8px;">
+            <div class="launched-hero-badge" id="launchedBadge">WA</div>
+            <span class="sheet-eyebrow">AURA SPATIAL LAUNCH · 144 HZ</span>
+            <h2 style="font-size:26px; font-weight:400; letter-spacing:-0.03em;" id="launchedTitle">WhatsApp</h2>
+            <p style="font-size:13px; color:var(--ink-secondary); max-width:240px; line-height:1.5;" id="launchedSub">
+              Ventana óptica abierta con muelle críticamente amortiguado.
+            </p>
+          </div>
+
+          <button type="button" class="home-indicator-pill" id="closeLaunchedAppBtn">
+            Volver al Inicio
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ======================================================================
+         1. DATA: SPANISH FAVORITES, NOTIFICATIONS & COMPLETE A-Z CATALOG (26/26)
+         ====================================================================== */
+      const FAVORITES = [
+        {
+          id: 'whatsapp',
+          name: 'WhatsApp',
+          code: 'WA',
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.8A8.5 8.5 0 0 1 7.8 19.2L3.5 20.5L4.8 16.2A8.5 8.5 0 1 1 20.5 11.8Z"/><path d="M9.4 9.6C9.9 11.4 11.3 12.8 13.1 13.3L14.4 12.2C14.7 11.9 15.1 11.9 15.5 12.1L17 12.9"/></svg>`,
+          notifications: [
+            { id: 'w1', sender: 'Lucía Martín', time: 'Ahora', body: '¿Nos vemos a las 18:30 en Malasaña antes de que arrecie la lluvia?' },
+            { id: 'w2', sender: 'Estudio Diseño', time: 'hace 6 min', body: 'El prototipo Liquid Glass a 144 Hz ya está aprobado por el equipo.' },
+            { id: 'w3', sender: 'Carlos · Música', time: 'hace 19 min', body: 'Te pasé la sesión en FLAC para probar los Ear (a).' }
+          ]
+        },
+        {
+          id: 'mensajes',
+          name: 'Mensajes',
+          code: 'MS',
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A3.5 3.5 0 0 1 7.5 3H16.5A3.5 3.5 0 0 1 20 6.5V13.5A3.5 3.5 0 0 1 16.5 17H9L4.5 20.5V16.8A3.5 3.5 0 0 1 4 15V6.5Z"/></svg>`,
+          notifications: [
+            { id: 'm1', sender: 'Correos Express', time: 'hace 12 min', body: 'Tu entrega programada llegará hoy entre las 16:00 y las 17:30.' }
+          ]
+        },
+        {
+          id: 'fotos',
+          name: 'Fotos',
+          code: 'FT',
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4 16.5L8.8 12.2L13.2 16L16.2 13.4L20 16.8"/></svg>`,
+          notifications: []
+        },
+        {
+          id: 'notas',
+          name: 'Notas',
+          code: 'NT',
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5H15L19 7.5V18.5A2 2 0 0 1 17 20.5H6.5A2 2 0 0 1 4.5 18.5V5.5A2 2 0 0 1 6.5 3.5Z"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="13.5" y2="15"/></svg>`,
+          notifications: [
+            { id: 'n1', sender: 'Recordatorio fijado', time: '16:00', body: 'Revisar curva óptica y radios concéntricos de Aura Lanzador.' },
+            { id: 'n2', sender: 'Lista compartida', time: 'Ayer', body: 'Elena añadió 2 artículos a "Escapada de invierno".' }
+          ]
+        },
+        {
+          id: 'mapas',
+          name: 'Mapas',
+          code: 'MP',
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 19 20 12 16.2 5 20 12 3"/></svg>`,
+          notifications: []
+        },
+        {
+          id: 'calendario',
+          name: 'Calendario',
+          code: 'CL',
+          icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><line x1="8" y1="3" x2="8" y2="6.5"/><line x1="16" y1="3" x2="16" y2="6.5"/><line x1="3.5" y1="9.5" x2="20.5" y2="9.5"/></svg>`,
+          notifications: []
+        }
+      ];
+
+      /* Every single letter A through Z has Spanish entries so 1:1 scrubbing never stalls */
+      const AZ_CATALOG = {
+        A: ['Ajustes', 'Archivos', 'Atajos', 'Aura Studio'],
+        B: ['Banco Santander', 'Bizum', 'Bolsa', 'Brújula'],
+        C: ['Calendario', 'Cámara', 'Cartera', 'Clima'],
+        D: ['DeepSeek', 'Diccionario', 'Documentos'],
+        E: ['Ear (audio)', ' Editorial', 'Entrenamiento'].map(s => s.trim()),
+        F: ['Fotos', 'Frecuencia'],
+        G: ['Galería RAW', 'Gemini', 'Grabadora'],
+        H: ['Hábitos', 'Hogar'],
+        I: ['iCloud Drive', 'Idiomas'],
+        J: ['Juegos', 'Jornada'],
+        K: ['Kindle', 'Komoot'],
+        L: ['Libros', 'Lupa Óptica'],
+        M: ['Mail', 'Mapas', 'Mensajes', 'Música'],
+        N: ['Navegador', 'Notas', 'Nothing X'],
+        O: ['Obsidian', 'Onda Sonora'],
+        P: ['Perplexity', 'Podcasts', 'Privacidad'],
+        Q: ['QR Escáner', 'Química'],
+        R: ['Recordatorios', 'Reloj', 'Renfe'],
+        S: ['Salud', 'Safari', 'Spotify'],
+        T: ['Teléfono', 'Telegram', 'Tiempo', 'Traductor'],
+        U: ['Uber', 'Utilidades'],
+        V: ['Vídeos', 'Voz y Dictado'],
+        W: ['Wallapop', 'WhatsApp'],
+        X: ['X (Noticias)', 'Xataka'],
+        Y: ['YouTube', 'YouTube Music'],
+        Z: ['Zalando', 'Zoom']
+      };
+
+      const LETTERS = Object.keys(AZ_CATALOG); // 26 exact letters A..Z
+
+      /* ======================================================================
+         2. DOM REFERENCES & STATE
+         ====================================================================== */
+      const htmlEl = document.documentElement;
+      const phoneScreen = document.getElementById('phoneScreen');
+      const favoritesList = document.getElementById('favoritesList');
+      const azPillTrack = document.getElementById('azPillTrack');
+      const azRailHitzone = document.getElementById('azRailHitzone');
+      const azScrollList = document.getElementById('azScrollList');
+      const azLoupe = document.getElementById('azLoupe');
+      const azLoupeChar = document.getElementById('azLoupeChar');
+      const azLoupeCount = document.getElementById('azLoupeCount');
+      const azGestureStatus = document.getElementById('azGestureStatus');
+      const azCloseBtn = document.getElementById('azCloseBtn');
+      const spatialScrim = document.getElementById('spatialScrim');
+      const spatialSheet = document.getElementById('spatialSheet');
+      const appLaunchWindow = document.getElementById('appLaunchWindow');
+      const launchedBadge = document.getElementById('launchedBadge');
+      const launchedTitle = document.getElementById('launchedTitle');
+      const launchedSub = document.getElementById('launchedSub');
+      const flashlightBeam = document.getElementById('flashlightBeam');
+      const torchHudPill = document.getElementById('torchHudPill');
+      const torchFillMeter = document.getElementById('torchFillMeter');
+      const dockTorchBtn = document.getElementById('dockTorchBtn');
+      const dockTorchLabel = document.getElementById('dockTorchLabel');
+
+      let musicPlaying = false;
+      let clockFaceIndex = 0; // 0 = SF Spatial Light, 1 = Nothing Dot-Matrix Hybrid, 2 = Editorial Segundos
+      let activeLetterIdx = 0;
+      let torchLevel = 0; // 0..100
+      let audioCtx = null;
+
+      /* Subtle Web Audio haptic tick (safe fallback if browser blocks before gesture) */
+      function playHapticTick(freq = 190, gainVal = 0.018) {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.018);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.02);
+        } catch (_) {}
+      }
+
+      /* ======================================================================
+         3. LIVING ARCHITECTURAL DOT-MATRIX CAUSTIC WALLPAPER (Canvas)
+         ====================================================================== */
+      const canvas = document.getElementById('causticCanvas');
+      const ctx = canvas.getContext('2d');
+      let cw = 380;
+      let ch = 840;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = phoneScreen.clientWidth || 380;
+        ch = phoneScreen.clientHeight || 840;
+        canvas.width = cw * dpr;
+        canvas.height = ch * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      function renderWallpaper(t) {
+        const time = t * 0.00055;
+        const isPearl = htmlEl.getAttribute('data-wallpaper') === 'pearl';
+        ctx.clearRect(0, 0, cw, ch);
+
+        /* Drifting architectural monochrome light ribbon for genuine glass refraction */
+        const cx1 = cw * (0.35 + 0.24 * Math.sin(time * 0.9));
+        const cy1 = ch * (0.28 + 0.16 * Math.cos(time * 0.7));
+        const cx2 = cw * (0.68 + 0.22 * Math.cos(time * 0.65));
+        const cy2 = ch * (0.66 + 0.18 * Math.sin(time * 0.85));
+
+        const g1 = ctx.createRadialGradient(cx1, cy1, 8, cx1, cy1, 195);
+        if (isPearl) {
+          g1.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+          g1.addColorStop(0.55, 'rgba(186, 198, 222, 0.34)');
+          g1.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        } else {
+          g1.addColorStop(0, 'rgba(225, 234, 255, 0.20)');
+          g1.addColorStop(0.55, 'rgba(155, 170, 205, 0.08)');
+          g1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        }
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, cw, ch);
+
+        const g2 = ctx.createRadialGradient(cx2, cy2, 10, cx2, cy2, 210);
+        if (isPearl) {
+          g2.addColorStop(0, 'rgba(164, 178, 204, 0.42)');
+          g2.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        } else {
+          g2.addColorStop(0, 'rgba(205, 216, 240, 0.16)');
+          g2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        }
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, cw, ch);
+
+        /* Nothing Dot-Matrix Caustic Wave Field */
+        const step = 18;
+        for (let y = 24; y < ch - 16; y += step) {
+          for (let x = 18; x < cw - 14; x += step) {
+            const d1 = Math.hypot(x - cx1, y - cy1);
+            const d2 = Math.hypot(x - cx2, y - cy2);
+            const wave =
+              Math.sin(d1 * 0.032 - time * 2.4) * 0.5 +
+              Math.cos(d2 * 0.028 - time * 1.9) * 0.5;
+            const norm = Math.max(0, (wave + 1) * 0.5);
+            const alpha = isPearl
+              ? 0.04 + Math.pow(norm, 2.4) * 0.20
+              : 0.035 + Math.pow(norm, 2.4) * 0.22;
+            const radius = 0.75 + Math.pow(norm, 2.2) * 1.15;
+
+            ctx.fillStyle = isPearl
+              ? `rgba(22, 28, 42, ${alpha.toFixed(3)})`
+              : `rgba(242, 246, 255, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        requestAnimationFrame(renderWallpaper);
+      }
+      requestAnimationFrame(renderWallpaper);
+
+      /* ======================================================================
+         4. CLOCK & MUSIC STATE
+         ====================================================================== */
+      const heroClock = document.getElementById('heroClock');
+      const clockSeconds = document.getElementById('clockSeconds');
+      const statusClock = document.getElementById('statusClock');
+
+      function updateLiveClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        heroClock.innerHTML = `${hh}<span class="clock-colon">:</span>${mm}`;
+        clockSeconds.textContent = `:${ss}`;
+        statusClock.textContent = `${now.getHours()}:${mm}`;
+      }
+      updateLiveClock();
+      setInterval(updateLiveClock, 1000);
+
+      document.getElementById('clockSection').addEventListener('click', () => {
+        clockFaceIndex = (clockFaceIndex + 1) % 3;
+        playHapticTick(240, 0.02);
+        heroClock.classList.toggle('face-dot', clockFaceIndex === 1);
+        clockSeconds.classList.toggle('visible', clockFaceIndex === 2);
+      });
+
+      function setMusicState(active) {
+        musicPlaying = active;
+        htmlEl.setAttribute('data-music', active ? 'on' : 'off');
+        document.getElementById('btnMusicOff').setAttribute('aria-pressed', String(!active));
+        document.getElementById('btnMusicOn').setAttribute('aria-pressed', String(active));
+
+        const miniPlaySvg = document.getElementById('miniPlaySvg');
+        const btHeadline = document.getElementById('btHeadline');
+        const btSubline = document.getElementById('btSubline');
+
+        if (active) {
+          miniPlaySvg.classList.remove('play-triangle-nudge');
+          miniPlaySvg.innerHTML = `<rect x="3.5" y="3" width="3.2" height="10" rx="1.2"/><rect x="9.3" y="3" width="3.2" height="10" rx="1.2"/>`;
+          btHeadline.textContent = 'Fred again.. — Delilah';
+          btSubline.textContent = 'EAR (A) 90% · REPRODUCIENDO';
+        } else {
+          miniPlaySvg.classList.add('play-triangle-nudge');
+          miniPlaySvg.innerHTML = `<path d="M4 2.8L13.2 8L4 13.2V2.8Z"/>`;
+          btHeadline.textContent = 'Ear (a) · 90%';
+          btSubline.textContent = 'AUDIO LISTO · LDAC';
+        }
+      }
+
+      document.getElementById('miniPlayBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        playHapticTick(260, 0.025);
+        setMusicState(!musicPlaying);
+      });
+
+      /* ======================================================================
+         5. RENDER FAVORITES LIST & FROSTED NOTIFICATION STACK (Swipe-to-Dismiss)
+         ====================================================================== */
+      function renderFavorites() {
+        favoritesList.innerHTML = '';
+        FAVORITES.forEach((app) => {
+          const row = document.createElement('div');
+          row.className = 'fav-row';
+          row.setAttribute('role', 'button');
+          row.setAttribute('tabindex', '0');
+
+          const count = app.notifications.length;
+          row.innerHTML = `
+            <div class="fav-left">
+              <span class="app-frosted-badge" aria-hidden="true">${app.icon}</span>
+              <span class="app-label">${app.name}</span>
+            </div>
+            ${count > 0 ? `<button type="button" class="notif-pill" data-notif-app="${app.id}" aria-label="${count} notificaciones de ${app.name}">${count}</button>` : ''}
+          `;
+
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('.notif-pill')) return;
+            launchAppSpring(app.name, app.code, 'Apertura directa desde Favoritos con óptica Liquid Glass.');
+          });
+
+          const pill = row.querySelector('.notif-pill');
+          if (pill) {
+            pill.addEventListener('click', (e) => {
+              e.stopPropagation();
+              playHapticTick(280, 0.022);
+              openNotificationStack(app);
+            });
+          }
+
+          favoritesList.appendChild(row);
+        });
+      }
+      renderFavorites();
+
+      function openNotificationStack(app) {
+        if (!app.notifications.length) return;
+        const cardsHtml = app.notifications.map((n) => `
+          <article class="notif-card" data-notif-id="${n.id}">
+            <div class="notif-card-top">
+              <span>${n.sender}</span>
+              <span class="notif-time">${n.time}</span>
+            </div>
+            <p class="notif-body">${n.body}</p>
+          </article>
+        `).join('');
+
+        openSpatialSheet(`
+          <div class="sheet-grabber"></div>
+          <div class="sheet-header">
+            <div class="sheet-title-group">
+              <span class="sheet-eyebrow">PILA ESMERILADA iOS · ${app.notifications.length} ACTIVAS</span>
+              <h3 class="sheet-title" id="sheetTitle">${app.name}</h3>
+            </div>
+            <button type="button" class="sheet-close-btn" data-close-sheet aria-label="Cerrar">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4L12 12M12 4L4 12"/></svg>
+            </button>
+          </div>
+          <div class="notif-stack-list" id="notifStackList">${cardsHtml}</div>
+          <span class="swipe-hint">← DESLIZA UNA TARJETA PARA DESCARTARLA →</span>
+        `);
+
+        /* Attach real pointer horizontal swipe-to-dismiss on each card */
+        spatialSheet.querySelectorAll('.notif-card').forEach((card) => {
+          let startX = 0;
+          let dx = 0;
+          let activeId = null;
+
+          card.addEventListener('pointerdown', (e) => {
+            activeId = e.pointerId;
+            startX = e.clientX;
+            dx = 0;
+            card.classList.add('dragging');
+            card.setPointerCapture(e.pointerId);
+          });
+
+          card.addEventListener('pointermove', (e) => {
+            if (e.pointerId !== activeId) return;
+            dx = e.clientX - startX;
+            const rot = dx * 0.025;
+            const alpha = Math.max(0.25, 1 - Math.abs(dx) / 220);
+            card.style.transform = `translate3d(${dx}px, 0, 0) rotate(${rot}deg)`;
+            card.style.opacity = String(alpha);
+          });
+
+          const finishSwipe = (e) => {
+            if (e.pointerId !== activeId) return;
+            card.classList.remove('dragging');
+            activeId = null;
+            if (Math.abs(dx) > 78) {
+              playHapticTick(170, 0.025);
+              const dir = dx > 0 ? 340 : -340;
+              card.style.transform = `translate3d(${dir}px, 0, 0)`;
+              card.style.opacity = '0';
+              const notifId = card.getAttribute('data-notif-id');
+              app.notifications = app.notifications.filter((item) => item.id !== notifId);
+              renderFavorites();
+              setTimeout(() => {
+                card.remove();
+                const eyebrow = spatialSheet.querySelector('.sheet-eyebrow');
+                if (eyebrow) eyebrow.textContent = `PILA ESMERILADA iOS · ${app.notifications.length} ACTIVAS`;
+                if (app.notifications.length === 0) closeSpatialSheet();
+              }, 200);
+            } else {
+              card.style.transform = '';
+              card.style.opacity = '';
+            }
+          };
+
+          card.addEventListener('pointerup', finishSwipe);
+          card.addEventListener('pointercancel', finishSwipe);
+        });
+      }
+
+      /* ======================================================================
+         6. SIGNATURE FIXED A–Z GESTURE (Curved Wave + Loupe + 1-Gesture Launch)
+         ====================================================================== */
+      const letterNodeEls = [];
+      const sectionEls = {};
+
+      function buildAzExperience() {
+        azPillTrack.innerHTML = '';
+        azScrollList.innerHTML = '';
+
+        LETTERS.forEach((letter, idx) => {
+          /* Rail Node */
+          const node = document.createElement('span');
+          node.className = 'az-letter-node';
+          node.textContent = letter;
+          azPillTrack.appendChild(node);
+          letterNodeEls.push(node);
+
+          /* In-place Translucent Stream Section */
+          const sec = document.createElement('div');
+          sec.className = 'az-letter-section';
+          sec.dataset.letter = letter;
+          sec.dataset.index = String(idx);
+
+          const apps = AZ_CATALOG[letter];
+          const rowsHtml = apps.map((appName) => {
+            const initials = appName
+              .split(/\s+/)
+              .map((w) => w[0])
+              .join('')
+              .slice(0, 2)
+              .toUpperCase();
+            return `
+              <div class="az-app-row" data-app-name="${appName}" data-app-code="${initials}" role="button" tabindex="0">
+                <div class="az-row-left">
+                  <span class="az-badge-sm">${initials}</span>
+                  <span class="az-app-name">${appName}</span>
+                </div>
+                <span class="az-launch-tag">Soltar · Abrir</span>
+              </div>
+            `;
+          }).join('');
+
+          sec.innerHTML = `
+            <div class="az-section-header">${letter}</div>
+            ${rowsHtml}
+          `;
+
+          sec.querySelectorAll('.az-app-row').forEach((rowEl) => {
+            rowEl.addEventListener('click', () => {
+              launchAppSpring(
+                rowEl.dataset.appName,
+                rowEl.dataset.appCode,
+                'Iniciada desde el flujo alfabético translúcido A–Z.'
+              );
+            });
+          });
+
+          azScrollList.appendChild(sec);
+          sectionEls[letter] = sec;
+        });
+      }
+      buildAzExperience();
+
+      /* Continuous 1:1 Scrubbing + Curved Gaussian Optical Wave + Slide-Inward Target */
+      let railPointerId = null;
+      let slideTargetedRow = null;
+
+      function clearSlideTarget() {
+        if (slideTargetedRow) {
+          slideTargetedRow.classList.remove('slide-targeted');
+          slideTargetedRow = null;
+        }
+      }
+
+      function resetWaveNodes() {
+        letterNodeEls.forEach((node, i) => {
+          node.style.transform = 'translate3d(0, 0, 0) scale(1)';
+          node.classList.toggle('active', i === activeLetterIdx && phoneScreen.classList.contains('az-open'));
+        });
+        azLoupe.classList.remove('visible');
+      }
+
+      function updateAzScrub(clientX, clientY) {
+        const trackRect = azPillTrack.getBoundingClientRect();
+        const screenRect = phoneScreen.getBoundingClientRect();
+        const pad = 10;
+        const usableH = Math.max(1, trackRect.height - pad * 2);
+        const relY = clientY - (trackRect.top + pad);
+        const progress = Math.min(1, Math.max(0, relY / usableH));
+
+        /* Exact 1:1 letter index & sub-letter interpolation so A->Z never gets stuck */
+        const exactIdx = progress * (LETTERS.length - 1);
+        const newIdx = Math.round(exactIdx);
+        if (newIdx !== activeLetterIdx) {
+          activeLetterIdx = newIdx;
+          playHapticTick(180 + newIdx * 10, 0.015);
+          azRailHitzone.setAttribute('aria-valuenow', String(newIdx));
+        }
+
+        const activeLetter = LETTERS[activeLetterIdx];
+
+        /* 1. Curved Gaussian Optical Wave around thumb Y */
+        const sigma = 2.55;
+        const maxWaveShift = 46;
+        letterNodeEls.forEach((node, i) => {
+          const dist = Math.abs(i - exactIdx);
+          const bell = Math.exp(-(dist * dist) / (2 * sigma * sigma));
+          const shiftX = -bell * maxWaveShift;
+          const scale = 1 + bell * 0.58;
+          node.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0) scale(${scale.toFixed(3)})`;
+          node.classList.toggle('active', i === activeLetterIdx);
+        });
+
+        /* 2. Frosted Magnifying Loupe following thumb Y */
+        const clampedLoupeY = Math.min(
+          screenRect.height - 134,
+          Math.max(96, clientY - screenRect.top - 29)
+        );
+        azLoupeChar.textContent = activeLetter;
+        const count = AZ_CATALOG[activeLetter].length;
+        azLoupeCount.textContent = `${count} ${count === 1 ? 'app' : 'apps'}`;
+        azLoupe.classList.add('visible');
+
+        /* Horizontal distance from right rail center */
+        const railCenterX = trackRect.left + trackRect.width * 0.5;
+        const dx = clientX - railCenterX;
+        const isSlideInward = dx < -50;
+
+        azLoupe.style.transform = isSlideInward
+          ? `translate3d(-6px, ${clampedLoupeY.toFixed(1)}px, 0) scale(0.92)`
+          : `translate3d(0px, ${clampedLoupeY.toFixed(1)}px, 0) scale(1)`;
+
+        /* 3. Continuous 1:1 Stream Glide across every letter A through Z */
+        if (!isSlideInward) {
+          clearSlideTarget();
+          azGestureStatus.textContent = `${activeLetter} · Desliza ← para abrir`;
+          azGestureStatus.classList.remove('armed');
+
+          const floorIdx = Math.floor(exactIdx);
+          const ceilIdx = Math.min(LETTERS.length - 1, floorIdx + 1);
+          const frac = exactIdx - floorIdx;
+
+          const secA = sectionEls[LETTERS[floorIdx]];
+          const secB = sectionEls[LETTERS[ceilIdx]];
+          const maxScroll = Math.max(0, azScrollList.scrollHeight - azScrollList.clientHeight);
+
+          if (secA && secB) {
+            const targetScroll = secA.offsetTop + (secB.offsetTop - secA.offsetTop) * frac;
+            /* At bottom Z, ensure full scroll reach to the very last Z item */
+            const tailBoost = progress > 0.96 ? ((progress - 0.96) / 0.04) * 48 : 0;
+            azScrollList.scrollTop = Math.min(maxScroll, Math.max(0, targetScroll - 6 + tailBoost));
+          }
+        } else {
+          /* 4. Slide-Inward 1-Gesture Launch Target Lock (dx < -50px) */
+          const listRect = azScrollList.getBoundingClientRect();
+          const rows = azScrollList.querySelectorAll('.az-app-row');
+          let closestRow = null;
+          let minDist = Infinity;
+
+          rows.forEach((row) => {
+            const r = row.getBoundingClientRect();
+            if (r.bottom < listRect.top || r.top > listRect.bottom) return;
+            const centerY = r.top + r.height * 0.5;
+            const d = Math.abs(clientY - centerY);
+            if (d < minDist) {
+              minDist = d;
+              closestRow = row;
+            }
+          });
+
+          if (closestRow && closestRow !== slideTargetedRow) {
+            clearSlideTarget();
+            slideTargetedRow = closestRow;
+            slideTargetedRow.classList.add('slide-targeted');
+            playHapticTick(320, 0.022);
+          }
+
+          if (slideTargetedRow) {
+            azGestureStatus.textContent = `Soltar → ${slideTargetedRow.dataset.appName}`;
+            azGestureStatus.classList.add('armed');
+          }
+        }
+      }
+
+      azRailHitzone.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        closeSpatialSheet();
+        railPointerId = e.pointerId;
+        azRailHitzone.setPointerCapture(e.pointerId);
+        azRailHitzone.classList.add('dragging');
+        phoneScreen.classList.add('az-open');
+        updateAzScrub(e.clientX, e.clientY);
+      });
+
+      azRailHitzone.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== railPointerId) return;
+        e.preventDefault();
+        updateAzScrub(e.clientX, e.clientY);
+      });
+
+      function endAzGesture(e) {
+        if (e.pointerId !== railPointerId) return;
+        railPointerId = null;
+        azRailHitzone.classList.remove('dragging');
+
+        const trackRect = azPillTrack.getBoundingClientRect();
+        const railCenterX = trackRect.left + trackRect.width * 0.5;
+        const dx = e.clientX - railCenterX;
+
+        if (dx < -50 && slideTargetedRow) {
+          const appName = slideTargetedRow.dataset.appName;
+          const appCode = slideTargetedRow.dataset.appCode;
+          clearSlideTarget();
+          resetWaveNodes();
+          azGestureStatus.classList.remove('armed');
+          azGestureStatus.textContent = 'A–Z · Desliza ← para abrir';
+          phoneScreen.classList.remove('az-open');
+          launchAppSpring(appName, appCode, 'Lanzamiento en 1 solo gesto deslizando hacia dentro desde la onda A–Z.');
+        } else {
+          /* Settle A-Z stream cleanly at the chosen letter */
+          clearSlideTarget();
+          resetWaveNodes();
+          azGestureStatus.classList.remove('armed');
+          azGestureStatus.textContent = `Fijado en ${LETTERS[activeLetterIdx]} · Toca una app`;
+        }
+      }
+
+      azRailHitzone.addEventListener('pointerup', endAzGesture);
+      azRailHitzone.addEventListener('pointercancel', endAzGesture);
+
+      function closeAzOverlay() {
+        phoneScreen.classList.remove('az-open');
+        clearSlideTarget();
+        resetWaveNodes();
+      }
+
+      azCloseBtn.addEventListener('click', () => {
+        playHapticTick(210, 0.018);
+        closeAzOverlay();
+      });
+
+      /* Tap empty backdrop area in A-Z overlay closes back to Home */
+      document.getElementById('azStreamOverlay').addEventListener('click', (e) => {
+        if (e.target.id === 'azStreamOverlay' || e.target.id === 'azScrollList') {
+          closeAzOverlay();
+        }
+      });
+
+      /* ======================================================================
+         7. FROSTED GLASS SHEETS: CLIMA, ENERGÍA/AUDIO, IA & CALCULADORA
+         ====================================================================== */
+      function openSpatialSheet(htmlContent) {
+        spatialSheet.innerHTML = htmlContent;
+        spatialScrim.classList.add('open');
+        const closeBtn = spatialSheet.querySelector('[data-close-sheet]');
+        if (closeBtn) closeBtn.addEventListener('click', closeSpatialSheet);
+      }
+
+      function closeSpatialSheet() {
+        spatialScrim.classList.remove('open');
+        document.getElementById('dockIaBtn').classList.remove('active');
+        document.getElementById('dockCalcBtn').classList.remove('active');
+      }
+
+      spatialScrim.addEventListener('click', (e) => {
+        if (e.target === spatialScrim) closeSpatialSheet();
+      });
+
+      /* A. Clima Full Glass Sheet with Hourly Temperature Curve */
+      document.getElementById('weatherTile').addEventListener('click', () => {
+        playHapticTick(250, 0.02);
+        openSpatialSheet(`
+          <div class="sheet-grabber"></div>
+          <div class="sheet-header">
+            <div class="sheet-title-group">
+              <span class="sheet-eyebrow">MADRID · LLUVIA LIGERA A LAS 16:00</span>
+              <h3 class="sheet-title" id="sheetTitle">Pronóstico Espacial</h3>
+            </div>
+            <button type="button" class="sheet-close-btn" data-close-sheet aria-label="Cerrar">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4L12 12M12 4L4 12"/></svg>
+            </button>
+          </div>
+
+          <div class="sheet-inner-card">
+            <div class="weather-hero-strip">
+              <span class="weather-big-deg">18°</span>
+              <div style="text-align:right;">
+                <div style="font-size:14px; font-weight:500;">Nubosidad Variable</div>
+                <div style="font-family:var(--font-mono); font-size:11px; color:var(--ink-secondary);">SENSACIÓN 16° · MÁX 20° / MÍN 11°</div>
+              </div>
+            </div>
+
+            <!-- Smooth SVG Hourly Temperature Curve -->
+            <svg viewBox="0 0 300 84" width="100%" height="84" fill="none" aria-label="Curva de temperatura por horas">
+              <defs>
+                <linearGradient id="tempAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="currentColor" stop-opacity="0.24" />
+                  <stop offset="100%" stop-color="currentColor" stop-opacity="0.0" />
+                </linearGradient>
+              </defs>
+              <path d="M10 38 C55 20, 95 22, 135 44 C175 64, 225 56, 290 66 L290 80 L10 80 Z" fill="url(#tempAreaGrad)" />
+              <path d="M10 38 C55 20, 95 22, 135 44 C175 64, 225 56, 290 66" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <circle cx="10" cy="38" r="3.2" fill="currentColor" />
+              <circle cx="82" cy="24" r="3.2" fill="currentColor" />
+              <circle cx="152" cy="50" r="4" style="fill: var(--nothing-red);" />
+              <circle cx="222" cy="59" r="3.2" fill="currentColor" />
+              <circle cx="290" cy="66" r="3.2" fill="currentColor" />
+            </svg>
+
+            <div class="hourly-labels">
+              <span>12h · 18°</span>
+              <span>14h · 20°</span>
+              <span style="color:var(--nothing-red); font-weight:600;">16h · 16° ☂</span>
+              <span>19h · 14°</span>
+              <span>22h · 12°</span>
+            </div>
+          </div>
+
+          <div class="weather-stats-grid">
+            <div class="weather-stat-pill">
+              <span class="stat-k">Humedad</span>
+              <span class="stat-v">78%</span>
+            </div>
+            <div class="weather-stat-pill">
+              <span class="stat-k">Viento</span>
+              <span class="stat-v">14 km/h</span>
+            </div>
+            <div class="weather-stat-pill">
+              <span class="stat-k">Lluvia</span>
+              <span class="stat-v">70%</span>
+            </div>
+          </div>
+
+          <div class="sheet-inner-card" style="padding:12px 14px;">
+            <span class="stat-k">Consejo Contextual Aura</span>
+            <p style="font-size:12.5px; line-height:1.45; color:var(--ink-secondary);">
+              Frente húmedo entrando por el oeste a las 16:00. Lleva chubasquero ligero si sales por la tarde.
+            </p>
+          </div>
+        `);
+        const t = spatialSheet.querySelector('#sheetTitle');
+        if (t) t.textContent = 'Pronóstico Espacial';
+      });
+
+      /* B. Energía & Audio Bluetooth Sheet */
+      document.getElementById('energyTile').addEventListener('click', (e) => {
+        if (e.target.closest('#miniPlayBtn')) return;
+        playHapticTick(250, 0.02);
+        renderEnergyAudioSheet();
+      });
+
+      function renderEnergyAudioSheet() {
+        openSpatialSheet(`
+          <div class="sheet-grabber"></div>
+          <div class="sheet-header">
+            <div class="sheet-title-group">
+              <span class="sheet-eyebrow">ECOSISTEMA BLUETOOTH &amp; ENERGÍA</span>
+              <h3 class="sheet-title" id="sheetTitle">Audio &amp; Batería</h3>
+            </div>
+            <button type="button" class="sheet-close-btn" data-close-sheet aria-label="Cerrar">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4L12 12M12 4L4 12"/></svg>
+            </button>
+          </div>
+
+          <div class="sheet-inner-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:15px; font-weight:500;">${musicPlaying ? 'Fred again.. — Delilah' : 'Nothing Ear (a)'}</div>
+                <div style="font-family:var(--font-mono); font-size:11px; color:var(--ink-secondary);">
+                  ${musicPlaying ? 'ACTUAL LIFE 3 · LDAC 990 KBPS' : 'CONECTADO · CANCELACIÓN ADAPTATIVA'}
+                </div>
+              </div>
+              <span style="font-family:var(--font-mono); font-size:11px; color:var(--nothing-red);">${musicPlaying ? '● EN VIVO' : 'EN ESPERA'}</span>
+            </div>
+
+            <div class="media-transport-row">
+              <button type="button" class="transport-btn" id="sheetPrevBtn" aria-label="Anterior">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M3 3.5H4.6V12.5H3V3.5ZM5.5 8L13 3.5V12.5L5.5 8Z"/></svg>
+              </button>
+              <button type="button" class="transport-btn primary" id="sheetPlayToggle" aria-label="Reproducir o Pausar">
+                ${musicPlaying
+                  ? `<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="3" width="3.2" height="10" rx="1.2"/><rect x="9.3" y="3" width="3.2" height="10" rx="1.2"/></svg>`
+                  : `<svg class="play-triangle-nudge" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.8L13.2 8L4 13.2V2.8Z"/></svg>`
+                }
+              </button>
+              <button type="button" class="transport-btn" id="sheetNextBtn" aria-label="Siguiente">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M11.4 3.5H13V12.5H11.4V3.5ZM3 3.5L10.5 8L3 12.5V3.5Z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="sheet-inner-card">
+            <span class="stat-k">Niveles Reales de Energía</span>
+            <div class="device-battery-list">
+              <div class="device-bat-row">
+                <span>Edge 50 Ultra · 31 °C</span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <div class="device-bat-bar"><div class="device-bat-fill" style="width:84%;"></div></div>
+                  <span style="font-family:var(--font-mono); font-size:11.5px;">84%</span>
+                </div>
+              </div>
+              <div class="device-bat-row">
+                <span>Nothing Ear (a)</span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <div class="device-bat-bar"><div class="device-bat-fill" style="width:90%;"></div></div>
+                  <span style="font-family:var(--font-mono); font-size:11.5px;">90%</span>
+                </div>
+              </div>
+              <div class="device-bat-row">
+                <span>Estuche Carga</span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <div class="device-bat-bar"><div class="device-bat-fill" style="width:100%;"></div></div>
+                  <span style="font-family:var(--font-mono); font-size:11.5px;">100%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `);
+
+        const playToggle = spatialSheet.querySelector('#sheetPlayToggle');
+        if (playToggle) {
+          playToggle.addEventListener('click', () => {
+            playHapticTick(260, 0.024);
+            setMusicState(!musicPlaying);
+            renderEnergyAudioSheet();
+          });
+        }
+      }
+
+      /* C. Dock Actuator 1: Aura Spatial IA */
+      document.getElementById('dockIaBtn').addEventListener('click', () => {
+        playHapticTick(270, 0.022);
+        document.getElementById('dockIaBtn').classList.add('active');
+        const responses = {
+          resumen: 'Tienes 3 mensajes en WhatsApp (Lucía propone verse a las 18:30), 1 entrega de Correos Express entre las 16:00 y 17:30, y 2 notas pendientes.',
+          lluvia: 'En Madrid comenzará lluvia ligera a las 16:00 (16 °C). Tu ventana ideal para desplazarte sin paraguas es antes de las 15:40.',
+          foco: 'Modo Concentración Espacial listo: notificaciones silenciadas durante 45 min salvo contactos favoritos y música activa en Ear (a).'
+        };
+
+        openSpatialSheet(`
+          <div class="sheet-grabber"></div>
+          <div class="sheet-header">
+            <div class="sheet-title-group">
+              <span class="sheet-eyebrow">INTELIGENCIA ESPACIAL · GEMINI / DEEPSEEK</span>
+              <h3 class="sheet-title" id="sheetTitle">Asistente Aura</h3>
+            </div>
+            <button type="button" class="sheet-close-btn" data-close-sheet aria-label="Cerrar">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4L12 12M12 4L4 12"/></svg>
+            </button>
+          </div>
+
+          <div class="ia-prompt-chips">
+            <button type="button" class="ia-chip" data-prompt="resumen">Resumir notificaciones</button>
+            <button type="button" class="ia-chip" data-prompt="lluvia">Plan lluvia 16h</button>
+            <button type="button" class="ia-chip" data-prompt="foco">Activar modo foco</button>
+          </div>
+
+          <div class="ia-response-box" id="iaResponseBox">
+            ${responses.resumen}
+          </div>
+        `);
+
+        spatialSheet.querySelectorAll('.ia-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            playHapticTick(290, 0.018);
+            const key = chip.getAttribute('data-prompt');
+            const box = spatialSheet.querySelector('#iaResponseBox');
+            if (box && responses[key]) box.textContent = responses[key];
+          });
+        });
+      });
+
+      /* D. Dock Actuator 2: Linterna (Hold-to-Glow + Quick Tap Toggle) */
+      let torchHoldTimer = null;
+      let torchDidRamp = false;
+      let torchHudTimeout = null;
+
+      function applyTorchLevel(level, showHud = true) {
+        torchLevel = Math.max(0, Math.min(100, Math.round(level)));
+        const norm = torchLevel / 100;
+        flashlightBeam.style.opacity = String(norm);
+        torchFillMeter.style.transform = `scaleX(${norm})`;
+        dockTorchBtn.classList.toggle('active', torchLevel > 0);
+        dockTorchBtn.setAttribute('aria-pressed', String(torchLevel > 0));
+        dockTorchLabel.textContent = torchLevel > 0 ? `${torchLevel}%` : 'Linterna';
+
+        if (showHud) {
+          torchHudPill.textContent = torchLevel === 0
+            ? 'LINTERNA · OFF'
+            : torchLevel === 100
+              ? 'LINTERNA · MÁX 100%'
+              : `LINTERNA · ${torchLevel}%`;
+          torchHudPill.classList.add('visible');
+          clearTimeout(torchHudTimeout);
+          torchHudTimeout = setTimeout(() => {
+            torchHudPill.classList.remove('visible');
+          }, 1150);
+        }
+      }
+
+      dockTorchBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        torchDidRamp = false;
+        dockTorchBtn.setPointerCapture(e.pointerId);
+
+        let holdTicks = 0;
+        clearInterval(torchHoldTimer);
+        torchHoldTimer = setInterval(() => {
+          holdTicks += 1;
+          if (holdTicks >= 2) {
+            torchDidRamp = true;
+            const steps = [25, 50, 75, 100];
+            const stepIdx = Math.min(steps.length - 1, holdTicks - 2);
+            if (torchLevel !== steps[stepIdx]) {
+              playHapticTick(220 + stepIdx * 45, 0.022);
+              applyTorchLevel(steps[stepIdx], true);
+            }
+          }
+        }, 170);
+      });
+
+      function stopTorchHold() {
+        clearInterval(torchHoldTimer);
+        torchHoldTimer = null;
+        if (!torchDidRamp) {
+          playHapticTick(250, 0.022);
+          applyTorchLevel(torchLevel > 0 ? 0 : 100, true);
+        }
+      }
+
+      dockTorchBtn.addEventListener('pointerup', stopTorchHold);
+      dockTorchBtn.addEventListener('pointercancel', () => {
+        clearInterval(torchHoldTimer);
+        torchHoldTimer = null;
+      });
+
+      /* E. Dock Actuator 3: Frosted Glass Calculator Sheet */
+      document.getElementById('dockCalcBtn').addEventListener('click', () => {
+        playHapticTick(270, 0.022);
+        document.getElementById('dockCalcBtn').classList.add('active');
+
+        let current = '0';
+        let prev = null;
+        let operator = null;
+        let resetNext = false;
+
+        openSpatialSheet(`
+          <div class="sheet-grabber"></div>
+          <div class="sheet-header">
+            <div class="sheet-title-group">
+              <span class="sheet-eyebrow">PRECISIÓN ÓPTICA · CÁLCULO</span>
+              <h3 class="sheet-title" id="sheetTitle">Calculadora</h3>
+            </div>
+            <button type="button" class="sheet-close-btn" data-close-sheet aria-label="Cerrar">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4L12 12M12 4L4 12"/></svg>
+            </button>
+          </div>
+
+          <div class="calc-display-box">
+            <div class="calc-expr" id="calcExpr"></div>
+            <div class="calc-val" id="calcVal">0</div>
+          </div>
+
+          <div class="calc-grid">
+            <button type="button" class="calc-key op" data-k="AC">AC</button>
+            <button type="button" class="calc-key op" data-k="SIGN">±</button>
+            <button type="button" class="calc-key op" data-k="%">%</button>
+            <button type="button" class="calc-key op" data-k="÷">÷</button>
+
+            <button type="button" class="calc-key" data-k="7">7</button>
+            <button type="button" class="calc-key" data-k="8">8</button>
+            <button type="button" class="calc-key" data-k="9">9</button>
+            <button type="button" class="calc-key op" data-k="×">×</button>
+
+            <button type="button" class="calc-key" data-k="4">4</button>
+            <button type="button" class="calc-key" data-k="5">5</button>
+            <button type="button" class="calc-key" data-k="6">6</button>
+            <button type="button" class="calc-key op" data-k="−">−</button>
+
+            <button type="button" class="calc-key" data-k="1">1</button>
+            <button type="button" class="calc-key" data-k="2">2</button>
+            <button type="button" class="calc-key" data-k="3">3</button>
+            <button type="button" class="calc-key op" data-k="+">+</button>
+
+            <button type="button" class="calc-key span-2" data-k="0">0</button>
+            <button type="button" class="calc-key" data-k=".">,</button>
+            <button type="button" class="calc-key eq" data-k="=">=</button>
+          </div>
+        `);
+
+        const valEl = spatialSheet.querySelector('#calcVal');
+        const exprEl = spatialSheet.querySelector('#calcExpr');
+
+        function fmtEs(str) {
+          return String(str).replace('.', ',');
+        }
+
+        function compute(a, b, op) {
+          if (op === '+') return a + b;
+          if (op === '−') return a - b;
+          if (op === '×') return a * b;
+          if (op === '÷') return b === 0 ? 0 : a / b;
+          return b;
+        }
+
+        spatialSheet.querySelectorAll('.calc-key').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            playHapticTick(240, 0.016);
+            const k = btn.getAttribute('data-k');
+
+            if (/^\d$/.test(k)) {
+              if (current === '0' || resetNext) {
+                current = k;
+                resetNext = false;
+              } else if (current.length < 10) {
+                current += k;
+              }
+            } else if (k === '.') {
+              if (resetNext) {
+                current = '0.';
+                resetNext = false;
+              } else if (!current.includes('.')) {
+                current += '.';
+              }
+            } else if (k === 'AC') {
+              current = '0';
+              prev = null;
+              operator = null;
+              exprEl.textContent = '';
+            } else if (k === 'SIGN') {
+              current = String(parseFloat(current) * -1);
+            } else if (k === '%') {
+              current = String(parseFloat(current) / 100);
+            } else if (['+', '−', '×', '÷'].includes(k)) {
+              prev = parseFloat(current);
+              operator = k;
+              resetNext = true;
+              exprEl.textContent = `${fmtEs(prev)} ${operator}`;
+            } else if (k === '=' && operator && prev !== null) {
+              const b = parseFloat(current);
+              const res = Number(compute(prev, b, operator).toPrecision(10));
+              exprEl.textContent = `${fmtEs(prev)} ${operator} ${fmtEs(b)} =`;
+              current = String(res);
+              prev = null;
+              operator = null;
+              resetNext = true;
+            }
+            valEl.textContent = fmtEs(current);
+          });
+        });
+      });
+
+      /* ======================================================================
+         8. SPRING APP LAUNCH PREVIEW
+         ====================================================================== */
+      function launchAppSpring(name, code, subtitle) {
+        playHapticTick(310, 0.025);
+        launchedBadge.textContent = code;
+        launchedTitle.textContent = name;
+        launchedSub.textContent = subtitle;
+        appLaunchWindow.classList.add('open');
+        appLaunchWindow.setAttribute('aria-hidden', 'false');
+      }
+
+      document.getElementById('closeLaunchedAppBtn').addEventListener('click', () => {
+        playHapticTick(200, 0.018);
+        appLaunchWindow.classList.remove('open');
+        appLaunchWindow.setAttribute('aria-hidden', 'true');
+      });
+
+      /* ======================================================================
+         9. EXTERNAL STUDIO CONTROLS WIRING
+         ====================================================================== */
+      const btnObsidian = document.getElementById('btnObsidian');
+      const btnPearl = document.getElementById('btnPearl');
+      const btnMusicOff = document.getElementById('btnMusicOff');
+      const btnMusicOn = document.getElementById('btnMusicOn');
+      const btnSpeedNormal = document.getElementById('btnSpeedNormal');
+      const btnSpeedSlow = document.getElementById('btnSpeedSlow');
+
+      btnObsidian.addEventListener('click', () => {
+        htmlEl.setAttribute('data-wallpaper', 'obsidian');
+        btnObsidian.setAttribute('aria-pressed', 'true');
+        btnPearl.setAttribute('aria-pressed', 'false');
+      });
+
+      btnPearl.addEventListener('click', () => {
+        htmlEl.setAttribute('data-wallpaper', 'pearl');
+        btnPearl.setAttribute('aria-pressed', 'true');
+        btnObsidian.setAttribute('aria-pressed', 'false');
+      });
+
+      btnMusicOff.addEventListener('click', () => setMusicState(false));
+      btnMusicOn.addEventListener('click', () => setMusicState(true));
+
+      btnSpeedNormal.addEventListener('click', () => {
+        htmlEl.setAttribute('data-speed', '1');
+        btnSpeedNormal.setAttribute('aria-pressed', 'true');
+        btnSpeedSlow.setAttribute('aria-pressed', 'false');
+      });
+
+      btnSpeedSlow.addEventListener('click', () => {
+        htmlEl.setAttribute('data-speed', 'slow');
+        btnSpeedSlow.setAttribute('aria-pressed', 'true');
+        btnSpeedNormal.setAttribute('aria-pressed', 'false');
+      });
+    })();
+  </script>
+</body>
+</html>

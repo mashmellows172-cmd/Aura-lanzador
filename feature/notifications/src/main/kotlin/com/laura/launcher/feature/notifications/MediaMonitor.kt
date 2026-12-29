@@ -11,9 +11,13 @@ import android.media.session.PlaybackState
 import android.os.SystemClock
 import android.view.KeyEvent
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -41,22 +45,69 @@ class MediaMonitor @Inject constructor(
     private val _media = MutableStateFlow<ActiveMediaState?>(null)
     val media: StateFlow<ActiveMediaState?> = _media.asStateFlow()
 
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var activeController: MediaController? = null
+    private var sessionsListenerRegistered = false
+    @Volatile
+    private var lastArtworkKey: String? = null
+    @Volatile
+    private var cachedArtwork: Bitmap? = null
+
+    private val sessionsListener = MediaSessionManager.OnActiveSessionsChangedListener {
+        refresh()
+    }
+
+    private val controllerCallback = object : MediaController.Callback() {
+        override fun onPlaybackStateChanged(state: PlaybackState?) {
+            refresh()
+        }
+
+        override fun onMetadataChanged(metadata: MediaMetadata?) {
+            refresh()
+        }
+
+        override fun onSessionDestroyed() {
+            refresh()
+        }
+    }
+
+    init {
+        ensureSessionsListenerRegistered()
+    }
+
+    private fun ensureSessionsListenerRegistered() {
+        if (sessionsListenerRegistered) return
+        runCatching {
+            manager.addOnActiveSessionsChangedListener(sessionsListener, listenerComponent)
+            sessionsListenerRegistered = true
+        }
+    }
 
     fun refresh() {
+        ensureSessionsListenerRegistered()
         val controllers = runCatching { manager.getActiveSessions(listenerComponent) }.getOrNull().orEmpty()
         val chosen = controllers.firstOrNull {
             it.playbackState?.state == PlaybackState.STATE_PLAYING
         } ?: controllers.firstOrNull()
 
-        activeController = chosen
+        if (activeController?.sessionToken != chosen?.sessionToken) {
+            runCatching { activeController?.unregisterCallback(controllerCallback) }
+            activeController = chosen
+            if (chosen != null) {
+                runCatching { chosen.registerCallback(controllerCallback) }
+            }
+        }
         if (chosen == null) {
+            lastArtworkKey = null
+            cachedArtwork = null
             _media.value = null
             return
         }
         val meta = chosen.metadata
         val title = meta?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty()
         if (title.isBlank()) {
+            lastArtworkKey = null
+            cachedArtwork = null
             _media.value = null
             return
         }
@@ -73,11 +124,42 @@ class MediaMonitor @Inject constructor(
         }
         val rawArt = meta?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
             ?: meta?.getBitmap(MediaMetadata.METADATA_KEY_ART)
-        val artwork = rawArt?.let { bmp ->
-            if (bmp.width > 192 || bmp.height > 192) {
-                runCatching { Bitmap.createScaledBitmap(bmp, 192, 192, true) }.getOrNull() ?: bmp
-            } else {
-                bmp
+        val artKey = "$title|$artist|${chosen.packageName}|${rawArt?.generationId}"
+        val artwork: Bitmap? = when {
+            rawArt == null -> {
+                lastArtworkKey = artKey
+                cachedArtwork = null
+                null
+            }
+            artKey == lastArtworkKey -> cachedArtwork
+            rawArt.width <= 192 && rawArt.height <= 192 -> {
+                lastArtworkKey = artKey
+                cachedArtwork = rawArt
+                rawArt
+            }
+            else -> {
+                lastArtworkKey = artKey
+                cachedArtwork = null
+                val targetTitle = title
+                val targetArtist = artist
+                val targetPkg = chosen.packageName
+                scope.launch {
+                    val scaled = runCatching {
+                        Bitmap.createScaledBitmap(rawArt, 192, 192, true)
+                    }.getOrNull() ?: rawArt
+                    if (lastArtworkKey == artKey) {
+                        cachedArtwork = scaled
+                        val current = _media.value
+                        if (current != null &&
+                            current.title == targetTitle &&
+                            current.artist == targetArtist &&
+                            current.packageName == targetPkg
+                        ) {
+                            _media.value = current.copy(artwork = scaled)
+                        }
+                    }
+                }
+                null
             }
         }
         _media.value = ActiveMediaState(

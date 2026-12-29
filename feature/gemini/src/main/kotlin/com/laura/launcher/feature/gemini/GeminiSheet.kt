@@ -47,6 +47,9 @@ import com.laura.launcher.core.designsystem.components.DotMatrixText
 import com.laura.launcher.core.designsystem.theme.LocalNothingPalette
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.io.IOException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 
 data class ChatMessage(val isUser: Boolean, val text: String)
 
@@ -67,10 +70,26 @@ fun GeminiChatScreen(
 ) {
     val palette = LocalNothingPalette.current
     val scope = rememberCoroutineScope()
+    val isDeepSeek = model.startsWith("deepseek", ignoreCase = true)
+    val providerName = if (isDeepSeek) "DeepSeek" else "Gemini"
     val messages = remember { mutableStateListOf<ChatMessage>() }
     var input by remember { mutableStateOf("") }
     var keyDraft by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
+
+    fun friendlyError(error: Throwable): String = when (error) {
+        is SocketTimeoutException -> "Tiempo de espera agotado al conectar con $providerName. Intenta de nuevo."
+        is UnknownHostException -> "Sin conexión a internet. Verifica tu red e inténtalo de nuevo."
+        is IOException -> "Error de red al conectar con $providerName. Intenta de nuevo."
+        else -> {
+            val msg = error.message?.trim().orEmpty()
+            if (msg.isBlank() || msg.contains("{") || msg.contains("HTTP ", ignoreCase = true)) {
+                "No se pudo conectar con $providerName. Intenta de nuevo o toca 'APP OFICIAL'."
+            } else {
+                msg
+            }
+        }
+    }
 
     fun send(textToSend: String) {
         val clean = textToSend.trim()
@@ -84,7 +103,9 @@ fun GeminiChatScreen(
         input = ""
         loading = true
         scope.launch {
-            val finalPrompt = if (clean.contains("notificacion", ignoreCase = true)) {
+            val wantsNotifications = clean.contains("notificacion", ignoreCase = true) ||
+                clean.contains("notificación", ignoreCase = true)
+            val finalPrompt = if (wantsNotifications) {
                 "Responde en español, breve y directo.\n\n$clean\n\nNotificaciones actuales:\n${notificationSummaryProvider()}"
             } else {
                 "Responde en español, breve y directo.\n\n$clean"
@@ -94,7 +115,7 @@ fun GeminiChatScreen(
             messages.add(
                 ChatMessage(
                     isUser = false,
-                    text = res.getOrElse { "Error: ${it.message ?: "no se pudo conectar"}" },
+                    text = res.getOrElse { friendlyError(it) },
                 ),
             )
         }
@@ -159,7 +180,6 @@ fun GeminiChatScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val isDeepSeek = model.startsWith("deepseek", ignoreCase = true)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     DotMatrixSparkle()
                     DotMatrixText(
@@ -214,7 +234,7 @@ fun GeminiChatScreen(
                         .padding(12.dp),
                 ) {
                     Text(
-                        text = "CONEXIÓN DIRECTA DE GEMINI",
+                        text = if (isDeepSeek) "CONEXIÓN DIRECTA DE DEEPSEEK" else "CONEXIÓN DIRECTA DE GEMINI",
                         color = palette.accentRed,
                         fontFamily = FontFamily.Monospace,
                         fontSize = 10.sp,
@@ -222,7 +242,11 @@ fun GeminiChatScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Pega tu clave de Google AI Studio aquí para conversar al instante, o abre la app oficial.",
+                        text = if (isDeepSeek) {
+                            "Pega tu clave de DeepSeek (sk-...) aquí para conversar al instante, o abre la app oficial."
+                        } else {
+                            "Pega tu clave de Google AI Studio aquí para conversar al instante, o abre la app oficial."
+                        },
                         color = palette.textSecondary,
                         fontSize = 12.sp,
                     )
@@ -242,7 +266,7 @@ fun GeminiChatScreen(
                         ) {
                             if (keyDraft.isEmpty()) {
                                 Text(
-                                    text = "AIza...",
+                                    text = if (isDeepSeek) "sk-..." else "AIza...",
                                     color = palette.textSecondary,
                                     fontFamily = FontFamily.Monospace,
                                     fontSize = 12.sp,
@@ -364,7 +388,7 @@ fun GeminiChatScreen(
                 Box(modifier = Modifier.weight(1f)) {
                     if (input.isEmpty()) {
                         Text(
-                            text = "Pregunta a Gemini...",
+                            text = "Pregunta a $providerName...",
                             color = palette.textSecondary,
                             fontFamily = FontFamily.Monospace,
                             fontSize = 13.sp,

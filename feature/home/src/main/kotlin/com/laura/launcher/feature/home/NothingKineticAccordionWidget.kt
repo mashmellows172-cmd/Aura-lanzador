@@ -38,7 +38,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -84,15 +86,14 @@ import kotlin.math.sin
 
 const val WIDGET_ID_KINETIC_ACCORDION = "NOTHING_KINETIC_ACCORDION"
 
-private val NothingRed = Color(0xFFD71921)
 private val ChargingGreen = Color(0xFF22C55E)
 private val InfographicEaseOut = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 private val TabularNumStyle = TextStyle(fontFeatureSettings = "tnum")
 
-// Outer capsule = 24.dp; padding = 10.dp -> inner concentric cards = 14.dp; BT chips = 12.dp
-private val OuterCapsuleShape = RoundedCornerShape(24.dp)
+// Outer capsule = 26.dp; padding = 12.dp -> inner concentric modules = 14.dp; BT chips = 14.dp
+private val OuterCapsuleShape = RoundedCornerShape(26.dp)
 private val InnerCardShape = RoundedCornerShape(14.dp)
-private val DeviceChipShape = RoundedCornerShape(12.dp)
+private val DeviceChipShape = RoundedCornerShape(14.dp)
 private val PillShape = RoundedCornerShape(999.dp)
 
 /**
@@ -129,24 +130,6 @@ fun NothingKineticAccordionWidget(
     val weatherExpanded = activeTarget == "WEATHER"
     val batteryExpanded = activeTarget == "BATTERY"
 
-    val weatherWeight by animateFloatAsState(
-        targetValue = when {
-            weatherExpanded -> 3.0f
-            batteryExpanded -> 0.85f
-            else -> 1f
-        },
-        animationSpec = if (motion.isOff) tween(0) else spring(dampingRatio = 0.78f, stiffness = 420f),
-        label = "weatherWeight",
-    )
-    val batteryWeight by animateFloatAsState(
-        targetValue = when {
-            batteryExpanded -> 3.0f
-            weatherExpanded -> 0.85f
-            else -> 1f
-        },
-        animationSpec = if (motion.isOff) tween(0) else spring(dampingRatio = 0.78f, stiffness = 420f),
-        label = "batteryWeight",
-    )
     val azScaleY by animateFloatAsState(
         targetValue = if (isAzDragging) 0.86f else 1f,
         animationSpec = if (motion.isOff) tween(0) else spring(dampingRatio = 0.82f, stiffness = 500f),
@@ -158,28 +141,30 @@ fun NothingKineticAccordionWidget(
         label = "azAlpha",
     )
 
-    // Live animation tick for 9x7 LED dot-matrix canvases
-    val infinite = rememberInfiniteTransition(label = "nothingDots")
-    val animTick by infinite.animateFloat(
-        initialValue = 0f,
-        targetValue = 16f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = if (motion.isOff) 100000 else 3200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "dotTick",
-    )
-    val tickInt = animTick.toInt()
+    // Live animation tick for 9x7 LED dot-matrix canvases (paused when collapsed or motion.isOff; read inside Canvas only)
+    val anyExpanded = weatherExpanded || batteryExpanded
+    val animTickState: State<Float> = if (!motion.isOff && anyExpanded) {
+        val infinite = rememberInfiniteTransition(label = "nothingDots")
+        infinite.animateFloat(
+            initialValue = 0f,
+            targetValue = 16f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 3200, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "dotTick",
+        )
+    } else {
+        remember { mutableFloatStateOf(0f) }
+    }
+    val tickProvider: () -> Int = { animTickState.value.toInt() }
 
-    // Eased count-up numbers for live telemetry (rounded before formatting, tabular-nums)
+    // Smoothly animate live telemetry from real values (rounded before formatting, tabular-nums)
     val animatedTemp = remember { Animatable(weather.tempC.toFloat()) }
-    LaunchedEffect(weather.tempC, weatherExpanded, motion.isOff) {
+    LaunchedEffect(weather.tempC, motion.isOff) {
         if (motion.isOff) {
             animatedTemp.snapTo(weather.tempC.toFloat())
         } else {
-            if (weatherExpanded) {
-                animatedTemp.snapTo((weather.tempC - 5).toFloat())
-            }
             animatedTemp.animateTo(
                 targetValue = weather.tempC.toFloat(),
                 animationSpec = tween(durationMillis = 480, easing = InfographicEaseOut),
@@ -189,13 +174,10 @@ fun NothingKineticAccordionWidget(
     val displayTempC = animatedTemp.value.roundToInt()
 
     val animatedBattery = remember { Animatable(batteryFleet.phonePct.toFloat()) }
-    LaunchedEffect(batteryFleet.phonePct, batteryExpanded, motion.isOff) {
+    LaunchedEffect(batteryFleet.phonePct, motion.isOff) {
         if (motion.isOff) {
             animatedBattery.snapTo(batteryFleet.phonePct.toFloat())
         } else {
-            if (batteryExpanded) {
-                animatedBattery.snapTo((batteryFleet.phonePct - 18).coerceAtLeast(0).toFloat())
-            }
             animatedBattery.animateTo(
                 targetValue = batteryFleet.phonePct.toFloat(),
                 animationSpec = tween(durationMillis = 520, easing = InfographicEaseOut),
@@ -231,12 +213,11 @@ fun NothingKineticAccordionWidget(
         }
     }
 
-    // Subtle top specular sheen for machined glass capsules
+    // iOS × Nothing frosted glass specular sheen & 0.75dp top-lit rim
     val capsuleSpecularSheen = remember(palette.isDark) {
         Brush.verticalGradient(
             colors = listOf(
-                Color.White.copy(alpha = if (palette.isDark) 0.08f else 0.36f),
-                Color.White.copy(alpha = if (palette.isDark) 0.015f else 0.08f),
+                Color.White.copy(alpha = if (palette.isDark) 0.06f else 0.18f),
                 Color.Transparent,
             ),
         )
@@ -244,8 +225,21 @@ fun NothingKineticAccordionWidget(
     val expandedCardSheen = remember(palette.isDark) {
         Brush.verticalGradient(
             colors = listOf(
-                Color.White.copy(alpha = if (palette.isDark) 0.07f else 0.30f),
+                Color.White.copy(alpha = if (palette.isDark) 0.04f else 0.14f),
                 Color.Transparent,
+            ),
+        )
+    }
+    val specularRimBrush = remember(palette.glassBorderTop, palette.glassBorderBottom) {
+        Brush.verticalGradient(
+            colors = listOf(palette.glassBorderTop, palette.glassBorderBottom),
+        )
+    }
+    val activeRimBrush = remember(palette.accentRed, palette.glassBorderBottom) {
+        Brush.verticalGradient(
+            colors = listOf(
+                palette.accentRed.copy(alpha = 0.75f),
+                palette.glassBorderBottom,
             ),
         )
     }
@@ -273,42 +267,50 @@ fun NothingKineticAccordionWidget(
         return
     }
 
-    Row(
+    val capsuleRimBrush = if (weatherExpanded || batteryExpanded || isRainy || isLowBattery) {
+        activeRimBrush
+    } else {
+        specularRimBrush
+    }
+
+    // Unified iOS × Nothing Frosted Glass Capsule (26.dp outer, 12.dp padding -> 14.dp inner)
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .graphicsLayer {
                 scaleY = azScaleY
                 alpha = azAlpha
             }
-            .animateContentSize(motion.springSpec()),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top,
+            .shadow(
+                elevation = if (!palette.isDark) 4.dp else 0.dp,
+                shape = OuterCapsuleShape,
+                clip = false,
+            )
+            .clip(OuterCapsuleShape)
+            .background(palette.glassSurface)
+            .background(capsuleSpecularSheen)
+            .border(0.75.dp, capsuleRimBrush, OuterCapsuleShape)
+            .animateContentSize(motion.springSpec())
+            .padding(12.dp),
     ) {
-        // === CAPSULE 1: CLIMA DOT-MATRIX ===
-        val weatherBorder = if (weatherExpanded || isRainy) NothingRed else palette.border
-        Column(
+        // Unified Twin Header Bar — zero nested boxes, split by whisper-thin 0.5dp vertical hairline
+        Row(
             modifier = Modifier
-                .weight(weatherWeight)
-                .shadow(
-                    elevation = if (!palette.isDark) 4.dp else 0.dp,
-                    shape = OuterCapsuleShape,
-                    clip = false,
-                )
-                .clip(OuterCapsuleShape)
-                .background(palette.surface)
-                .background(capsuleSpecularSheen)
-                .border(1.dp, weatherBorder, OuterCapsuleShape)
-                .clickable {
-                    manualTarget = if (weatherExpanded) null else "WEATHER"
-                    onRefreshWeather()
-                }
-                .padding(10.dp),
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            // LEFT HALF: CLIMA DOT-MATRIX
             Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = if (batteryExpanded) 0.dp else 2.dp, vertical = 2.dp),
-                horizontalArrangement = if (batteryExpanded) Arrangement.Center else Arrangement.SpaceBetween,
+                    .weight(1f)
+                    .clip(InnerCardShape)
+                    .clickable {
+                        manualTarget = if (weatherExpanded) null else "WEATHER"
+                        onRefreshWeather()
+                    }
+                    .padding(start = 2.dp, end = 10.dp, top = 2.dp, bottom = 2.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
@@ -318,10 +320,10 @@ fun NothingKineticAccordionWidget(
                     if (showIcons) {
                         DotMatrixWeatherCanvas(
                             isRainy = isRainy,
-                            tick = tickInt,
+                            tickProvider = tickProvider,
                             onColor = palette.textPrimary,
                             offColor = palette.dotGrid,
-                            accentColor = NothingRed,
+                            accentColor = palette.accentRed,
                             modifier = Modifier.graphicsLayer {
                                 val s = weatherIconScale.value
                                 scaleX = s
@@ -329,81 +331,60 @@ fun NothingKineticAccordionWidget(
                             },
                         )
                     }
-                    if (!batteryExpanded) {
-                        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                            Text(
-                                text = buildAnnotatedString {
-                                    append(displayTempC.toString())
-                                    withStyle(SpanStyle(color = NothingRed)) { append("°") }
-                                },
-                                color = palette.textPrimary,
-                                fontFamily = monoFont,
-                                fontSize = if (weatherExpanded) 24.sp else 20.sp,
-                                fontWeight = FontWeight.Bold,
-                                style = TabularNumStyle,
-                                maxLines = 1,
-                            )
-                            Text(
-                                text = weather.conditionLabel.uppercase().take(12),
-                                color = if (isRainy) NothingRed else palette.textSecondary,
-                                fontFamily = monoFont,
-                                fontSize = 8.5.sp,
-                                letterSpacing = 1.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text(
+                            text = buildAnnotatedString {
+                                append(displayTempC.toString())
+                                withStyle(SpanStyle(color = palette.accentRed)) { append("°") }
+                            },
+                            color = palette.textPrimary,
+                            fontFamily = monoFont,
+                            fontSize = if (weatherExpanded) 22.sp else 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            style = TabularNumStyle,
+                            maxLines = 1,
+                        )
+                        Text(
+                            text = weather.conditionLabel.uppercase().take(12),
+                            color = if (isRainy || weatherExpanded) palette.accentRed else palette.textSecondary,
+                            fontFamily = monoFont,
+                            fontSize = 8.5.sp,
+                            letterSpacing = 1.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
-                if ((isRainy || weatherExpanded) && !batteryExpanded) {
+                if (isRainy || weatherExpanded) {
                     Box(
                         modifier = Modifier
-                            .size(6.dp)
+                            .size(5.dp)
                             .clip(CircleShape)
-                            .background(NothingRed),
+                            .background(palette.accentRed),
                     )
                 }
             }
 
-            AnimatedVisibility(
-                visible = weatherExpanded && !isAzDragging,
-                enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(180)),
-                exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
-            ) {
-                WeatherHardwareRadarPanel(
-                    weather = weather,
-                    isRainy = isRainy,
-                    tick = tickInt,
-                    cardSheen = expandedCardSheen,
-                )
-            }
-        }
+            // Whisper-thin 0.5dp vertical hairline divider
+            Box(
+                modifier = Modifier
+                    .width(0.5.dp)
+                    .fillMaxHeight()
+                    .padding(vertical = 4.dp)
+                    .background(palette.border.copy(alpha = 0.35f)),
+            )
 
-        // === CAPSULE 2: ENERGÍA & BLUETOOTH DOT-MATRIX ===
-        val batteryBorder = if (batteryExpanded || isLowBattery) NothingRed else palette.border
-        Column(
-            modifier = Modifier
-                .weight(batteryWeight)
-                .shadow(
-                    elevation = if (!palette.isDark) 4.dp else 0.dp,
-                    shape = OuterCapsuleShape,
-                    clip = false,
-                )
-                .clip(OuterCapsuleShape)
-                .background(palette.surface)
-                .background(capsuleSpecularSheen)
-                .border(1.dp, batteryBorder, OuterCapsuleShape)
-                .clickable {
-                    manualTarget = if (batteryExpanded) null else "BATTERY"
-                    onRefreshBattery()
-                }
-                .padding(10.dp),
-        ) {
+            // RIGHT HALF: ENERGÍA & BLUETOOTH DOT-MATRIX
             Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = if (weatherExpanded) 0.dp else 2.dp, vertical = 2.dp),
-                horizontalArrangement = if (weatherExpanded) Arrangement.Center else Arrangement.SpaceBetween,
+                    .weight(1f)
+                    .clip(InnerCardShape)
+                    .clickable {
+                        manualTarget = if (batteryExpanded) null else "BATTERY"
+                        onRefreshBattery()
+                    }
+                    .padding(start = 10.dp, end = 2.dp, top = 2.dp, bottom = 2.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
@@ -415,10 +396,10 @@ fun NothingKineticAccordionWidget(
                             percent = batteryFleet.phonePct,
                             hasBt = hasBtDevices,
                             isLow = isLowBattery,
-                            tick = tickInt,
+                            tickProvider = tickProvider,
                             onColor = palette.textPrimary,
                             offColor = palette.dotGrid,
-                            accentColor = NothingRed,
+                            accentColor = palette.accentRed,
                             modifier = Modifier.graphicsLayer {
                                 val s = batteryIconScale.value
                                 scaleX = s
@@ -426,63 +407,78 @@ fun NothingKineticAccordionWidget(
                             },
                         )
                     }
-                    if (!weatherExpanded) {
-                        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                            Text(
-                                text = buildAnnotatedString {
-                                    append(displayBatteryPct.toString())
-                                    withStyle(SpanStyle(color = NothingRed)) { append("%") }
-                                },
-                                color = if (isLowBattery) NothingRed else palette.textPrimary,
-                                fontFamily = monoFont,
-                                fontSize = if (batteryExpanded) 24.sp else 20.sp,
-                                fontWeight = FontWeight.Bold,
-                                style = TabularNumStyle,
-                                maxLines = 1,
-                            )
-                            Text(
-                                text = when {
-                                    isLowBattery -> "CRÍTICO"
-                                    hasBtDevices -> "BT (${batteryFleet.devices.size})"
-                                    batteryFleet.isCharging -> "CARGANDO"
-                                    else -> "ENERGÍA"
-                                },
-                                color = when {
-                                    isLowBattery || hasBtDevices -> NothingRed
-                                    batteryFleet.isCharging -> ChargingGreen
-                                    else -> palette.textSecondary
-                                },
-                                fontFamily = monoFont,
-                                fontSize = 8.5.sp,
-                                letterSpacing = 1.sp,
-                                maxLines = 1,
-                            )
-                        }
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text(
+                            text = buildAnnotatedString {
+                                append(displayBatteryPct.toString())
+                                withStyle(SpanStyle(color = palette.accentRed)) { append("%") }
+                            },
+                            color = if (isLowBattery) palette.accentRed else palette.textPrimary,
+                            fontFamily = monoFont,
+                            fontSize = if (batteryExpanded) 22.sp else 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            style = TabularNumStyle,
+                            maxLines = 1,
+                        )
+                        Text(
+                            text = when {
+                                isLowBattery -> "CRÍTICO"
+                                hasBtDevices -> "BT (${batteryFleet.devices.size})"
+                                batteryFleet.isCharging -> "CARGANDO"
+                                else -> "ENERGÍA"
+                            },
+                            color = when {
+                                isLowBattery || hasBtDevices || batteryExpanded -> palette.accentRed
+                                batteryFleet.isCharging -> ChargingGreen
+                                else -> palette.textSecondary
+                            },
+                            fontFamily = monoFont,
+                            fontSize = 8.5.sp,
+                            letterSpacing = 1.sp,
+                            maxLines = 1,
+                        )
                     }
                 }
-                if ((isLowBattery || hasBtDevices || batteryExpanded) && !weatherExpanded) {
+                if (isLowBattery || hasBtDevices || batteryExpanded) {
                     Box(
                         modifier = Modifier
-                            .size(6.dp)
+                            .size(5.dp)
                             .clip(CircleShape)
-                            .background(NothingRed),
+                            .background(palette.accentRed),
                     )
                 }
             }
+        }
 
-            AnimatedVisibility(
-                visible = batteryExpanded && !isAzDragging,
-                enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(180)),
-                exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
-            ) {
-                BatteryGraphicalPanel(
-                    batteryFleet = batteryFleet,
-                    displayBatteryPct = displayBatteryPct,
-                    isLowBattery = isLowBattery,
-                    tick = tickInt,
-                    cardSheen = expandedCardSheen,
-                )
-            }
+        // Expanded Weather Telemetry Drawer
+        AnimatedVisibility(
+            visible = weatherExpanded && !isAzDragging,
+            enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(180)),
+            exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
+        ) {
+            WeatherHardwareRadarPanel(
+                weather = weather,
+                isRainy = isRainy,
+                tickProvider = tickProvider,
+                cardSheen = expandedCardSheen,
+                rimBrush = specularRimBrush,
+            )
+        }
+
+        // Expanded Energy & Bluetooth Telemetry Drawer
+        AnimatedVisibility(
+            visible = batteryExpanded && !isAzDragging,
+            enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(180)),
+            exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
+        ) {
+            BatteryGraphicalPanel(
+                batteryFleet = batteryFleet,
+                displayBatteryPct = displayBatteryPct,
+                isLowBattery = isLowBattery,
+                tickProvider = tickProvider,
+                cardSheen = expandedCardSheen,
+                rimBrush = specularRimBrush,
+            )
         }
     }
 }
@@ -507,7 +503,7 @@ private fun TelemetryHeaderRow(
                 modifier = Modifier
                     .size(5.dp)
                     .clip(CircleShape)
-                    .background(NothingRed),
+                    .background(palette.accentRed),
             )
             Text(
                 text = title,
@@ -526,13 +522,14 @@ private fun TelemetryHeaderRow(
 @Composable
 private fun DotMatrixWeatherCanvas(
     isRainy: Boolean,
-    tick: Int,
+    tickProvider: () -> Int,
     onColor: Color,
     offColor: Color,
     accentColor: Color,
     modifier: Modifier = Modifier,
 ) {
     Canvas(modifier = modifier.size(width = 36.dp, height = 28.dp)) {
+        val tick = tickProvider()
         val cols = 9
         val rows = 7
         val stepX = size.width / cols
@@ -579,13 +576,14 @@ private fun DotMatrixBatteryCanvas(
     percent: Int,
     hasBt: Boolean,
     isLow: Boolean,
-    tick: Int,
+    tickProvider: () -> Int,
     onColor: Color,
     offColor: Color,
     accentColor: Color,
     modifier: Modifier = Modifier,
 ) {
     Canvas(modifier = modifier.size(width = 36.dp, height = 28.dp)) {
+        val tick = tickProvider()
         val cols = 9
         val rows = 7
         val stepX = size.width / cols
@@ -648,8 +646,9 @@ private fun DotMatrixBatteryCanvas(
 private fun WeatherHardwareRadarPanel(
     weather: WeatherState,
     isRainy: Boolean,
-    tick: Int,
+    tickProvider: () -> Int,
     cardSheen: Brush,
+    rimBrush: Brush,
 ) {
     val palette = LocalNothingPalette.current
     val motion = LocalMotionConfig.current
@@ -678,8 +677,8 @@ private fun WeatherHardwareRadarPanel(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(1.dp)
-                .background(palette.border),
+                .height(0.5.dp)
+                .background(palette.border.copy(alpha = 0.35f)),
         )
 
         TelemetryHeaderRow(
@@ -687,15 +686,15 @@ private fun WeatherHardwareRadarPanel(
             trailingAction = {
                 Text(
                     text = if (showHourlyFace) "⇄ RADAR" else "⇄ HORAS",
-                    color = NothingRed,
+                    color = palette.accentRed,
                     fontFamily = monoFont,
                     fontSize = 8.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 0.8.sp,
                     modifier = Modifier
                         .clip(PillShape)
-                        .background(palette.surfaceElevated)
-                        .border(1.dp, palette.border, PillShape)
+                        .background(palette.surfaceElevated.copy(alpha = 0.55f))
+                        .border(0.75.dp, palette.border.copy(alpha = 0.40f), PillShape)
                         .clickable {
                             showHourlyFace = !showHourlyFace
                             if (motion.hapticsEnabled) {
@@ -768,9 +767,9 @@ private fun WeatherHardwareRadarPanel(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(InnerCardShape)
-                            .background(palette.surfaceElevated)
+                            .background(palette.surfaceElevated.copy(alpha = 0.55f))
                             .background(cardSheen)
-                            .border(1.dp, palette.border, InnerCardShape)
+                            .border(0.75.dp, rimBrush, InnerCardShape)
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
@@ -791,7 +790,7 @@ private fun WeatherHardwareRadarPanel(
                                             .clip(PillShape)
                                             .background(
                                                 when {
-                                                    isHot -> NothingRed
+                                                    isHot -> palette.accentRed
                                                     isLit -> palette.textPrimary
                                                     else -> palette.dotGrid
                                                 },
@@ -811,11 +810,11 @@ private fun WeatherHardwareRadarPanel(
                                 Text(
                                     text = buildAnnotatedString {
                                         append("LLUVIA ${weather.rainProbPct}")
-                                        withStyle(SpanStyle(color = if (isRainy) NothingRed else palette.textSecondary)) {
+                                        withStyle(SpanStyle(color = if (isRainy) palette.accentRed else palette.textSecondary)) {
                                             append("%")
                                         }
                                     },
-                                    color = if (isRainy) NothingRed else palette.textPrimary,
+                                    color = if (isRainy) palette.accentRed else palette.textPrimary,
                                     fontFamily = monoFont,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
@@ -841,17 +840,17 @@ private fun WeatherHardwareRadarPanel(
                                 .background(palette.background)
                                 .border(
                                     width = 1.dp,
-                                    color = if (isRainy) NothingRed.copy(alpha = 0.5f) else palette.border,
+                                    color = if (isRainy) palette.accentRed.copy(alpha = 0.5f) else palette.border,
                                     shape = CircleShape,
                                 ),
                             contentAlignment = Alignment.Center,
                         ) {
                             GlyphWeatherRadarCanvas(
                                 isRainy = isRainy,
-                                tick = tick,
+                                tickProvider = tickProvider,
                                 onColor = palette.textPrimary,
                                 offColor = palette.dotGrid,
-                                accentColor = NothingRed,
+                                accentColor = palette.accentRed,
                             )
                         }
                     }
@@ -884,6 +883,7 @@ private fun WeatherHardwareRadarPanel(
                 HourlyInfographicCard(
                     hourlyItems = hourlyItems,
                     cardSheen = cardSheen,
+                    rimBrush = rimBrush,
                 )
             }
         }
@@ -900,10 +900,10 @@ private fun WeatherHardwareRadarPanel(
                 .fillMaxWidth()
                 .height(IntrinsicSize.Min)
                 .clip(InnerCardShape)
-                .background(if (isRainy) NothingRed.copy(alpha = 0.12f) else palette.surfaceElevated)
+                .background(if (isRainy) palette.accentRed.copy(alpha = 0.12f) else palette.surfaceElevated.copy(alpha = 0.55f))
                 .border(
-                    width = 1.dp,
-                    color = if (isRainy) NothingRed.copy(alpha = 0.55f) else palette.border,
+                    width = 0.75.dp,
+                    color = if (isRainy) palette.accentRed.copy(alpha = 0.50f) else palette.border.copy(alpha = 0.35f),
                     shape = InnerCardShape,
                 )
                 .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -915,11 +915,11 @@ private fun WeatherHardwareRadarPanel(
                     .width(3.dp)
                     .fillMaxHeight()
                     .clip(PillShape)
-                    .background(NothingRed),
+                    .background(palette.accentRed),
             )
             Text(
                 text = weatherAdvice,
-                color = if (isRainy) NothingRed else palette.textPrimary,
+                color = if (isRainy) palette.accentRed else palette.textPrimary,
                 fontFamily = monoFont,
                 fontSize = 9.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -945,10 +945,10 @@ private fun TelemetryPillCard(
     Column(
         modifier = modifier
             .clip(InnerCardShape)
-            .background(palette.surfaceElevated)
+            .background(palette.surfaceElevated.copy(alpha = 0.55f))
             .border(
-                width = 1.dp,
-                color = if (alert) NothingRed.copy(alpha = 0.55f) else palette.border,
+                width = 0.75.dp,
+                color = if (alert) palette.accentRed.copy(alpha = 0.50f) else palette.border.copy(alpha = 0.35f),
                 shape = InnerCardShape,
             )
             .padding(horizontal = 8.dp, vertical = 7.dp),
@@ -965,7 +965,7 @@ private fun TelemetryPillCard(
         )
         Text(
             text = value,
-            color = if (alert) NothingRed else palette.textPrimary,
+            color = if (alert) palette.accentRed else palette.textPrimary,
             fontFamily = monoFont,
             fontSize = 11.5.sp,
             fontWeight = FontWeight.Bold,
@@ -979,12 +979,13 @@ private fun TelemetryPillCard(
 @Composable
 private fun GlyphWeatherRadarCanvas(
     isRainy: Boolean,
-    tick: Int,
+    tickProvider: () -> Int,
     onColor: Color,
     offColor: Color,
     accentColor: Color,
 ) {
     Canvas(modifier = Modifier.size(40.dp)) {
+        val tick = tickProvider()
         val n = 9
         val step = size.width / n
         val sweepAngle = ((tick % 16) / 16.0) * (2.0 * PI)
@@ -1128,6 +1129,7 @@ private fun MiniDotWeatherIcon(
 private fun HourlyInfographicCard(
     hourlyItems: List<HourlyForecastPoint>,
     cardSheen: Brush,
+    rimBrush: Brush,
 ) {
     val palette = LocalNothingPalette.current
     val motion = LocalMotionConfig.current
@@ -1178,9 +1180,9 @@ private fun HourlyInfographicCard(
             .fillMaxWidth()
             .graphicsLayer { rotationY = 180f }
             .clip(InnerCardShape)
-            .background(palette.surfaceElevated)
+            .background(palette.surfaceElevated.copy(alpha = 0.55f))
             .background(cardSheen)
-            .border(1.dp, palette.border, InnerCardShape)
+            .border(0.75.dp, rimBrush, InnerCardShape)
             .padding(horizontal = 10.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -1199,7 +1201,7 @@ private fun HourlyInfographicCard(
             )
             Text(
                 text = "MAX ${maxTemp}°",
-                color = NothingRed,
+                color = palette.accentRed,
                 fontFamily = monoFont,
                 fontSize = 8.sp,
                 fontWeight = FontWeight.Bold,
@@ -1224,16 +1226,16 @@ private fun HourlyInfographicCard(
                         isRainy = pt.isRainy,
                         onColor = palette.textPrimary,
                         offColor = palette.dotGrid,
-                        accentColor = NothingRed,
+                        accentColor = palette.accentRed,
                     )
                     Text(
                         text = buildAnnotatedString {
                             append(pt.tempC.toString())
-                            withStyle(SpanStyle(color = if (isPeak) NothingRed else palette.textSecondary)) {
+                            withStyle(SpanStyle(color = if (isPeak) palette.accentRed else palette.textSecondary)) {
                                 append("°")
                             }
                         },
-                        color = if (isPeak) NothingRed else palette.textPrimary,
+                        color = if (isPeak) palette.accentRed else palette.textPrimary,
                         fontFamily = monoFont,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
@@ -1283,8 +1285,8 @@ private fun HourlyInfographicCard(
                 val isRainAlert = pt.isRainy || pt.rainProbPct >= 45
 
                 val barColor = when {
-                    isPeak -> NothingRed
-                    isRainAlert -> NothingRed.copy(alpha = 0.68f)
+                    isPeak -> palette.accentRed
+                    isRainAlert -> palette.accentRed.copy(alpha = 0.68f)
                     idx == 0 -> palette.textPrimary
                     else -> palette.textPrimary.copy(alpha = 0.55f)
                 }
@@ -1313,7 +1315,7 @@ private fun HourlyInfographicCard(
 
             drawPath(
                 path = staircasePath,
-                color = NothingRed.copy(alpha = 0.85f),
+                color = palette.accentRed.copy(alpha = 0.85f),
                 style = Stroke(
                     width = 1.25.dp.toPx(),
                     cap = StrokeCap.Round,
@@ -1324,12 +1326,12 @@ private fun HourlyInfographicCard(
             // Peak-hour indicator dot with subtle halo
             if (peakCenter != Offset.Zero) {
                 drawCircle(
-                    color = NothingRed.copy(alpha = 0.24f),
+                    color = palette.accentRed.copy(alpha = 0.24f),
                     radius = 5.dp.toPx(),
                     center = peakCenter,
                 )
                 drawCircle(
-                    color = NothingRed,
+                    color = palette.accentRed,
                     radius = 2.6.dp.toPx(),
                     center = peakCenter,
                 )
@@ -1350,7 +1352,7 @@ private fun HourlyInfographicCard(
                 ) {
                     Text(
                         text = pt.hourLabel,
-                        color = if (isPeak || idx == 0) NothingRed else palette.textSecondary,
+                        color = if (isPeak || idx == 0) palette.accentRed else palette.textSecondary,
                         fontFamily = monoFont,
                         fontSize = 8.sp,
                         fontWeight = if (isPeak || idx == 0) FontWeight.Bold else FontWeight.Normal,
@@ -1359,7 +1361,7 @@ private fun HourlyInfographicCard(
                     )
                     Text(
                         text = "${pt.rainProbPct}%",
-                        color = if (isPeak || pt.rainProbPct >= 45) NothingRed else palette.textSecondary,
+                        color = if (isPeak || pt.rainProbPct >= 45) palette.accentRed else palette.textSecondary,
                         fontFamily = monoFont,
                         fontSize = 8.sp,
                         style = TabularNumStyle,
@@ -1383,8 +1385,9 @@ private fun BatteryGraphicalPanel(
     batteryFleet: BatteryFleetState,
     displayBatteryPct: Int,
     isLowBattery: Boolean,
-    tick: Int,
+    tickProvider: () -> Int,
     cardSheen: Brush,
+    rimBrush: Brush,
 ) {
     val palette = LocalNothingPalette.current
     val monoFont = LocalMonoFontFamily.current
@@ -1398,8 +1401,8 @@ private fun BatteryGraphicalPanel(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(1.dp)
-                .background(palette.border),
+                .height(0.5.dp)
+                .background(palette.border.copy(alpha = 0.35f)),
         )
 
         TelemetryHeaderRow(
@@ -1407,17 +1410,17 @@ private fun BatteryGraphicalPanel(
             trailingAction = {
                 Text(
                     text = "${batteryFleet.tempC.roundToInt()}°C",
-                    color = if (batteryFleet.tempC >= 40f) NothingRed else palette.textPrimary,
+                    color = if (batteryFleet.tempC >= 40f) palette.accentRed else palette.textPrimary,
                     fontFamily = monoFont,
                     fontSize = 8.5.sp,
                     fontWeight = FontWeight.Bold,
                     style = TabularNumStyle,
                     modifier = Modifier
                         .clip(PillShape)
-                        .background(palette.surfaceElevated)
+                        .background(palette.surfaceElevated.copy(alpha = 0.55f))
                         .border(
-                            width = 1.dp,
-                            color = if (batteryFleet.tempC >= 40f) NothingRed.copy(alpha = 0.55f) else palette.border,
+                            width = 0.75.dp,
+                            color = if (batteryFleet.tempC >= 40f) palette.accentRed.copy(alpha = 0.50f) else palette.border.copy(alpha = 0.35f),
                             shape = PillShape,
                         )
                         .padding(horizontal = 8.dp, vertical = 2.5.dp),
@@ -1430,11 +1433,11 @@ private fun BatteryGraphicalPanel(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(InnerCardShape)
-                .background(palette.surfaceElevated)
+                .background(palette.surfaceElevated.copy(alpha = 0.55f))
                 .background(cardSheen)
                 .border(
-                    width = 1.dp,
-                    color = if (isLowBattery) NothingRed.copy(alpha = 0.55f) else palette.border,
+                    width = 0.75.dp,
+                    color = if (isLowBattery) palette.accentRed.copy(alpha = 0.50f) else palette.border.copy(alpha = 0.35f),
                     shape = InnerCardShape,
                 )
                 .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -1448,9 +1451,9 @@ private fun BatteryGraphicalPanel(
                 Text(
                     text = buildAnnotatedString {
                         append(displayBatteryPct.toString())
-                        withStyle(SpanStyle(color = NothingRed, fontSize = 18.sp)) { append("%") }
+                        withStyle(SpanStyle(color = palette.accentRed, fontSize = 18.sp)) { append("%") }
                     },
-                    color = if (isLowBattery) NothingRed else palette.textPrimary,
+                    color = if (isLowBattery) palette.accentRed else palette.textPrimary,
                     fontFamily = monoFont,
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Bold,
@@ -1469,7 +1472,7 @@ private fun BatteryGraphicalPanel(
                     Text(
                         text = autonomyLabel,
                         color = when {
-                            isLowBattery -> NothingRed
+                            isLowBattery -> palette.accentRed
                             batteryFleet.isCharging -> ChargingGreen
                             else -> palette.textPrimary
                         },
@@ -1486,7 +1489,7 @@ private fun BatteryGraphicalPanel(
                             .border(
                                 width = 1.dp,
                                 color = when {
-                                    isLowBattery -> NothingRed.copy(alpha = 0.55f)
+                                    isLowBattery -> palette.accentRed.copy(alpha = 0.55f)
                                     batteryFleet.isCharging -> ChargingGreen.copy(alpha = 0.55f)
                                     else -> palette.border
                                 },
@@ -1501,7 +1504,7 @@ private fun BatteryGraphicalPanel(
                 percent = displayBatteryPct,
                 isCharging = batteryFleet.isCharging,
                 isLow = isLowBattery,
-                tick = tick,
+                tickProvider = tickProvider,
             )
         }
 
@@ -1512,6 +1515,7 @@ private fun BatteryGraphicalPanel(
             isLow = isLowBattery,
             isCharging = batteryFleet.isCharging,
             cardSheen = cardSheen,
+            rimBrush = rimBrush,
         )
 
         // Connected Bluetooth Devices in concentric 12.dp hardware chips
@@ -1529,8 +1533,8 @@ private fun BatteryGraphicalPanel(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(DeviceChipShape)
-                    .background(palette.surfaceElevated)
-                    .border(1.dp, palette.border, DeviceChipShape)
+                    .background(palette.surfaceElevated.copy(alpha = 0.55f))
+                    .border(0.75.dp, palette.border.copy(alpha = 0.35f), DeviceChipShape)
                     .padding(horizontal = 10.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
@@ -1566,6 +1570,7 @@ private fun SegmentedPowerCellInfographic(
     isLow: Boolean,
     isCharging: Boolean,
     cardSheen: Brush,
+    rimBrush: Brush,
 ) {
     val palette = LocalNothingPalette.current
     val motion = LocalMotionConfig.current
@@ -1580,7 +1585,7 @@ private fun SegmentedPowerCellInfographic(
     val clampedPct = percent.coerceIn(0, 100)
     val exactCells = clampedPct / 10f
     val activeFillColor = when {
-        isLow -> NothingRed
+        isLow -> palette.accentRed
         isCharging -> ChargingGreen
         else -> palette.textPrimary
     }
@@ -1589,12 +1594,14 @@ private fun SegmentedPowerCellInfographic(
         modifier = Modifier
             .fillMaxWidth()
             .clip(InnerCardShape)
-            .background(palette.surfaceElevated)
+            .background(palette.surfaceElevated.copy(alpha = 0.55f))
             .background(cardSheen)
-            .border(
-                width = 1.dp,
-                color = if (isLow) NothingRed.copy(alpha = 0.55f) else palette.border,
-                shape = InnerCardShape,
+            .then(
+                if (isLow) {
+                    Modifier.border(0.75.dp, palette.accentRed.copy(alpha = 0.50f), InnerCardShape)
+                } else {
+                    Modifier.border(0.75.dp, rimBrush, InnerCardShape)
+                },
             )
             .padding(horizontal = 10.dp, vertical = 9.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp),
@@ -1614,7 +1621,7 @@ private fun SegmentedPowerCellInfographic(
             Text(
                 text = "${displayPercent}%",
                 color = when {
-                    isLow -> NothingRed
+                    isLow -> palette.accentRed
                     isCharging -> ChargingGreen
                     else -> palette.textPrimary
                 },
@@ -1678,7 +1685,7 @@ private fun BatteryCircularGauge(
     percent: Int,
     isCharging: Boolean,
     isLow: Boolean,
-    tick: Int,
+    tickProvider: () -> Int,
 ) {
     val palette = LocalNothingPalette.current
     val monoFont = LocalMonoFontFamily.current
@@ -1691,6 +1698,7 @@ private fun BatteryCircularGauge(
         contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.size(50.dp)) {
+            val tick = tickProvider()
             val radius = size.minDimension * 0.42f
             val center = Offset(size.width / 2f, size.height / 2f)
             for (i in 0 until segments) {
@@ -1701,7 +1709,7 @@ private fun BatteryCircularGauge(
                 val pulseLead = isCharging && i == (tick % litSegs.coerceAtLeast(1))
                 val color = when {
                     pulseLead -> ChargingGreen
-                    isLit && isLow -> NothingRed
+                    isLit && isLow -> palette.accentRed
                     isLit && isCharging -> ChargingGreen
                     isLit -> palette.textPrimary
                     else -> palette.dotGrid
@@ -1716,7 +1724,7 @@ private fun BatteryCircularGauge(
         Text(
             text = "$pct",
             color = when {
-                isLow -> NothingRed
+                isLow -> palette.accentRed
                 isCharging -> ChargingGreen
                 else -> palette.textPrimary
             },
@@ -1744,10 +1752,10 @@ private fun BatteryDeviceChipCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(DeviceChipShape)
-            .background(palette.surfaceElevated)
+            .background(palette.surfaceElevated.copy(alpha = 0.55f))
             .border(
-                width = 1.dp,
-                color = if (alert) NothingRed.copy(alpha = 0.55f) else palette.border,
+                width = 0.75.dp,
+                color = if (alert) palette.accentRed.copy(alpha = 0.50f) else palette.border.copy(alpha = 0.35f),
                 shape = DeviceChipShape,
             )
             .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -1756,9 +1764,9 @@ private fun BatteryDeviceChipCard(
     ) {
         DotMatrixDeviceGlyph(
             kind = kind,
-            onColor = if (alert) NothingRed else palette.textPrimary,
+            onColor = if (alert) palette.accentRed else palette.textPrimary,
             offColor = palette.dotGrid,
-            accentColor = NothingRed,
+            accentColor = palette.accentRed,
         )
         Column(
             modifier = Modifier.weight(1f),
@@ -1783,9 +1791,9 @@ private fun BatteryDeviceChipCard(
                 Text(
                     text = buildAnnotatedString {
                         append(percent.toString())
-                        withStyle(SpanStyle(color = NothingRed)) { append("%") }
+                        withStyle(SpanStyle(color = palette.accentRed)) { append("%") }
                     },
-                    color = if (alert) NothingRed else palette.textPrimary,
+                    color = if (alert) palette.accentRed else palette.textPrimary,
                     fontFamily = monoFont,
                     fontSize = 9.5.sp,
                     fontWeight = FontWeight.Bold,
@@ -1805,7 +1813,7 @@ private fun BatteryDeviceChipCard(
                             .clip(RoundedCornerShape(3.dp))
                             .background(
                                 when {
-                                    isLit && alert -> NothingRed
+                                    isLit && alert -> palette.accentRed
                                     isLit -> palette.textPrimary
                                     else -> palette.dotGrid
                                 },

@@ -47,9 +47,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -77,7 +78,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.laura.launcher.core.designsystem.theme.LocalBodyFontFamily
+import com.laura.launcher.core.data.model.AppEntry
 import com.laura.launcher.core.designsystem.theme.LocalDotFontFamily
 import com.laura.launcher.core.designsystem.theme.LocalMonoFontFamily
 import com.laura.launcher.core.designsystem.theme.LocalMotionConfig
@@ -116,20 +117,6 @@ private enum class ProDockPod {
     RIGHT_TOOL_PICKER,
 }
 
-private data class ProDockAiOption(
-    val name: String,
-    val shortLabel: String,
-    val packageNames: List<String>,
-    val webUrl: String,
-)
-
-private val PRO_DOCK_AI_OPTIONS = listOf(
-    ProDockAiOption("DeepSeek", "DEEPSEEK", listOf("com.deepseek.chat"), "https://chat.deepseek.com"),
-    ProDockAiOption("Gemini", "GEMINI", listOf("com.google.android.apps.bard", "com.google.android.googlequicksearchbox"), "https://gemini.google.com"),
-    ProDockAiOption("ChatGPT", "CHATGPT", listOf("com.openai.chatgpt"), "https://chatgpt.com"),
-    ProDockAiOption("Perplexity", "PERPLEX", listOf("ai.perplexity.app.android"), "https://www.perplexity.ai"),
-)
-
 private val TORCH_STEP_LEVELS = intArrayOf(25, 50, 75, 100)
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -138,8 +125,13 @@ fun NothingProMaxDock(
     style: String,
     torchHoldOnly: Boolean,
     onOpenSearchCalculator: () -> Unit,
+    onOpenGemini: () -> Unit = {},
     rightToolId: String = "CALC",
     onSelectRightTool: (String) -> Unit = {},
+    allApps: List<AppEntry> = emptyList(),
+    selectedAiProviderId: String = "CLAUDE",
+    onSelectAiProvider: (String) -> Unit = {},
+    onOpenGeminiWithPrompt: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalNothingPalette.current
@@ -148,12 +140,12 @@ fun NothingProMaxDock(
     val haptics = LocalHapticFeedback.current
 
     var activePod by remember { mutableStateOf(ProDockPod.NONE) }
-    var selectedAiIndex by remember { mutableIntStateOf(0) }
+    var localAiProviderId by remember(selectedAiProviderId) { mutableStateOf(selectedAiProviderId) }
     var torchLevelPct by remember { mutableIntStateOf(0) }
     var calcExpression by remember { mutableStateOf("") }
     var lastCalcResult by remember { mutableStateOf("0") }
 
-    val selectedAi = PRO_DOCK_AI_OPTIONS[selectedAiIndex]
+    val selectedAi = remember(localAiProviderId) { AiProviderOption.fromId(localAiProviderId) }
     val selectedRightTool = remember(rightToolId) { DockRightTool.fromId(rightToolId) }
 
     fun performHaptic(type: HapticFeedbackType) {
@@ -187,25 +179,14 @@ fun NothingProMaxDock(
         }
     }
 
-    DisposableEffect(Unit) {
-        onDispose { applyTorchIntensity(0) }
-    }
-
-    fun launchOfficialAi(option: ProDockAiOption) {
-        val pm = context.packageManager
-        val intent = option.packageNames.firstNotNullOfOrNull { pkg ->
-            pm.getLaunchIntentForPackage(pkg)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        if (intent != null) {
-            runCatching { context.startActivity(intent) }
-        } else {
-            runCatching {
-                context.startActivity(
-                    Intent(Intent.ACTION_VIEW, Uri.parse(option.webUrl))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
-            }
-        }
+    fun launchAi(option: AiProviderOption) {
+        performHaptic(HapticFeedbackType.LongPress)
+        activePod = ProDockPod.NONE
+        launchOfficialAiApp(
+            context = context,
+            allApps = allApps,
+            provider = option,
+        )
     }
 
     fun launchCalculator() {
@@ -297,6 +278,18 @@ fun NothingProMaxDock(
         }
     }
 
+    val aiInteractionModifier = Modifier.combinedClickable(
+        interactionSource = remember { MutableInteractionSource() },
+        indication = null,
+        onClick = {
+            performHaptic(HapticFeedbackType.TextHandleMove)
+            activePod = if (activePod == ProDockPod.AI) ProDockPod.NONE else ProDockPod.AI
+        },
+        onDoubleClick = {
+            launchAi(selectedAi)
+        },
+    )
+
     val rightToolInteractionModifier = Modifier.combinedClickable(
         interactionSource = remember { MutableInteractionSource() },
         indication = null,
@@ -354,37 +347,67 @@ fun NothingProMaxDock(
             }
         }
     } else {
-        Modifier.clickable(
+        Modifier.combinedClickable(
             interactionSource = remember { MutableInteractionSource() },
             indication = null,
-        ) {
-            latestPerformHaptic(HapticFeedbackType.TextHandleMove)
-            activePod = if (activePod == ProDockPod.TORCH) ProDockPod.NONE else ProDockPod.TORCH
-        }
+            onClick = {
+                latestPerformHaptic(HapticFeedbackType.TextHandleMove)
+                if (torchLevelPct > 0) {
+                    latestApplyTorch(0)
+                    if (activePod == ProDockPod.TORCH) activePod = ProDockPod.NONE
+                } else {
+                    latestApplyTorch(50)
+                }
+            },
+            onLongClick = {
+                latestPerformHaptic(HapticFeedbackType.LongPress)
+                activePod = if (activePod == ProDockPod.TORCH) ProDockPod.NONE else ProDockPod.TORCH
+            },
+        )
     }
 
-    val infiniteTransition = rememberInfiniteTransition(label = "proMaxDockPhase")
-    val animPhase by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = (2.0 * PI).toFloat(),
-        animationSpec = infiniteRepeatable(
-            animation = tween(
-                durationMillis = if (motion.isOff) 1 else motion.scaledMs(2600),
-                easing = LinearEasing,
+    val animPhaseState: State<Float> = if (motion.isOff) {
+        remember { mutableFloatStateOf(0f) }
+    } else {
+        val infiniteTransition = rememberInfiniteTransition(label = "proMaxDockPhase")
+        infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = (2.0 * PI).toFloat(),
+            animationSpec = infiniteRepeatable(
+                animation = tween(
+                    durationMillis = motion.scaledMs(2600).coerceAtLeast(300),
+                    easing = LinearEasing,
+                ),
+                repeatMode = RepeatMode.Restart,
             ),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "dockWavePhase",
-    )
+            label = "dockWavePhase",
+        )
+    }
 
     Column(
         modifier = modifier.widthIn(max = 368.dp).fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        // Floating Contextual Pod
+        // Floating Compact AI Switcher Strip
+        AiContextualPod(
+            visible = activePod == ProDockPod.AI,
+            palette = palette,
+            selectedProvider = selectedAi,
+            onSelectProvider = { providerId ->
+                performHaptic(HapticFeedbackType.TextHandleMove)
+                localAiProviderId = providerId
+                onSelectAiProvider(providerId)
+            },
+            onLaunchAi = { option ->
+                launchAi(option)
+            },
+            onDismiss = { activePod = ProDockPod.NONE },
+        )
+
+        // Floating Contextual Pod (Hardware Torch, Calc, Right Tool Picker)
         AnimatedVisibility(
-            visible = activePod != ProDockPod.NONE,
+            visible = activePod != ProDockPod.NONE && activePod != ProDockPod.AI,
             enter = fadeIn(motion.tweenSpec(160)) + scaleIn(
                 initialScale = 0.92f,
                 transformOrigin = TransformOrigin(0.5f, 1f),
@@ -397,22 +420,6 @@ fun NothingProMaxDock(
             ),
         ) {
             when (activePod) {
-                ProDockPod.AI -> AiContextualPod(
-                    palette = palette,
-                    selectedIndex = selectedAiIndex,
-                    phaseProvider = { animPhase },
-                    onSelectIndex = { idx ->
-                        performHaptic(HapticFeedbackType.TextHandleMove)
-                        selectedAiIndex = idx
-                    },
-                    onLaunchAi = {
-                        performHaptic(HapticFeedbackType.LongPress)
-                        launchOfficialAi(selectedAi)
-                        activePod = ProDockPod.NONE
-                    },
-                    onClose = { activePod = ProDockPod.NONE },
-                )
-
                 ProDockPod.TORCH -> TorchContextualPod(
                     palette = palette,
                     torchLevelPct = torchLevelPct,
@@ -458,7 +465,9 @@ fun NothingProMaxDock(
                     onClose = { activePod = ProDockPod.NONE },
                 )
 
-                ProDockPod.NONE -> Unit
+                ProDockPod.AI,
+                ProDockPod.NONE,
+                -> Unit
             }
         }
 
@@ -469,43 +478,34 @@ fun NothingProMaxDock(
                 activePod = activePod,
                 torchLevelPct = torchLevelPct,
                 lastCalcResult = lastCalcResult,
+                selectedAi = selectedAi,
                 selectedRightTool = selectedRightTool,
-                phaseProvider = { animPhase },
+                aiModifier = aiInteractionModifier,
                 torchModifier = torchInteractionModifier,
                 rightToolModifier = rightToolInteractionModifier,
-                onToggleAi = {
-                    performHaptic(HapticFeedbackType.TextHandleMove)
-                    activePod = if (activePod == ProDockPod.AI) ProDockPod.NONE else ProDockPod.AI
-                },
             )
 
             "MONOLITH_HUD" -> MonolithHudDock(
                 palette = palette,
                 activePod = activePod,
                 torchLevelPct = torchLevelPct,
-                selectedAiShort = selectedAi.shortLabel,
+                selectedAi = selectedAi,
                 selectedRightTool = selectedRightTool,
-                phaseProvider = { animPhase },
+                phaseProvider = { animPhaseState.value },
+                aiModifier = aiInteractionModifier,
                 torchModifier = torchInteractionModifier,
                 rightToolModifier = rightToolInteractionModifier,
-                onToggleAi = {
-                    performHaptic(HapticFeedbackType.TextHandleMove)
-                    activePod = if (activePod == ProDockPod.AI) ProDockPod.NONE else ProDockPod.AI
-                },
             )
 
             else -> GlyphCapsuleDock(
                 palette = palette,
                 activePod = activePod,
                 torchLevelPct = torchLevelPct,
-                selectedAiShort = selectedAi.shortLabel,
+                selectedAi = selectedAi,
                 selectedRightTool = selectedRightTool,
+                aiModifier = aiInteractionModifier,
                 torchModifier = torchInteractionModifier,
                 rightToolModifier = rightToolInteractionModifier,
-                onToggleAi = {
-                    performHaptic(HapticFeedbackType.TextHandleMove)
-                    activePod = if (activePod == ProDockPod.AI) ProDockPod.NONE else ProDockPod.AI
-                },
             )
         }
     }
@@ -520,62 +520,60 @@ private fun GlyphCapsuleDock(
     palette: NothingPalette,
     activePod: ProDockPod,
     torchLevelPct: Int,
-    selectedAiShort: String,
+    selectedAi: AiProviderOption,
     selectedRightTool: DockRightTool,
+    aiModifier: Modifier,
     torchModifier: Modifier,
     rightToolModifier: Modifier,
-    onToggleAi: () -> Unit,
 ) {
-    val outerShape = RoundedCornerShape(30.dp)
-    val glassBase = if (palette.isDark) {
-        palette.surface.copy(alpha = 0.84f)
-    } else {
-        palette.surface.copy(alpha = 0.92f)
-    }
-    val topSheen = if (palette.isDark) {
-        Color.White.copy(alpha = 0.11f)
-    } else {
-        Color.White.copy(alpha = 0.65f)
-    }
-    val borderBrush = Brush.verticalGradient(
+    val outerShape = RoundedCornerShape(999.dp)
+    val topSheen = Brush.verticalGradient(
         colors = listOf(
-            if (palette.isDark) Color.White.copy(alpha = 0.22f) else Color.Black.copy(alpha = 0.14f),
-            palette.border,
+            Color.White.copy(alpha = if (palette.isDark) 0.06f else 0.18f),
+            Color.Transparent,
         ),
     )
+    val borderBrush = Brush.verticalGradient(
+        colors = listOf(palette.glassBorderTop, palette.glassBorderBottom),
+    )
+    val hairlineColor = palette.border.copy(alpha = 0.35f)
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(66.dp)
+            .height(64.dp)
             .clip(outerShape)
-            .background(glassBase)
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(topSheen, Color.Transparent, Color.Transparent),
-                ),
-            )
-            .border(1.dp, borderBrush, outerShape)
-            .padding(6.dp),
+            .background(palette.glassSurface)
+            .background(topSheen)
+            .border(0.75.dp, borderBrush, outerShape)
+            .padding(5.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GlyphRecessedKey(
-                label = if (activePod == ProDockPod.AI) selectedAiShort else "IA",
+                label = selectedAi.shortLabel,
                 isActive = activePod == ProDockPod.AI,
                 palette = palette,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onToggleAi,
-                    ),
-                icon = { tint -> MicroDotAiIcon(tint = tint, modifier = Modifier.size(18.dp)) },
+                    .then(aiModifier),
+                icon = {
+                    OfficialAiBrandLogo(
+                        provider = selectedAi,
+                        size = 18.dp,
+                    )
+                },
+            )
+
+            Box(
+                modifier = Modifier
+                    .width(0.5.dp)
+                    .height(22.dp)
+                    .background(hairlineColor),
             )
 
             GlyphRecessedKey(
@@ -587,6 +585,13 @@ private fun GlyphCapsuleDock(
                     .fillMaxHeight()
                     .then(torchModifier),
                 icon = { tint -> MicroDotTorchIcon(tint = tint, active = torchLevelPct > 0, modifier = Modifier.size(18.dp)) },
+            )
+
+            Box(
+                modifier = Modifier
+                    .width(0.5.dp)
+                    .height(22.dp)
+                    .background(hairlineColor),
             )
 
             GlyphRecessedKey(
@@ -619,21 +624,19 @@ private fun GlyphRecessedKey(
 ) {
     val monoFont = LocalMonoFontFamily.current
     val motion = LocalMotionConfig.current
-    // Concentric radius: 30.dp outer - 6.dp padding = 24.dp inner
-    val keyShape = RoundedCornerShape(24.dp)
+    val keyShape = RoundedCornerShape(999.dp)
 
     val bgColor by animateColorAsState(
-        targetValue = when {
-            isActive && palette.isDark -> Color(0xFF1F1F22)
-            isActive -> palette.surfaceElevated
-            palette.isDark -> Color(0xFF0A0A0C).copy(alpha = 0.78f)
-            else -> palette.background.copy(alpha = 0.72f)
+        targetValue = if (isActive) {
+            palette.surfaceElevated.copy(alpha = if (palette.isDark) 0.72f else 0.78f)
+        } else {
+            Color.Transparent
         },
         animationSpec = motion.tweenSpec(160),
         label = "glyphKeyBg",
     )
     val borderColor by animateColorAsState(
-        targetValue = if (isActive) palette.accentRed.copy(alpha = 0.65f) else palette.border,
+        targetValue = if (isActive) palette.accentRed.copy(alpha = 0.55f) else Color.Transparent,
         animationSpec = motion.tweenSpec(160),
         label = "glyphKeyBorder",
     )
@@ -647,23 +650,24 @@ private fun GlyphRecessedKey(
         modifier = modifier
             .clip(keyShape)
             .background(bgColor)
-            .border(1.dp, borderColor, keyShape)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .border(0.75.dp, borderColor, keyShape)
+            .padding(horizontal = 10.dp, vertical = 5.dp),
     ) {
-        // Corner status LED
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 2.dp, end = 2.dp)
-                .size(5.dp)
-                .clip(CircleShape)
-                .background(if (isActive) palette.accentRed else palette.textTertiary.copy(alpha = 0.45f)),
-        )
+        if (isActive) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 3.dp, end = 6.dp)
+                    .size(4.5.dp)
+                    .clip(CircleShape)
+                    .background(palette.accentRed),
+            )
+        }
 
         Column(
             modifier = Modifier.align(Alignment.Center),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             icon(contentTint)
             Text(
@@ -689,49 +693,42 @@ private fun CmfDialIslandDock(
     activePod: ProDockPod,
     torchLevelPct: Int,
     lastCalcResult: String,
+    selectedAi: AiProviderOption,
     selectedRightTool: DockRightTool,
-    phaseProvider: () -> Float,
+    aiModifier: Modifier,
     torchModifier: Modifier,
     rightToolModifier: Modifier,
-    onToggleAi: () -> Unit,
 ) {
     val monoFont = LocalMonoFontFamily.current
-    val outerShape = RoundedCornerShape(27.dp)
-    val paddleShape = RoundedCornerShape(23.dp) // 27.dp - 4.dp padding
+    val outerShape = RoundedCornerShape(999.dp)
+    val paddleShape = RoundedCornerShape(999.dp)
 
-    val shellBg = if (palette.isDark) Color(0xFF0E0E10).copy(alpha = 0.95f) else palette.surface.copy(alpha = 0.97f)
     val shellSheen = Brush.verticalGradient(
-        colors = if (palette.isDark) {
-            listOf(
-                Color.White.copy(alpha = 0.08f),
-                Color.Transparent,
-                Color.Black.copy(alpha = 0.16f),
-            )
-        } else {
-            listOf(
-                Color.White.copy(alpha = 0.42f),
-                Color.Transparent,
-                Color.Black.copy(alpha = 0.04f),
-            )
-        },
+        colors = listOf(
+            Color.White.copy(alpha = if (palette.isDark) 0.06f else 0.18f),
+            Color.Transparent,
+        ),
     )
-    val paddleBg = if (palette.isDark) Color(0xFF17171A) else palette.background.copy(alpha = 0.86f)
+    val rimBrush = Brush.verticalGradient(
+        colors = listOf(palette.glassBorderTop, palette.glassBorderBottom),
+    )
+    val paddleBg = palette.surfaceElevated.copy(alpha = if (palette.isDark) 0.36f else 0.45f)
     val keywellBrush = Brush.verticalGradient(
         colors = if (palette.isDark) {
-            listOf(Color(0xFF0A0A0D), Color(0xFF1C1C20))
+            listOf(Color(0xFF0A0A0D).copy(alpha = 0.72f), Color(0xFF1C1C20).copy(alpha = 0.72f))
         } else {
-            listOf(palette.background.copy(alpha = 0.95f), palette.surfaceElevated)
+            listOf(palette.background.copy(alpha = 0.75f), palette.surfaceElevated.copy(alpha = 0.80f))
         },
     )
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(54.dp)
+            .height(64.dp)
             .clip(outerShape)
-            .background(shellBg)
+            .background(palette.glassSurface)
             .background(shellSheen)
-            .border(1.dp, palette.border, outerShape),
+            .border(0.75.dp, rimBrush, outerShape),
     ) {
         // Micro-engraved millimeter ticks along the inner top anodized rail
         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -740,7 +737,7 @@ private fun CmfDialIslandDock(
             val tickHeight = 3.dp.toPx()
             val topY = 1.dp.toPx()
             val stepPx = 12.dp.toPx()
-            val edgeInset = 27.dp.toPx()
+            val edgeInset = 32.dp.toPx()
             var x = edgeInset
             val endX = size.width - edgeInset
             while (x <= endX) {
@@ -758,35 +755,31 @@ private fun CmfDialIslandDock(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 4.dp, vertical = 4.dp),
+                .padding(horizontal = 5.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            // Left Anodized Paddle: IA (Recessed circular keywell + mono label + LED dot)
+            // Left Anodized Paddle: Active Official AI (Recessed circular keywell + mono label + LED dot)
             val aiActive = activePod == ProDockPod.AI
             Row(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
                     .clip(paddleShape)
-                    .background(if (aiActive) palette.surfaceElevated else paddleBg)
+                    .background(if (aiActive) palette.surfaceElevated.copy(alpha = 0.70f) else paddleBg)
                     .border(
-                        width = 1.dp,
-                        color = if (aiActive) palette.accentRed.copy(alpha = 0.72f) else palette.border,
+                        width = 0.75.dp,
+                        color = if (aiActive) palette.accentRed.copy(alpha = 0.65f) else Color.Transparent,
                         shape = paddleShape,
                     )
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onToggleAi,
-                    )
-                    .padding(start = 6.dp, end = 10.dp),
+                    .then(aiModifier)
+                    .padding(start = 7.dp, end = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.Start),
+                horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.Start),
             ) {
                 Box(
                     modifier = Modifier
-                        .size(34.dp)
+                        .size(38.dp)
                         .clip(CircleShape)
                         .background(keywellBrush)
                         .border(
@@ -796,37 +789,21 @@ private fun CmfDialIslandDock(
                         ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Canvas(modifier = Modifier.size(16.dp)) {
-                        val phase = phaseProvider()
-                        val step = size.width / 3f
-                        val baseR = size.minDimension * 0.11f
-                        for (row in 0..2) {
-                            for (col in 0..2) {
-                                val wave = 0.5f + 0.5f * sin(phase + col * 1.1f + row * 0.8f)
-                                val alpha = if (aiActive) 0.45f + 0.55f * wave else 0.35f + 0.4f * wave
-                                val color = if (aiActive && row == 1 && col == 1) {
-                                    palette.accentRed
-                                } else {
-                                    palette.textPrimary.copy(alpha = alpha)
-                                }
-                                drawCircle(
-                                    color = color,
-                                    radius = if (aiActive) baseR * (0.85f + 0.35f * wave) else baseR,
-                                    center = Offset(step * col + step / 2f, step * row + step / 2f),
-                                )
-                            }
-                        }
-                    }
+                    OfficialAiBrandLogo(
+                        provider = selectedAi,
+                        size = 18.dp,
+                    )
                 }
                 Text(
-                    text = "IA",
+                    text = selectedAi.shortLabel,
                     fontFamily = monoFont,
-                    fontSize = 10.sp,
-                    letterSpacing = 1.1.sp,
+                    fontSize = 9.5.sp,
+                    letterSpacing = 0.8.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = if (aiActive) palette.accentRed else palette.textPrimary,
                     maxLines = 1,
-                    overflow = TextOverflow.Clip,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
                 Box(
                     modifier = Modifier
@@ -850,7 +827,7 @@ private fun CmfDialIslandDock(
 
             Box(
                 modifier = Modifier
-                    .size(46.dp)
+                    .size(52.dp)
                     .clip(CircleShape)
                     .then(torchModifier),
                 contentAlignment = Alignment.Center,
@@ -920,10 +897,10 @@ private fun CmfDialIslandDock(
                     .weight(1f)
                     .fillMaxHeight()
                     .clip(paddleShape)
-                    .background(if (rightActive) palette.surfaceElevated else paddleBg)
+                    .background(if (rightActive) palette.surfaceElevated.copy(alpha = 0.70f) else paddleBg)
                     .border(
-                        width = 1.dp,
-                        color = if (rightActive) palette.accentRed.copy(alpha = 0.72f) else palette.border,
+                        width = 0.75.dp,
+                        color = if (rightActive) palette.accentRed.copy(alpha = 0.65f) else Color.Transparent,
                         shape = paddleShape,
                     )
                     .then(rightToolModifier)
@@ -951,7 +928,7 @@ private fun CmfDialIslandDock(
                 )
                 Box(
                     modifier = Modifier
-                        .size(34.dp)
+                        .size(38.dp)
                         .clip(CircleShape)
                         .background(keywellBrush)
                         .border(
@@ -981,42 +958,54 @@ private fun MonolithHudDock(
     palette: NothingPalette,
     activePod: ProDockPod,
     torchLevelPct: Int,
-    selectedAiShort: String,
+    selectedAi: AiProviderOption,
     selectedRightTool: DockRightTool,
     phaseProvider: () -> Float,
+    aiModifier: Modifier,
     torchModifier: Modifier,
     rightToolModifier: Modifier,
-    onToggleAi: () -> Unit,
 ) {
-    val outerShape = RoundedCornerShape(24.dp)
-    val monolithBg = if (palette.isDark) Color(0xFF060607) else palette.surface
+    val outerShape = RoundedCornerShape(26.dp)
+    val topSheen = Brush.verticalGradient(
+        colors = listOf(
+            Color.White.copy(alpha = if (palette.isDark) 0.06f else 0.18f),
+            Color.Transparent,
+        ),
+    )
+    val rimBrush = Brush.verticalGradient(
+        colors = listOf(palette.glassBorderTop, palette.glassBorderBottom),
+    )
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .height(64.dp)
             .clip(outerShape)
-            .background(monolithBg)
-            .border(1.dp, palette.border, outerShape),
+            .background(palette.glassSurface)
+            .background(topSheen)
+            .border(0.75.dp, rimBrush, outerShape),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(50.dp),
+                .weight(1f),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Segment 1: IA
+            // Segment 1: Active Official AI
             MonolithSegment(
-                title = if (activePod == ProDockPod.AI) selectedAiShort else "IA",
+                title = selectedAi.shortLabel,
                 isActive = activePod == ProDockPod.AI,
                 palette = palette,
+                leadingIcon = {
+                    OfficialAiBrandLogo(
+                        provider = selectedAi,
+                        size = 18.dp,
+                    )
+                },
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onToggleAi,
-                    ),
+                    .then(aiModifier),
             )
 
             Box(
@@ -1154,8 +1143,8 @@ private fun MonolithSegment(
         Text(
             text = title,
             fontFamily = monoFont,
-            fontSize = 11.sp,
-            letterSpacing = 1.2.sp,
+            fontSize = 10.sp,
+            letterSpacing = 0.9.sp,
             fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal,
             color = tint,
             maxLines = 1,
@@ -1178,15 +1167,24 @@ private fun ContextualPodShell(
     content: @Composable () -> Unit,
 ) {
     val monoFont = LocalMonoFontFamily.current
-    val outerShape = RoundedCornerShape(24.dp)
-    val podBg = if (palette.isDark) Color(0xFF0F0F12).copy(alpha = 0.96f) else palette.surface.copy(alpha = 0.98f)
+    val outerShape = RoundedCornerShape(26.dp)
+    val topSheen = Brush.verticalGradient(
+        colors = listOf(
+            Color.White.copy(alpha = if (palette.isDark) 0.06f else 0.18f),
+            Color.Transparent,
+        ),
+    )
+    val rimBrush = Brush.verticalGradient(
+        colors = listOf(palette.glassBorderTop, palette.glassBorderBottom),
+    )
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(outerShape)
-            .background(podBg)
-            .border(1.dp, palette.border, outerShape)
+            .background(palette.glassSurface)
+            .background(topSheen)
+            .border(0.75.dp, rimBrush, outerShape)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -1263,121 +1261,30 @@ private fun ContextualPodShell(
 
 @Composable
 private fun AiContextualPod(
+    visible: Boolean,
     palette: NothingPalette,
-    selectedIndex: Int,
-    phaseProvider: () -> Float,
-    onSelectIndex: (Int) -> Unit,
-    onLaunchAi: () -> Unit,
-    onClose: () -> Unit,
+    selectedProvider: AiProviderOption,
+    onSelectProvider: (String) -> Unit,
+    onLaunchAi: (AiProviderOption) -> Unit,
+    onDismiss: () -> Unit,
 ) {
-    val monoFont = LocalMonoFontFamily.current
-    val bodyFont = LocalBodyFontFamily.current
-    val selectedAi = PRO_DOCK_AI_OPTIONS[selectedIndex]
-    val innerShape = RoundedCornerShape(12.dp) // 24.dp outer - 12.dp padding
-
-    ContextualPodShell(
-        palette = palette,
-        title = "ASISTENTE IA",
-        onClose = onClose,
-    ) {
-        // 5x15 Dot-Matrix Neural Waveform
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-                .clip(innerShape)
-                .background(if (palette.isDark) Color(0xFF070709) else palette.background)
-                .border(1.dp, palette.border, innerShape)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-        ) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val rows = 5
-                val cols = 15
-                val phase = phaseProvider()
-                val cellW = size.width / cols
-                val cellH = size.height / rows
-                val dotR = (minOf(cellW, cellH) * 0.28f).coerceAtLeast(1.4.dp.toPx())
-
-                for (c in 0 until cols) {
-                    val normX = c / (cols - 1).toFloat()
-                    val envelope = sin(normX * PI).toFloat()
-                    val waveHeight = (0.35f + 0.65f * abs(sin(phase * 1.4f + c * 0.52f))) * envelope
-                    val activeRows = (waveHeight * rows).roundToInt().coerceIn(1, rows)
-                    val centerRow = rows / 2
-
-                    for (r in 0 until rows) {
-                        val distFromCenter = abs(r - centerRow)
-                        val isLit = distFromCenter <= activeRows / 2
-                        val isPeak = isLit && distFromCenter == activeRows / 2 && activeRows >= 4
-                        val color = when {
-                            isPeak -> palette.accentRed
-                            isLit -> palette.textPrimary.copy(alpha = 0.85f)
-                            else -> palette.textTertiary.copy(alpha = 0.22f)
-                        }
-                        drawCircle(
-                            color = color,
-                            radius = if (isLit) dotR else dotR * 0.72f,
-                            center = Offset(c * cellW + cellW / 2f, r * cellH + cellH / 2f),
-                        )
-                    }
-                }
+    SharedAiCompactStrip(
+        visible = visible,
+        activeProviderId = selectedProvider.id,
+        surfaceColor = palette.glassSurface,
+        elevatedColor = palette.surfaceElevated,
+        borderColor = palette.border,
+        textPrimary = palette.textPrimary,
+        textSecondary = palette.textSecondary,
+        onSelectProvider = { providerId ->
+            if (providerId.equals(selectedProvider.id, ignoreCase = true)) {
+                onLaunchAi(selectedProvider)
+            } else {
+                onSelectProvider(providerId)
             }
-        }
-
-        // Provider Selector Chips
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            PRO_DOCK_AI_OPTIONS.forEachIndexed { idx, option ->
-                val isSelected = idx == selectedIndex
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(innerShape)
-                        .background(if (isSelected) palette.surfaceElevated else Color.Transparent)
-                        .border(
-                            width = 1.dp,
-                            color = if (isSelected) palette.accentRed.copy(alpha = 0.75f) else palette.border,
-                            shape = innerShape,
-                        )
-                        .clickable { onSelectIndex(idx) }
-                        .padding(vertical = 8.dp, horizontal = 4.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = option.name,
-                        fontFamily = bodyFont,
-                        fontSize = 11.sp,
-                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (isSelected) palette.textPrimary else palette.textSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
-
-        // Launch Action Button
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(innerShape)
-                .background(palette.accentRed)
-                .clickable(onClick = onLaunchAi)
-                .padding(vertical = 11.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = "ABRIR ${selectedAi.name.uppercase()} ↗",
-                fontFamily = monoFont,
-                fontSize = 11.sp,
-                letterSpacing = 1.4.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color.White,
-            )
-        }
-    }
+        },
+        onDismiss = onDismiss,
+    )
 }
 
 @Composable
@@ -1752,22 +1659,6 @@ private fun DockRightToolGlyph(
     }
 }
 
-@Composable
-private fun MicroDotAiIcon(
-    tint: Color,
-    modifier: Modifier = Modifier,
-) {
-    Canvas(modifier = modifier) {
-        val grid = arrayOf(
-            intArrayOf(0, 0, 1, 0, 0),
-            intArrayOf(0, 1, 1, 1, 0),
-            intArrayOf(1, 1, 1, 1, 1),
-            intArrayOf(0, 1, 1, 1, 0),
-            intArrayOf(0, 0, 1, 0, 0),
-        )
-        drawDotMatrixGrid(grid = grid, tint = tint)
-    }
-}
 
 @Composable
 private fun MicroDotTorchIcon(

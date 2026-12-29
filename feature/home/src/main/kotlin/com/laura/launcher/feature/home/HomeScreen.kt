@@ -70,6 +70,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -132,10 +133,12 @@ import androidx.core.graphics.drawable.toBitmap
 import com.laura.launcher.core.data.battery.BatteryFleetState
 import com.laura.launcher.core.data.model.AppEntry
 import com.laura.launcher.core.data.model.AppFolder
+import com.laura.launcher.core.data.model.DockSlotSpec
 import com.laura.launcher.core.data.weather.WeatherState
 import com.laura.launcher.core.designsystem.components.DotMatrixSparkle
 import com.laura.launcher.core.designsystem.components.DotMatrixMonogramIcon
 import com.laura.launcher.core.designsystem.components.DotMatrixText
+import com.laura.launcher.core.designsystem.theme.LauncherExperience
 import com.laura.launcher.core.designsystem.theme.LocalBodyFontFamily
 import com.laura.launcher.core.designsystem.theme.LocalMonoFontFamily
 import com.laura.launcher.core.designsystem.theme.LocalMotionConfig
@@ -162,6 +165,7 @@ private val ALPHABET = ('A'..'Z').toList()
 
 @androidx.compose.runtime.Immutable
 data class HomeConfig(
+    val experience: LauncherExperience = LauncherExperience.NOTHING_PURE_MATRIX,
     val leftHanded: Boolean = false,
     val showDrawerIcons: Boolean = true,
     val showHomeIcons: Boolean = true,
@@ -172,6 +176,8 @@ data class HomeConfig(
     val showDotMatrixIcons: Boolean = false,
     val dockPillStyle: String = "GLYPH_CAPSULE",
     val dockRightTool: String = "CALC",
+    val selectedAiProvider: String = "CLAUDE",
+    val dockSlots: List<DockSlotSpec> = listOf(DockSlotSpec("AI"), DockSlotSpec("TORCH"), DockSlotSpec("CALC")),
     val swipeDownAction: String = "BUSQUEDA",
     val swipeUpAction: String = "GEMINI",
     val doubleTapAction: String = "NADA",
@@ -212,12 +218,28 @@ data class HomeCallbacks(
     val onOpenGeminiVoice: () -> Unit = {},
     val onOpenOfficialGemini: () -> Unit = {},
     val onSelectDockRightTool: (String) -> Unit = {},
+    val onSelectAiProvider: (String) -> Unit = {},
+    val onSetDockSlot: (Int, DockSlotSpec) -> Unit = { _, _ -> },
     val onOpenSettings: () -> Unit = {},
     val onOpenNotification: (LauncherNotification) -> Unit = {},
     val onDismissNotification: (LauncherNotification) -> Unit = {},
     val onDismissAllForPackage: (String) -> Unit = {},
     val onDismissAllNotifications: () -> Unit = {},
     val onNotificationQuickAction: (LauncherNotification, NotificationQuickAction, String?) -> Unit = { _, _, _ -> },
+)
+
+@androidx.compose.runtime.Stable
+private class ClassicHomeBundle(
+    val experienceBundle: ExperienceBundle,
+    val tempNotificationApps: List<AppEntry>,
+    val widgetSpecs: List<HomeWidgetSpec>,
+    val grayscaleFilter: ColorFilter,
+    val universalSearchOpen: Boolean,
+    val reorderingFavorites: Boolean,
+    val closeDrawerSignal: Int,
+    val onSetReorderingFavorites: (Boolean) -> Unit,
+    val onOpenUniversalSearch: () -> Unit,
+    val onOpenActiveFolder: (AppFolder) -> Unit,
 )
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -237,123 +259,32 @@ fun HomeScreen(
     callbacks: HomeCallbacks = HomeCallbacks(),
     modifier: Modifier = Modifier,
 ) {
-    val palette = LocalNothingPalette.current
     val motion = LocalMotionConfig.current
-    val bodyFont = LocalBodyFontFamily.current
-    val monoFont = LocalMonoFontFamily.current
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
-    val density = LocalDensity.current
     val scope = rememberCoroutineScope()
 
-    var now by remember { mutableStateOf(LocalDateTime.now()) }
-    var rotationTick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = LocalDateTime.now()
-            delay(4_000L)
-            rotationTick++
-        }
-    }
-
-    var expandedPackage by remember { mutableStateOf<String?>(null) }
     var notificationCenterOpen by remember { mutableStateOf(false) }
-    var clockFaceIndex by remember { mutableIntStateOf(0) } // 0: Dot-Matrix, 1: Stacked OS 3.0, 2: Editorial + Seconds, 3: Mono Compact, 4: Orbital Seconds
-    LaunchedEffect(palette.isCmfCeramic) {
-        if (palette.isCmfCeramic) clockFaceIndex = 4
-    }
-    LaunchedEffect(clockFaceIndex) {
-        if (clockFaceIndex == 4) {
-            while (true) {
-                now = LocalDateTime.now()
-                delay(1_000L)
-            }
-        }
-    }
-    var focusModeActive by remember { mutableStateOf(false) }
-    var focusRunning by remember { mutableStateOf(true) }
-    var focusSecondsLeft by remember { mutableIntStateOf(25 * 60) }
-    LaunchedEffect(focusModeActive, focusRunning) {
-        while (focusModeActive && focusRunning && focusSecondsLeft > 0) {
-            delay(1_000L)
-            focusSecondsLeft--
-        }
-    }
+    var universalSearchOpen by remember { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<AppEntry?>(null) }
     var activeFolder by remember { mutableStateOf<AppFolder?>(null) }
-    var expandedFolderId by remember { mutableStateOf<String?>(null) }
     var folderPickApp by remember { mutableStateOf<AppEntry?>(null) }
     var contextMenuTarget by remember { mutableStateOf<Pair<AppEntry, Boolean>?>(null) }
-    var editingWidgetId by remember { mutableStateOf<String?>(null) }
     var reorderingFavorites by remember { mutableStateOf(false) }
-
-    // Continuous 1-finger Niagara A-Z overlay state (exact match to m1_niagara_pure.html)
-    var azOpen by remember { mutableStateOf(false) }
-    var universalSearchOpen by remember { mutableStateOf(false) }
-    var azDragging by remember { mutableStateOf(false) }
-    var azTapBubbleActive by remember { mutableStateOf(false) }
-    var azTapBubbleJob by remember { mutableStateOf<Job?>(null) }
-    val waveActiveState = animateFloatAsState(
-        targetValue = if (azDragging) 1f else 0f,
-        animationSpec = if (motion.isOff) motion.tweenSpec(0) else spring(dampingRatio = 0.80f, stiffness = 950f),
-        label = "wave_env",
-    )
-    var azLetter by remember { mutableStateOf('A') }
-    val azDragYState = remember { mutableFloatStateOf(-1f) }
-    var railHeightPx by remember { mutableIntStateOf(1) }
-    var azQuery by remember { mutableStateOf("") }
-    val azListState = rememberLazyListState()
+    var closeDrawerSignal by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(config.homeReturnSignal) {
         if (config.homeReturnSignal > 0) {
-            expandedPackage = null
             notificationCenterOpen = false
-            expandedFolderId = null
-            contextMenuTarget = null
-            editingWidgetId = null
-            reorderingFavorites = false
-            focusModeActive = false
             universalSearchOpen = false
-            azOpen = false
-            azDragging = false
-            azTapBubbleJob?.cancel()
-            azTapBubbleActive = false
-            azQuery = ""
-            azDragYState.floatValue = -1f
+            contextMenuTarget = null
+            activeFolder = null
+            folderPickApp = null
+            renameTarget = null
+            reorderingFavorites = false
         }
     }
 
-    BackHandler(
-        enabled = contextMenuTarget != null ||
-            editingWidgetId != null ||
-            reorderingFavorites ||
-            focusModeActive ||
-            universalSearchOpen ||
-            azOpen ||
-            expandedPackage != null ||
-            expandedFolderId != null ||
-            notificationCenterOpen,
-    ) {
-        when {
-            contextMenuTarget != null -> contextMenuTarget = null
-            editingWidgetId != null -> editingWidgetId = null
-            reorderingFavorites -> reorderingFavorites = false
-            focusModeActive -> focusModeActive = false
-            universalSearchOpen -> universalSearchOpen = false
-            notificationCenterOpen -> notificationCenterOpen = false
-            azOpen -> {
-                azOpen = false
-                azDragging = false
-                azTapBubbleJob?.cancel()
-                azTapBubbleActive = false
-                azQuery = ""
-                azDragYState.floatValue = -1f
-            }
-            expandedPackage != null -> expandedPackage = null
-            expandedFolderId != null -> expandedFolderId = null
-        }
-    }
-    var azScrollJob by remember { mutableStateOf<Job?>(null) }
     val launchRippleProgress = remember { Animatable(1f) }
     var launchRippleOrigin by remember { mutableStateOf<Offset?>(null) }
     var launchRippleJob by remember { mutableStateOf<Job?>(null) }
@@ -380,22 +311,18 @@ fun HomeScreen(
             callbacks.onLaunchApp(app, rect)
         }
     }
-    var lastScrollTargetIdx by remember { mutableIntStateOf(-1) }
-    var lastScrollOffsetPx by remember { mutableIntStateOf(-1) }
-    val targetFloatIdxState = remember { mutableFloatStateOf(0f) }
-    val smoothFloatIdxState = remember { mutableFloatStateOf(0f) }
 
     val grayscaleFilter = remember {
         ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
     }
 
     // Pre-decode all app icons off the main thread so 144 Hz A-Z scrubbing never stutters
-    val iconCache = remember { androidx.compose.runtime.mutableStateMapOf<String, androidx.compose.ui.graphics.ImageBitmap>() }
+    val iconCache = remember { androidx.compose.runtime.mutableStateMapOf<String, ImageBitmap>() }
     LaunchedEffect(allApps) {
         val missing = allApps.map { it.packageName }.distinct().filterNot { iconCache.containsKey(it) }
         if (missing.isNotEmpty()) {
             val decoded = withContext(Dispatchers.Default) {
-                buildMap<String, androidx.compose.ui.graphics.ImageBitmap> {
+                buildMap<String, ImageBitmap> {
                     for (pkg in missing) {
                         runCatching {
                             callbacks.getIcon(pkg)?.toBitmap(96, 96)?.asImageBitmap()
@@ -407,6 +334,294 @@ fun HomeScreen(
         }
     }
 
+    val appLabelsByPackage = remember(allApps) {
+        allApps.associate { it.packageName to it.label }
+    }
+
+    val experienceBundle = ExperienceBundle(
+        allApps = allApps,
+        favoriteApps = favoriteApps,
+        folders = folders,
+        favoritePackages = favoritePackages,
+        notificationsByPackage = notificationsByPackage,
+        activeMedia = activeMedia,
+        weather = weather,
+        batteryFleet = batteryFleet,
+        iconCache = iconCache,
+        config = config,
+        callbacks = callbacks,
+        onOpenContextMenu = { app, isFav -> contextMenuTarget = app to isFav },
+        onTriggerLaunch = ::triggerLaunch,
+        onOpenNotificationCenter = { notificationCenterOpen = true },
+    )
+
+    Box(modifier = modifier.fillMaxSize()) {
+        AnimatedContent(
+            targetState = config.experience,
+            transitionSpec = {
+                fadeIn(motion.tweenSpec(220)) togetherWith fadeOut(motion.tweenSpec(160))
+            },
+            label = "launcher_experience_switch",
+            modifier = Modifier.fillMaxSize(),
+        ) { targetExperience ->
+            when (targetExperience) {
+                LauncherExperience.NOTHING_PURE_MATRIX -> Experience01PureMatrixScreen(experienceBundle)
+                LauncherExperience.IOS_SPATIAL_GLASS -> Experience02IosSpatialGlassScreen(experienceBundle)
+                LauncherExperience.CMF_TACTILE_INSTRUMENT -> Experience03CmfInstrumentScreen(experienceBundle)
+                LauncherExperience.CLAUDE_ATELIER -> Experience04ClaudeScreen(experienceBundle)
+                LauncherExperience.CLASSIC_AURA -> ClassicAuraHomeBody(
+                    bundle = ClassicHomeBundle(
+                        experienceBundle = experienceBundle,
+                        tempNotificationApps = tempNotificationApps,
+                        widgetSpecs = widgetSpecs,
+                        grayscaleFilter = grayscaleFilter,
+                        universalSearchOpen = universalSearchOpen,
+                        reorderingFavorites = reorderingFavorites,
+                        closeDrawerSignal = closeDrawerSignal,
+                        onSetReorderingFavorites = { reorderingFavorites = it },
+                        onOpenUniversalSearch = { universalSearchOpen = true },
+                        onOpenActiveFolder = { activeFolder = it },
+                    ),
+                )
+            }
+        }
+
+        BackHandler(
+            enabled = contextMenuTarget != null ||
+                activeFolder != null ||
+                folderPickApp != null ||
+                renameTarget != null ||
+                universalSearchOpen ||
+                notificationCenterOpen,
+        ) {
+            when {
+                contextMenuTarget != null -> contextMenuTarget = null
+                folderPickApp != null -> folderPickApp = null
+                renameTarget != null -> renameTarget = null
+                activeFolder != null -> activeFolder = null
+                universalSearchOpen -> universalSearchOpen = false
+                notificationCenterOpen -> notificationCenterOpen = false
+            }
+        }
+
+        HomeDialogs(
+            contextMenuTarget = contextMenuTarget,
+            activeFolder = activeFolder,
+            folderPickApp = folderPickApp,
+            renameTarget = renameTarget,
+            allApps = allApps,
+            folders = folders,
+            notificationsByPackage = notificationsByPackage,
+            getShortcuts = callbacks.getShortcuts,
+            onDismissContextMenu = { contextMenuTarget = null },
+            onStartReorderingFavorites = { reorderingFavorites = true },
+            onMoveFavorite = callbacks.onMoveFavorite,
+            onToggleFavorite = callbacks.onToggleFavorite,
+            onRequestRename = { renameTarget = it },
+            onRequestFolderPick = { folderPickApp = it },
+            onHideApp = callbacks.onHideApp,
+            onAppInfo = callbacks.onAppInfo,
+            onCloseDrawer = { closeDrawerSignal++ },
+            onLaunchShortcut = callbacks.onLaunchShortcut,
+            onDismissFolder = { activeFolder = null },
+            onDeleteFolder = callbacks.onDeleteFolder,
+            onLaunchApp = callbacks.onLaunchApp,
+            onRemoveFromFolder = callbacks.onRemoveFromFolder,
+            onDismissFolderPick = { folderPickApp = null },
+            onAddToFolder = callbacks.onAddToFolder,
+            onDismissRename = { renameTarget = null },
+            onRenameApp = callbacks.onRenameApp,
+        )
+
+        AnimatedVisibility(
+            visible = universalSearchOpen,
+            enter = fadeIn(motion.tweenSpec(160)) + expandVertically(motion.springSpec()),
+            exit = fadeOut(motion.exitTweenSpec(160)) + shrinkVertically(motion.exitTweenSpec(160)),
+        ) {
+            UniversalSearchOverlay(
+                allApps = allApps,
+                iconCache = iconCache,
+                showMonochromeIcons = config.showMonochromeIcons,
+                grayscaleFilter = grayscaleFilter,
+                onLaunchApp = { app -> triggerLaunch(app, null) },
+                onOpenSettings = callbacks.onOpenSettings,
+                onOpenAiWithPrompt = callbacks.onOpenGeminiWithPrompt,
+                onClose = { universalSearchOpen = false },
+            )
+        }
+
+        NotificationCenterSheet(
+            visible = notificationCenterOpen,
+            notificationsByPackage = notificationsByPackage,
+            appLabelsByPackage = appLabelsByPackage,
+            onOpenNotification = callbacks.onOpenNotification,
+            onDismissNotification = callbacks.onDismissNotification,
+            onDismissAllForPackage = callbacks.onDismissAllForPackage,
+            onDismissAll = callbacks.onDismissAllNotifications,
+            onNotificationQuickAction = callbacks.onNotificationQuickAction,
+            onOpenSystemShade = {
+                notificationCenterOpen = false
+                expandSystemNotifications(context)
+            },
+            onClose = { notificationCenterOpen = false },
+        )
+
+        val rippleP = launchRippleProgress.value
+        if (motion.launchRippleEnabled && !motion.isOff && rippleP < 0.99f) {
+            DotMatrixLaunchRippleOverlay(
+                progress = rippleP,
+                origin = launchRippleOrigin,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ClassicAuraHomeBody(
+    bundle: ClassicHomeBundle,
+) {
+    val eb = bundle.experienceBundle
+    val allApps = eb.allApps
+    val favoriteApps = eb.favoriteApps
+    val folders = eb.folders
+    val favoritePackages = eb.favoritePackages
+    val tempNotificationApps = bundle.tempNotificationApps
+    val notificationsByPackage = eb.notificationsByPackage
+    val activeMedia = eb.activeMedia
+    val weather = eb.weather
+    val batteryFleet = eb.batteryFleet
+    val widgetSpecs = bundle.widgetSpecs
+    val config = eb.config
+    val callbacks = eb.callbacks
+    val iconCache = eb.iconCache
+    val grayscaleFilter = bundle.grayscaleFilter
+
+    val palette = LocalNothingPalette.current
+    val motion = LocalMotionConfig.current
+    val bodyFont = LocalBodyFontFamily.current
+    val monoFont = LocalMonoFontFamily.current
+    val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
+
+    var now by remember { mutableStateOf(LocalDateTime.now()) }
+    var rotationTick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = LocalDateTime.now()
+            delay(4_000L)
+            rotationTick++
+        }
+    }
+
+    var expandedPackage by remember { mutableStateOf<String?>(null) }
+    var clockFaceIndex by remember { mutableIntStateOf(0) } // 0: Dot-Matrix, 1: Stacked OS 3.0, 2: Editorial + Seconds, 3: Mono Compact, 4: Orbital Seconds
+    LaunchedEffect(palette.isCmfCeramic) {
+        if (palette.isCmfCeramic) clockFaceIndex = 4
+    }
+    LaunchedEffect(clockFaceIndex) {
+        if (clockFaceIndex == 2 || clockFaceIndex == 4) {
+            while (true) {
+                now = LocalDateTime.now()
+                delay(1_000L)
+            }
+        }
+    }
+    var focusModeActive by remember { mutableStateOf(false) }
+    var focusRunning by remember { mutableStateOf(true) }
+    var focusSecondsLeft by remember { mutableIntStateOf(25 * 60) }
+    LaunchedEffect(focusModeActive, focusRunning) {
+        while (focusModeActive && focusRunning && focusSecondsLeft > 0) {
+            delay(1_000L)
+            focusSecondsLeft--
+        }
+    }
+    var expandedFolderId by remember { mutableStateOf<String?>(null) }
+    var editingWidgetId by remember { mutableStateOf<String?>(null) }
+    var mediaDismissed by remember { mutableStateOf(false) }
+    LaunchedEffect(activeMedia?.isPlaying, activeMedia?.title) {
+        if (activeMedia?.isPlaying == true) {
+            mediaDismissed = false
+        }
+    }
+    LaunchedEffect(activeMedia?.title) {
+        mediaDismissed = false
+    }
+
+    // Continuous 1-finger Niagara A-Z overlay state (exact match to m1_niagara_pure.html)
+    var azOpen by remember { mutableStateOf(false) }
+    var azDragging by remember { mutableStateOf(false) }
+    var azTapBubbleActive by remember { mutableStateOf(false) }
+    var azTapBubbleJob by remember { mutableStateOf<Job?>(null) }
+    val waveActiveState = animateFloatAsState(
+        targetValue = if (azDragging) 1f else 0f,
+        animationSpec = if (motion.isOff) motion.tweenSpec(0) else spring(dampingRatio = 0.80f, stiffness = 950f),
+        label = "wave_env",
+    )
+    var azLetter by remember { mutableStateOf('A') }
+    val azDragYState = remember { mutableFloatStateOf(-1f) }
+    var railHeightPx by remember { mutableIntStateOf(1) }
+    var azQuery by remember { mutableStateOf("") }
+    val azListState = rememberLazyListState()
+
+    LaunchedEffect(config.homeReturnSignal) {
+        if (config.homeReturnSignal > 0) {
+            expandedPackage = null
+            expandedFolderId = null
+            editingWidgetId = null
+            focusModeActive = false
+            azOpen = false
+            azDragging = false
+            azTapBubbleJob?.cancel()
+            azTapBubbleActive = false
+            azQuery = ""
+            azDragYState.floatValue = -1f
+        }
+    }
+
+    LaunchedEffect(bundle.closeDrawerSignal) {
+        if (bundle.closeDrawerSignal > 0) {
+            azOpen = false
+            azDragging = false
+            azTapBubbleJob?.cancel()
+            azTapBubbleActive = false
+            azQuery = ""
+        }
+    }
+
+    BackHandler(
+        enabled = editingWidgetId != null ||
+            bundle.reorderingFavorites ||
+            focusModeActive ||
+            azOpen ||
+            expandedPackage != null ||
+            expandedFolderId != null,
+    ) {
+        when {
+            editingWidgetId != null -> editingWidgetId = null
+            bundle.reorderingFavorites -> bundle.onSetReorderingFavorites(false)
+            focusModeActive -> focusModeActive = false
+            azOpen -> {
+                azOpen = false
+                azDragging = false
+                azTapBubbleJob?.cancel()
+                azTapBubbleActive = false
+                azQuery = ""
+                azDragYState.floatValue = -1f
+            }
+            expandedPackage != null -> expandedPackage = null
+            expandedFolderId != null -> expandedFolderId = null
+        }
+    }
+
+    var azScrollJob by remember { mutableStateOf<Job?>(null) }
+    var lastScrollTargetIdx by remember { mutableIntStateOf(-1) }
+    var lastScrollOffsetPx by remember { mutableIntStateOf(-1) }
+    val targetFloatIdxState = remember { mutableFloatStateOf(0f) }
+    val smoothFloatIdxState = remember { mutableFloatStateOf(0f) }
+
     val azFiltered = remember(allApps, azQuery) {
         if (azQuery.isBlank()) allApps
         else allApps.filter { it.label.contains(azQuery, ignoreCase = true) }
@@ -414,30 +629,34 @@ fun HomeScreen(
 
     LaunchedEffect(azDragging, azFiltered.size) {
         if (!azDragging || azFiltered.isEmpty()) return@LaunchedEffect
+        lastScrollTargetIdx = -1
+        lastScrollOffsetPx = -1
+        if (azListState.layoutInfo.totalItemsCount == 0) {
+            snapshotFlow { azListState.layoutInfo.totalItemsCount }.first { it > 0 }
+        }
         val rowHeightPx = with(density) { 76.dp.toPx() }
         val maxIdx = (azFiltered.size - 1).coerceAtLeast(0).toFloat()
         var lastNanos = 0L
         while (azDragging) {
-            withFrameNanos { nanos ->
-                val dt = if (lastNanos == 0L) 0.007f else ((nanos - lastNanos) / 1_000_000_000f).coerceIn(0.001f, 0.033f)
-                lastNanos = nanos
-                val target = targetFloatIdxState.floatValue.coerceIn(0f, maxIdx)
-                val cur = smoothFloatIdxState.floatValue
-                val diff = target - cur
-                val next = if (kotlin.math.abs(diff) < 0.005f) {
-                    target
-                } else {
-                    val alpha = if (motion.isOff) 1f else (1f - exp(-24f * dt))
-                    cur + diff * alpha
-                }
-                smoothFloatIdxState.floatValue = next
-                val sIdx = next.toInt().coerceIn(0, (azFiltered.size - 1).coerceAtLeast(0))
-                val sOff = ((next - sIdx) * rowHeightPx).toInt().coerceAtLeast(0)
-                if (sIdx != lastScrollTargetIdx || kotlin.math.abs(sOff - lastScrollOffsetPx) >= 2) {
-                    lastScrollTargetIdx = sIdx
-                    lastScrollOffsetPx = sOff
-                    azListState.requestScrollToItem(sIdx, sOff)
-                }
+            val nanos = withFrameNanos { it }
+            val dt = if (lastNanos == 0L) 0.007f else ((nanos - lastNanos) / 1_000_000_000f).coerceIn(0.001f, 0.033f)
+            lastNanos = nanos
+            val target = targetFloatIdxState.floatValue.coerceIn(0f, maxIdx)
+            val cur = smoothFloatIdxState.floatValue
+            val diff = target - cur
+            val next = if (kotlin.math.abs(diff) < 0.005f) {
+                target
+            } else {
+                val alpha = if (motion.isOff) 1f else (1f - exp(-24f * dt))
+                cur + diff * alpha
+            }
+            smoothFloatIdxState.floatValue = next
+            val sIdx = next.toInt().coerceIn(0, (azFiltered.size - 1).coerceAtLeast(0))
+            val sOff = ((next - sIdx) * rowHeightPx).toInt().coerceAtLeast(0)
+            if (sIdx != lastScrollTargetIdx || kotlin.math.abs(sOff - lastScrollOffsetPx) >= 2) {
+                lastScrollTargetIdx = sIdx
+                lastScrollOffsetPx = sOff
+                azListState.scrollToItem(sIdx, sOff)
             }
         }
     }
@@ -455,6 +674,7 @@ fun HomeScreen(
     }
 
     fun selectLetterAt(yPx: Float, isTap: Boolean = false, animate: Boolean = false) {
+        azScrollJob?.cancel()
         val h = railHeightPx.coerceAtLeast(1).toFloat()
         val clamped = yPx.coerceIn(0f, h)
         azDragYState.floatValue = clamped
@@ -495,7 +715,6 @@ fun HomeScreen(
                 smoothFloatIdxState.floatValue = targetIdx.toFloat()
                 lastScrollTargetIdx = targetIdx
                 lastScrollOffsetPx = 0
-                azScrollJob?.cancel()
                 azScrollJob = scope.launch {
                     if (wasClosed || azListState.layoutInfo.totalItemsCount == 0 || (queryCleared && azListState.layoutInfo.totalItemsCount < allApps.size)) {
                         snapshotFlow { azListState.layoutInfo.totalItemsCount }
@@ -513,6 +732,7 @@ fun HomeScreen(
                 return
             }
             val rowHeightPx = with(density) { 76.dp.toPx() }
+            val maxIdx = (azFiltered.size - 1).coerceAtLeast(0).toFloat()
             val nextIdx = if (idx < activeAlphabet.lastIndex) {
                 letterIndexMap[activeAlphabet[idx + 1]] ?: azFiltered.size
             } else {
@@ -520,17 +740,14 @@ fun HomeScreen(
             }
             val groupCount = (nextIdx - targetIdx).coerceAtLeast(1)
             val fracWithinLetter = (exactPos - idx).coerceIn(0f, 0.999f)
-            val exactFloatIdx = targetIdx + fracWithinLetter * groupCount
-            val desiredTopOffsetPx = (clamped - rowHeightPx * 0.5f).coerceAtLeast(0f)
-            val rawFloatIdx = (exactFloatIdx - (desiredTopOffsetPx / rowHeightPx)).coerceIn(0f, (azFiltered.size - 1).coerceAtLeast(0).toFloat())
-            targetFloatIdxState.floatValue = rawFloatIdx
+            val exactFloatIdx = (targetIdx + fracWithinLetter * (groupCount - 1)).coerceIn(0f, maxIdx)
+            targetFloatIdxState.floatValue = exactFloatIdx
             if (wasClosed || !azDragging) {
-                smoothFloatIdxState.floatValue = rawFloatIdx
-                val scrollIdx = rawFloatIdx.toInt().coerceIn(0, (azFiltered.size - 1).coerceAtLeast(0))
-                val scrollOffsetPx = ((rawFloatIdx - scrollIdx) * rowHeightPx).toInt().coerceAtLeast(0)
+                smoothFloatIdxState.floatValue = exactFloatIdx
+                val scrollIdx = exactFloatIdx.toInt().coerceIn(0, (azFiltered.size - 1).coerceAtLeast(0))
+                val scrollOffsetPx = ((exactFloatIdx - scrollIdx) * rowHeightPx).toInt().coerceAtLeast(0)
                 lastScrollTargetIdx = scrollIdx
                 lastScrollOffsetPx = scrollOffsetPx
-                azScrollJob?.cancel()
                 azScrollJob = scope.launch {
                     if (wasClosed || azListState.layoutInfo.totalItemsCount == 0) {
                         snapshotFlow { azListState.layoutInfo.totalItemsCount }.first { it > 0 }
@@ -553,9 +770,6 @@ fun HomeScreen(
     val totalNotifs = remember(notificationsByPackage) {
         notificationsByPackage.values.sumOf { it.size }
     }
-    val appLabelsByPackage = remember(allApps) {
-        allApps.associate { it.packageName to it.label }
-    }
 
     fun runGestureAction(action: String) {
         when (action) {
@@ -563,7 +777,7 @@ fun HomeScreen(
             "BUSQUEDA" -> {
                 azOpen = false
                 azDragging = false
-                universalSearchOpen = true
+                bundle.onOpenUniversalSearch()
             }
             "GEMINI" -> callbacks.onOpenGemini()
             "AJUSTES" -> callbacks.onOpenSettings()
@@ -571,15 +785,15 @@ fun HomeScreen(
     }
 
     Box(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
-            .pointerInput(azOpen, universalSearchOpen, config.doubleTapAction) {
-                if (!azOpen && !universalSearchOpen && config.doubleTapAction != "NADA") {
+            .pointerInput(azOpen, bundle.universalSearchOpen, config.doubleTapAction) {
+                if (!azOpen && !bundle.universalSearchOpen && config.doubleTapAction != "NADA") {
                     detectTapGestures(onDoubleTap = { runGestureAction(config.doubleTapAction) })
                 }
             }
-            .pointerInput(azOpen, universalSearchOpen, config.swipeUpAction, config.swipeDownAction) {
-                if (!azOpen && !universalSearchOpen) {
+            .pointerInput(azOpen, bundle.universalSearchOpen, config.swipeUpAction, config.swipeDownAction) {
+                if (!azOpen && !bundle.universalSearchOpen) {
                     var totalDragY = 0f
                     detectVerticalDragGestures(
                         onDragStart = { totalDragY = 0f },
@@ -593,7 +807,7 @@ fun HomeScreen(
             },
     ) {
         // === SCREEN 1: HOME (NIAGARA PURE) ===
-        val overlayActive = azOpen || universalSearchOpen
+        val overlayActive = azOpen || bundle.universalSearchOpen
         val homeScale by animateFloatAsState(
             targetValue = if (overlayActive && !motion.isOff) 0.94f else 1f,
             animationSpec = motion.springSpec(),
@@ -654,16 +868,16 @@ fun HomeScreen(
                 onCycleProfile = callbacks.onCycleProfile,
                 onOpenNotificationCenter = {
                     expandedPackage = null
-                    notificationCenterOpen = true
+                    eb.onOpenNotificationCenter()
                 },
                 onOpenSettings = callbacks.onOpenSettings,
             )
 
             // CMF Widgets A & B rendered below the clock with Pixel Edit Mode support
-            val playingMedia = activeMedia?.takeIf { it.isPlaying }
+            val visibleMedia = activeMedia?.takeIf { !mediaDismissed }
             HomeWidgetsSection(
                 widgetSpecs = widgetSpecs,
-                hasPlayingMedia = playingMedia != null,
+                hasPlayingMedia = visibleMedia != null,
                 weather = weather,
                 batteryFleet = batteryFleet,
                 azDragging = azDragging,
@@ -712,18 +926,19 @@ fun HomeScreen(
                 contentPadding = PaddingValues(top = 6.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Top),
             ) {
-                if (playingMedia != null) {
+                if (visibleMedia != null) {
                     item(key = "media_inline") {
                         VinylMediaCapsuleWidget(
-                            media = playingMedia,
+                            media = visibleMedia,
                             batteryFleet = batteryFleet,
                             onPlayPause = callbacks.onMediaPlayPause,
                             onPrev = callbacks.onMediaPrev,
                             onNext = callbacks.onMediaNext,
                             onOpenMediaApp = {
-                                allApps.firstOrNull { it.packageName == playingMedia.packageName }
-                                    ?.let { triggerLaunch(it, null) }
+                                allApps.firstOrNull { it.packageName == visibleMedia.packageName }
+                                    ?.let { eb.onTriggerLaunch(it, null) }
                             },
+                            onDismiss = { mediaDismissed = true },
                         )
                     }
                 }
@@ -773,17 +988,16 @@ fun HomeScreen(
                         showMonochromeIcons = config.showMonochromeIcons,
                         showDotMatrixIcons = config.showDotMatrixIcons,
                         cachedIcon = iconCache[app.packageName],
-                        getIcon = callbacks.getIcon,
                         scrollTiltState = homeScrollTilt.asState(),
                         modifier = Modifier.animateItem(),
                         onLongClick = {
-                            contextMenuTarget = app to favoritePackages.contains(app.packageName)
+                            eb.onOpenContextMenu(app, favoritePackages.contains(app.packageName))
                         },
                         onToggleExpand = {
                             expandedPackage = if (expandedPackage == app.packageName) null else app.packageName
                         },
                         onCollapseExpanded = { expandedPackage = null },
-                        onLaunch = { rect -> triggerLaunch(app, rect) },
+                        onLaunch = { rect -> eb.onTriggerLaunch(app, rect) },
                         onOpenNotification = callbacks.onOpenNotification,
                         onDismissNotification = callbacks.onDismissNotification,
                         onDismissAll = { callbacks.onDismissAllForPackage(app.packageName) },
@@ -791,7 +1005,7 @@ fun HomeScreen(
                     )
                 }
 
-                if (reorderingFavorites && favoriteApps.isNotEmpty()) {
+                if (bundle.reorderingFavorites && favoriteApps.isNotEmpty()) {
                     item(key = "fav_reorder_banner") {
                         Row(
                             modifier = Modifier
@@ -819,7 +1033,7 @@ fun HomeScreen(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(999.dp))
                                     .background(palette.accentRed)
-                                    .clickable { reorderingFavorites = false }
+                                    .clickable { bundle.onSetReorderingFavorites(false) }
                                     .padding(horizontal = 10.dp, vertical = 3.dp),
                             )
                         }
@@ -828,7 +1042,7 @@ fun HomeScreen(
 
                 itemsIndexed(favoriteApps, key = { _, it -> "fav:${it.packageName}" }) { idx, app ->
                     val notifs = notificationsByPackage[app.packageName].orEmpty()
-                    if (reorderingFavorites) {
+                    if (bundle.reorderingFavorites) {
                         var dragAccumPx by remember(app.packageName) { mutableFloatStateOf(0f) }
                         val swapThresholdPx = with(density) { 44.dp.toPx() }
                         Row(
@@ -838,7 +1052,7 @@ fun HomeScreen(
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(palette.surface)
                                 .border(1.dp, palette.border, RoundedCornerShape(14.dp))
-                                .pointerInput(app.packageName, reorderingFavorites) {
+                                .pointerInput(app.packageName, bundle.reorderingFavorites) {
                                     detectVerticalDragGestures(
                                         onDragStart = { dragAccumPx = 0f },
                                         onVerticalDrag = { _, dragAmount ->
@@ -933,17 +1147,16 @@ fun HomeScreen(
                             showMonochromeIcons = config.showMonochromeIcons,
                             showDotMatrixIcons = config.showDotMatrixIcons,
                             cachedIcon = iconCache[app.packageName],
-                            getIcon = callbacks.getIcon,
                             scrollTiltState = homeScrollTilt.asState(),
                             modifier = Modifier.animateItem(),
                             onLongClick = {
-                                contextMenuTarget = app to true
+                                eb.onOpenContextMenu(app, true)
                             },
                             onToggleExpand = {
                                 expandedPackage = if (expandedPackage == app.packageName) null else app.packageName
                             },
                             onCollapseExpanded = { expandedPackage = null },
-                            onLaunch = { rect -> triggerLaunch(app, rect) },
+                            onLaunch = { rect -> eb.onTriggerLaunch(app, rect) },
                             onOpenNotification = callbacks.onOpenNotification,
                             onDismissNotification = callbacks.onDismissNotification,
                             onDismissAll = { callbacks.onDismissAllForPackage(app.packageName) },
@@ -974,50 +1187,28 @@ fun HomeScreen(
                         onToggleExpand = {
                             expandedFolderId = if (expandedFolderId == folder.id) null else folder.id
                         },
-                        onManageFolder = { activeFolder = folder },
-                        onLaunchApp = { app, rect -> triggerLaunch(app, rect) },
+                        onManageFolder = { bundle.onOpenActiveFolder(folder) },
+                        onLaunchApp = { app, rect -> eb.onTriggerLaunch(app, rect) },
                         modifier = Modifier.padding(vertical = 4.dp),
                     )
                 }
             }
 
-            // Proposal 2: Broadcast Lower-Third Notification Deck (deduplicated: non-favorite apps only)
-            val latestBroadcastNotif = remember(notificationsByPackage, favoritePackages, expandedPackage, notificationCenterOpen) {
-                if (expandedPackage != null || notificationCenterOpen) {
-                    null
-                } else {
-                    notificationsByPackage.entries
-                        .asSequence()
-                        .filter { (pkg, _) -> !favoritePackages.contains(pkg) }
-                        .flatMap { it.value.asSequence() }
-                        .maxByOrNull { it.timestamp }
-                }
-            }
-            BroadcastNotificationLowerThird(
-                notification = latestBroadcastNotif,
-                totalCount = totalNotifs,
-                onOpen = callbacks.onOpenNotification,
-                onDismiss = callbacks.onDismissNotification,
-                appLabel = latestBroadcastNotif?.let { appLabelsByPackage[it.packageName] },
-                onOpenInbox = {
-                    expandedPackage = null
-                    notificationCenterOpen = true
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-            )
-
-            // Bottom Nothing Phone Pro-Max Dock (3 configurable hardware styles)
+            // Bottom Nothing Phone Pro-Max Dock (clean breathing space above dock)
             NothingProMaxDock(
                 style = config.dockPillStyle,
                 torchHoldOnly = config.torchHoldOnly,
                 rightToolId = config.dockRightTool,
+                allApps = allApps,
+                selectedAiProviderId = config.selectedAiProvider,
+                onSelectAiProvider = callbacks.onSelectAiProvider,
                 onSelectRightTool = callbacks.onSelectDockRightTool,
                 onOpenSearchCalculator = { azOpen = true },
+                onOpenGemini = callbacks.onOpenGemini,
+                onOpenGeminiWithPrompt = callbacks.onOpenGeminiWithPrompt,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 10.dp),
+                    .padding(top = 12.dp),
             )
         }
 
@@ -1042,9 +1233,9 @@ fun HomeScreen(
             iconCache = iconCache,
             grayscaleFilter = grayscaleFilter,
             timeStr = timeStr,
-            onTriggerLaunch = ::triggerLaunch,
+            onTriggerLaunch = eb.onTriggerLaunch,
             onSelectLetterAt = ::selectLetterAt,
-            onContextMenu = { app, isFav -> contextMenuTarget = app to isFav },
+            onContextMenu = eb.onOpenContextMenu,
             onClose = {
                 azOpen = false
                 azDragging = false
@@ -1057,92 +1248,13 @@ fun HomeScreen(
             onDraggingChange = { dragging ->
                 azDragging = dragging
                 if (dragging) {
+                    azScrollJob?.cancel()
                     azTapBubbleJob?.cancel()
                     azTapBubbleActive = false
                 }
             },
             onRailHeightChange = { railHeightPx = it },
         )
-
-        // (Duplicate giant dot-matrix bubble removed to prevent overlap with A-Z app tiles)
-
-        HomeDialogs(
-            contextMenuTarget = contextMenuTarget,
-            activeFolder = activeFolder,
-            folderPickApp = folderPickApp,
-            renameTarget = renameTarget,
-            allApps = allApps,
-            folders = folders,
-            notificationsByPackage = notificationsByPackage,
-            getShortcuts = callbacks.getShortcuts,
-            onDismissContextMenu = { contextMenuTarget = null },
-            onStartReorderingFavorites = { reorderingFavorites = true },
-            onMoveFavorite = callbacks.onMoveFavorite,
-            onToggleFavorite = callbacks.onToggleFavorite,
-            onRequestRename = { renameTarget = it },
-            onRequestFolderPick = { folderPickApp = it },
-            onHideApp = callbacks.onHideApp,
-            onAppInfo = callbacks.onAppInfo,
-            onCloseDrawer = {
-                azOpen = false
-                azDragging = false
-                azTapBubbleJob?.cancel()
-                azTapBubbleActive = false
-                azQuery = ""
-            },
-            onLaunchShortcut = callbacks.onLaunchShortcut,
-            onDismissFolder = { activeFolder = null },
-            onDeleteFolder = callbacks.onDeleteFolder,
-            onLaunchApp = callbacks.onLaunchApp,
-            onRemoveFromFolder = callbacks.onRemoveFromFolder,
-            onDismissFolderPick = { folderPickApp = null },
-            onAddToFolder = callbacks.onAddToFolder,
-            onDismissRename = { renameTarget = null },
-            onRenameApp = callbacks.onRenameApp,
-        )
-
-        AnimatedVisibility(
-            visible = universalSearchOpen,
-            enter = fadeIn(motion.tweenSpec(160)) + expandVertically(motion.springSpec()),
-            exit = fadeOut(motion.exitTweenSpec(160)) + shrinkVertically(motion.exitTweenSpec(160)),
-        ) {
-            UniversalSearchOverlay(
-                allApps = allApps,
-                iconCache = iconCache,
-                showMonochromeIcons = config.showMonochromeIcons,
-                grayscaleFilter = grayscaleFilter,
-                onLaunchApp = { app -> triggerLaunch(app, null) },
-                onOpenSettings = callbacks.onOpenSettings,
-                onOpenAiWithPrompt = callbacks.onOpenGeminiWithPrompt,
-                onClose = { universalSearchOpen = false },
-            )
-        }
-
-        // === UNIFIED NOTIFICATION CENTER SHEET ===
-        NotificationCenterSheet(
-            visible = notificationCenterOpen,
-            notificationsByPackage = notificationsByPackage,
-            appLabelsByPackage = appLabelsByPackage,
-            onOpenNotification = callbacks.onOpenNotification,
-            onDismissNotification = callbacks.onDismissNotification,
-            onDismissAllForPackage = callbacks.onDismissAllForPackage,
-            onDismissAll = callbacks.onDismissAllNotifications,
-            onNotificationQuickAction = callbacks.onNotificationQuickAction,
-            onOpenSystemShade = {
-                notificationCenterOpen = false
-                expandSystemNotifications(context)
-            },
-            onClose = { notificationCenterOpen = false },
-        )
-
-        // === PROPOSAL 5: DOT-MATRIX LAUNCH RIPPLE OVERLAY (144 HZ) ===
-        val rippleP = launchRippleProgress.value
-        if (motion.launchRippleEnabled && !motion.isOff && rippleP < 0.99f) {
-            DotMatrixLaunchRippleOverlay(
-                progress = rippleP,
-                origin = launchRippleOrigin,
-            )
-        }
     }
 }
 
@@ -1189,7 +1301,7 @@ private fun HomeHeaderRow(
                 translationY = oledShiftY
                 alpha = if (isNightOledGuardActive) 0.86f else 1f
             }
-            .padding(top = 6.dp, bottom = 12.dp),
+            .padding(top = 18.dp, bottom = 22.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Top,
     ) {
@@ -1524,7 +1636,7 @@ private fun HomeWidgetsSection(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 10.dp),
+                .padding(bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             enabledWidgets.forEachIndexed { idx, spec ->
@@ -1617,8 +1729,12 @@ private fun BoxScope.HomeAzDrawerOverlay(
         azState.filtered.groupingBy { it.sortKey }.eachCount()
     }
     val currentAzOpen by rememberUpdatedState(azState.open)
+    val currentActiveAlphabet by rememberUpdatedState(azState.activeAlphabet)
     val currentOnSelectLetterAt by rememberUpdatedState(onSelectLetterAt)
     val currentOnDraggingChange by rememberUpdatedState(onDraggingChange)
+    val glassBorderBrush = remember(palette.glassBorderTop, palette.glassBorderBottom) {
+        Brush.verticalGradient(listOf(palette.glassBorderTop, palette.glassBorderBottom))
+    }
 
     // === SCREEN 2: LIVE NIAGARA A-Z DRAWER OVERLAY ===
     AnimatedVisibility(
@@ -1632,22 +1748,31 @@ private fun BoxScope.HomeAzDrawerOverlay(
             animationSpec = motion.exitTweenSpec(160),
         ),
     ) {
+        val panelShape = RoundedCornerShape(28.dp)
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(palette.background.copy(alpha = 0.70f)),
+                .background(palette.scrim.copy(alpha = if (palette.isDark) 0.52f else 0.30f)),
         ) {
-            val drawerStartPad = if (config.leftHanded) 48.dp else 24.dp
-            val drawerEndPad = if (config.leftHanded) 24.dp else 48.dp
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = 56.dp),
+                    .navigationBarsPadding()
+                    .padding(
+                        top = 48.dp,
+                        bottom = 12.dp,
+                        start = if (config.leftHanded) 46.dp else 12.dp,
+                        end = if (config.leftHanded) 12.dp else 46.dp,
+                    )
+                    .clip(panelShape)
+                    .background(palette.glassSurface, panelShape)
+                    .border(0.75.dp, glassBorderBrush, panelShape)
+                    .padding(top = 18.dp),
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = drawerStartPad, end = drawerEndPad),
+                        .padding(horizontal = 18.dp),
                 ) {
                     MatchCutClockCornerBug(
                         timeStr = timeStr,
@@ -1662,8 +1787,8 @@ private fun BoxScope.HomeAzDrawerOverlay(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(999.dp))
-                            .background(palette.surface)
-                            .border(1.dp, palette.border, RoundedCornerShape(999.dp))
+                            .background(palette.surfaceElevated.copy(alpha = 0.72f))
+                            .border(0.75.dp, palette.border, RoundedCornerShape(999.dp))
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                     ) {
                         if (azState.query.isEmpty()) {
@@ -1797,8 +1922,8 @@ private fun BoxScope.HomeAzDrawerOverlay(
                 LazyColumn(
                     state = azState.listState,
                     contentPadding = PaddingValues(
-                        start = if (config.leftHanded) 88.dp else drawerStartPad,
-                        end = if (config.leftHanded) drawerEndPad else 88.dp,
+                        start = if (config.leftHanded) 64.dp else 14.dp,
+                        end = if (config.leftHanded) 14.dp else 64.dp,
                         top = 8.dp,
                         bottom = 24.dp,
                     ),
@@ -1824,39 +1949,10 @@ private fun BoxScope.HomeAzDrawerOverlay(
                         val metroAccent = Color(0xFF00A8E8)
                         val pillBg = when {
                             isPressed && (motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP || motion.waveStyle == WaveAnimationStyle.GLYPH_INVERSION) -> palette.invertedSurface
-                            isPressed && motion.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX -> palette.accentRed.copy(alpha = 0.22f)
-                            isPressed && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent.copy(alpha = 0.22f)
-                            isPressed && motion.waveStyle == WaveAnimationStyle.KINETIC_LENS_3D -> palette.surfaceElevated
-                            isPressed && motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON -> palette.accentRed.copy(alpha = 0.18f)
-                            isPressed && (motion.waveStyle == WaveAnimationStyle.LASER_TETHER ||
-                                motion.waveStyle == WaveAnimationStyle.LED_SPOTLIGHT ||
-                                motion.waveStyle == WaveAnimationStyle.INERTIA_TILT_3D) -> palette.accentRed.copy(alpha = 0.18f)
-                            isPressed -> palette.surfaceElevated
+                            isPressed && motion.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX -> palette.accentRed.copy(alpha = 0.18f)
+                            isPressed && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent.copy(alpha = 0.18f)
+                            isPressed -> palette.surfaceElevated.copy(alpha = 0.65f)
                             isLetterActive && motion.waveStyle == WaveAnimationStyle.GLYPH_INVERSION -> palette.invertedSurface
-                            isLetterActive && motion.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX -> palette.accentRed.copy(alpha = 0.12f)
-                            isLetterActive && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent.copy(alpha = 0.14f)
-                            isLetterActive && motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP -> palette.surfaceElevated
-                            isLetterActive && motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON -> palette.accentRed.copy(alpha = 0.14f)
-                            isLetterActive && (motion.waveStyle == WaveAnimationStyle.LASER_TETHER ||
-                                motion.waveStyle == WaveAnimationStyle.LED_SPOTLIGHT ||
-                                motion.waveStyle == WaveAnimationStyle.INERTIA_TILT_3D) -> palette.accentRed.copy(alpha = 0.12f)
-                            isLetterActive && (motion.waveStyle == WaveAnimationStyle.ACCORDION_PUSH ||
-                                motion.waveStyle == WaveAnimationStyle.DIAL_ARC) -> palette.surfaceElevated
-                            else -> Color.Transparent
-                        }
-                        val pillBorder = when {
-                            isPressed && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent
-                            isPressed -> palette.accentRed
-                            isLetterActive && motion.waveStyle == WaveAnimationStyle.WINDOWS_METRO -> metroAccent
-                            isLetterActive && (motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP ||
-                                motion.waveStyle == WaveAnimationStyle.GLYPH_INVERSION ||
-                                motion.waveStyle == WaveAnimationStyle.PULSE_RIBBON ||
-                                motion.waveStyle == WaveAnimationStyle.NOTHING_DOT_MATRIX ||
-                                motion.waveStyle == WaveAnimationStyle.LASER_TETHER ||
-                                motion.waveStyle == WaveAnimationStyle.ACCORDION_PUSH ||
-                                motion.waveStyle == WaveAnimationStyle.DIAL_ARC ||
-                                motion.waveStyle == WaveAnimationStyle.LED_SPOTLIGHT ||
-                                motion.waveStyle == WaveAnimationStyle.INERTIA_TILT_3D) -> palette.accentRed
                             else -> Color.Transparent
                         }
 
@@ -2025,9 +2121,8 @@ private fun BoxScope.HomeAzDrawerOverlay(
                                         scaleY *= ps
                                     }
                                 }
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(pillBg)
-                                .border(1.dp, pillBorder, RoundedCornerShape(14.dp))
                                 .onGloballyPositioned { coords ->
                                     rowCoords = coords
                                     rowCenterWindowYState.floatValue = coords.positionInWindow().y + coords.size.height / 2f
@@ -2155,8 +2250,9 @@ private fun BoxScope.HomeAzDrawerOverlay(
                                             }
                                         }
                                     }
-                                    val showBrackets = isLetterActive && azState.dragging && motion.waveStyle == WaveAnimationStyle.HARDWARE_BRACKETS
-                                    val showCursor = isLetterActive && azState.dragging && motion.waveStyle == WaveAnimationStyle.TYPEWRITER_SNAP
+                                    val isCurrentLetter = azState.open && app.sortKey == azState.letter
+                                    val showBrackets = isCurrentLetter && azState.dragging && motion.waveStyle == WaveAnimationStyle.HARDWARE_BRACKETS
+                                    val showCursor = isCurrentLetter && azState.dragging && motion.waveStyle == WaveAnimationStyle.TYPEWRITER_SNAP
                                     val invertedText = (isPressed && motion.waveStyle == WaveAnimationStyle.GLYPH_SNAP) ||
                                         ((isPressed || isLetterActive) && motion.waveStyle == WaveAnimationStyle.GLYPH_INVERSION)
                                     if (showBrackets) {
@@ -2222,34 +2318,9 @@ private fun BoxScope.HomeAzDrawerOverlay(
             .navigationBarsPadding()
             .padding(bottom = config.azRailBottomOffsetDp.coerceIn(64, 220).dp, start = 2.dp, end = 4.dp)
             .fillMaxHeight(config.azRailHeightFraction.coerceIn(0.38f, 0.84f))
-            .width(40.dp),
+            .width(40.dp)
+            .systemGestureExclusion(),
     ) {
-        Canvas(modifier = Modifier.matchParentSize()) {
-            val stepPx = 10.dp.toPx()
-            val shortLen = 4.dp.toPx()
-            val longLen = 8.dp.toPx()
-            val strokePx = 1.dp.toPx()
-            val minorColor = palette.border.copy(alpha = 0.45f)
-            val majorColor = palette.textSecondary.copy(alpha = 0.38f)
-            var y = stepPx * 0.5f
-            var tickIndex = 0
-            while (y < size.height) {
-                val isMajor = tickIndex % 5 == 0
-                val len = if (isMajor) longLen else shortLen
-                val startX = if (config.leftHanded) 0f else size.width - len
-                val endX = if (config.leftHanded) len else size.width
-                drawLine(
-                    color = if (isMajor) majorColor else minorColor,
-                    start = Offset(startX, y),
-                    end = Offset(endX, y),
-                    strokeWidth = strokePx,
-                    cap = StrokeCap.Round,
-                )
-                y += stepPx
-                tickIndex++
-            }
-        }
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -2258,11 +2329,12 @@ private fun BoxScope.HomeAzDrawerOverlay(
                     railHeightPx = it.height
                     onRailHeightChange(it.height)
                 }
-                .pointerInput(azState.filtered, azState.activeAlphabet) {
-                    val touchSlop = viewConfiguration.touchSlop
+                .pointerInput(Unit) {
+                    val dragThresholdPx = 4.dp.toPx()
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         down.consume()
+                        if (currentActiveAlphabet.isEmpty()) return@awaitEachGesture
                         val wasAlreadyOpen = currentAzOpen
                         var hasDragged = false
                         currentOnSelectLetterAt(down.position.y, true, wasAlreadyOpen)
@@ -2273,7 +2345,7 @@ private fun BoxScope.HomeAzDrawerOverlay(
                                 change.consume()
                                 break
                             }
-                            if (!hasDragged && kotlin.math.abs(change.position.y - down.position.y) > touchSlop) {
+                            if (!hasDragged && kotlin.math.abs(change.position.y - down.position.y) > dragThresholdPx) {
                                 hasDragged = true
                                 currentOnDraggingChange(true)
                             }
@@ -2339,7 +2411,7 @@ private fun BoxScope.HomeAzDrawerOverlay(
         }
     }
 
-    // === NIAGARA FLOATING LETTER BUBBLE (SINGLE MINIMALIST PILL, NO OVERLAP) ===
+    // === NIAGARA FLOATING LETTER LOUPE (FROSTED GLASS, ZERO OVERLAP) ===
     AnimatedVisibility(
         visible = azState.dragging || azState.tapBubbleActive,
         enter = fadeIn(motion.tweenSpec(90)) + scaleIn(
@@ -2354,23 +2426,31 @@ private fun BoxScope.HomeAzDrawerOverlay(
             .align(if (config.leftHanded) Alignment.TopStart else Alignment.TopEnd)
             .padding(horizontal = 52.dp)
             .graphicsLayer {
-                val bubbleY = (railTopWindowY + azState.dragYState.floatValue - with(density) { 24.dp.toPx() })
+                val bubbleY = (railTopWindowY + azState.dragYState.floatValue - with(density) { 26.dp.toPx() })
                     .coerceAtLeast(with(density) { 72.dp.toPx() })
                 translationY = bubbleY
             },
     ) {
+        val loupeShape = RoundedCornerShape(20.dp)
         Box(
             modifier = Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(palette.accentRed),
+                .size(52.dp)
+                .shadow(
+                    elevation = 10.dp,
+                    shape = loupeShape,
+                    ambientColor = Color.Black.copy(alpha = 0.25f),
+                    spotColor = Color.Black.copy(alpha = 0.30f),
+                )
+                .clip(loupeShape)
+                .background(palette.glassSurface, loupeShape)
+                .border(0.75.dp, glassBorderBrush, loupeShape),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = azState.letter.toString(),
-                color = Color.White,
+                color = palette.accentRed,
                 fontFamily = monoFont,
-                fontSize = 22.sp,
+                fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -2448,426 +2528,6 @@ private fun DotMatrixLaunchRippleOverlay(
     }
 }
 
-@Composable
-private fun InlineMediaRow(
-    media: ActiveMediaState,
-    batteryFleet: BatteryFleetState,
-    onPlayPause: () -> Unit,
-    onPrev: () -> Unit,
-    onNext: () -> Unit,
-    onOpenMediaApp: () -> Unit,
-) {
-    val palette = LocalNothingPalette.current
-    val motion = LocalMotionConfig.current
-    val bodyFont = LocalBodyFontFamily.current
-    val monoFont = LocalMonoFontFamily.current
-    val density = LocalDensity.current
-    val isPlaying = media.isPlaying
-    var expanded by remember { mutableStateOf(false) }
-    var showArtwork by remember(media.title) { mutableStateOf(false) }
-    var elapsedExtraMs by remember(media.title, media.positionMs) { mutableStateOf(0L) }
-
-    LaunchedEffect(isPlaying, media.title, media.positionMs) {
-        elapsedExtraMs = 0L
-        while (isPlaying) {
-            delay(1_000L)
-            elapsedExtraMs += 1_000L
-        }
-    }
-
-    val liveProgress = remember(media.positionMs, media.durationMs, elapsedExtraMs) {
-        if (media.durationMs > 0L) {
-            ((media.positionMs + elapsedExtraMs).toFloat() / media.durationMs.toFloat()).coerceIn(0.03f, 1f)
-        } else {
-            0.35f
-        }
-    }
-
-    val btAudioDevice = remember(batteryFleet.devices) {
-        batteryFleet.devices.firstOrNull { it.kind == "BUDS" } ?: batteryFleet.devices.firstOrNull()
-    }
-    val artworkBmp = remember(media.artwork) { media.artwork?.asImageBitmap() }
-
-    val phase = if (isPlaying && !motion.isOff) {
-        val inf = rememberInfiniteTransition(label = "media_wave")
-        val v by inf.animateFloat(
-            initialValue = 0f,
-            targetValue = 6.28f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(motion.scaledMs(850)),
-                repeatMode = RepeatMode.Restart,
-            ),
-            label = "wave_phase",
-        )
-        v
-    } else {
-        0f
-    }
-
-    val vinylAngle = if (isPlaying && !motion.isOff) {
-        val inf = rememberInfiniteTransition(label = "vinyl_spin")
-        val a by inf.animateFloat(
-            initialValue = 0f,
-            targetValue = 360f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 4800, easing = androidx.compose.animation.core.LinearEasing),
-                repeatMode = RepeatMode.Restart,
-            ),
-            label = "vinyl_deg",
-        )
-        a
-    } else {
-        0f
-    }
-
-    val flipRotationY by animateFloatAsState(
-        targetValue = if (expanded && showArtwork) 180f else 0f,
-        animationSpec = motion.springSpec(),
-        label = "disc_flip",
-    )
-
-    val discSize by androidx.compose.animation.core.animateDpAsState(
-        targetValue = if (expanded) 52.dp else 32.dp,
-        animationSpec = motion.springSpec(),
-        label = "disc_size",
-    )
-
-    val invertedSecondary = palette.invertedOnSurface.copy(alpha = 0.68f)
-    val cornerRadius by androidx.compose.animation.core.animateDpAsState(
-        targetValue = if (expanded) 24.dp else 999.dp,
-        animationSpec = motion.springSpec(),
-        label = "media_corner",
-    )
-    val cardShape = RoundedCornerShape(cornerRadius)
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 8.dp)
-            .clip(cardShape)
-            .background(palette.invertedSurface)
-            .border(1.dp, if (expanded) palette.accentRed.copy(alpha = 0.65f) else palette.border, cardShape)
-            .animateContentSize(motion.springSpec())
-            .clickable { expanded = !expanded }
-            .padding(horizontal = 14.dp, vertical = if (expanded) 14.dp else 9.dp),
-    ) {
-        // Minimized 1-line Vinyl + Progress Ring + Bluetooth Chip (morphs smoothly when expanded)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                // Vinyl Disc + Circular Progress Ring + 3D Swipe Flip to Artwork when expanded
-                Box(
-                    modifier = Modifier
-                        .size(discSize)
-                        .pointerInput(expanded) {
-                            if (expanded) {
-                                var dragTotal = 0f
-                                detectHorizontalDragGestures(
-                                    onDragStart = { dragTotal = 0f },
-                                    onHorizontalDrag = { _, delta -> dragTotal += delta },
-                                    onDragEnd = {
-                                        if (kotlin.math.abs(dragTotal) > 22f) {
-                                            showArtwork = !showArtwork
-                                        }
-                                    },
-                                )
-                            }
-                        }
-                        .graphicsLayer {
-                            cameraDistance = 12f * density.density
-                            rotationY = flipRotationY
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    // Progress Ring around the disc (visible in both minimized & maximized)
-                    Canvas(modifier = Modifier.fillMaxSize()) {
-                        val strokeW = if (expanded) 2.6.dp.toPx() else 2.dp.toPx()
-                        drawArc(
-                            color = palette.invertedOnSurface.copy(alpha = 0.18f),
-                            startAngle = -90f,
-                            sweepAngle = 360f,
-                            useCenter = false,
-                            style = Stroke(width = strokeW, cap = StrokeCap.Round),
-                        )
-                        drawArc(
-                            color = palette.accentRed,
-                            startAngle = -90f,
-                            sweepAngle = 360f * liveProgress,
-                            useCenter = false,
-                            style = Stroke(width = strokeW, cap = StrokeCap.Round),
-                        )
-                    }
-
-                    if (flipRotationY <= 90f) {
-                        // Front: Spinning Nothing Vinyl Disc
-                        Canvas(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(if (expanded) 4.dp else 3.dp)
-                                .graphicsLayer { rotationZ = vinylAngle },
-                        ) {
-                            val r = size.minDimension / 2f
-                            drawCircle(color = Color(0xFF141418), radius = r)
-                            drawCircle(
-                                color = Color(0xFF2B2B33),
-                                radius = r * 0.72f,
-                                style = Stroke(width = 1.dp.toPx()),
-                            )
-                            drawCircle(
-                                color = Color(0xFF2B2B33),
-                                radius = r * 0.48f,
-                                style = Stroke(width = 1.dp.toPx()),
-                            )
-                            drawCircle(color = palette.accentRed, radius = r * 0.24f)
-                            drawCircle(color = Color.White, radius = r * 0.08f)
-                            // Subtle rotation marker notch
-                            drawCircle(
-                                color = Color.White.copy(alpha = 0.65f),
-                                radius = 1.2.dp.toPx(),
-                                center = Offset(center.x + r * 0.6f, center.y),
-                            )
-                        }
-                    } else {
-                        // Back (after 180 deg swipe): Real Album Artwork
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(4.dp)
-                                .graphicsLayer { rotationY = 180f }
-                                .clip(CircleShape)
-                                .background(palette.surfaceElevated)
-                                .border(1.dp, palette.accentRed, CircleShape),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (artworkBmp != null) {
-                                Image(
-                                    bitmap = artworkBmp,
-                                    contentDescription = media.title,
-                                    modifier = Modifier.fillMaxSize().clip(CircleShape),
-                                )
-                            } else {
-                                Text(
-                                    text = media.title.take(2).uppercase(),
-                                    color = palette.accentRed,
-                                    fontFamily = monoFont,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = media.title,
-                        color = palette.invertedOnSurface,
-                        fontFamily = bodyFont,
-                        fontSize = if (expanded) 17.sp else 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = (-0.2).sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (expanded) {
-                        Text(
-                            text = if (showArtwork) {
-                                "${media.artist.ifBlank { "En reproducción" }} · CARÁTULA"
-                            } else {
-                                "${media.artist.ifBlank { "En reproducción" }} · DESLIZA DISCO ⇄"
-                            },
-                            color = invertedSecondary,
-                            fontFamily = monoFont,
-                            fontSize = 9.sp,
-                            letterSpacing = 0.8.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
-
-            // Right: Bluetooth Audio Output Chip (Propuesta 4) or PLAY/PAUSA
-            if (btAudioDevice != null) {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(palette.accentRed.copy(alpha = 0.14f))
-                        .border(1.dp, palette.accentRed.copy(alpha = 0.45f), RoundedCornerShape(999.dp))
-                        .clickable { onPlayPause() }
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(5.5.dp)
-                            .clip(CircleShape)
-                            .background(palette.accentRed),
-                    )
-                    Text(
-                        text = "${btAudioDevice.name.take(7).uppercase()} ${btAudioDevice.batteryPct}%",
-                        color = palette.accentRed,
-                        fontFamily = monoFont,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                    )
-                }
-            } else {
-                Text(
-                    text = if (isPlaying) "PLAY" else "PAUSA",
-                    color = palette.accentRed,
-                    fontFamily = monoFont,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.2.sp,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .clickable { onPlayPause() }
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
-                )
-            }
-        }
-
-        // Expanded Card: 5x15 LED Dot-Matrix Waveform + Segmented Progress + Controls
-        AnimatedVisibility(
-            visible = expanded,
-            enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(180)),
-            exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 10.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(1.dp)
-                        .background(palette.invertedOnSurface.copy(alpha = 0.16f)),
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    val colsCount = 15
-                    val rowsCount = 5
-                    Canvas(modifier = Modifier.size(width = 110.dp, height = 20.dp)) {
-                        val stepX = size.width / colsCount
-                        val stepY = size.height / rowsCount
-                        val dotR = (minOf(stepX, stepY) * 0.34f)
-                        for (c in 0 until colsCount) {
-                            val norm = if (isPlaying) {
-                                0.22f + 0.78f * abs(sin(phase + c * 0.75f))
-                            } else {
-                                0.25f + 0.2f * (c % 3)
-                            }
-                            val litRows = (norm * rowsCount).roundToInt().coerceIn(1, rowsCount)
-                            val isAccentCol = c % 4 == 0
-                            for (r in 0 until rowsCount) {
-                                val rowFromBottom = rowsCount - 1 - r
-                                val isLit = rowFromBottom < litRows
-                                val dotColor = when {
-                                    isLit && isAccentCol -> palette.accentRed
-                                    isLit -> palette.invertedOnSurface.copy(alpha = 0.92f)
-                                    else -> palette.invertedOnSurface.copy(alpha = 0.16f)
-                                }
-                                drawCircle(
-                                    color = dotColor,
-                                    radius = if (isLit) dotR else dotR * 0.72f,
-                                    center = Offset((c + 0.5f) * stepX, (r + 0.5f) * stepY),
-                                )
-                            }
-                        }
-                    }
-
-                    Text(
-                        text = "ABRIR APP",
-                        color = palette.invertedOnSurface,
-                        fontFamily = monoFont,
-                        fontSize = 9.sp,
-                        letterSpacing = 1.sp,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .border(1.dp, palette.invertedOnSurface.copy(alpha = 0.25f), RoundedCornerShape(999.dp))
-                            .clickable { onOpenMediaApp() }
-                            .padding(horizontal = 8.dp, vertical = 3.dp),
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-                val litSegments = (liveProgress * 11f).roundToInt().coerceIn(1, 11)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    repeat(11) { idx ->
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(4.dp)
-                                .clip(RoundedCornerShape(999.dp))
-                                .background(
-                                    if (idx < litSegments) palette.accentRed
-                                    else palette.invertedOnSurface.copy(alpha = 0.22f),
-                                ),
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "◀◀ ANTERIOR",
-                        color = invertedSecondary,
-                        fontFamily = monoFont,
-                        fontSize = 10.sp,
-                        letterSpacing = 0.8.sp,
-                        modifier = Modifier
-                            .clickable { onPrev() }
-                            .padding(vertical = 4.dp),
-                    )
-                    Text(
-                        text = if (isPlaying) "PAUSAR" else "REPRODUCIR",
-                        color = palette.accentRed,
-                        fontFamily = monoFont,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp,
-                        modifier = Modifier
-                            .clickable { onPlayPause() }
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                    )
-                    Text(
-                        text = "SIGUIENTE ▶▶",
-                        color = invertedSecondary,
-                        fontFamily = monoFont,
-                        fontSize = 10.sp,
-                        letterSpacing = 0.8.sp,
-                        modifier = Modifier
-                            .clickable { onNext() }
-                            .padding(vertical = 4.dp),
-                    )
-                }
-            }
-        }
-    }
-}
-
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 private fun NiagaraAppRow(
@@ -2885,7 +2545,6 @@ private fun NiagaraAppRow(
     showDotMatrixIcons: Boolean = false,
     dockPillStyle: String = "GLYPH_CAPSULE",
     cachedIcon: ImageBitmap? = null,
-    getIcon: (String) -> Drawable?,
     scrollTiltState: androidx.compose.runtime.State<Float>? = null,
     modifier: Modifier = Modifier,
     onLongClick: () -> Unit,
@@ -2906,9 +2565,7 @@ private fun NiagaraAppRow(
     val grayscaleFilter = remember {
         ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
     }
-    val iconBmp = cachedIcon ?: remember(app.packageName) {
-        getIcon(app.packageName)?.toBitmap(96, 96)?.asImageBitmap()
-    }
+    val iconBmp = cachedIcon
     var rowSwipeX by remember { mutableFloatStateOf(0f) }
     var rowBounds by remember { mutableStateOf<android.graphics.Rect?>(null) }
 
@@ -2983,11 +2640,7 @@ private fun NiagaraAppRow(
                 interactionSource = rowInteraction,
                 indication = null,
                 onClick = {
-                    when {
-                        dimmed -> onCollapseExpanded()
-                        hasNotifs -> onToggleExpand()
-                        else -> onLaunch(rowBounds)
-                    }
+                    if (dimmed) onCollapseExpanded() else onLaunch(rowBounds)
                 },
                 onLongClick = onLongClick,
             )
@@ -3199,17 +2852,17 @@ private fun NiagaraAppRow(
                 }
                 if (hasNotifs) {
                     Text(
-                        text = "ABRIR ↗",
-                        color = palette.textPrimary,
+                        text = if (expanded) "${notifications.size} ▲" else "${notifications.size} ▾",
+                        color = if (expanded) Color.White else palette.accentRed,
                         fontFamily = monoFont,
-                        fontSize = 9.sp,
-                        letterSpacing = 0.8.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 10.sp,
+                        letterSpacing = 0.6.sp,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier
                             .clip(RoundedCornerShape(999.dp))
-                            .background(palette.surfaceElevated)
-                            .border(1.dp, palette.border, RoundedCornerShape(999.dp))
-                            .clickable { onLaunch(rowBounds) }
+                            .background(if (expanded) palette.accentRed else palette.accentRed.copy(alpha = 0.14f))
+                            .border(1.dp, palette.accentRed.copy(alpha = 0.55f), RoundedCornerShape(999.dp))
+                            .clickable { onToggleExpand() }
                             .padding(horizontal = 10.dp, vertical = 5.dp),
                     )
                 }
@@ -3617,502 +3270,3 @@ internal fun androidx.compose.ui.geometry.Rect.toAndroidIntRect(): android.graph
         right.roundToInt(),
         bottom.roundToInt(),
     )
-
-@Composable
-private fun OrbitalDotReactorIcon(
-    active: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val palette = LocalNothingPalette.current
-    val motion = LocalMotionConfig.current
-    val phase = if (!motion.isOff) {
-        val inf = rememberInfiniteTransition(label = "orbital_reactor")
-        val p by inf.animateFloat(
-            initialValue = 0f,
-            targetValue = (2.0 * kotlin.math.PI).toFloat(),
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = if (active) 1400 else 3600, easing = androidx.compose.animation.core.LinearEasing),
-                repeatMode = RepeatMode.Restart,
-            ),
-            label = "reactor_phase",
-        )
-        p
-    } else {
-        0f
-    }
-
-    Canvas(modifier = modifier.size(28.dp)) {
-        val cx = size.width / 2f
-        val cy = size.height / 2f
-        if (!active) {
-            // 2 concentric orbital dot rings
-            val radii = listOf(size.minDimension * 0.22f, size.minDimension * 0.42f)
-            val counts = listOf(6, 10)
-            radii.forEachIndexed { rIdx, rad ->
-                val count = counts[rIdx]
-                val dir = if (rIdx % 2 == 0) 1f else -0.7f
-                for (i in 0 until count) {
-                    val ang = (i.toFloat() / count) * (2f * kotlin.math.PI.toFloat()) + phase * dir
-                    val x = cx + kotlin.math.cos(ang) * rad
-                    val y = cy + kotlin.math.sin(ang) * rad * 0.78f
-                    val depth = 0.5f + 0.5f * kotlin.math.sin(ang)
-                    drawCircle(
-                        color = (if (i % 4 == 0) palette.accentRed else palette.textPrimary)
-                            .copy(alpha = 0.30f + depth * 0.70f),
-                        radius = (1.0.dp + (depth * 0.7f).dp).toPx(),
-                        center = Offset(x, y),
-                    )
-                }
-            }
-        } else {
-            // Kinetic red spectrum when Gemini capsule is expanded
-            val cols = 5
-            val stepX = size.width / cols
-            for (c in 0 until cols) {
-                val amp = 0.3f + 0.7f * abs(sin(phase * 2f + c * 0.9f))
-                val halfDots = (amp * 2.2f).roundToInt().coerceIn(1, 2)
-                for (d in -halfDots..halfDots) {
-                    drawCircle(
-                        color = if (abs(d) <= 1) palette.accentRed else palette.textPrimary,
-                        radius = 1.6.dp.toPx(),
-                        center = Offset((c + 0.5f) * stepX, cy + d * 4.dp.toPx()),
-                    )
-                }
-            }
-        }
-    }
-}
-
-private data class OfficialAiOption(
-    val name: String,
-    val packageNames: List<String>,
-    val webUrl: String,
-)
-
-private val OFFICIAL_AI_OPTIONS = listOf(
-    OfficialAiOption("DeepSeek", listOf("com.deepseek.chat"), "https://chat.deepseek.com"),
-    OfficialAiOption("Gemini", listOf("com.google.android.apps.bard", "com.google.android.googlequicksearchbox"), "https://gemini.google.com"),
-    OfficialAiOption("ChatGPT", listOf("com.openai.chatgpt"), "https://chatgpt.com"),
-    OfficialAiOption("Perplexity", listOf("ai.perplexity.app.android"), "https://www.perplexity.ai"),
-)
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun BottomAiToolsDock(
-    torchHoldOnly: Boolean = false,
-    onOpenSearchCalculator: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val palette = LocalNothingPalette.current
-    val motion = LocalMotionConfig.current
-    val bodyFont = LocalBodyFontFamily.current
-    val monoFont = LocalMonoFontFamily.current
-    val context = LocalContext.current
-    val haptics = LocalHapticFeedback.current
-
-    var selectedAiIdx by remember { mutableIntStateOf(0) } // Default: DeepSeek
-    var aiPickerOpen by remember { mutableStateOf(false) }
-    var torchPanelOpen by remember { mutableStateOf(false) }
-    var torchLevelPct by remember { mutableIntStateOf(0) } // 0 = OFF, 25, 50, 75, 100
-
-    val selectedAi = OFFICIAL_AI_OPTIONS[selectedAiIdx]
-
-    fun launchOfficialAi(option: OfficialAiOption) {
-        val pm = context.packageManager
-        val intent = option.packageNames.firstNotNullOfOrNull { pkg ->
-            pm.getLaunchIntentForPackage(pkg)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        if (intent != null) {
-            runCatching { context.startActivity(intent) }
-        } else {
-            runCatching {
-                context.startActivity(
-                    Intent(Intent.ACTION_VIEW, android.net.Uri.parse(option.webUrl))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
-            }
-        }
-    }
-
-    fun applyTorchIntensity(pct: Int) {
-        torchLevelPct = pct
-        runCatching {
-            val cm = context.getSystemService(Context.CAMERA_SERVICE) as android.hardware.camera2.CameraManager
-            val camId = cm.cameraIdList.firstOrNull { id ->
-                cm.getCameraCharacteristics(id)
-                    .get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
-            } ?: return@runCatching
-
-            if (pct <= 0) {
-                cm.setTorchMode(camId, false)
-            } else {
-                val maxLevel = cm.getCameraCharacteristics(camId)
-                    .get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1
-                if (maxLevel > 1) {
-                    val targetLevel = ((pct / 100f) * maxLevel).roundToInt().coerceIn(1, maxLevel)
-                    cm.turnOnTorchWithStrengthLevel(camId, targetLevel)
-                } else {
-                    cm.setTorchMode(camId, true)
-                }
-            }
-        }
-    }
-
-    fun launchCalculator() {
-        val pm = context.packageManager
-        val selectorIntent = runCatching {
-            Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALCULATOR)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }.getOrNull()
-        val launchedSelector = selectorIntent != null && runCatching {
-            context.startActivity(selectorIntent)
-            true
-        }.getOrDefault(false)
-        if (launchedSelector) return
-
-        val pkgIntent = listOf(
-            "com.google.android.calculator",
-            "com.motorola.calculator",
-            "com.android.calculator2",
-        ).firstNotNullOfOrNull { pkg ->
-            pm.getLaunchIntentForPackage(pkg)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        if (pkgIntent != null) {
-            runCatching { context.startActivity(pkgIntent) }
-        } else {
-            onOpenSearchCalculator()
-        }
-    }
-
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        // Dynamic Flashlight Intensity Panel (expands with spring animation)
-        AnimatedVisibility(
-            visible = torchPanelOpen,
-            enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(160)),
-            exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
-        ) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 350.dp)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(palette.surface)
-                    .border(
-                        1.dp,
-                        if (torchLevelPct > 0) palette.accentRed else palette.border,
-                        RoundedCornerShape(20.dp),
-                    )
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = if (torchLevelPct > 0) "LINTERNA LED · $torchLevelPct%" else "LINTERNA LED · APAGADA",
-                        color = if (torchLevelPct > 0) palette.accentRed else palette.textSecondary,
-                        fontFamily = monoFont,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp,
-                    )
-                    Text(
-                        text = "CERRAR",
-                        color = palette.textSecondary,
-                        fontFamily = monoFont,
-                        fontSize = 9.sp,
-                        modifier = Modifier
-                            .clickable { torchPanelOpen = false }
-                            .padding(horizontal = 4.dp, vertical = 2.dp),
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    listOf(
-                        0 to "OFF",
-                        25 to "25%",
-                        50 to "50%",
-                        75 to "75%",
-                        100 to "MÁX",
-                    ).forEach { (pct, label) ->
-                        val active = torchLevelPct == pct
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(999.dp))
-                                .background(
-                                    when {
-                                        active && pct > 0 -> palette.accentRed
-                                        active -> palette.textPrimary
-                                        else -> palette.surfaceElevated
-                                    },
-                                )
-                                .border(
-                                    1.dp,
-                                    if (active) Color.Transparent else palette.border,
-                                    RoundedCornerShape(999.dp),
-                                )
-                                .clickable {
-                                    if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    applyTorchIntensity(pct)
-                                    if (pct == 0) torchPanelOpen = false
-                                }
-                                .padding(vertical = 8.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = label,
-                                color = when {
-                                    active && pct > 0 -> Color.White
-                                    active -> palette.background
-                                    else -> palette.textPrimary
-                                },
-                                fontFamily = monoFont,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // Quick Official AI App Switcher (toggled by ⇄ or long-press)
-        AnimatedVisibility(
-            visible = aiPickerOpen,
-            enter = expandVertically(motion.springSpec()) + fadeIn(motion.tweenSpec(160)),
-            exit = shrinkVertically(motion.springSpec()) + fadeOut(motion.tweenSpec(120)),
-        ) {
-            Row(
-                modifier = Modifier
-                    .widthIn(max = 350.dp)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(palette.surface)
-                    .border(1.dp, palette.border, RoundedCornerShape(20.dp))
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                OFFICIAL_AI_OPTIONS.forEachIndexed { idx, opt ->
-                    val selected = idx == selectedAiIdx
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(if (selected) palette.accentRed else palette.surfaceElevated)
-                            .clickable {
-                                selectedAiIdx = idx
-                                aiPickerOpen = false
-                                launchOfficialAi(opt)
-                            }
-                            .padding(vertical = 8.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = opt.name.uppercase(),
-                            color = if (selected) Color.White else palette.textPrimary,
-                            fontFamily = monoFont,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                        )
-                    }
-                }
-            }
-        }
-
-        // Idea 01 Main Row: Official AI Pill + Torch Circle + Calculator Circle
-        Row(
-            modifier = Modifier
-                .widthIn(max = 350.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            // Direct Official AI App Pill
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(46.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(palette.surface)
-                    .border(
-                        1.dp,
-                        if (aiPickerOpen) palette.accentRed else palette.border,
-                        RoundedCornerShape(999.dp),
-                    )
-                    .combinedClickable(
-                        onClick = {
-                            torchPanelOpen = false
-                            aiPickerOpen = false
-                            launchOfficialAi(selectedAi)
-                        },
-                        onLongClick = {
-                            if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            torchPanelOpen = false
-                            aiPickerOpen = !aiPickerOpen
-                        },
-                    )
-                    .padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.weight(1f),
-                ) {
-                    OrbitalDotReactorIcon(active = aiPickerOpen)
-                    Text(
-                        text = "Abrir ${selectedAi.name}",
-                        color = palette.textPrimary,
-                        fontFamily = bodyFont,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Text(
-                    text = "⇄",
-                    color = palette.accentRed,
-                    fontFamily = monoFont,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .clickable {
-                            torchPanelOpen = false
-                            aiPickerOpen = !aiPickerOpen
-                        }
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
-                )
-            }
-
-            // Nothing Dot-Matrix Flashlight Button (supports momentary hold-to-light OR tap intensity panel)
-            Box(
-                modifier = Modifier
-                    .size(46.dp)
-                    .clip(CircleShape)
-                    .background(if (torchLevelPct > 0) palette.accentRed.copy(alpha = 0.16f) else palette.surface)
-                    .border(
-                        1.dp,
-                        if (torchLevelPct > 0 || torchPanelOpen) palette.accentRed else palette.border,
-                        CircleShape,
-                    )
-                    .then(
-                        if (torchHoldOnly) {
-                            Modifier.pointerInput(torchHoldOnly) {
-                                awaitEachGesture {
-                                    awaitFirstDown()
-                                    if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    aiPickerOpen = false
-                                    torchPanelOpen = false
-                                    applyTorchIntensity(75)
-                                    waitForUpOrCancellation()
-                                    applyTorchIntensity(0)
-                                }
-                            }
-                        } else {
-                            Modifier.clickable {
-                                if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                aiPickerOpen = false
-                                if (!torchPanelOpen && torchLevelPct == 0) {
-                                    applyTorchIntensity(50)
-                                }
-                                torchPanelOpen = !torchPanelOpen
-                            }
-                        },
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                NothingTorchGlyphIcon(
-                    on = torchLevelPct > 0,
-                    color = if (torchLevelPct > 0) palette.accentRed else palette.textPrimary,
-                    accentColor = palette.accentRed,
-                )
-            }
-
-            // Nothing Dot-Matrix Calculator Button
-            Box(
-                modifier = Modifier
-                    .size(46.dp)
-                    .clip(CircleShape)
-                    .background(palette.surface)
-                    .border(1.dp, palette.border, CircleShape)
-                    .clickable {
-                        if (motion.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        torchPanelOpen = false
-                        aiPickerOpen = false
-                        launchCalculator()
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                NothingCalcGlyphIcon(
-                    color = palette.textPrimary,
-                    accentColor = palette.accentRed,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun NothingTorchGlyphIcon(
-    on: Boolean,
-    color: Color,
-    accentColor: Color,
-) {
-    Canvas(modifier = Modifier.size(20.dp)) {
-        val beamColor = if (on) accentColor else color.copy(alpha = 0.55f)
-        // 3 dot-matrix light rays
-        drawCircle(color = beamColor, radius = 1.4.dp.toPx(), center = Offset(size.width * 0.30f, size.height * 0.18f))
-        drawCircle(color = accentColor, radius = 1.5.dp.toPx(), center = Offset(size.width * 0.50f, size.height * 0.12f))
-        drawCircle(color = beamColor, radius = 1.4.dp.toPx(), center = Offset(size.width * 0.70f, size.height * 0.18f))
-        // Torch head
-        drawRoundRect(
-            color = color,
-            topLeft = Offset(size.width * 0.28f, size.height * 0.34f),
-            size = Size(size.width * 0.44f, size.height * 0.18f),
-            cornerRadius = CornerRadius(1.5.dp.toPx(), 1.5.dp.toPx()),
-        )
-        // Torch handle
-        drawRoundRect(
-            color = color,
-            topLeft = Offset(size.width * 0.38f, size.height * 0.55f),
-            size = Size(size.width * 0.24f, size.height * 0.36f),
-            cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
-        )
-    }
-}
-
-@Composable
-private fun NothingCalcGlyphIcon(
-    color: Color,
-    accentColor: Color,
-) {
-    Canvas(modifier = Modifier.size(20.dp)) {
-        val pad = 2.dp.toPx()
-        drawRoundRect(
-            color = color,
-            topLeft = Offset(pad, pad),
-            size = Size(size.width - pad * 2, size.height - pad * 2),
-            cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
-            style = Stroke(width = 1.5.dp.toPx()),
-        )
-        val dotR = 1.4.dp.toPx()
-        drawCircle(color = color, radius = dotR, center = Offset(size.width * 0.36f, size.height * 0.38f))
-        drawCircle(color = accentColor, radius = dotR, center = Offset(size.width * 0.64f, size.height * 0.38f))
-        drawCircle(color = color, radius = dotR, center = Offset(size.width * 0.36f, size.height * 0.64f))
-        drawCircle(color = color, radius = dotR, center = Offset(size.width * 0.64f, size.height * 0.64f))
-    }
-}

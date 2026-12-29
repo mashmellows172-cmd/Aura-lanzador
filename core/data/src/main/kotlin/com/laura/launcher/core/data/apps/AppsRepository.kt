@@ -10,15 +10,20 @@ import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Process
+import android.os.UserHandle
 import android.os.UserManager
 import android.provider.Settings
 import com.laura.launcher.core.data.model.AppEntry
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -28,10 +33,56 @@ class AppsRepository @Inject constructor(
 ) {
     private val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
     private val userManager = context.getSystemService(Context.USER_SERVICE) as UserManager
-    private val iconCache = mutableMapOf<String, Drawable?>()
+    private val iconCache = ConcurrentHashMap<String, Drawable>()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val _apps = MutableStateFlow<List<AppEntry>>(emptyList())
     val apps: StateFlow<List<AppEntry>> = _apps.asStateFlow()
+
+    private val launcherCallback = object : LauncherApps.Callback() {
+        override fun onPackageRemoved(packageName: String, user: UserHandle) {
+            iconCache.remove(packageName)
+            triggerReload()
+        }
+
+        override fun onPackageAdded(packageName: String, user: UserHandle) {
+            iconCache.remove(packageName)
+            triggerReload()
+        }
+
+        override fun onPackageChanged(packageName: String, user: UserHandle) {
+            iconCache.remove(packageName)
+            triggerReload()
+        }
+
+        override fun onPackagesAvailable(
+            packageNames: Array<out String>?,
+            user: UserHandle,
+            replacing: Boolean,
+        ) {
+            packageNames?.forEach { iconCache.remove(it) }
+            triggerReload()
+        }
+
+        override fun onPackagesUnavailable(
+            packageNames: Array<out String>?,
+            user: UserHandle,
+            replacing: Boolean,
+        ) {
+            packageNames?.forEach { iconCache.remove(it) }
+            triggerReload()
+        }
+    }
+
+    init {
+        runCatching { launcherApps.registerCallback(launcherCallback) }
+    }
+
+    private fun triggerReload() {
+        scope.launch {
+            runCatching { reloadApps() }
+        }
+    }
 
     suspend fun reloadApps() = withContext(Dispatchers.IO) {
         val selfPkg = context.packageName
@@ -54,10 +105,14 @@ class AppsRepository @Inject constructor(
         _apps.value = entries.sortedBy { it.label.lowercase() }
     }
 
-    fun getAppIcon(packageName: String): Drawable? =
-        iconCache.getOrPut(packageName) {
-            runCatching { context.packageManager.getApplicationIcon(packageName) }.getOrNull()
+    fun getAppIcon(packageName: String): Drawable? {
+        iconCache[packageName]?.let { return it }
+        val loaded = runCatching { context.packageManager.getApplicationIcon(packageName) }.getOrNull()
+        if (loaded != null) {
+            iconCache[packageName] = loaded
         }
+        return loaded
+    }
 
     fun getAppShortcuts(entry: AppEntry): List<ShortcutInfo> {
         if (!launcherApps.hasShortcutHostPermission()) return emptyList()
@@ -113,10 +168,12 @@ class AppsRepository @Inject constructor(
     }
 
     fun openAppInfo(packageName: String) {
-        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-            data = Uri.fromParts("package", packageName, null)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching {
+            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.fromParts("package", packageName, null)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
         }
-        context.startActivity(intent)
     }
 }

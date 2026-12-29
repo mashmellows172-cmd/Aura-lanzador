@@ -13,6 +13,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.laura.launcher.core.designsystem.R
@@ -35,8 +36,34 @@ val UbuntuFontFamily = FontFamily(Font(R.font.ubuntu_regular, FontWeight.Normal)
 val SanFranciscoFontFamily = FontFamily(Font(R.font.sf_pro, FontWeight.Normal))
 val OnePlusSansFontFamily = FontFamily(Font(R.font.oneplus_sans, FontWeight.Normal))
 
+val NewsreaderFontFamily = FontFamily(
+    Font(R.font.newsreader, FontWeight.Light, FontStyle.Normal),
+    Font(R.font.newsreader, FontWeight.Normal, FontStyle.Normal),
+    Font(R.font.newsreader, FontWeight.Medium, FontStyle.Normal),
+    Font(R.font.newsreader, FontWeight.SemiBold, FontStyle.Normal),
+    Font(R.font.newsreader_italic, FontWeight.Light, FontStyle.Italic),
+    Font(R.font.newsreader_italic, FontWeight.Normal, FontStyle.Italic),
+    Font(R.font.newsreader_italic, FontWeight.Medium, FontStyle.Italic),
+)
+
+val InstrumentSansFontFamily = FontFamily(
+    Font(R.font.instrument_sans, FontWeight.Normal),
+    Font(R.font.instrument_sans, FontWeight.Medium),
+    Font(R.font.instrument_sans, FontWeight.SemiBold),
+    Font(R.font.instrument_sans, FontWeight.Bold),
+)
+
+val IbmPlexMonoFontFamily = FontFamily(
+    Font(R.font.ibm_plex_mono, FontWeight.Normal),
+    Font(R.font.ibm_plex_mono_medium, FontWeight.Medium),
+    Font(R.font.ibm_plex_mono_medium, FontWeight.SemiBold),
+)
+
+val LocalSerifFontFamily = staticCompositionLocalOf { NewsreaderFontFamily }
+
 enum class LauncherFontPack(val label: String) {
     NOTHING_OS("Nothing OS (NType + Ndot)"),
+    CLAUDE_EDITORIAL("Claude Editorial (Newsreader + Instrument)"),
     UBUNTU("Ubuntu"),
     SAN_FRANCISCO("San Francisco (iOS)"),
     ONEPLUS_SANS("OnePlus Sans"),
@@ -76,16 +103,19 @@ fun NothingNiagaraTheme(
 
     val bgAnim by animateColorAsState(targetPalette.background, motionConfig.tweenSpec(280), label = "bg")
     val surfaceAnim by animateColorAsState(targetPalette.surface, motionConfig.tweenSpec(280), label = "surface")
+    val glassSurfaceAnim by animateColorAsState(targetPalette.glassSurface, motionConfig.tweenSpec(280), label = "glassSurface")
     val textAnim by animateColorAsState(targetPalette.textPrimary, motionConfig.tweenSpec(280), label = "text")
 
     val palette = targetPalette.copy(
         background = bgAnim,
         surface = surfaceAnim,
+        glassSurface = glassSurfaceAnim,
         textPrimary = textAnim,
     )
 
     val bodyFont = when (fontPack) {
         LauncherFontPack.NOTHING_OS -> NType82FontFamily
+        LauncherFontPack.CLAUDE_EDITORIAL -> InstrumentSansFontFamily
         LauncherFontPack.UBUNTU -> UbuntuFontFamily
         LauncherFontPack.SAN_FRANCISCO -> SanFranciscoFontFamily
         LauncherFontPack.ONEPLUS_SANS -> OnePlusSansFontFamily
@@ -93,6 +123,7 @@ fun NothingNiagaraTheme(
     }
     val monoFont = when (fontPack) {
         LauncherFontPack.NOTHING_OS -> NType82MonoFontFamily
+        LauncherFontPack.CLAUDE_EDITORIAL -> IbmPlexMonoFontFamily
         else -> LetteraMonoFontFamily
     }
 
@@ -155,6 +186,7 @@ fun NothingNiagaraTheme(
         LocalBodyFontFamily provides bodyFont,
         LocalMonoFontFamily provides monoFont,
         LocalDotFontFamily provides Ndot57FontFamily,
+        LocalSerifFontFamily provides NewsreaderFontFamily,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

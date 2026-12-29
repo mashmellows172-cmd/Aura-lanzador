@@ -45,8 +45,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.laura.launcher.core.designsystem.motion.MotionConfig
 import com.laura.launcher.core.designsystem.theme.LocalBodyFontFamily
+import com.laura.launcher.core.designsystem.theme.LocalMonoFontFamily
 import com.laura.launcher.core.designsystem.theme.LocalNothingPalette
-import com.laura.launcher.core.designsystem.theme.NothingRed
 import kotlin.math.abs
 
 private const val MOOD_OLED_PURO = "OLED_PURO"
@@ -105,6 +105,7 @@ fun OledContrastSettingsPage(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalNothingPalette.current
+    val monoFont = LocalMonoFontFamily.current
     val intensityPct = (motionConfig.oledVignetteIntensity.coerceIn(0f, 1f) * 100f).toInt()
 
     Column(
@@ -152,7 +153,7 @@ fun OledContrastSettingsPage(
                 Text(
                     text = "Intensidad de viñeta OLED ($intensityPct%)",
                     color = palette.textPrimary,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = monoFont,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
                     style = TextStyle(fontFeatureSettings = "tnum"),
@@ -213,7 +214,7 @@ fun OledContrastSettingsPage(
                             Text(
                                 text = preset.label,
                                 color = if (isPresetActive) palette.textPrimary else palette.textSecondary,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = monoFont,
                                 fontSize = 10.sp,
                                 fontWeight = if (isPresetActive) FontWeight.Bold else FontWeight.Medium,
                                 letterSpacing = 0.8.sp,
@@ -263,6 +264,7 @@ private fun OledContrastLivePreviewCard(
 ) {
     val palette = LocalNothingPalette.current
     val bodyFont = LocalBodyFontFamily.current
+    val monoFont = LocalMonoFontFamily.current
 
     val animatedVignette by animateFloatAsState(
         targetValue = if (vignetteEnabled) vignetteIntensity.coerceIn(0f, 1f) else 0f,
@@ -294,7 +296,7 @@ private fun OledContrastLivePreviewCard(
     ) {
         // Real-time OLED mood + vignette + dot-matrix contrast mask canvas
         Canvas(modifier = Modifier.fillMaxSize()) {
-            drawOledMoodBackdrop(mood)
+            drawOledMoodBackdrop(mood, palette.accentRed)
 
             if (animatedVignette > 0.005f) {
                 drawOledAdaptiveVignette(animatedVignette)
@@ -331,7 +333,7 @@ private fun OledContrastLivePreviewCard(
                 Text(
                     text = telemetry.badgeText,
                     color = Color(0xFFF5F5F7),
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = monoFont,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.7.sp,
@@ -350,14 +352,14 @@ private fun OledContrastLivePreviewCard(
                             withStyle(SpanStyle(color = Color(0xFFF5F5F7))) {
                                 append("20")
                             }
-                            withStyle(SpanStyle(color = NothingRed)) {
+                            withStyle(SpanStyle(color = palette.accentRed)) {
                                 append(":")
                             }
                             withStyle(SpanStyle(color = Color(0xFFF5F5F7))) {
                                 append("47")
                             }
                         },
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = monoFont,
                         fontSize = 36.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.5.sp,
@@ -366,7 +368,7 @@ private fun OledContrastLivePreviewCard(
                     Text(
                         text = "JUE 26 DIC · 144 HZ",
                         color = Color(0xCCF5F5F7),
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = monoFont,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Medium,
                         letterSpacing = 1.2.sp,
@@ -397,6 +399,7 @@ private fun PreviewSampleAppRow(
     glyph: String,
     fontFamily: FontFamily,
 ) {
+    val monoFont = LocalMonoFontFamily.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -412,7 +415,7 @@ private fun PreviewSampleAppRow(
             Text(
                 text = glyph,
                 color = Color(0xFFF5F5F7),
-                fontFamily = FontFamily.Monospace,
+                fontFamily = monoFont,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -434,13 +437,14 @@ private fun OledMoodCard(
     onClick: () -> Unit,
 ) {
     val palette = LocalNothingPalette.current
+    val monoFont = LocalMonoFontFamily.current
     val borderColor by animateColorAsState(
-        targetValue = if (selected) NothingRed else palette.border,
+        targetValue = if (selected) palette.accentRed else palette.border,
         animationSpec = tween(160),
         label = "moodBorder",
     )
     val bgColor by animateColorAsState(
-        targetValue = if (selected) NothingRed.copy(alpha = 0.08f) else palette.background,
+        targetValue = if (selected) palette.accentRed.copy(alpha = 0.08f) else palette.background,
         animationSpec = tween(160),
         label = "moodBg",
     )
@@ -464,7 +468,7 @@ private fun OledMoodCard(
                 .clip(RoundedCornerShape(8.dp))
                 .border(1.dp, Color(0x2EFFFFFF), RoundedCornerShape(8.dp)),
         ) {
-            drawOledMoodBackdrop(option.id)
+            drawOledMoodBackdrop(option.id, palette.accentRed)
         }
 
         Column(
@@ -478,7 +482,7 @@ private fun OledMoodCard(
                 Text(
                     text = option.title,
                     color = palette.textPrimary,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = monoFont,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.8.sp,
@@ -486,15 +490,15 @@ private fun OledMoodCard(
                 if (selected) {
                     Text(
                         text = "ACTIVO",
-                        color = NothingRed,
-                        fontFamily = FontFamily.Monospace,
+                        color = palette.accentRed,
+                        fontFamily = monoFont,
                         fontSize = 9.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp,
                         modifier = Modifier
                             .clip(RoundedCornerShape(999.dp))
-                            .background(NothingRed.copy(alpha = 0.16f))
-                            .border(1.dp, NothingRed.copy(alpha = 0.45f), RoundedCornerShape(999.dp))
+                            .background(palette.accentRed.copy(alpha = 0.16f))
+                            .border(1.dp, palette.accentRed.copy(alpha = 0.45f), RoundedCornerShape(999.dp))
                             .padding(horizontal = 7.dp, vertical = 2.dp),
                     )
                 }
@@ -515,6 +519,7 @@ private fun OledSectionContainer(
     content: @Composable () -> Unit,
 ) {
     val palette = LocalNothingPalette.current
+    val monoFont = LocalMonoFontFamily.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -526,7 +531,7 @@ private fun OledSectionContainer(
         Text(
             text = title,
             color = palette.textSecondary,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = monoFont,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 1.2.sp,
@@ -578,7 +583,7 @@ private fun OledToggleRow(
     }
 }
 
-private fun DrawScope.drawOledMoodBackdrop(mood: String) {
+private fun DrawScope.drawOledMoodBackdrop(mood: String, accentColor: Color) {
     val w = size.width
     val h = size.height
     when (mood) {
@@ -586,7 +591,7 @@ private fun DrawScope.drawOledMoodBackdrop(mood: String) {
             drawRect(color = Color.Black)
             drawRect(
                 brush = Brush.radialGradient(
-                    colors = listOf(NothingRed.copy(alpha = 0.24f), Color.Transparent),
+                    colors = listOf(accentColor.copy(alpha = 0.24f), Color.Transparent),
                     center = Offset(w * 0.78f, h * 0.22f),
                     radius = maxOf(w, h) * 0.56f,
                 ),
@@ -604,7 +609,7 @@ private fun DrawScope.drawOledMoodBackdrop(mood: String) {
                 brush = Brush.linearGradient(
                     colors = listOf(
                         Color(0xFFFF7B29),
-                        NothingRed,
+                        accentColor,
                         Color(0xFF240812),
                     ),
                     start = Offset(0f, 0f),

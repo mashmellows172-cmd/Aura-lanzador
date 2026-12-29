@@ -67,7 +67,6 @@ import com.laura.launcher.core.designsystem.theme.LocalMonoFontFamily
 import com.laura.launcher.core.designsystem.theme.LocalMotionConfig
 import com.laura.launcher.core.designsystem.theme.LocalNothingPalette
 import kotlinx.coroutines.delay
-import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 private data class CalcHistoryEntry(
@@ -287,12 +286,11 @@ fun NothingCalculatorPod(
 
     val outerShape = RoundedCornerShape(24.dp)
     val displayShape = RoundedCornerShape(12.dp)
-    val specularBrush = remember(palette.isDark, palette.textPrimary) {
+    val outerBorderBrush = remember(palette.isDark, palette.border) {
         Brush.verticalGradient(
             colors = listOf(
-                Color.White.copy(alpha = if (palette.isDark) 0.14f else 0.72f),
-                Color.White.copy(alpha = if (palette.isDark) 0.03f else 0.18f),
-                Color.Transparent,
+                Color.White.copy(alpha = if (palette.isDark) 0.16f else 0.78f),
+                palette.border,
             ),
         )
     }
@@ -302,8 +300,7 @@ fun NothingCalculatorPod(
             .fillMaxWidth()
             .clip(outerShape)
             .background(palette.surface)
-            .border(width = 1.dp, color = palette.border, shape = outerShape)
-            .border(width = 1.dp, brush = specularBrush, shape = outerShape)
+            .border(width = 1.dp, brush = outerBorderBrush, shape = outerShape)
             .padding(12.dp),
     ) {
         Column(
@@ -560,18 +557,14 @@ fun NothingCalculatorPod(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                CalculatorKeyRows.forEachIndexed { rowIndex, rowKeys ->
+                CalculatorKeyRows.forEach { rowKeys ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        rowKeys.forEachIndexed { colIndex, keySpec ->
-                            val radialDelayMs = remember(rowIndex, colIndex) {
-                                (hypot((rowIndex - 2f), (colIndex - 1.5f)) * 16f).roundToInt()
-                            }
+                        rowKeys.forEach { keySpec ->
                             NothingCalculatorKey(
                                 spec = keySpec,
-                                entranceDelayMs = radialDelayMs,
                                 onPress = {
                                     triggerHaptic()
                                     handleKey(keySpec)
@@ -652,7 +645,6 @@ private fun HeaderUtilityPill(
 @Composable
 private fun NothingCalculatorKey(
     spec: CalcKeySpec,
-    entranceDelayMs: Int,
     onPress: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -662,20 +654,6 @@ private fun NothingCalculatorKey(
 
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
-
-    // Radial 16ms staggered entrance cascade via graphicsLayer
-    val entranceProgress = remember { Animatable(if (motion.isOff) 1f else 0f) }
-    LaunchedEffect(Unit) {
-        if (motion.isOff) {
-            entranceProgress.snapTo(1f)
-        } else {
-            delay(entranceDelayMs.toLong())
-            entranceProgress.animateTo(
-                targetValue = 1f,
-                animationSpec = spring(dampingRatio = 0.72f, stiffness = 520f),
-            )
-        }
-    }
 
     // Tactile anticipation dip (0.91f) -> spring release (damping 0.56f, stiffness 620f)
     val pressScale by animateFloatAsState(
@@ -730,9 +708,6 @@ private fun NothingCalculatorKey(
         modifier = modifier
             .height(48.dp)
             .graphicsLayer {
-                val p = entranceProgress.value
-                alpha = p.coerceIn(0f, 1f)
-                translationY = (1f - p) * 14.dp.toPx()
                 scaleX = pressScale
                 scaleY = pressScale
             }

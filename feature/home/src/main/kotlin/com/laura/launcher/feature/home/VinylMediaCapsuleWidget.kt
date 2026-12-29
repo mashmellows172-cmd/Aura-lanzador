@@ -5,7 +5,6 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
@@ -39,7 +38,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -93,6 +94,7 @@ fun VinylMediaCapsuleWidget(
     onPrev: () -> Unit,
     onNext: () -> Unit,
     onOpenMediaApp: () -> Unit,
+    onDismiss: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalNothingPalette.current
@@ -131,9 +133,9 @@ fun VinylMediaCapsuleWidget(
     }
     val artworkBmp = remember(media.artwork) { media.artwork?.asImageBitmap() }
 
-    val vinylAngle = if (media.isPlaying && !motion.isOff) {
+    val vinylAngleState: State<Float> = if (media.isPlaying && !motion.isOff) {
         val spinTransition = rememberInfiniteTransition(label = "vinyl_spin")
-        val deg by spinTransition.animateFloat(
+        spinTransition.animateFloat(
             initialValue = 0f,
             targetValue = 360f,
             animationSpec = infiniteRepeatable(
@@ -142,14 +144,13 @@ fun VinylMediaCapsuleWidget(
             ),
             label = "vinyl_deg",
         )
-        deg
     } else {
-        0f
+        remember { mutableFloatStateOf(0f) }
     }
 
-    val ledPulseAlpha = if (expanded && media.isPlaying && !motion.isOff) {
+    val ledPulseAlphaState: State<Float> = if (expanded && media.isPlaying && !motion.isOff) {
         val pulseTransition = rememberInfiniteTransition(label = "led_pulse")
-        val alpha by pulseTransition.animateFloat(
+        pulseTransition.animateFloat(
             initialValue = 0.35f,
             targetValue = 1f,
             animationSpec = infiniteRepeatable(
@@ -158,16 +159,14 @@ fun VinylMediaCapsuleWidget(
             ),
             label = "led_alpha",
         )
-        alpha
-    } else if (media.isPlaying) {
-        1f
     } else {
-        0.4f
+        val staticAlpha = if (media.isPlaying) 1f else 0.4f
+        remember(staticAlpha) { mutableFloatStateOf(staticAlpha) }
     }
 
-    val eqPhase = if (expanded && showBackFace && media.isPlaying && !motion.isOff) {
+    val eqPhaseState: State<Float> = if (expanded && showBackFace && media.isPlaying && !motion.isOff) {
         val eqTransition = rememberInfiniteTransition(label = "eq_wave")
-        val phase by eqTransition.animateFloat(
+        eqTransition.animateFloat(
             initialValue = 0f,
             targetValue = (2.0 * PI).toFloat(),
             animationSpec = infiniteRepeatable(
@@ -176,9 +175,8 @@ fun VinylMediaCapsuleWidget(
             ),
             label = "eq_phase",
         )
-        phase
     } else {
-        0f
+        remember { mutableFloatStateOf(0f) }
     }
 
     val flipAngle by animateFloatAsState(
@@ -191,32 +189,19 @@ fun VinylMediaCapsuleWidget(
         label = "stage_flip_y",
     )
 
-    val outerRadius by animateDpAsState(
-        targetValue = if (expanded) 26.dp else 999.dp,
-        animationSpec = if (motion.isOff) {
-            snap()
-        } else {
-            tween(durationMillis = motion.scaledMs(300), easing = CalmSharpEasing)
-        },
-        label = "capsule_outer_radius",
-    )
-    val outerShape = RoundedCornerShape(outerRadius)
+    val outerShape = RoundedCornerShape(26.dp)
 
     val topSpecularBrush = remember(palette.isDark) {
         Brush.verticalGradient(
-            colors = if (palette.isDark) {
-                listOf(Color.White.copy(alpha = 0.08f), Color.Transparent)
-            } else {
-                listOf(Color.White.copy(alpha = 0.70f), Color.Transparent)
-            },
+            colors = listOf(
+                Color.White.copy(alpha = if (palette.isDark) 0.06f else 0.18f),
+                Color.Transparent,
+            ),
         )
     }
-    val glassBorderBrush = remember(palette.isDark, palette.border) {
+    val glassBorderBrush = remember(palette.glassBorderTop, palette.glassBorderBottom) {
         Brush.verticalGradient(
-            colors = listOf(
-                if (palette.isDark) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.90f),
-                palette.border,
-            ),
+            colors = listOf(palette.glassBorderTop, palette.glassBorderBottom),
         )
     }
 
@@ -225,9 +210,9 @@ fun VinylMediaCapsuleWidget(
             .fillMaxWidth()
             .padding(bottom = 8.dp)
             .clip(outerShape)
-            .background(palette.surface)
+            .background(palette.glassSurface)
             .background(topSpecularBrush)
-            .border(1.dp, glassBorderBrush, outerShape)
+            .border(0.75.dp, glassBorderBrush, outerShape)
             .animateContentSize(
                 animationSpec = if (motion.isOff) {
                     snap()
@@ -252,21 +237,22 @@ fun VinylMediaCapsuleWidget(
                 MinimizedVinylCapsule(
                     media = media,
                     btAudioDevice = btAudioDevice,
-                    vinylAngle = vinylAngle,
+                    vinylAngleProvider = { vinylAngleState.value },
                     liveProgress = liveProgress,
                     onExpand = { expanded = true },
                     onPlayPause = onPlayPause,
+                    onDismiss = onDismiss,
                 )
             } else {
                 ExpandedVinylCapsule(
                     media = media,
                     btAudioDevice = btAudioDevice,
                     artworkBmp = artworkBmp,
-                    vinylAngle = vinylAngle,
+                    vinylAngleProvider = { vinylAngleState.value },
                     liveProgress = liveProgress,
                     currentPosMs = currentPosMs,
-                    ledPulseAlpha = ledPulseAlpha,
-                    eqPhase = eqPhase,
+                    ledPulseAlphaProvider = { ledPulseAlphaState.value },
+                    eqPhaseProvider = { eqPhaseState.value },
                     flipAngle = flipAngle,
                     densityValue = density.density,
                     onMinimize = { expanded = false },
@@ -275,6 +261,7 @@ fun VinylMediaCapsuleWidget(
                     onPrev = onPrev,
                     onNext = onNext,
                     onOpenMediaApp = onOpenMediaApp,
+                    onDismiss = onDismiss,
                 )
             }
         }
@@ -285,13 +272,15 @@ fun VinylMediaCapsuleWidget(
 private fun MinimizedVinylCapsule(
     media: ActiveMediaState,
     btAudioDevice: BtDeviceBattery?,
-    vinylAngle: Float,
+    vinylAngleProvider: () -> Float,
     liveProgress: Float,
     onExpand: () -> Unit,
     onPlayPause: () -> Unit,
+    onDismiss: () -> Unit,
 ) {
     val palette = LocalNothingPalette.current
     val bodyFont = LocalBodyFontFamily.current
+    val monoFont = LocalMonoFontFamily.current
 
     Row(
         modifier = Modifier
@@ -303,7 +292,7 @@ private fun MinimizedVinylCapsule(
     ) {
         VinylDiscCanvas(
             modifier = Modifier.size(40.dp),
-            rotationDeg = vinylAngle,
+            rotationDegProvider = vinylAngleProvider,
             progress = liveProgress,
             accentColor = palette.accentRed,
             trackColor = palette.textPrimary.copy(alpha = 0.14f),
@@ -328,7 +317,7 @@ private fun MinimizedVinylCapsule(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = media.artist.ifBlank { "En reproducción" },
+                text = media.artist.ifBlank { if (media.isPlaying) "En reproducción" else "En pausa" },
                 color = palette.textSecondary,
                 fontFamily = bodyFont,
                 fontSize = 11.sp,
@@ -339,6 +328,23 @@ private fun MinimizedVinylCapsule(
 
         if (btAudioDevice != null) {
             BluetoothAudioChip(device = btAudioDevice)
+        }
+
+        if (!media.isPlaying) {
+            TactileCircleButton(
+                size = 28.dp,
+                containerColor = palette.surfaceElevated,
+                borderColor = palette.border,
+                onClick = onDismiss,
+            ) {
+                Text(
+                    text = "×",
+                    color = palette.textSecondary,
+                    fontFamily = monoFont,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         }
 
         TactileCircleButton(
@@ -361,11 +367,11 @@ private fun ExpandedVinylCapsule(
     media: ActiveMediaState,
     btAudioDevice: BtDeviceBattery?,
     artworkBmp: ImageBitmap?,
-    vinylAngle: Float,
+    vinylAngleProvider: () -> Float,
     liveProgress: Float,
     currentPosMs: Long,
-    ledPulseAlpha: Float,
-    eqPhase: Float,
+    ledPulseAlphaProvider: () -> Float,
+    eqPhaseProvider: () -> Float,
     flipAngle: Float,
     densityValue: Float,
     onMinimize: () -> Unit,
@@ -374,6 +380,7 @@ private fun ExpandedVinylCapsule(
     onPrev: () -> Unit,
     onNext: () -> Unit,
     onOpenMediaApp: () -> Unit,
+    onDismiss: () -> Unit,
 ) {
     val palette = LocalNothingPalette.current
     val bodyFont = LocalBodyFontFamily.current
@@ -400,7 +407,7 @@ private fun ExpandedVinylCapsule(
                 Box(
                     modifier = Modifier
                         .size(6.dp)
-                        .graphicsLayer { alpha = ledPulseAlpha }
+                        .graphicsLayer { alpha = ledPulseAlphaProvider() }
                         .clip(CircleShape)
                         .background(palette.accentRed),
                 )
@@ -425,6 +432,22 @@ private fun ExpandedVinylCapsule(
                     text = "MINIMIZAR ▲",
                     onClick = onMinimize,
                 )
+                if (!media.isPlaying) {
+                    TactileCircleButton(
+                        size = 24.dp,
+                        containerColor = palette.surfaceElevated,
+                        borderColor = palette.border,
+                        onClick = onDismiss,
+                    ) {
+                        Text(
+                            text = "×",
+                            color = palette.textSecondary,
+                            fontFamily = monoFont,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
             }
         }
 
@@ -449,8 +472,8 @@ private fun ExpandedVinylCapsule(
                     rotationY = flipAngle
                 }
                 .clip(innerShape)
-                .background(palette.surfaceElevated)
-                .border(1.dp, palette.border, innerShape)
+                .background(palette.surfaceElevated.copy(alpha = 0.55f))
+                .border(0.75.dp, palette.border.copy(alpha = 0.40f), innerShape)
                 .padding(12.dp),
         ) {
             if (flipAngle <= 90f) {
@@ -464,7 +487,7 @@ private fun ExpandedVinylCapsule(
                 ) {
                     VinylDiscCanvas(
                         modifier = Modifier.size(108.dp),
-                        rotationDeg = vinylAngle,
+                        rotationDegProvider = vinylAngleProvider,
                         progress = liveProgress,
                         accentColor = palette.accentRed,
                         trackColor = palette.textPrimary.copy(alpha = 0.14f),
@@ -631,7 +654,7 @@ private fun ExpandedVinylCapsule(
                         }
 
                         DotMatrixEqualizerCanvas(
-                            phase = eqPhase,
+                            phaseProvider = eqPhaseProvider,
                             isPlaying = media.isPlaying,
                             peakColor = palette.accentRed,
                             bodyColor = palette.textPrimary,
@@ -685,8 +708,8 @@ private fun ExpandedVinylCapsule(
             ) {
                 TactileCircleButton(
                     size = 40.dp,
-                    containerColor = palette.surfaceElevated,
-                    borderColor = palette.border,
+                    containerColor = palette.surfaceElevated.copy(alpha = 0.55f),
+                    borderColor = palette.border.copy(alpha = 0.40f),
                     onClick = onPrev,
                 ) {
                     SkipGlyph(
@@ -711,8 +734,8 @@ private fun ExpandedVinylCapsule(
 
                 TactileCircleButton(
                     size = 40.dp,
-                    containerColor = palette.surfaceElevated,
-                    borderColor = palette.border,
+                    containerColor = palette.surfaceElevated.copy(alpha = 0.55f),
+                    borderColor = palette.border.copy(alpha = 0.40f),
                     onClick = onNext,
                 ) {
                     SkipGlyph(
@@ -797,7 +820,7 @@ private fun TactileCircleButton(
             }
             .clip(CircleShape)
             .background(containerColor)
-            .border(1.dp, borderColor, CircleShape)
+            .border(0.75.dp, borderColor, CircleShape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -840,11 +863,11 @@ private fun TactilePillButton(
             }
             .clip(pillShape)
             .background(
-                if (accentHighlight) palette.accentRed.copy(alpha = 0.14f) else palette.surfaceElevated,
+                if (accentHighlight) palette.accentRed.copy(alpha = 0.14f) else palette.surfaceElevated.copy(alpha = 0.55f),
             )
             .border(
-                width = 1.dp,
-                color = if (accentHighlight) palette.accentRed.copy(alpha = 0.45f) else palette.border,
+                width = 0.75.dp,
+                color = if (accentHighlight) palette.accentRed.copy(alpha = 0.45f) else palette.border.copy(alpha = 0.40f),
                 shape = pillShape,
             )
             .clickable(
@@ -870,7 +893,7 @@ private fun TactilePillButton(
 
 @Composable
 private fun VinylDiscCanvas(
-    rotationDeg: Float,
+    rotationDegProvider: () -> Float,
     progress: Float,
     accentColor: Color,
     trackColor: Color,
@@ -880,6 +903,18 @@ private fun VinylDiscCanvas(
     grooveCount: Int,
     modifier: Modifier = Modifier,
 ) {
+    val specularSweepBrush = remember {
+        Brush.sweepGradient(
+            0.00f to Color.Transparent,
+            0.10f to Color.White.copy(alpha = 0.13f),
+            0.20f to Color.Transparent,
+            0.55f to Color.Transparent,
+            0.64f to Color.White.copy(alpha = 0.10f),
+            0.74f to Color.Transparent,
+            1.00f to Color.Transparent,
+        )
+    }
+
     Canvas(modifier = modifier) {
         val ringStrokePx = strokeWidth.toPx()
         val ringInset = ringStrokePx / 2f
@@ -909,7 +944,7 @@ private fun VinylDiscCanvas(
         val discRadius = (size.minDimension / 2f - discInset.toPx()).coerceAtLeast(4f)
 
         // Spinning vinyl platter with concentric micro-grooves
-        rotate(degrees = rotationDeg, pivot = center) {
+        rotate(degrees = rotationDegProvider(), pivot = center) {
             drawCircle(
                 color = Color(0xFF111115),
                 radius = discRadius,
@@ -971,16 +1006,7 @@ private fun VinylDiscCanvas(
 
         // World-space diagonal specular light sweep across the vinyl grooves
         drawCircle(
-            brush = Brush.sweepGradient(
-                0.00f to Color.Transparent,
-                0.10f to Color.White.copy(alpha = 0.13f),
-                0.20f to Color.Transparent,
-                0.55f to Color.Transparent,
-                0.64f to Color.White.copy(alpha = 0.10f),
-                0.74f to Color.Transparent,
-                1.00f to Color.Transparent,
-                center = center,
-            ),
+            brush = specularSweepBrush,
             radius = discRadius,
             center = center,
         )
@@ -1022,7 +1048,7 @@ private fun VinylDiscCanvas(
 
 @Composable
 private fun DotMatrixEqualizerCanvas(
-    phase: Float,
+    phaseProvider: () -> Float,
     isPlaying: Boolean,
     peakColor: Color,
     bodyColor: Color,
@@ -1030,6 +1056,7 @@ private fun DotMatrixEqualizerCanvas(
     modifier: Modifier = Modifier,
 ) {
     Canvas(modifier = modifier) {
+        val phase = phaseProvider()
         val cols = 15
         val rows = 5
         val stepX = size.width / cols

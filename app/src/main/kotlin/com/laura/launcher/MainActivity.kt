@@ -1,11 +1,16 @@
 package com.laura.launcher
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -17,14 +22,20 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.laura.launcher.core.designsystem.components.AtmosphericCondition
 import com.laura.launcher.core.designsystem.components.DotGridSurface
@@ -34,6 +45,7 @@ import com.laura.launcher.feature.gemini.GeminiChatScreen
 import com.laura.launcher.feature.home.HomeCallbacks
 import com.laura.launcher.feature.home.HomeConfig
 import com.laura.launcher.feature.home.HomeScreen
+import com.laura.launcher.feature.home.WIDGET_ID_KINETIC_ACCORDION
 import com.laura.launcher.feature.settings.SettingsScreen
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -61,10 +73,59 @@ class MainActivity : ComponentActivity() {
         setContent {
             val vm: LauncherViewModel = hiltViewModel()
             val state by vm.uiState.collectAsStateWithLifecycle()
+            val hiddenApps by vm.hiddenApps.collectAsStateWithLifecycle()
+            val lifecycleOwner = LocalLifecycleOwner.current
             var route by remember { mutableStateOf(LauncherRoute.HOME) }
             var geminiOpen by remember { mutableStateOf(false) }
             var geminiVoice by remember { mutableStateOf(false) }
             var geminiPrompt by remember { mutableStateOf<String?>(null) }
+            var requestedRuntimePerms by rememberSaveable { mutableStateOf(false) }
+
+            val permissionLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.RequestMultiplePermissions(),
+            ) { results ->
+                if (results.values.any { it }) {
+                    vm.onAppResumed()
+                }
+            }
+
+            LaunchedEffect(requestedRuntimePerms) {
+                if (!requestedRuntimePerms) {
+                    requestedRuntimePerms = true
+                    val missing = buildList {
+                        if (ContextCompat.checkSelfPermission(
+                                this@MainActivity,
+                                Manifest.permission.ACCESS_COARSE_LOCATION,
+                            ) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            add(Manifest.permission.ACCESS_COARSE_LOCATION)
+                        }
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                            ContextCompat.checkSelfPermission(
+                                this@MainActivity,
+                                Manifest.permission.BLUETOOTH_CONNECT,
+                            ) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            add(Manifest.permission.BLUETOOTH_CONNECT)
+                        }
+                    }
+                    if (missing.isNotEmpty()) {
+                        permissionLauncher.launch(missing.toTypedArray())
+                    }
+                }
+            }
+
+            DisposableEffect(lifecycleOwner) {
+                val observer = LifecycleEventObserver { _, event ->
+                    if (event == Lifecycle.Event.ON_RESUME) {
+                        vm.onAppResumed()
+                    }
+                }
+                lifecycleOwner.lifecycle.addObserver(observer)
+                onDispose {
+                    lifecycleOwner.lifecycle.removeObserver(observer)
+                }
+            }
 
             LaunchedEffect(state.motionConfig.lock144Hz) {
                 val display = display ?: return@LaunchedEffect
@@ -89,12 +150,8 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            BackHandler(enabled = geminiOpen || route != LauncherRoute.HOME) {
-                if (geminiOpen) {
-                    geminiOpen = false
-                } else {
-                    route = LauncherRoute.HOME
-                }
+            BackHandler(enabled = route != LauncherRoute.HOME) {
+                route = LauncherRoute.HOME
             }
 
             NothingNiagaraTheme(
@@ -158,6 +215,7 @@ class MainActivity : ComponentActivity() {
                                     batteryFleet = state.batteryFleet,
                                     widgetSpecs = state.widgetSpecs,
                                     config = HomeConfig(
+                                        experience = state.experience,
                                         leftHanded = state.prefs.leftHandedScroller,
                                         showDrawerIcons = state.prefs.showDrawerIcons,
                                         showHomeIcons = state.prefs.showHomeIcons,
@@ -168,6 +226,8 @@ class MainActivity : ComponentActivity() {
                                         showDotMatrixIcons = state.prefs.showDotMatrixIcons,
                                         dockPillStyle = state.prefs.dockPillStyleName,
                                         dockRightTool = state.prefs.dockRightTool,
+                                        selectedAiProvider = state.prefs.selectedAiProvider,
+                                        dockSlots = state.dockSlots,
                                         swipeDownAction = state.prefs.swipeDownAction,
                                         swipeUpAction = state.prefs.swipeUpAction,
                                         doubleTapAction = state.prefs.doubleTapAction,
@@ -222,6 +282,8 @@ class MainActivity : ComponentActivity() {
                                         },
                                         onOpenOfficialGemini = vm::openOfficialGemini,
                                         onSelectDockRightTool = vm::setDockRightTool,
+                                        onSelectAiProvider = vm::setSelectedAiProvider,
+                                        onSetDockSlot = vm::setDockSlot,
                                         onOpenSettings = { route = LauncherRoute.SETTINGS },
                                         onOpenNotification = vm::openNotification,
                                         onDismissNotification = vm::dismissNotification,
@@ -235,6 +297,8 @@ class MainActivity : ComponentActivity() {
                                     motionConfig = state.motionConfig,
                                     notificationsConnected = state.notificationsConnected,
                                     hasGeminiKey = state.hasGeminiKey,
+                                    selectedExperience = state.experience,
+                                    onSelectExperience = vm::selectExperience,
                                     onSelectTheme = vm::selectTheme,
                                     onSelectSkin = vm::selectSkin,
                                     onSelectFontPack = vm::selectFontPack,
@@ -251,21 +315,38 @@ class MainActivity : ComponentActivity() {
                                     onToggleMonochromeIcons = vm::setShowMonochromeIcons,
                                     onToggleDotMatrixIcons = vm::setShowDotMatrixIcons,
                                     onSelectDockPillStyle = vm::setDockPillStyle,
+                                    kineticAccordionEnabled = state.widgetSpecs.firstOrNull { it.id == WIDGET_ID_KINETIC_ACCORDION }?.enabled ?: true,
                                     cmfDockEnabled = state.widgetSpecs.firstOrNull { it.id == "CMF_DOCK" }?.enabled ?: true,
                                     cmfSplitEnabled = state.widgetSpecs.firstOrNull { it.id == "CMF_SPLIT" }?.enabled ?: true,
+                                    onToggleKineticAccordion = { enabled -> vm.setWidgetEnabled(WIDGET_ID_KINETIC_ACCORDION, enabled) },
                                     onToggleCmfDock = { enabled -> vm.setWidgetEnabled("CMF_DOCK", enabled) },
                                     onToggleCmfSplit = { enabled -> vm.setWidgetEnabled("CMF_SPLIT", enabled) },
                                     onResetCmfWidgets = vm::resetWidgets,
+                                    hiddenApps = hiddenApps,
+                                    onUnhideApp = vm::unhideApp,
                                     onUpdateGestures = vm::setGestures,
                                     onToggleTorchHoldOnly = vm::setTorchHoldOnly,
                                     onToggleOledNightGuard = vm::setOledNightGuard,
                                     onUpdateAzRailPosture = vm::setAzRailPosture,
                                     onSaveGeminiKey = vm::saveGeminiKey,
+                                    onClearGeminiKey = vm::clearGeminiKey,
                                     onSelectGeminiModel = vm::setGeminiModel,
+                                    onSelectAiProvider = vm::setSelectedAiProvider,
+                                    dockSlots = state.dockSlots,
+                                    onSetDockSlot = vm::setDockSlot,
+                                    onMoveDockSlot = vm::moveDockSlot,
+                                    onResetDockSlots = vm::resetDockSlots,
+                                    allApps = state.allApps,
                                     onExportBackup = vm::exportBackup,
-                                    onImportBackup = { json -> vm.importBackup(json) },
+                                    onImportBackup = { json, onResult -> vm.importBackup(json, onResult) },
                                     onBack = { route = LauncherRoute.HOME },
                                 )
+                            }
+                        }
+
+                        if (geminiOpen) {
+                            BackHandler(enabled = true) {
+                                geminiOpen = false
                             }
                         }
 

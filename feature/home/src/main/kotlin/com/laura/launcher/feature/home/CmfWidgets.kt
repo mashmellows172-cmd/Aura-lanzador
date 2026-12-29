@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -90,8 +91,8 @@ data class HomeWidgetSpec(
 
 fun defaultHomeWidgetSpecs(): List<HomeWidgetSpec> = listOf(
     HomeWidgetSpec(id = WIDGET_ID_KINETIC_ACCORDION, enabled = true, heightDp = 128, widthFraction = 1.0f),
-    HomeWidgetSpec(id = WIDGET_ID_CMF_DOCK, enabled = true, heightDp = 176, widthFraction = 1.0f),
-    HomeWidgetSpec(id = WIDGET_ID_CMF_SPLIT, enabled = true, heightDp = 176, widthFraction = 1.0f),
+    HomeWidgetSpec(id = WIDGET_ID_CMF_DOCK, enabled = false, heightDp = 176, widthFraction = 1.0f),
+    HomeWidgetSpec(id = WIDGET_ID_CMF_SPLIT, enabled = false, heightDp = 176, widthFraction = 1.0f),
 )
 
 /**
@@ -113,7 +114,7 @@ fun CmfTelemetryDockWidget(
     val monoFont = LocalMonoFontFamily.current
     val bodyFont = LocalBodyFontFamily.current
 
-    val phase = rememberCmfPhase(durationMs = 2600, enabled = !motion.isOff)
+    val phaseState = rememberCmfPhase(durationMs = 2600, enabled = !motion.isOff)
 
     val watchDevice = remember(batteryFleet.devices) {
         batteryFleet.devices.firstOrNull { it.kind == "WATCH" }
@@ -155,7 +156,7 @@ fun CmfTelemetryDockWidget(
             ) {
                 WeatherParticleField(
                     conditionLabel = weather.conditionLabel,
-                    phase = phase,
+                    phaseState = phaseState,
                     accentColor = CmfOrange,
                     baseColor = palette.textPrimary,
                     modifier = Modifier.fillMaxSize(),
@@ -221,7 +222,7 @@ fun CmfTelemetryDockWidget(
                     ) {
                         BtPingRing(
                             active = hasBtConnected,
-                            phase = phase,
+                            phaseState = phaseState,
                             color = CmfOrange,
                             modifier = Modifier.size(14.dp),
                         )
@@ -235,7 +236,7 @@ fun CmfTelemetryDockWidget(
                     }
                     // CMF Orange Radar Sweep Dial
                     CmfRadarSweep(
-                        phase = phase,
+                        phaseState = phaseState,
                         hasTargets = hasBtConnected,
                         ringColor = palette.textTertiary.copy(alpha = 0.45f),
                         sweepColor = CmfOrange,
@@ -245,7 +246,7 @@ fun CmfTelemetryDockWidget(
 
                 // 20-dot Oscilloscope Wave
                 OscilloscopeDotWave(
-                    phase = phase,
+                    phaseState = phaseState,
                     amplitudeFactor = (0.35f + (weather.windKmh.coerceIn(0, 50) / 80f)).coerceIn(0.35f, 1f),
                     activeColor = CmfOrange,
                     baselineColor = palette.textPrimary.copy(alpha = 0.14f),
@@ -268,7 +269,7 @@ fun CmfTelemetryDockWidget(
                 pct = batteryFleet.phonePct,
                 isCharging = batteryFleet.isCharging,
                 connected = true,
-                phase = phase,
+                phaseState = phaseState,
                 accentColor = CmfOrange,
                 textPrimary = palette.textPrimary,
                 textSecondary = palette.textSecondary,
@@ -282,7 +283,7 @@ fun CmfTelemetryDockWidget(
                 pct = watchDevice?.batteryPct,
                 isCharging = false,
                 connected = watchDevice != null,
-                phase = phase,
+                phaseState = phaseState,
                 accentColor = CmfOrange,
                 textPrimary = palette.textPrimary,
                 textSecondary = palette.textSecondary,
@@ -296,7 +297,7 @@ fun CmfTelemetryDockWidget(
                 pct = budsDevice?.batteryPct,
                 isCharging = false,
                 connected = budsDevice != null,
-                phase = phase,
+                phaseState = phaseState,
                 accentColor = CmfOrange,
                 textPrimary = palette.textPrimary,
                 textSecondary = palette.textSecondary,
@@ -342,7 +343,7 @@ fun CmfKineticSplitWidget(
         label = "cmf_right_flip",
     )
 
-    val phase = rememberCmfPhase(durationMs = 2400, enabled = !motion.isOff)
+    val phaseState = rememberCmfPhase(durationMs = 2400, enabled = !motion.isOff)
 
     val watchDevice = remember(batteryFleet.devices) {
         batteryFleet.devices.firstOrNull { it.kind == "WATCH" }
@@ -383,7 +384,7 @@ fun CmfKineticSplitWidget(
                 Box(modifier = Modifier.fillMaxSize()) {
                     WeatherParticleField(
                         conditionLabel = weather.conditionLabel,
-                        phase = phase,
+                        phaseState = phaseState,
                         accentColor = CmfOrange,
                         baseColor = palette.textPrimary,
                         modifier = Modifier.fillMaxSize(),
@@ -469,22 +470,29 @@ fun CmfKineticSplitWidget(
                         )
                     }
 
-                    val slots = remember(weather.tempC, weather.rainProbPct) {
-                        listOf(
-                            "+1H" to weather.tempC,
-                            "+2H" to weather.tempC + 1,
-                            "+3H" to weather.tempC + 1,
-                            "+4H" to weather.tempC,
-                            "+5H" to weather.tempC - 1,
-                            "+6H" to weather.tempC - 2,
-                        )
+                    val slots = remember(weather.hourly, weather.tempC) {
+                        if (weather.hourly.isNotEmpty()) {
+                            weather.hourly.take(6).map { it.hourLabel to it.tempC }
+                        } else {
+                            listOf(
+                                "AHORA" to weather.tempC,
+                                "+1H" to weather.tempC,
+                                "+2H" to weather.tempC,
+                                "+3H" to weather.tempC,
+                                "+4H" to weather.tempC,
+                                "+5H" to weather.tempC,
+                            )
+                        }
                     }
+                    val minSlotT = remember(slots) { slots.minOfOrNull { it.second } ?: 0 }
+                    val maxSlotT = remember(slots) { slots.maxOfOrNull { it.second } ?: 1 }
+                    val slotSpan = (maxSlotT - minSlotT).coerceAtLeast(1)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.Bottom,
                     ) {
-                        slots.forEachIndexed { idx, (hourLabel, t) ->
+                        slots.forEach { (hourLabel, t) ->
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(3.dp),
@@ -496,7 +504,8 @@ fun CmfKineticSplitWidget(
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 9.sp,
                                 )
-                                val barHeight = (14 + ((5 - idx).coerceAtLeast(1) * 3)).dp
+                                val norm = ((t - minSlotT).toFloat() / slotSpan.toFloat()).coerceIn(0f, 1f)
+                                val barHeight = (14 + (norm * 16f).roundToInt()).dp
                                 Box(
                                     modifier = Modifier
                                         .width(6.dp)
@@ -583,7 +592,7 @@ fun CmfKineticSplitWidget(
                         pct = batteryFleet.phonePct,
                         isCharging = batteryFleet.isCharging,
                         connected = true,
-                        phase = phase,
+                        phaseState = phaseState,
                         accentColor = CmfOrange,
                         textPrimary = palette.textPrimary,
                         textSecondary = palette.textSecondary,
@@ -595,7 +604,7 @@ fun CmfKineticSplitWidget(
                         pct = watchDevice?.batteryPct,
                         isCharging = false,
                         connected = watchDevice != null,
-                        phase = phase,
+                        phaseState = phaseState,
                         accentColor = CmfOrange,
                         textPrimary = palette.textPrimary,
                         textSecondary = palette.textSecondary,
@@ -607,7 +616,7 @@ fun CmfKineticSplitWidget(
                         pct = budsDevice?.batteryPct,
                         isCharging = false,
                         connected = budsDevice != null,
-                        phase = phase,
+                        phaseState = phaseState,
                         accentColor = CmfOrange,
                         textPrimary = palette.textPrimary,
                         textSecondary = palette.textSecondary,
@@ -634,7 +643,7 @@ fun CmfKineticSplitWidget(
                         ) {
                             BtPingRing(
                                 active = batteryFleet.devices.isNotEmpty(),
-                                phase = phase,
+                                phaseState = phaseState,
                                 color = CmfOrange,
                                 modifier = Modifier.size(14.dp),
                             )
@@ -897,6 +906,12 @@ fun PixelResizableWidgetContainer(
                                     triggered = true
                                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                     onEnterEditMode()
+                                    // Consume remaining pointer events until release so child clickables don't fire on UP
+                                    while (true) {
+                                        val event = awaitPointerEvent(pass = PointerEventPass.Initial)
+                                        event.changes.forEach { it.consume() }
+                                        if (event.changes.none { it.pressed }) break
+                                    }
                                 }
                             }
                         }
@@ -964,7 +979,7 @@ fun PixelResizableWidgetContainer(
                                         change.consume()
                                         dragAccumPx += dragAmount.y
                                         val deltaDp = (dragAccumPx / density.density).roundToInt()
-                                        liveHeightDp = (startHeightDp + deltaDp).coerceIn(120, 280)
+                                        liveHeightDp = (startHeightDp + deltaDp).coerceIn(96, 280)
                                     },
                                     onDragEnd = {
                                         onResize(liveHeightDp, liveWidthFraction)
@@ -1006,7 +1021,7 @@ fun PixelResizableWidgetContainer(
                                         change.consume()
                                         dragAccumPx += dragAmount.x
                                         val deltaFraction = dragAccumPx / maxContainerWidthPx
-                                        liveWidthFraction = (startFraction + deltaFraction).coerceIn(0.65f, 1.0f)
+                                        liveWidthFraction = (startFraction + deltaFraction).coerceIn(0.60f, 1.0f)
                                     },
                                     onDragEnd = {
                                         onResize(liveHeightDp, liveWidthFraction)
@@ -1070,10 +1085,10 @@ private fun EditPillButton(
 }
 
 @Composable
-private fun rememberCmfPhase(durationMs: Int, enabled: Boolean): Float {
-    if (!enabled) return 0f
+private fun rememberCmfPhase(durationMs: Int, enabled: Boolean): State<Float> {
+    if (!enabled) return remember { mutableFloatStateOf(0f) }
     val inf = rememberInfiniteTransition(label = "cmf_phase")
-    val value by inf.animateFloat(
+    return inf.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -1082,18 +1097,18 @@ private fun rememberCmfPhase(durationMs: Int, enabled: Boolean): Float {
         ),
         label = "cmf_phase_val",
     )
-    return value
 }
 
 @Composable
 private fun CmfRadarSweep(
-    phase: Float,
+    phaseState: State<Float>,
     hasTargets: Boolean,
     ringColor: Color,
     sweepColor: Color,
     modifier: Modifier = Modifier,
 ) {
     Canvas(modifier = modifier) {
+        val phase = phaseState.value
         val radius = size.minDimension * 0.46f
         val center = Offset(size.width * 0.5f, size.height * 0.5f)
         // Concentric radar rings
@@ -1155,12 +1170,13 @@ private fun CmfRadarSweep(
 @Composable
 private fun WeatherParticleField(
     conditionLabel: String,
-    phase: Float,
+    phaseState: State<Float>,
     accentColor: Color,
     baseColor: Color,
     modifier: Modifier = Modifier,
 ) {
     Canvas(modifier = modifier) {
+        val phase = phaseState.value
         val w = size.width
         val h = size.height
         when (conditionLabel) {
@@ -1208,13 +1224,14 @@ private fun WeatherParticleField(
 
 @Composable
 private fun OscilloscopeDotWave(
-    phase: Float,
+    phaseState: State<Float>,
     amplitudeFactor: Float,
     activeColor: Color,
     baselineColor: Color,
     modifier: Modifier = Modifier,
 ) {
     Canvas(modifier = modifier) {
+        val phase = phaseState.value
         val dots = 20
         val stepX = size.width / (dots - 1).coerceAtLeast(1)
         val midY = size.height * 0.5f
@@ -1247,11 +1264,12 @@ private fun OscilloscopeDotWave(
 @Composable
 private fun BtPingRing(
     active: Boolean,
-    phase: Float,
+    phaseState: State<Float>,
     color: Color,
     modifier: Modifier = Modifier,
 ) {
     Canvas(modifier = modifier) {
+        val phase = phaseState.value
         val center = Offset(size.width * 0.5f, size.height * 0.5f)
         val maxR = size.minDimension * 0.48f
         if (active) {
@@ -1276,7 +1294,7 @@ private fun SegmentedLedMeter(
     pct: Int?,
     isCharging: Boolean,
     connected: Boolean,
-    phase: Float,
+    phaseState: State<Float>,
     accentColor: Color,
     textPrimary: Color,
     textSecondary: Color,
@@ -1346,7 +1364,7 @@ private fun SegmentedLedMeter(
             pct = pct ?: 0,
             isCharging = isCharging,
             connected = connected,
-            phase = phase,
+            phaseState = phaseState,
             accentColor = accentColor,
             inactiveColor = inactiveDot,
             modifier = Modifier
@@ -1362,7 +1380,7 @@ private fun CompactLedBarRow(
     pct: Int?,
     isCharging: Boolean,
     connected: Boolean,
-    phase: Float,
+    phaseState: State<Float>,
     accentColor: Color,
     textPrimary: Color,
     textSecondary: Color,
@@ -1392,7 +1410,7 @@ private fun CompactLedBarRow(
             pct = pct ?: 0,
             isCharging = isCharging,
             connected = connected,
-            phase = phase,
+            phaseState = phaseState,
             accentColor = accentColor,
             inactiveColor = inactiveDot,
             modifier = Modifier
@@ -1407,12 +1425,13 @@ private fun SegmentedLedBarCanvas(
     pct: Int,
     isCharging: Boolean,
     connected: Boolean,
-    phase: Float,
+    phaseState: State<Float>,
     accentColor: Color,
     inactiveColor: Color,
     modifier: Modifier = Modifier,
 ) {
     Canvas(modifier = modifier) {
+        val phase = phaseState.value
         val segments = 10
         val gap = 2.5.dp.toPx()
         val segWidth = ((size.width - gap * (segments - 1)) / segments).coerceAtLeast(2f)

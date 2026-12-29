@@ -12,6 +12,8 @@ import com.laura.launcher.core.data.battery.BatteryFleetState
 import com.laura.launcher.core.data.battery.DeviceBatteryMonitor
 import com.laura.launcher.core.data.model.AppEntry
 import com.laura.launcher.core.data.model.AppFolder
+import com.laura.launcher.core.data.model.DEFAULT_DOCK_SLOTS_JSON
+import com.laura.launcher.core.data.model.DockSlotSpec
 import com.laura.launcher.core.data.model.LauncherPreferences
 import com.laura.launcher.core.data.prefs.PreferencesRepository
 import com.laura.launcher.core.data.prefs.SecureApiKeyStore
@@ -21,6 +23,7 @@ import com.laura.launcher.core.designsystem.motion.AppOpenStyle
 import com.laura.launcher.core.designsystem.motion.MotionConfig
 import com.laura.launcher.core.designsystem.motion.MotionPreset
 import com.laura.launcher.core.designsystem.motion.WaveAnimationStyle
+import com.laura.launcher.core.designsystem.theme.LauncherExperience
 import com.laura.launcher.core.designsystem.theme.LauncherFontPack
 import com.laura.launcher.core.designsystem.theme.NothingSkin
 import com.laura.launcher.core.designsystem.theme.ThemeMode
@@ -45,6 +48,7 @@ import javax.inject.Inject
 
 data class LauncherUiState(
     val prefs: LauncherPreferences = LauncherPreferences(),
+    val experience: LauncherExperience = LauncherExperience.NOTHING_PURE_MATRIX,
     val themeMode: ThemeMode = ThemeMode.AUTO_SYSTEM,
     val skin: NothingSkin = NothingSkin.AUTO_DINAMICO,
     val fontPack: LauncherFontPack = LauncherFontPack.NOTHING_OS,
@@ -58,6 +62,7 @@ data class LauncherUiState(
     val weather: WeatherState = WeatherState(),
     val batteryFleet: BatteryFleetState = BatteryFleetState(),
     val widgetSpecs: List<HomeWidgetSpec> = defaultHomeWidgetSpecs(),
+    val dockSlots: List<DockSlotSpec> = listOf(DockSlotSpec("AI"), DockSlotSpec("TORCH"), DockSlotSpec("CALC")),
     val notificationsConnected: Boolean = false,
     val hasGeminiKey: Boolean = false,
     val activeProfileLabel: String = "CASA",
@@ -115,8 +120,20 @@ class LauncherViewModel @Inject constructor(
         } else {
             parsedWidgets
         }
+        val experience = LauncherExperience.fromName(prefs.experienceName)
+        val dockSlots = runCatching {
+            Json { ignoreUnknownKeys = true }.decodeFromString<List<DockSlotSpec>>(prefs.dockSlotsJson)
+        }.getOrNull()?.takeIf { it.size == 3 } ?: listOf(
+            DockSlotSpec("AI"),
+            DockSlotSpec("TORCH"),
+            DockSlotSpec("CALC"),
+        )
         val skin = runCatching { NothingSkin.valueOf(prefs.skinName) }.getOrDefault(NothingSkin.AUTO_DINAMICO)
-        val fontPack = runCatching { LauncherFontPack.valueOf(prefs.fontPackName) }.getOrDefault(LauncherFontPack.NOTHING_OS)
+        val fontPack = when (prefs.fontPackName) {
+            "CLEAN_SANS" -> LauncherFontPack.SAN_FRANCISCO
+            "TECH_MONO" -> LauncherFontPack.SPACE_GROTESK
+            else -> runCatching { LauncherFontPack.valueOf(prefs.fontPackName) }.getOrDefault(LauncherFontPack.NOTHING_OS)
+        }
         val preset = runCatching { MotionPreset.valueOf(prefs.motionPresetName) }.getOrDefault(MotionPreset.NOTHING)
         val openStyle = runCatching { AppOpenStyle.valueOf(prefs.appOpenStyleName) }.getOrDefault(AppOpenStyle.SCALE_FROM_ITEM)
         val waveStyle = runCatching { WaveAnimationStyle.valueOf(prefs.waveStyleName) }.getOrDefault(WaveAnimationStyle.KINETIC_LENS_3D)
@@ -142,6 +159,7 @@ class LauncherViewModel @Inject constructor(
         )
         LauncherUiState(
             prefs = prefs,
+            experience = experience,
             themeMode = theme,
             skin = skin,
             fontPack = fontPack,
@@ -150,12 +168,26 @@ class LauncherViewModel @Inject constructor(
             favoriteApps = favorites,
             folders = folders,
             widgetSpecs = widgetSpecs,
+            dockSlots = dockSlots,
             tempNotificationApps = tempApps,
             notificationsByPackage = notifs,
             notificationsConnected = notifConnected,
             hasGeminiKey = hasKey,
         )
     }
+
+    val hiddenApps: StateFlow<List<AppEntry>> = combine(
+        prefsRepository.preferences,
+        appsRepository.apps,
+    ) { prefs, apps ->
+        apps
+            .filter { prefs.hiddenPackages.contains(it.packageName) }
+            .map { app ->
+                val alias = prefs.appAliases[app.packageName]?.takeIf { it.isNotBlank() }
+                if (alias != null) app.copy(label = alias, customLabel = alias) else app
+            }
+            .sortedBy { it.label.lowercase() }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val uiState: StateFlow<LauncherUiState> = combine(
         baseFlow,
@@ -164,12 +196,17 @@ class LauncherViewModel @Inject constructor(
         batteryMonitor.state,
     ) { state, media, weather, batteryFleet ->
         val activeProfile = resolveActiveProfile(state.prefs.profileMode, batteryFleet)
+        val orderedFavorites = if (state.prefs.profileMode == "AUTO") {
+            state.favoriteApps
+        } else {
+            prioritizeFavorites(state.favoriteApps, activeProfile)
+        }
         state.copy(
             activeMedia = media,
             weather = weather,
             batteryFleet = batteryFleet,
             activeProfileLabel = activeProfile,
-            favoriteApps = prioritizeFavorites(state.favoriteApps, activeProfile),
+            favoriteApps = orderedFavorites,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LauncherUiState())
 
@@ -199,11 +236,21 @@ class LauncherViewModel @Inject constructor(
         viewModelScope.launch { prefsRepository.setProfileMode(next) }
     }
 
+    private var lastWeatherRefreshMs: Long = 0L
+
     init {
         reloadApps()
         mediaMonitor.refresh()
         refreshWeather()
         batteryMonitor.refresh()
+    }
+
+    fun onAppResumed() {
+        batteryMonitor.refresh()
+        val now = System.currentTimeMillis()
+        if (!uiState.value.weather.isLoaded || now - lastWeatherRefreshMs >= 15 * 60 * 1000L) {
+            refreshWeather()
+        }
     }
 
     fun refreshBattery() {
@@ -255,6 +302,7 @@ class LauncherViewModel @Inject constructor(
     }
 
     fun refreshWeather() {
+        lastWeatherRefreshMs = System.currentTimeMillis()
         viewModelScope.launch { weatherRepository.refresh() }
     }
 
@@ -285,6 +333,11 @@ class LauncherViewModel @Inject constructor(
 
     fun hideApp(entry: AppEntry) {
         viewModelScope.launch { prefsRepository.toggleHidden(entry.packageName) }
+    }
+
+    fun unhideApp(packageName: String) {
+        if (!uiState.value.prefs.hiddenPackages.contains(packageName)) return
+        viewModelScope.launch { prefsRepository.toggleHidden(packageName) }
     }
 
     fun renameApp(entry: AppEntry, newName: String) {
@@ -339,6 +392,19 @@ class LauncherViewModel @Inject constructor(
         viewModelScope.launch {
             val ok = prefsRepository.importConfigJson(json)
             onResult?.invoke(ok)
+        }
+    }
+
+    fun selectExperience(experience: LauncherExperience) {
+        viewModelScope.launch {
+            prefsRepository.applyCompleteExperience(
+                experienceName = experience.name,
+                skinName = experience.recommendedSkin.name,
+                themeModeName = experience.recommendedThemeMode.name,
+                fontPackName = experience.recommendedFontPackName,
+                motionPresetName = experience.recommendedMotionPresetName,
+                waveStyleName = experience.recommendedWaveStyleName,
+            )
         }
     }
 
@@ -459,8 +525,53 @@ class LauncherViewModel @Inject constructor(
         apiKeyStore.setGeminiApiKey(key)
     }
 
+    fun clearGeminiKey() {
+        apiKeyStore.clearGeminiApiKey()
+    }
+
     fun setGeminiModel(model: String) {
         viewModelScope.launch { prefsRepository.setGeminiModel(model) }
+    }
+
+    fun setSelectedAiProvider(providerId: String) {
+        viewModelScope.launch { prefsRepository.setSelectedAiProvider(providerId) }
+    }
+
+    fun setDockSlot(index: Int, newSpec: DockSlotSpec) {
+        val current = uiState.value.dockSlots.toMutableList()
+        if (index !in current.indices) return
+        val dupIndex = current.indexOfFirst { idxSpec ->
+            idxSpec.type == newSpec.type &&
+                (newSpec.type != "APP" || idxSpec.packageName == newSpec.packageName)
+        }
+        if (dupIndex >= 0 && dupIndex != index) {
+            val displaced = current[index]
+            current[index] = newSpec
+            current[dupIndex] = displaced
+        } else {
+            current[index] = newSpec
+        }
+        viewModelScope.launch {
+            prefsRepository.saveDockSlotsJson(Json.encodeToString(current))
+        }
+    }
+
+    fun moveDockSlot(index: Int, direction: Int) {
+        val current = uiState.value.dockSlots.toMutableList()
+        val target = index + direction
+        if (index !in current.indices || target !in current.indices) return
+        val tmp = current[index]
+        current[index] = current[target]
+        current[target] = tmp
+        viewModelScope.launch {
+            prefsRepository.saveDockSlotsJson(Json.encodeToString(current))
+        }
+    }
+
+    fun resetDockSlots() {
+        viewModelScope.launch {
+            prefsRepository.saveDockSlotsJson(DEFAULT_DOCK_SLOTS_JSON)
+        }
     }
 
     fun openNotification(notif: LauncherNotification) {

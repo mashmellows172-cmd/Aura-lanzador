@@ -1,0 +1,2645 @@
+<!DOCTYPE html>
+<html lang="es" data-palette="cmf-obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Lanzador — CMF × Nothing OS Vanguardia Flagship</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&family=Doto:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ========================================================================
+       1. DESIGN TOKENS & 3 SWITCHABLE NOTHING × CMF PALETTES
+       ======================================================================== */
+    :root {
+      --font-display: 'Archivo', sans-serif;
+      --font-ui: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --font-dot: 'Doto', monospace;
+
+      /* Concentric Radius Scale (better-ui: outer = inner + padding) */
+      --pad-module: 8px;
+      --r-inner: 12px;
+      --r-card: 20px;
+      --r-dock: 28px;
+      --r-dock-pill: 22px;
+      --r-pill: 999px;
+
+      /* Locked Motion-Language Spec (Calm-Sharp / Tactile Industrial) */
+      --dur-micro: 90ms;
+      --dur-exit: 160ms;
+      --dur-enter: 220ms;
+      --dur-move: 260ms;
+      --dur-hero: 380ms;
+      --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+      --ease-move: cubic-bezier(0.45, 0, 0.2, 1);
+      --ease-spring: cubic-bezier(0.22, 1.12, 0.36, 1);
+    }
+
+    [data-palette="cmf-obsidian"] {
+      --stage-bg: radial-gradient(circle at 22% 14%, #1a1b1f 0%, #09090b 65%);
+      --bg-canvas: #050506;
+      --surface-1: #101113;
+      --surface-2: #18191D;
+      --surface-3: #22242A;
+      --ink-1: #F4F4F6;
+      --ink-2: #9296A0;
+      --ink-3: #525660;
+      --accent: #FF5400;
+      --accent-ink: #050506;
+      --accent-tint: rgba(255, 84, 0, 0.14);
+      --ok: #22C55E;
+      --border-hairline: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --specular-top: rgba(255, 255, 255, 0.11);
+      --specular-bottom: rgba(0, 0, 0, 0.48);
+      --dot-grid: rgba(244, 244, 246, 0.08);
+      --img-outline: oklch(1 0 0 / 0.1);
+      --knurl-tick: rgba(255, 255, 255, 0.18);
+      --grain-opacity: 0.032;
+      --shell-bg: #16171a;
+      color-scheme: dark;
+    }
+
+    [data-palette="nothing-ceramic"] {
+      --stage-bg: radial-gradient(circle at 22% 14%, #dedad2 0%, #c9c4ba 68%);
+      --bg-canvas: #EDEAE3;
+      --surface-1: #F7F5F0;
+      --surface-2: #E5E1D8;
+      --surface-3: #D8D3C8;
+      --ink-1: #121210;
+      --ink-2: #5F5D57;
+      --ink-3: #959188;
+      --accent: #D71921;
+      --accent-ink: #FFFFFF;
+      --accent-tint: rgba(215, 25, 33, 0.11);
+      --ok: #15803D;
+      --border-hairline: rgba(18, 18, 16, 0.10);
+      --border-strong: rgba(18, 18, 16, 0.22);
+      --specular-top: rgba(255, 255, 255, 0.85);
+      --specular-bottom: rgba(18, 18, 16, 0.07);
+      --dot-grid: rgba(18, 18, 16, 0.09);
+      --img-outline: oklch(0 0 0 / 0.1);
+      --knurl-tick: rgba(18, 18, 16, 0.22);
+      --grain-opacity: 0.022;
+      --shell-bg: #262523;
+      color-scheme: light;
+    }
+
+    [data-palette="titanium-matte"] {
+      --stage-bg: radial-gradient(circle at 22% 14%, #20232a 0%, #0b0c0e 65%);
+      --bg-canvas: #0D0E10;
+      --surface-1: #16181C;
+      --surface-2: #202329;
+      --surface-3: #2B2F37;
+      --ink-1: #F5F5F7;
+      --ink-2: #989EA8;
+      --ink-3: #5A606B;
+      --accent: #FFFFFF;
+      --accent-ink: #0D0E10;
+      --accent-tint: rgba(255, 255, 255, 0.12);
+      --ok: #4ADE80;
+      --border-hairline: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --specular-top: rgba(255, 255, 255, 0.14);
+      --specular-bottom: rgba(0, 0, 0, 0.50);
+      --dot-grid: rgba(245, 245, 247, 0.07);
+      --img-outline: oklch(1 0 0 / 0.1);
+      --knurl-tick: rgba(255, 255, 255, 0.20);
+      --grain-opacity: 0.036;
+      --shell-bg: #1d2026;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--stage-bg);
+      color: var(--ink-1);
+      font-family: var(--font-ui);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      transition: background 320ms var(--ease-enter), color 260ms var(--ease-enter);
+    }
+
+    /* ========================================================================
+       2. STUDIO WORKBENCH LAYOUT (LEFT: INTERACTIVE GUIDE, RIGHT: DEVICE)
+       ======================================================================== */
+    .workbench {
+      width: 100%;
+      max-width: 1080px;
+      display: grid;
+      grid-template-columns: minmax(290px, 400px) auto;
+      align-items: center;
+      justify-content: center;
+      gap: 44px;
+    }
+
+    @media (max-width: 860px) {
+      .workbench {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 24px;
+      }
+    }
+
+    .studio-panel {
+      background: var(--surface-1);
+      border: 1px solid transparent;
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow:
+        0 0 0 1px var(--border-hairline),
+        inset 0 1px 0 0 var(--specular-top),
+        0 24px 56px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .studio-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .studio-kicker::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .studio-panel h1 {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: var(--ink-1);
+    }
+
+    .studio-desc {
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--ink-2);
+    }
+
+    .knurled-divider {
+      width: 100%;
+      height: 7px;
+      border: 0;
+      background-image:
+        linear-gradient(to right, var(--knurl-tick) 1px, transparent 1px),
+        linear-gradient(to right, var(--accent) 1px, transparent 1px);
+      background-size: 6px 4px, 48px 7px;
+      background-position: 0 center, 0 center;
+      background-repeat: repeat-x;
+      opacity: 0.85;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ctrl-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .studio-btn {
+      appearance: none;
+      background: var(--surface-2);
+      color: var(--ink-1);
+      border: 1px solid transparent;
+      box-shadow: 0 0 0 1px var(--border-hairline);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background 180ms var(--ease-enter), color 180ms var(--ease-enter), box-shadow 180ms var(--ease-enter), transform 120ms var(--ease-enter);
+    }
+
+    .studio-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 0 0 1px var(--accent);
+      font-weight: 600;
+    }
+
+    .studio-btn:active { transform: scale(0.96); }
+
+    @media (hover: hover) {
+      .studio-btn:hover:not(.active) {
+        box-shadow: 0 0 0 1px var(--border-strong);
+      }
+    }
+
+    .gesture-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .gesture-list li {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      line-height: 1.35;
+    }
+
+    .gesture-list strong {
+      color: var(--ink-1);
+      font-weight: 600;
+    }
+
+    .g-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+      transform: translateY(-1px);
+    }
+
+    /* ========================================================================
+       3. PHONE HARDWARE CHASSIS (MOTOROLA EDGE 50 ULTRA · 390×836)
+       ======================================================================== */
+    .phone-chassis {
+      width: 396px;
+      height: 836px;
+      border-radius: 48px;
+      padding: 8px;
+      background: var(--shell-bg);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 34px 80px rgba(0, 0, 0, 0.62),
+        0 0 0 1px rgba(0, 0, 0, 0.45) inset;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 40px;
+      background: var(--bg-canvas);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background 280ms var(--ease-enter);
+    }
+
+    /* Calibrated top dot-grid texture (masked out below 40% height) */
+    .dot-matrix-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(circle, var(--dot-grid) 1px, transparent 1px);
+      background-size: 16px 16px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 44%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 44%);
+    }
+
+    /* Hold-to-Light Flashlight Beam Overlay */
+    .torch-beam-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: calc(var(--beam-power, 0) * 0.88);
+      background: radial-gradient(
+        ellipse 90% 65% at var(--beam-x, 50%) var(--beam-y, 92%),
+        rgba(255, 252, 240, 0.95) 0%,
+        rgba(255, 224, 178, 0.36) 28%,
+        rgba(255, 84, 0, 0.10) 56%,
+        transparent 80%
+      );
+      mix-blend-mode: screen;
+      transition: opacity 150ms var(--ease-enter);
+    }
+
+    /* Status Bar */
+    .status-bar {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 20px 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+
+    .punch-hole {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #000;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-pip {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Top Utility Strip inside screen */
+    .top-bar {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 16px 8px;
+    }
+
+    .brand-tag {
+      font-family: var(--font-dot);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--ink-1);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      appearance: none;
+      background: var(--surface-1);
+      color: var(--ink-2);
+      border: 1px solid transparent;
+      box-shadow: 0 0 0 1px var(--border-hairline);
+      border-radius: var(--r-pill);
+      padding: 5px 10px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 180ms var(--ease-enter);
+    }
+
+    .chip-btn.is-active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    /* ========================================================================
+       4. MAIN SCROLLABLE BODY (WIDGET STACK + NIAGARA THUMB ZONE)
+       ======================================================================== */
+    .home-body {
+      position: relative;
+      z-index: 4;
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 4px 14px 92px;
+      scrollbar-width: none;
+    }
+    .home-body::-webkit-scrollbar { display: none; }
+
+    /* Machined Industrial Card (better-ui concentric 20px / 12px / 8px) */
+    .widget-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .widget-card {
+      position: relative;
+      background: var(--surface-1);
+      border-radius: var(--r-card);
+      padding: var(--pad-module);
+      border: 1px solid transparent;
+      box-shadow:
+        0 0 0 1px var(--border-hairline),
+        inset 0 1px 0 0 var(--specular-top),
+        inset 0 -1px 0 0 var(--specular-bottom);
+      transition: box-shadow 200ms var(--ease-enter), border-color 200ms var(--ease-enter);
+      user-select: none;
+    }
+
+    .widget-card.is-dragging {
+      box-shadow:
+        0 0 0 1.5px var(--accent),
+        0 20px 44px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Edit HUD bar inside each widget */
+    .edit-hud {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 220ms var(--ease-enter), opacity 180ms var(--ease-enter), margin-bottom 220ms var(--ease-enter);
+    }
+    .widget-stack[data-editing="true"] .edit-hud {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-bottom: 6px;
+    }
+    .edit-hud-inner {
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 6px;
+      background: var(--surface-2);
+      border-radius: 10px;
+    }
+
+    .drag-handle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      cursor: grab;
+      padding: 3px 6px;
+      touch-action: none;
+    }
+    .drag-handle:active { cursor: grabbing; }
+
+    .hud-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hud-mini {
+      appearance: none;
+      background: var(--surface-3);
+      color: var(--ink-1);
+      border: none;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .inner-module {
+      background: var(--surface-2);
+      border-radius: var(--r-inner);
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      box-shadow: 0 0 0 1px var(--border-hairline);
+    }
+
+    .w-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      padding: 0 4px;
+    }
+
+    .w-kicker {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .w-action-pill {
+      appearance: none;
+      background: var(--surface-2);
+      color: var(--ink-1);
+      border: 1px solid transparent;
+      box-shadow: 0 0 0 1px var(--border-hairline);
+      border-radius: var(--r-pill);
+      padding: 3px 8px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .w-action-pill.accent {
+      background: var(--accent-tint);
+      color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    /* ========================================================================
+       WIDGET 1: RELOJ CRONÓGRAFO CMF (3 FACES + ORBITAL 60-LED CANVAS)
+       ======================================================================== */
+    .clock-body {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 4px 6px;
+    }
+
+    .orbital-wrap {
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+      position: relative;
+      display: grid;
+      place-items: center;
+      transition: width 260ms var(--ease-move), height 260ms var(--ease-move);
+    }
+
+    .widget-card[data-size="expanded"] .orbital-wrap {
+      width: 96px;
+      height: 96px;
+    }
+
+    #chronoCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .orbital-sec {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-1);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-readout {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .clock-time-hero {
+      font-family: var(--font-display);
+      font-size: 46px;
+      font-weight: 300;
+      letter-spacing: -0.045em;
+      line-height: 0.94;
+      color: var(--ink-1);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .clock-time-hero.face-dot {
+      font-family: var(--font-dot);
+      font-weight: 700;
+      font-size: 44px;
+      letter-spacing: 0.02em;
+    }
+
+    .clock-time-hero.face-editorial .min-part {
+      color: var(--ink-2);
+      font-weight: 600;
+    }
+
+    .clock-sec-inline {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-meta {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--ink-2);
+      text-transform: uppercase;
+    }
+
+    .clock-chrono-bar {
+      display: none;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-hairline);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .widget-card[data-size="expanded"] .clock-chrono-bar {
+      display: flex;
+    }
+
+    .chrono-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-1);
+    }
+
+    /* ========================================================================
+       WIDGET 2: CLIMA ATMOSFÉRICO 3D (COMPACT -> EXPANDED -> 3D FLIP HOURLY)
+       ======================================================================== */
+    .weather-compact {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    .weather-led-box {
+      width: 44px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .weather-temp-big {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .weather-compact-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .weather-cond {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      color: var(--ink-1);
+      text-transform: uppercase;
+    }
+
+    .weather-sub {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--ink-2);
+      margin-top: 2px;
+    }
+
+    .weather-expanded-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .widget-card[data-size="expanded"] .weather-expanded-wrap {
+      display: flex;
+    }
+
+    /* 3D Flip Scene */
+    .flip-scene {
+      perspective: 1000px;
+      touch-action: pan-y;
+    }
+
+    .flip-rotor {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 420ms var(--ease-spring);
+      min-height: 112px;
+    }
+
+    .flip-scene[data-flipped="true"] .flip-rotor {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .flip-face--back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+    }
+
+    .metrics-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .metric-cell {
+      background: var(--surface-2);
+      border-radius: var(--r-inner);
+      padding: 8px;
+      box-shadow: 0 0 0 1px var(--border-hairline);
+    }
+
+    .metric-lbl {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: 0.12em;
+      color: var(--ink-2);
+      text-transform: uppercase;
+    }
+
+    .metric-val {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .radar-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      border-radius: var(--r-inner);
+      padding: 8px 10px;
+      box-shadow: 0 0 0 1px var(--border-hairline);
+    }
+
+    .hourly-panel {
+      height: 100%;
+      background: var(--surface-2);
+      border-radius: var(--r-inner);
+      padding: 8px 10px;
+      box-shadow: 0 0 0 1px var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hourly-labels {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .weather-tip-banner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      border-left: 3px solid var(--accent);
+      font-size: 11px;
+      color: var(--ink-1);
+      line-height: 1.3;
+    }
+
+    /* ========================================================================
+       WIDGET 3: TELEMETRÍA ENERGÍA & BLUETOOTH (INFOGRÁFICA EN CASCADA)
+       ======================================================================== */
+    .batt-compact {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    .batt-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .batt-pct-big {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .batt-expanded {
+      display: none;
+      margin-top: 8px;
+      gap: 8px;
+      flex-direction: column;
+    }
+
+    .widget-card[data-size="expanded"] .batt-expanded {
+      display: flex;
+    }
+
+    .batt-grid {
+      display: grid;
+      grid-template-columns: 84px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .batt-gauge-box {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      display: grid;
+      place-items: center;
+    }
+
+    .batt-gauge-val {
+      position: absolute;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .batt-gauge-val span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      letter-spacing: 0.1em;
+      color: var(--ok);
+    }
+
+    .bt-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bt-row {
+      display: grid;
+      grid-template-columns: 54px 1fr 30px;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seg-track {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 2px;
+    }
+
+    .seg-pip {
+      height: 6px;
+      border-radius: 1.5px;
+      background: var(--surface-3);
+      transition: background 240ms var(--ease-enter);
+    }
+    .seg-pip.on { background: var(--ink-1); }
+    .seg-pip.accent { background: var(--accent); }
+
+    /* ========================================================================
+       WIDGET 4: CÁPSULA VINILO MULTIMEDIA (0PX DEAD SPACE WHEN PAUSED)
+       ======================================================================== */
+    .media-collapse-shell {
+      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transition: grid-template-rows 280ms var(--ease-move), opacity 220ms var(--ease-enter), margin-bottom 280ms var(--ease-move);
+    }
+
+    .media-collapse-shell[data-playing="false"] {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin-bottom: -10px;
+      pointer-events: none;
+    }
+
+    .media-collapse-inner {
+      overflow: hidden;
+    }
+
+    .vinyl-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 6px;
+    }
+
+    .vinyl-disc-wrap {
+      width: 48px;
+      height: 48px;
+      position: relative;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .vinyl-disc {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, var(--accent) 0 22%, #111 23% 30%, #26262a 32% 33%, #141418 35% 60%, #2b2b30 62% 63%, #111 65% 100%);
+      outline: 1px solid var(--img-outline);
+      outline-offset: -1px;
+      animation: spinVinyl 4.6s linear infinite;
+    }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-progress-svg {
+      position: absolute;
+      inset: 0;
+      width: 48px;
+      height: 48px;
+      transform: rotate(-90deg);
+    }
+
+    .media-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .media-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .media-sub {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--ink-2);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bt-chip {
+      background: var(--accent-tint);
+      color: var(--accent);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .eq-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+      background: var(--surface-2);
+      border-radius: var(--r-inner);
+      height: 100%;
+    }
+
+    #eqCanvas {
+      flex: 1;
+      height: 46px;
+      display: block;
+    }
+
+    /* ========================================================================
+       5. NIAGARA THUMB-ZONE FAVORITES + INLINE SWIPE NOTIFICATIONS
+       ======================================================================== */
+    .niagara-wrap {
+      position: relative;
+      padding-right: 34px;
+      transition: padding-right 180ms var(--ease-enter);
+    }
+
+    .phone-screen[data-hand="left"] .niagara-wrap {
+      padding-right: 0;
+      padding-left: 34px;
+    }
+
+    .fav-item {
+      margin-bottom: 4px;
+    }
+
+    .fav-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 50px;
+      padding: 0 8px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background 160ms var(--ease-enter), transform 140ms var(--ease-spring);
+    }
+
+    .fav-row:active { transform: scale(0.975); }
+
+    @media (hover: hover) {
+      .fav-row:hover { background: var(--surface-1); }
+    }
+
+    .app-glyph {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--surface-1);
+      box-shadow: 0 0 0 1px var(--border-hairline), inset 0 1px 0 0 var(--specular-top);
+      color: var(--ink-1);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .app-label {
+      flex: 1;
+      font-size: 16.5px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--ink-1);
+    }
+
+    .notif-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: var(--r-pill);
+      background: var(--surface-2);
+      box-shadow: 0 0 0 1px var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-1);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .notif-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 240ms var(--ease-enter), opacity 180ms var(--ease-enter);
+      padding-left: 12px;
+    }
+
+    .fav-item[data-open="true"] .notif-drawer {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-bottom: 6px;
+    }
+
+    .notif-drawer-inner {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 4px 0;
+    }
+
+    .notif-swipe-slot {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--accent);
+    }
+
+    .notif-swipe-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 14px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--accent-ink);
+    }
+
+    .notif-card {
+      position: relative;
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: 0 0 0 1px var(--border-hairline);
+      touch-action: pan-y;
+      transition: transform 200ms var(--ease-enter);
+    }
+
+    .notif-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--ink-2);
+      margin-bottom: 3px;
+    }
+
+    .notif-text {
+      font-size: 12px;
+      color: var(--ink-1);
+      line-height: 1.35;
+      margin-bottom: 7px;
+    }
+
+    .reply-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .reply-chip {
+      appearance: none;
+      background: var(--surface-3);
+      color: var(--ink-1);
+      border: none;
+      border-radius: var(--r-pill);
+      padding: 4px 9px;
+      font-family: var(--font-ui);
+      font-size: 10.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .reply-chip.dismiss {
+      background: transparent;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      margin-left: auto;
+    }
+
+    /* ========================================================================
+       6. MAGNETIC A–Z RAIL (GAUSSIAN WAVE + FLOATING DOT-MATRIX PILL)
+       ======================================================================== */
+    .az-rail-wrap {
+      position: absolute;
+      right: 6px;
+      bottom: 92px;
+      height: 360px;
+      width: 28px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .phone-screen[data-hand="left"] .az-rail-wrap {
+      right: auto;
+      left: 6px;
+    }
+
+    .az-char {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      line-height: 1;
+      transition: transform 110ms var(--ease-enter), color 110ms;
+      will-change: transform;
+      cursor: pointer;
+    }
+
+    .az-char.is-active {
+      color: var(--accent);
+    }
+
+    .az-pill {
+      position: absolute;
+      right: 48px;
+      top: 0;
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: var(--surface-1);
+      box-shadow: 0 0 0 1.5px var(--accent), 0 12px 28px rgba(0, 0, 0, 0.5);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-dot);
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--accent);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 130ms var(--ease-enter);
+    }
+
+    .phone-screen[data-hand="left"] .az-pill {
+      right: auto;
+      left: 48px;
+    }
+
+    /* A-Z Filtered Overlay */
+    .az-overlay {
+      position: absolute;
+      inset: 78px 42px 86px 14px;
+      z-index: 18;
+      background: var(--surface-1);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 0 0 1px var(--border-strong), 0 24px 54px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-enter), transform 220ms var(--ease-enter);
+    }
+
+    .az-overlay.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .phone-screen[data-hand="left"] .az-overlay {
+      inset: 78px 14px 86px 42px;
+    }
+
+    /* ========================================================================
+       7. MACHINED CMF TRIPLE-ACTION DOCK + RADIAL TOOL SELECTOR + CALC POD
+       ======================================================================== */
+    .dock-cradle {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      height: 60px;
+      padding: 5px;
+      border-radius: var(--r-dock);
+      background: var(--surface-1);
+      border: 1px solid transparent;
+      box-shadow:
+        0 0 0 1px var(--border-strong),
+        inset 0 1px 0 0 var(--specular-top),
+        0 14px 34px rgba(0, 0, 0, 0.48);
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 6px;
+      z-index: 30;
+    }
+
+    .dock-pill {
+      appearance: none;
+      height: 48px;
+      border-radius: var(--r-dock-pill);
+      background: var(--surface-2);
+      color: var(--ink-1);
+      border: 1px solid transparent;
+      box-shadow: 0 0 0 1px var(--border-hairline), inset 0 1px 0 0 var(--specular-top);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      position: relative;
+      user-select: none;
+      transition: transform 150ms var(--ease-spring), background 180ms var(--ease-enter), color 180ms;
+    }
+
+    .dock-pill:active { transform: scale(0.95); }
+
+    .dock-pill.lit {
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    /* Radial Ergonomic Tool Selector (Long-press Right Dock Pill) */
+    .radial-menu {
+      position: absolute;
+      right: 18px;
+      bottom: 84px;
+      z-index: 45;
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      background: var(--surface-1);
+      border-radius: var(--r-pill);
+      box-shadow: 0 0 0 1px var(--accent), 0 18px 40px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transform: translateY(12px) scale(0.9);
+      pointer-events: none;
+      transition: all 220ms var(--ease-spring);
+    }
+
+    .radial-menu.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .radial-node {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-2);
+      color: var(--ink-1);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-spring), background 140ms;
+    }
+
+    .radial-node.selected {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* Floating Pod (Calculator / AI) */
+    .floating-pod {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 84px;
+      z-index: 40;
+      background: var(--surface-1);
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: 0 0 0 1px var(--border-strong), 0 24px 56px rgba(0, 0, 0, 0.72);
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+      pointer-events: none;
+      transition: all 240ms var(--ease-enter);
+    }
+
+    .floating-pod.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .calc-display {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: right;
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 10px;
+      min-height: 54px;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .calc-key {
+      height: 42px;
+      border-radius: 12px;
+      border: none;
+      background: var(--surface-2);
+      color: var(--ink-1);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 100ms;
+    }
+    .calc-key:active { transform: scale(0.92); }
+    .calc-key.op { background: var(--surface-3); color: var(--accent); }
+    .calc-key.eq { background: var(--accent); color: var(--accent-ink); }
+
+    /* Subtle Screen Toast */
+    .screen-toast {
+      position: absolute;
+      top: 50px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 70;
+      background: var(--ink-1);
+      color: var(--bg-canvas);
+      padding: 6px 12px;
+      border-radius: var(--r-pill);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-enter), transform 200ms var(--ease-enter);
+      white-space: nowrap;
+    }
+
+    .screen-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="workbench">
+    <!-- ==================== STUDIO CONTROL PANEL ==================== -->
+    <aside class="studio-panel">
+      <div class="studio-kicker">ENJAMBRE · 6 SKILLS · PROTOTIPO DE REFERENCIA</div>
+      <h1>Aura CMF Vanguardia</h1>
+      <p class="studio-desc">
+        Arquitectura industrial inspirada en <strong>CMF by Nothing × Nothing OS 3.0 × Teenage Engineering</strong>. Tipografía editorial <code>Archivo + Instrument Sans + IBM Plex Mono + Doto</code>, geometría concéntrica exacta y widgets móviles con física FLIP.
+      </p>
+
+      <hr class="knurled-divider" />
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Paleta Nothing OS × CMF</span>
+        <div class="ctrl-row" id="paletteBtns">
+          <button class="studio-btn active" data-set-palette="cmf-obsidian">CMF Obsidiana · #FF5400</button>
+          <button class="studio-btn" data-set-palette="nothing-ceramic">Cerámica · #D71921</button>
+          <button class="studio-btn" data-set-palette="titanium-matte">Titanio Mate</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Controles de Prueba Rápida</span>
+        <div class="ctrl-row">
+          <button class="studio-btn" id="btnToggleEdit">Modo Edición Widgets</button>
+          <button class="studio-btn active" id="btnToggleAudio">Audio Vinilo: ON</button>
+          <button class="studio-btn" id="btnToggleHand">Mano: Derecha</button>
+        </div>
+      </div>
+
+      <hr class="knurled-divider" />
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Interacciones para Probar en el Teléfono</span>
+        <ul class="gesture-list">
+          <li><span class="g-dot"></span><span><strong>Widgets Móviles:</strong> pulsa <code>EDITAR</code> y arrastra desde <code>⋮⋮</code> o usa <code>↑/↓</code> para reordenar con física FLIP.</span></li>
+          <li><span class="g-dot"></span><span><strong>Reloj Cronógrafo 60-LED:</strong> toca <code>CARA</code> para rotar entre Orbital Canvas, Editorial y Matriz; expande para cronómetro.</span></li>
+          <li><span class="g-dot"></span><span><strong>Clima 3D Giratorio:</strong> toca para expandir (Radar + Consejo fijo) y pulsa <code>⇄ HORAS</code> para voltear 180° a la curva térmica animada.</span></li>
+          <li><span class="g-dot"></span><span><strong>Energía & BT:</strong> toca para ver la infografía animada de arco SVG + barras LED de Nothing Ear (a).</span></li>
+          <li><span class="g-dot"></span><span><strong>Vinilo 0px:</strong> apaga Audio para ver colapso sin espacio muerto; pulsa <code>⇄ EQ</code> para girar al ecualizador LED 5×15.</span></li>
+          <li><span class="g-dot"></span><span><strong>Dock CMF & A–Z:</strong> desliza el raíl derecho A–Z, mantén pulsada <code>LINTERNA</code> o mantén pulsado <code>CALC</code> para el selector rápido.</span></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- ==================== PHONE DEVICE PROTOTYPE ==================== -->
+    <section class="phone-chassis">
+      <div class="phone-screen" id="phoneScreen" data-hand="right">
+        <div class="dot-matrix-bg"></div>
+        <div class="torch-beam-overlay" id="torchBeam"></div>
+        <div class="screen-toast" id="screenToast"></div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+          <span id="sbDate">DOM 27 DIC</span>
+          <div class="punch-hole"></div>
+          <div class="status-right">
+            <span>144HZ</span>
+            <span class="live-pip"></span>
+            <span>84%</span>
+          </div>
+        </div>
+
+        <!-- Top Utility Bar -->
+        <div class="top-bar">
+          <div class="brand-tag">AURA // OS</div>
+          <div class="top-actions">
+            <button class="chip-btn" id="inPhoneEditBtn">EDITAR</button>
+          </div>
+        </div>
+
+        <!-- Main Home Scroll -->
+        <div class="home-body" id="homeBody">
+          <!-- MOVABLE FLIP WIDGET STACK -->
+          <div class="widget-stack" id="widgetStack" data-editing="false">
+
+            <!-- WIDGET 1: RELOJ CRONÓGRAFO CMF -->
+            <article class="widget-card" data-widget-id="clock" data-size="compact" data-face="0">
+              <div class="edit-hud">
+                <div class="edit-hud-inner">
+                  <span class="drag-handle" data-drag-handle>⋮⋮ RELOJ</span>
+                  <div class="hud-btns">
+                    <button class="hud-mini" data-move="-1">↑</button>
+                    <button class="hud-mini" data-move="1">↓</button>
+                    <button class="hud-mini" data-toggle-size>TAM</button>
+                  </div>
+                </div>
+              </div>
+              <div class="w-header">
+                <span class="w-kicker"><span class="live-pip"></span>CRONÓGRAFO CMF</span>
+                <div style="display:flex;gap:5px;">
+                  <button class="w-action-pill" id="btnClockFace">CARA 1/3</button>
+                  <button class="w-action-pill" data-toggle-size>⌄</button>
+                </div>
+              </div>
+              <div class="clock-body">
+                <div class="orbital-wrap" id="orbitalWrap">
+                  <canvas id="chronoCanvas"></canvas>
+                  <span class="orbital-sec" id="orbitalSec">00</span>
+                </div>
+                <div class="clock-readout">
+                  <div class="clock-time-hero" id="clockTimeHero">
+                    <span id="clockHH">10</span><span>:</span><span class="min-part" id="clockMM">49</span>
+                    <span class="clock-sec-inline" id="clockSS">00</span>
+                  </div>
+                  <div class="clock-meta" id="clockMeta">DOM 27 DIC · ALARMA 07:30</div>
+                </div>
+              </div>
+              <div class="clock-chrono-bar">
+                <span class="chrono-val" id="swDisplay">00:00.0</span>
+                <div style="display:flex;gap:5px;">
+                  <button class="w-action-pill accent" id="swToggle">INICIAR</button>
+                  <button class="w-action-pill" id="swReset">CERO</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- WIDGET 2: CLIMA ATMOSFÉRICO 3D -->
+            <article class="widget-card" data-widget-id="weather" data-size="compact">
+              <div class="edit-hud">
+                <div class="edit-hud-inner">
+                  <span class="drag-handle" data-drag-handle>⋮⋮ CLIMA 3D</span>
+                  <div class="hud-btns">
+                    <button class="hud-mini" data-move="-1">↑</button>
+                    <button class="hud-mini" data-move="1">↓</button>
+                    <button class="hud-mini" data-toggle-size>TAM</button>
+                  </div>
+                </div>
+              </div>
+              <div class="weather-compact" data-toggle-size>
+                <div class="weather-led-box">
+                  <canvas id="weatherLedCanvas" width="36" height="28"></canvas>
+                </div>
+                <div class="weather-temp-big">18°</div>
+                <div class="weather-compact-info">
+                  <div class="weather-cond">MADRID · LLUVIA LIGERA</div>
+                  <div class="weather-sub">SENS. 16° · LLUVIA 65%</div>
+                </div>
+                <button class="w-action-pill" id="btnWeatherExpand">VER</button>
+              </div>
+
+              <div class="weather-expanded-wrap">
+                <div class="w-header" style="margin-bottom:2px;">
+                  <span class="w-kicker">RADAR ATMOSFÉRICO</span>
+                  <button class="w-action-pill accent" id="btnWeatherFlip">⇄ HORAS</button>
+                </div>
+
+                <div class="flip-scene" id="weatherFlip" data-flipped="false">
+                  <div class="flip-rotor">
+                    <!-- FRONT: RADAR + METRICS -->
+                    <div class="flip-face">
+                      <div class="metrics-3">
+                        <div class="metric-cell">
+                          <div class="metric-lbl">SENSACIÓN</div>
+                          <div class="metric-val">16°</div>
+                        </div>
+                        <div class="metric-cell">
+                          <div class="metric-lbl">HUMEDAD</div>
+                          <div class="metric-val">74%</div>
+                        </div>
+                        <div class="metric-cell">
+                          <div class="metric-lbl">VIENTO</div>
+                          <div class="metric-val">22 <span style="font-size:10px;color:var(--ink-2)">KM/H</span></div>
+                        </div>
+                      </div>
+                      <div class="radar-strip">
+                        <div>
+                          <div class="metric-lbl">PRECIPITACIÓN ACTIVA</div>
+                          <div style="font-size:12px;font-weight:600;margin-top:2px;">MÁX 21° / MÍN 12° · 65%</div>
+                        </div>
+                        <svg width="36" height="36" viewBox="0 0 36 36">
+                          <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-width="1"/>
+                          <circle cx="18" cy="18" r="9" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-width="1"/>
+                          <circle cx="18" cy="18" r="2.5" fill="var(--accent)"/>
+                          <line x1="18" y1="18" x2="31" y2="11" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round">
+                            <animateTransform attributeName="transform" type="rotate" from="0 18 18" to="360 18 18" dur="3.6s" repeatCount="indefinite"/>
+                          </line>
+                        </svg>
+                      </div>
+                    </div>
+
+                    <!-- BACK: HOURLY SPLINE & RAIN BARS -->
+                    <div class="flip-face flip-face--back">
+                      <div class="hourly-panel">
+                        <svg id="hourlyChartSvg" viewBox="0 0 280 76" width="100%" height="76" style="overflow:visible;">
+                          <g id="rainBarsGroup"></g>
+                          <path id="tempSplinePath" fill="none" stroke="var(--ink-1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                          <circle cx="62" cy="16" r="3.5" fill="var(--accent)" />
+                        </svg>
+                        <div class="hourly-labels">
+                          <span>14H</span><span>15H</span><span>16H</span><span>17H</span><span>18H</span><span>19H</span><span>20H</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- ALWAYS VISIBLE CONTEXTUAL TIP -->
+                <div class="weather-tip-banner">
+                  <span>Lleva paraguas ligero · Racha húmeda entre 16:00 y 18:00.</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- WIDGET 3: TELEMETRÍA ENERGÍA & BLUETOOTH -->
+            <article class="widget-card" data-widget-id="battery" data-size="compact">
+              <div class="edit-hud">
+                <div class="edit-hud-inner">
+                  <span class="drag-handle" data-drag-handle>⋮⋮ ENERGÍA & BT</span>
+                  <div class="hud-btns">
+                    <button class="hud-mini" data-move="-1">↑</button>
+                    <button class="hud-mini" data-move="1">↓</button>
+                    <button class="hud-mini" data-toggle-size>TAM</button>
+                  </div>
+                </div>
+              </div>
+              <div class="batt-compact" data-toggle-size>
+                <div class="batt-left">
+                  <div class="batt-pct-big">84%</div>
+                  <div>
+                    <div class="weather-cond">EDGE 50 ULTRA · 18H 40M</div>
+                    <div class="weather-sub">EAR (a) 90% · LDAC · 31.4°C</div>
+                  </div>
+                </div>
+                <button class="w-action-pill">INFO</button>
+              </div>
+              <div class="batt-expanded">
+                <div class="inner-module batt-grid">
+                  <div class="batt-gauge-box">
+                    <svg width="84" height="84" viewBox="0 0 84 84" style="transform:rotate(135deg)">
+                      <circle cx="42" cy="42" r="34" fill="none" stroke="var(--surface-3)" stroke-width="6" stroke-dasharray="160.2 214" stroke-linecap="round"/>
+                      <circle id="battArc" cx="42" cy="42" r="34" fill="none" stroke="var(--accent)" stroke-width="6" stroke-dasharray="160.2 214" stroke-dashoffset="160.2" stroke-linecap="round"/>
+                    </svg>
+                    <div class="batt-gauge-val"><span id="battCounter" style="display:inline;font-size:18px;color:var(--ink-1)">0%</span><span>ÓPTIMO</span></div>
+                  </div>
+                  <div class="bt-bars">
+                    <div class="w-kicker" style="margin-bottom:2px;">NOTHING EAR (a) · <span id="battTempVal">31.4°C</span></div>
+                    <div class="bt-row">
+                      <span>IZQ (L)</span>
+                      <div class="seg-track" data-segs="9"></div>
+                      <span>90%</span>
+                    </div>
+                    <div class="bt-row">
+                      <span>DER (R)</span>
+                      <div class="seg-track" data-segs="8"></div>
+                      <span>85%</span>
+                    </div>
+                    <div class="bt-row">
+                      <span>ESTUCHE</span>
+                      <div class="seg-track" data-segs="6"></div>
+                      <span>60%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- WIDGET 4: CÁPSULA VINILO MULTIMEDIA (0PX WHEN PAUSED) -->
+            <div class="media-collapse-shell" id="mediaShell" data-widget-id="media" data-playing="true">
+              <div class="media-collapse-inner">
+                <article class="widget-card" style="margin-bottom:0;">
+                  <div class="edit-hud">
+                    <div class="edit-hud-inner">
+                      <span class="drag-handle" data-drag-handle>⋮⋮ VINILO</span>
+                      <div class="hud-btns">
+                        <button class="hud-mini" data-move="-1">↑</button>
+                        <button class="hud-mini" data-move="1">↓</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flip-scene" id="vinylFlip" data-flipped="false">
+                    <div class="flip-rotor" style="min-height:58px;">
+                      <!-- FRONT: SPINNING VINYL -->
+                      <div class="flip-face">
+                        <div class="vinyl-row">
+                          <div class="vinyl-disc-wrap">
+                            <svg class="vinyl-progress-svg" viewBox="0 0 48 48">
+                              <circle cx="24" cy="24" r="22" fill="none" stroke="var(--surface-3)" stroke-width="2"/>
+                              <circle cx="24" cy="24" r="22" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="138.2" stroke-dashoffset="78" stroke-linecap="round"/>
+                            </svg>
+                            <div class="vinyl-disc"></div>
+                          </div>
+                          <div class="media-info">
+                            <div class="media-title">Midnight City (Live)</div>
+                            <div class="media-sub"><span>M83</span><span class="bt-chip">EAR (a) 90%</span></div>
+                          </div>
+                          <button class="w-action-pill accent" id="btnVinylFlip">⇄ EQ</button>
+                        </div>
+                      </div>
+                      <!-- BACK: 5x15 LED EQUALIZER -->
+                      <div class="flip-face flip-face--back">
+                        <div class="eq-box">
+                          <canvas id="eqCanvas" width="210" height="46"></canvas>
+                          <button class="w-action-pill" id="btnVinylBack">⇄ DISCO</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+          </div><!-- /widget-stack -->
+
+          <!-- NIAGARA THUMB-ZONE FAVORITES -->
+          <div class="niagara-wrap" id="niagaraWrap">
+            <div class="fav-item" data-open="false" id="favWhatsapp">
+              <div class="fav-row" onclick="toggleFavNotif('favWhatsapp')">
+                <div class="app-glyph">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                </div>
+                <span class="app-label">WhatsApp</span>
+                <span class="notif-trigger" id="waBadge"><span class="live-pip"></span><span>2</span></span>
+              </div>
+              <div class="notif-drawer">
+                <div class="notif-drawer-inner" id="waNotifs">
+                  <div class="notif-swipe-slot" data-notif="n1">
+                    <div class="notif-swipe-bg">← DESCARTAR</div>
+                    <div class="notif-card">
+                      <div class="notif-top"><span>Laura M.</span><span>14:35</span></div>
+                      <div class="notif-text">¿Llegaste ya al estudio? Trae el cable USB-C.</div>
+                      <div class="reply-chips">
+                        <button class="reply-chip" onclick="quickReply(this, 'Voy ahora')">Voy ahora</button>
+                        <button class="reply-chip" onclick="quickReply(this, 'En 5 min')">En 5 min</button>
+                        <button class="reply-chip dismiss" onclick="dismissNotif(this)">DESCARTAR</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="notif-swipe-slot" data-notif="n2">
+                    <div class="notif-swipe-bg">← DESCARTAR</div>
+                    <div class="notif-card">
+                      <div class="notif-top"><span>Grupo CMF</span><span>14:21</span></div>
+                      <div class="notif-text">Subida la v4 del dial orbital a 144 Hz.</div>
+                      <div class="reply-chips">
+                        <button class="reply-chip" onclick="quickReply(this, 'Revisado')">Revisado</button>
+                        <button class="reply-chip dismiss" onclick="dismissNotif(this)">DESCARTAR</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="fav-item">
+              <div class="fav-row" onclick="toast('ABRIENDO SPOTIFY')">
+                <div class="app-glyph">
+                  <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 15c2.5-1 5.5-1 8 0"/><path d="M7.5 12c3-1 6-1 9 0"/><path d="M7 9c3.5-1 6.5-1 10 0"/></svg>
+                </div>
+                <span class="app-label">Spotify</span>
+              </div>
+            </div>
+
+            <div class="fav-item">
+              <div class="fav-row" onclick="toast('ABRIENDO CÁMARA PRO')">
+                <div class="app-glyph">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                </div>
+                <span class="app-label">Cámara</span>
+              </div>
+            </div>
+
+            <div class="fav-item">
+              <div class="fav-row" onclick="toast('ABRIENDO CORREO')">
+                <div class="app-glyph">
+                  <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                </div>
+                <span class="app-label">Correo</span>
+              </div>
+            </div>
+          </div>
+        </div><!-- /home-body -->
+
+        <!-- MAGNETIC A–Z RAIL -->
+        <div class="az-rail-wrap" id="azRail">
+          <div class="az-pill" id="azPill">A</div>
+        </div>
+
+        <!-- A–Z FILTERED OVERLAY -->
+        <div class="az-overlay" id="azOverlay">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--border-hairline);padding-bottom:8px;">
+            <span id="azOverlayLetter" style="font-family:var(--font-dot);font-size:36px;font-weight:900;color:var(--accent);line-height:1;">A</span>
+            <button class="w-action-pill" onclick="closeAzOverlay()">✕ CERRAR</button>
+          </div>
+          <div id="azOverlayList" style="display:flex;flex-direction:column;gap:6px;font-size:14px;"></div>
+        </div>
+
+        <!-- FLOATING CALCULATOR POD -->
+        <div class="floating-pod" id="calcPod">
+          <div class="w-header" style="margin-bottom:8px;">
+            <span class="w-kicker"><span class="live-pip"></span>CALCULADORA NOTHING</span>
+            <button class="w-action-pill" onclick="closePods()">✕</button>
+          </div>
+          <div class="calc-display" id="calcDisp">0</div>
+          <div class="calc-grid">
+            <button class="calc-key op" data-k="C">C</button>
+            <button class="calc-key op" data-k="/">÷</button>
+            <button class="calc-key op" data-k="*">×</button>
+            <button class="calc-key op" data-k="B">⌫</button>
+            <button class="calc-key" data-k="7">7</button>
+            <button class="calc-key" data-k="8">8</button>
+            <button class="calc-key" data-k="9">9</button>
+            <button class="calc-key op" data-k="-">−</button>
+            <button class="calc-key" data-k="4">4</button>
+            <button class="calc-key" data-k="5">5</button>
+            <button class="calc-key" data-k="6">6</button>
+            <button class="calc-key op" data-k="+">+</button>
+            <button class="calc-key" data-k="1">1</button>
+            <button class="calc-key" data-k="2">2</button>
+            <button class="calc-key" data-k="3">3</button>
+            <button class="calc-key eq" data-k="=">=</button>
+          </div>
+        </div>
+
+        <!-- ERGONOMIC RADIAL QUICK-TOOL SELECTOR -->
+        <div class="radial-menu" id="radialMenu">
+          <button class="radial-node selected" data-tool="CALC">CALC</button>
+          <button class="radial-node" data-tool="CAM">CAM</button>
+          <button class="radial-node" data-tool="TEL">TEL</button>
+          <button class="radial-node" data-tool="WA">WA</button>
+          <button class="radial-node" data-tool="REL">REL</button>
+        </div>
+
+        <!-- MACHINED CMF TRIPLE-ACTION DOCK -->
+        <nav class="dock-cradle">
+          <button class="dock-pill" id="dockAi">
+            <span class="live-pip"></span>
+            <span id="aiName">DEEPSEEK</span>
+          </button>
+          <button class="dock-pill" id="dockTorch">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            <span id="torchLabel">OFF</span>
+          </button>
+          <button class="dock-pill" id="dockTool">
+            <span id="toolLabel">CALC</span>
+          </button>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ========================================================================
+       A. STUDIO CONTROLS (PALETTE / EDIT / AUDIO / HAND)
+       ======================================================================== */
+    const htmlEl = document.documentElement;
+    const phoneScreen = document.getElementById('phoneScreen');
+    const widgetStack = document.getElementById('widgetStack');
+    const inPhoneEditBtn = document.getElementById('inPhoneEditBtn');
+    const btnToggleEdit = document.getElementById('btnToggleEdit');
+    const btnToggleAudio = document.getElementById('btnToggleAudio');
+    const btnToggleHand = document.getElementById('btnToggleHand');
+    const mediaShell = document.getElementById('mediaShell');
+
+    document.querySelectorAll('[data-set-palette]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.setPalette;
+        htmlEl.setAttribute('data-palette', p);
+        document.querySelectorAll('[data-set-palette]').forEach(b => b.classList.toggle('active', b === btn));
+        toast('PALETA: ' + btn.textContent.split('·')[0].trim());
+      });
+    });
+
+    function setEditMode(on) {
+      widgetStack.dataset.editing = String(on);
+      inPhoneEditBtn.classList.toggle('is-active', on);
+      inPhoneEditBtn.textContent = on ? 'LISTO' : 'EDITAR';
+      btnToggleEdit.classList.toggle('active', on);
+      toast(on ? 'MODO EDICIÓN: ARRASTRA WIDGETS' : 'DISPOSICIÓN GUARDADA');
+    }
+    inPhoneEditBtn.addEventListener('click', () => setEditMode(widgetStack.dataset.editing !== 'true'));
+    btnToggleEdit.addEventListener('click', () => setEditMode(widgetStack.dataset.editing !== 'true'));
+
+    btnToggleAudio.addEventListener('click', () => {
+      const playing = mediaShell.dataset.playing !== 'true';
+      mediaShell.dataset.playing = String(playing);
+      btnToggleAudio.classList.toggle('active', playing);
+      btnToggleAudio.textContent = playing ? 'Audio Vinilo: ON' : 'Audio Vinilo: OFF (0px)';
+      toast(playing ? 'REPRODUCCIÓN ACTIVA' : 'PAUSADO · 0PX ESPACIO MUERTO');
+    });
+
+    btnToggleHand.addEventListener('click', () => {
+      const next = phoneScreen.dataset.hand === 'right' ? 'left' : 'right';
+      phoneScreen.dataset.hand = next;
+      btnToggleHand.textContent = next === 'right' ? 'Mano: Derecha' : 'Mano: Izquierda';
+      toast(next === 'right' ? 'ERGONOMÍA: MANO DERECHA' : 'ERGONOMÍA: MANO IZQUIERDA');
+    });
+
+    /* ========================================================================
+       B. FLIP DRAG-AND-DROP WIDGET REORDERING ENGINE (144HZ COMPOSITOR)
+       ======================================================================== */
+    class FlipWidgetStack {
+      constructor(container) {
+        this.container = container;
+        this.animMap = new WeakMap();
+        this.active = null;
+        this._bind();
+      }
+      _items() {
+        return [...this.container.children].filter(el => el.dataset.widgetId);
+      }
+      moveByStep(el, dir) {
+        const items = this._items();
+        const idx = items.indexOf(el);
+        const target = items[idx + dir];
+        if (!target) return;
+        this._flipSwap(el, target, dir > 0 ? 'after' : 'before');
+      }
+      _flipSwap(movingEl, targetEl, pos) {
+        const siblings = this._items().filter(n => n !== movingEl);
+        const first = new Map();
+        for (const n of siblings) {
+          first.set(n, n.getBoundingClientRect().top);
+          this.animMap.get(n)?.cancel();
+        }
+        if (pos === 'before') targetEl.before(movingEl);
+        else targetEl.after(movingEl);
+        for (const n of siblings) {
+          const dy = first.get(n) - n.getBoundingClientRect().top;
+          if (Math.abs(dy) < 0.5) continue;
+          const anim = n.animate(
+            [{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
+            { duration: 260, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' }
+          );
+          this.animMap.set(n, anim);
+        }
+      }
+      _bind() {
+        this.container.addEventListener('click', (e) => {
+          const mv = e.target.closest('[data-move]');
+          if (mv) {
+            e.stopPropagation();
+            const item = mv.closest('[data-widget-id]');
+            this.moveByStep(item, Number(mv.dataset.move));
+          }
+        });
+        this.container.addEventListener('pointerdown', (e) => {
+          const handle = e.target.closest('[data-drag-handle]');
+          if (!handle) return;
+          e.preventDefault();
+          const item = handle.closest('[data-widget-id]');
+          const card = item.matches('.widget-card') ? item : item.querySelector('.widget-card');
+          item.setPointerCapture(e.pointerId);
+          this.active = {
+            el: item, card, pointerId: e.pointerId,
+            startY: e.clientY, lastY: e.clientY, offsetY: 0,
+            baseTop: item.getBoundingClientRect().top, raf: false
+          };
+          card.classList.add('is-dragging');
+          item.style.position = 'relative';
+          item.style.zIndex = '40';
+        });
+        window.addEventListener('pointermove', (e) => {
+          const d = this.active;
+          if (!d || e.pointerId !== d.pointerId) return;
+          d.lastY = e.clientY;
+          if (d.raf) return;
+          d.raf = true;
+          requestAnimationFrame(() => {
+            d.raf = false;
+            if (!this.active) return;
+            const naturalTop = d.el.getBoundingClientRect().top - d.offsetY;
+            const shift = naturalTop - d.baseTop;
+            if (Math.abs(shift) > 0.5) { d.startY += shift; d.baseTop = naturalTop; }
+            d.offsetY = d.lastY - d.startY;
+            d.el.style.transform = `translate3d(0, ${d.offsetY}px, 0) scale(1.02)`;
+            const r = d.el.getBoundingClientRect();
+            const mid = r.top + r.height * 0.5;
+            const items = this._items();
+            const idx = items.indexOf(d.el);
+            if (idx > 0) {
+              const prev = items[idx - 1], pr = prev.getBoundingClientRect();
+              if (mid < pr.top + pr.height * 0.5 - 6) this._flipSwap(d.el, prev, 'before');
+            }
+            if (idx < items.length - 1) {
+              const next = items[idx + 1], nr = next.getBoundingClientRect();
+              if (mid > nr.top + nr.height * 0.5 + 6) this._flipSwap(d.el, next, 'after');
+            }
+          });
+        });
+        const finish = (e) => {
+          const d = this.active;
+          if (!d || e.pointerId !== d.pointerId) return;
+          this.active = null;
+          const from = `translate3d(0, ${d.offsetY}px, 0) scale(1.02)`;
+          d.card.classList.remove('is-dragging');
+          d.el.style.transform = '';
+          d.el.animate([{ transform: from }, { transform: 'translate3d(0,0,0) scale(1)' }], {
+            duration: 260, easing: 'cubic-bezier(0.22, 1.12, 0.36, 1)'
+          }).finished.finally(() => { d.el.style.zIndex = ''; });
+        };
+        window.addEventListener('pointerup', finish);
+        window.addEventListener('pointercancel', finish);
+      }
+    }
+    new FlipWidgetStack(widgetStack);
+
+    /* Expand / Compact toggle for widgets + Animated Infographic triggers */
+    widgetStack.addEventListener('click', (e) => {
+      if (e.target.closest('[data-move]') || e.target.closest('[data-drag-handle]') || e.target.closest('#btnClockFace') || e.target.closest('#btnWeatherFlip') || e.target.closest('#swToggle') || e.target.closest('#swReset')) return;
+      const trigger = e.target.closest('[data-toggle-size]');
+      if (!trigger) return;
+      const card = trigger.closest('.widget-card');
+      const expanded = card.dataset.size !== 'expanded';
+      card.dataset.size = expanded ? 'expanded' : 'compact';
+      if (card.dataset.widgetId === 'battery' && expanded) animateBatteryInfographic();
+    });
+
+    /* ========================================================================
+       C. WIDGET 1: 60-LED ORBITAL CHRONOMETER CANVAS + 3 FACES + STOPWATCH
+       ======================================================================== */
+    const chronoCanvas = document.getElementById('chronoCanvas');
+    const cctx = chronoCanvas.getContext('2d');
+    function drawChrono() {
+      const rect = chronoCanvas.getBoundingClientRect();
+      const s = Math.max(48, Math.min(rect.width, rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      if (chronoCanvas.width !== Math.round(s * dpr)) {
+        chronoCanvas.width = Math.round(s * dpr);
+        chronoCanvas.height = Math.round(s * dpr);
+      }
+      cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cctx.clearRect(0, 0, s, s);
+
+      const cs = getComputedStyle(document.documentElement);
+      const accent = cs.getPropertyValue('--accent').trim();
+      const ink = cs.getPropertyValue('--ink-1').trim();
+      const muted = cs.getPropertyValue('--border-strong').trim();
+
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = now.getSeconds();
+      const frac = now.getMilliseconds() / 1000;
+
+      document.getElementById('clockHH').textContent = hh;
+      document.getElementById('clockMM').textContent = mm;
+      document.getElementById('clockSS').textContent = String(ss).padStart(2, '0');
+      document.getElementById('orbitalSec').textContent = String(ss).padStart(2, '0');
+
+      const cx = s / 2, cy = s / 2, outerR = s * 0.45;
+      for (let i = 0; i < 60; i++) {
+        const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
+        const cos = Math.cos(a), sin = Math.sin(a);
+        const isCard = i % 15 === 0, isHr = i % 5 === 0;
+        const dist = (ss - i + 60) % 60;
+        const glow = dist === 0 ? 1 : (dist <= 10 ? Math.exp(-(dist + frac) * 0.34) : 0);
+        const len = isCard ? 7.5 : isHr ? 5 : 2.8;
+        cctx.beginPath();
+        cctx.moveTo(cx + cos * (outerR - len), cy + sin * (outerR - len));
+        cctx.lineTo(cx + cos * outerR, cy + sin * outerR);
+        cctx.lineCap = 'round';
+        cctx.lineWidth = dist === 0 ? 2.2 : isCard ? 2 : 1.25;
+        if (dist === 0) { cctx.strokeStyle = accent; cctx.globalAlpha = 1; }
+        else if (glow > 0.05) { cctx.strokeStyle = accent; cctx.globalAlpha = 0.18 + 0.72 * glow; }
+        else { cctx.strokeStyle = isHr ? ink : muted; cctx.globalAlpha = isHr ? 0.42 : 0.6; }
+        cctx.stroke();
+      }
+      cctx.globalAlpha = 1;
+      requestAnimationFrame(drawChrono);
+    }
+    requestAnimationFrame(drawChrono);
+
+    // Cycle 3 Clock Faces
+    let clockFace = 0;
+    const faceNames = ['CARA 1/3', 'CARA 2/3', 'CARA 3/3'];
+    document.getElementById('btnClockFace').addEventListener('click', (e) => {
+      e.stopPropagation();
+      clockFace = (clockFace + 1) % 3;
+      const hero = document.getElementById('clockTimeHero');
+      hero.className = 'clock-time-hero' + (clockFace === 1 ? ' face-editorial' : clockFace === 2 ? ' face-dot' : '');
+      e.target.textContent = faceNames[clockFace];
+      toast(['ORBITAL 60-LED', 'EDITORIAL SPLIT', 'MATRIZ CINÉTICA'][clockFace]);
+    });
+
+    // Quick Stopwatch inside expanded clock
+    let swRunning = false, swElapsed = 0, swLast = 0;
+    document.getElementById('swToggle').addEventListener('click', (e) => {
+      e.stopPropagation();
+      swRunning = !swRunning;
+      swLast = performance.now();
+      e.target.textContent = swRunning ? 'PAUSAR' : 'INICIAR';
+    });
+    document.getElementById('swReset').addEventListener('click', (e) => {
+      e.stopPropagation();
+      swRunning = false; swElapsed = 0;
+      document.getElementById('swToggle').textContent = 'INICIAR';
+      document.getElementById('swDisplay').textContent = '00:00.0';
+    });
+    setInterval(() => {
+      if (!swRunning) return;
+      const now = performance.now();
+      swElapsed += now - swLast; swLast = now;
+      const tot = swElapsed / 1000;
+      const m = String(Math.floor(tot / 60)).padStart(2, '0');
+      const s = String(Math.floor(tot % 60)).padStart(2, '0');
+      const d = Math.floor((tot * 10) % 10);
+      document.getElementById('swDisplay').textContent = `${m}:${s}.${d}`;
+    }, 80);
+
+    /* ========================================================================
+       D. WIDGET 2: WEATHER LED CANVAS + 3D FLIP HOURLY SPLINE & RAIN BARS
+       ======================================================================== */
+    const wCanvas = document.getElementById('weatherLedCanvas');
+    const wctx = wCanvas.getContext('2d');
+    function drawWeatherLed(t) {
+      wctx.clearRect(0, 0, 36, 28);
+      const cs = getComputedStyle(document.documentElement);
+      const accent = cs.getPropertyValue('--accent').trim();
+      const ink = cs.getPropertyValue('--ink-1').trim();
+      const cloud = [
+        [0,0,1,1,1,0,0],[0,1,1,1,1,1,0],[1,1,1,1,1,1,1],[0,0,0,0,0,0,0]
+      ];
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 7; c++) {
+          if (cloud[r][c]) {
+            wctx.fillStyle = ink;
+            wctx.beginPath();
+            wctx.arc(4 + c * 4.6, 5 + r * 4.5, 1.5, 0, Math.PI * 2);
+            wctx.fill();
+          }
+        }
+      }
+      // Animated falling rain LED drops
+      const phase = Math.floor(t / 280) % 3;
+      [1, 3, 5].forEach((c, idx) => {
+        const row = 3 + ((phase + idx) % 3);
+        wctx.fillStyle = accent;
+        wctx.beginPath();
+        wctx.arc(4 + c * 4.6, 5 + row * 4.4, 1.5, 0, Math.PI * 2);
+        wctx.fill();
+      });
+      requestAnimationFrame(drawWeatherLed);
+    }
+    requestAnimationFrame(drawWeatherLed);
+
+    const hourlyData = [
+      { t: 18, r: 20 }, { t: 19, r: 35 }, { t: 18, r: 65 },
+      { t: 16, r: 80 }, { t: 15, r: 55 }, { t: 14, r: 25 }, { t: 13, r: 15 }
+    ];
+    function animateHourlyChart() {
+      const barsG = document.getElementById('rainBarsGroup');
+      const pathEl = document.getElementById('tempSplinePath');
+      barsG.innerHTML = '';
+      const pts = hourlyData.map((d, i) => ({
+        x: 20 + i * 40,
+        y: 52 - (d.t - 12) * 5.2,
+        r: d.r
+      }));
+      let dStr = `M ${pts[0].x} ${pts[0].y}`;
+      for (let i = 1; i < pts.length; i++) {
+        const cx = (pts[i - 1].x + pts[i].x) / 2;
+        dStr += ` C ${cx} ${pts[i - 1].y}, ${cx} ${pts[i].y}, ${pts[i].x} ${pts[i].y}`;
+      }
+      pathEl.setAttribute('d', dStr);
+      const len = pathEl.getTotalLength();
+      pathEl.style.strokeDasharray = len;
+      pathEl.style.strokeDashoffset = len;
+
+      const rects = pts.map(p => {
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', p.x - 7);
+        rect.setAttribute('width', 14);
+        rect.setAttribute('rx', 3);
+        rect.setAttribute('fill', p.r >= 50 ? 'var(--accent)' : 'var(--border-strong)');
+        rect.setAttribute('opacity', p.r >= 50 ? '0.85' : '0.55');
+        barsG.appendChild(rect);
+        return { rect, maxH: (p.r / 100) * 32 };
+      });
+
+      const start = performance.now();
+      function step(now) {
+        const raw = Math.min(1, (now - start) / 520);
+        const eased = 1 - Math.pow(1 - raw, 3);
+        pathEl.style.strokeDashoffset = len * (1 - eased);
+        rects.forEach(b => {
+          const h = b.maxH * eased;
+          b.rect.setAttribute('y', 74 - h);
+          b.rect.setAttribute('height', h);
+        });
+        if (raw < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    const weatherFlip = document.getElementById('weatherFlip');
+    document.getElementById('btnWeatherFlip').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const next = weatherFlip.dataset.flipped !== 'true';
+      weatherFlip.dataset.flipped = String(next);
+      e.target.textContent = next ? '⇄ RADAR' : '⇄ HORAS';
+      if (next) animateHourlyChart();
+    });
+
+    /* ========================================================================
+       E. WIDGET 3: BATTERY & BT INFOGRAPHIC CASCADE (EASEOUTCUBIC)
+       ======================================================================== */
+    document.querySelectorAll('.seg-track').forEach(track => {
+      for (let i = 0; i < 10; i++) {
+        const pip = document.createElement('span');
+        pip.className = 'seg-pip';
+        track.appendChild(pip);
+      }
+    });
+
+    function animateBatteryInfographic() {
+      const arc = document.getElementById('battArc');
+      const counter = document.getElementById('battCounter');
+      const total = 160.2;
+      const targetPct = 84;
+      const start = performance.now();
+      function frame(now) {
+        const t = Math.min(1, (now - start) / 620);
+        const e = 1 - Math.pow(1 - t, 3);
+        const cur = Math.round(targetPct * e);
+        counter.textContent = cur + '%';
+        arc.style.strokeDashoffset = total * (1 - (cur / 100));
+        if (t < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+
+      document.querySelectorAll('.seg-track').forEach((track, rIdx) => {
+        const count = Number(track.dataset.segs);
+        const pips = [...track.children];
+        pips.forEach((pip, i) => {
+          pip.className = 'seg-pip';
+          setTimeout(() => {
+            if (i < count) pip.classList.add(i === count - 1 ? 'accent' : 'on');
+          }, 120 + rIdx * 60 + i * 26);
+        });
+      });
+    }
+
+    /* ========================================================================
+       F. WIDGET 4: VINYL 3D FLIP + 5x15 LED EQUALIZER CANVAS
+       ======================================================================== */
+    const vinylFlip = document.getElementById('vinylFlip');
+    document.getElementById('btnVinylFlip').addEventListener('click', (e) => {
+      e.stopPropagation();
+      vinylFlip.dataset.flipped = 'true';
+    });
+    document.getElementById('btnVinylBack').addEventListener('click', (e) => {
+      e.stopPropagation();
+      vinylFlip.dataset.flipped = 'false';
+    });
+
+    const eqCanvas = document.getElementById('eqCanvas');
+    const eqCtx = eqCanvas.getContext('2d');
+    function drawEq(t) {
+      if (vinylFlip.dataset.flipped === 'true' && mediaShell.dataset.playing === 'true') {
+        const cs = getComputedStyle(document.documentElement);
+        const accent = cs.getPropertyValue('--accent').trim();
+        const ink = cs.getPropertyValue('--ink-1').trim();
+        const ghost = cs.getPropertyValue('--border-hairline').trim();
+        eqCtx.clearRect(0, 0, eqCanvas.width, eqCanvas.height);
+        const cols = 15, rows = 5;
+        const cw = eqCanvas.width / cols, rh = eqCanvas.height / rows;
+        for (let c = 0; c < cols; c++) {
+          const level = Math.round((Math.sin(t * 0.006 + c * 0.65) * 0.5 + 0.5) * 3.4 + (Math.cos(t * 0.009 - c * 0.4) * 0.5 + 0.5) * 1.6);
+          for (let r = 0; r < rows; r++) {
+            const fromBottom = rows - 1 - r;
+            const lit = fromBottom < level;
+            eqCtx.fillStyle = lit ? (fromBottom === level - 1 ? accent : ink) : ghost;
+            eqCtx.beginPath();
+            eqCtx.arc(c * cw + cw / 2, r * rh + rh / 2, 2.6, 0, Math.PI * 2);
+            eqCtx.fill();
+          }
+        }
+      }
+      requestAnimationFrame(drawEq);
+    }
+    requestAnimationFrame(drawEq);
+
+    /* ========================================================================
+       G. NIAGARA INLINE NOTIFICATIONS (SWIPE-TO-DISMISS + 1-TAP REPLY)
+       ======================================================================== */
+    function toggleFavNotif(id) {
+      const el = document.getElementById(id);
+      el.dataset.open = el.dataset.open === 'true' ? 'false' : 'true';
+    }
+
+    function updateWaBadge() {
+      const count = document.querySelectorAll('#waNotifs .notif-swipe-slot').length;
+      const badge = document.getElementById('waBadge');
+      if (count === 0) {
+        badge.style.display = 'none';
+        document.getElementById('favWhatsapp').dataset.open = 'false';
+      } else {
+        badge.lastElementChild.textContent = count;
+      }
+    }
+
+    function dismissNotif(btn) {
+      const slot = btn.closest('.notif-swipe-slot');
+      slot.animate([{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: 'translateX(-100%)' }], {
+        duration: 200, easing: 'cubic-bezier(0.7, 0, 0.84, 0)'
+      }).finished.then(() => { slot.remove(); updateWaBadge(); toast('NOTIFICACIÓN DESCARTADA'); });
+    }
+
+    function quickReply(btn, msg) {
+      toast(`ENVIADO: "${msg}" ✓`);
+      dismissNotif(btn);
+    }
+
+    // Horizontal swipe-to-dismiss on notification cards
+    document.querySelectorAll('.notif-card').forEach(card => {
+      let sx = 0, dx = 0, active = false;
+      card.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        sx = e.clientX; dx = 0; active = true;
+        card.style.transition = 'none';
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!active) return;
+        dx = Math.min(0, e.clientX - sx);
+        card.style.transform = `translate3d(${dx}px, 0, 0)`;
+      });
+      window.addEventListener('pointerup', () => {
+        if (!active) return;
+        active = false;
+        card.style.transition = 'transform 200ms var(--ease-enter)';
+        if (dx < -72) dismissNotif(card);
+        else card.style.transform = 'translate3d(0,0,0)';
+      });
+    });
+
+    /* ========================================================================
+       H. MAGNETIC A–Z RAIL (GAUSSIAN WAVE + ZERO-OVERLAP FLOATING PILL)
+       ======================================================================== */
+    const azRail = document.getElementById('azRail');
+    const azPill = document.getElementById('azPill');
+    const azOverlay = document.getElementById('azOverlay');
+    const azLetters = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('');
+    const sampleApps = {
+      A: ['Ajustes', 'Archivos', 'Aura Studio'],
+      C: ['Calculadora', 'Calendario', 'Cámara', 'Correo'],
+      G: ['Galería', 'Gemini', 'Gmail'],
+      M: ['Mapas', 'Mensajes', 'Música'],
+      N: ['Notas', 'Nothing X'],
+      S: ['Spotify', 'Sistema'],
+      W: ['WhatsApp', 'Waze']
+    };
+
+    azLetters.forEach(ch => {
+      const span = document.createElement('span');
+      span.className = 'az-char';
+      span.dataset.az = ch;
+      span.textContent = ch;
+      azRail.appendChild(span);
+    });
+    const azNodes = [...azRail.querySelectorAll('.az-char')];
+
+    let azDrag = false;
+    function applyAzWave(clientY) {
+      const r = azRail.getBoundingClientRect();
+      const ly = clientY - r.top;
+      const hand = phoneScreen.dataset.hand;
+      const dir = hand === 'right' ? -1 : 1;
+      let best = azNodes[0], bestD = Infinity;
+      for (const n of azNodes) {
+        const nr = n.getBoundingClientRect();
+        const cy = (nr.top - r.top) + nr.height * 0.5;
+        const dy = ly - cy;
+        if (Math.abs(dy) < bestD) { bestD = Math.abs(dy); best = n; }
+        const f = Math.exp(-(dy * dy) / (2 * 40 * 40));
+        n.style.transform = `translate3d(${(dir * 20 * f).toFixed(1)}px, 0, 0) scale(${(1 + 0.7 * f).toFixed(2)})`;
+        n.classList.remove('is-active');
+      }
+      best.classList.add('is-active');
+      const ch = best.dataset.az;
+      azPill.textContent = ch;
+      azPill.style.opacity = '1';
+      azPill.style.top = Math.max(0, Math.min(r.height - 48, ly - 24)) + 'px';
+      openAzOverlay(ch);
+    }
+
+    function openAzOverlay(ch) {
+      azOverlay.classList.add('open');
+      document.getElementById('azOverlayLetter').textContent = ch;
+      const apps = sampleApps[ch] || [`Aplicación ${ch}1`, `Herramienta ${ch}2`];
+      document.getElementById('azOverlayList').innerHTML = apps.map(a =>
+        `<div class="fav-row" style="height:42px;background:var(--surface-2);" onclick="toast('ABRIENDO ${a.toUpperCase()}');closeAzOverlay();"><span>${a}</span></div>`
+      ).join('');
+    }
+    function closeAzOverlay() { azOverlay.classList.remove('open'); }
+
+    azRail.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      azRail.setPointerCapture(e.pointerId);
+      azDrag = true;
+      applyAzWave(e.clientY);
+    });
+    azRail.addEventListener('pointermove', (e) => { if (azDrag) applyAzWave(e.clientY); });
+    const endAz = () => {
+      if (!azDrag) return;
+      azDrag = false;
+      azPill.style.opacity = '0';
+      azNodes.forEach(n => { n.style.transform = ''; n.classList.remove('is-active'); });
+    };
+    azRail.addEventListener('pointerup', endAz);
+    azRail.addEventListener('pointercancel', endAz);
+
+    /* ========================================================================
+       I. MACHINED CMF TRIPLE DOCK (AI + HOLD-TO-LIGHT TORCH + RADIAL CALC)
+       ======================================================================== */
+    const aiEngines = ['DEEPSEEK', 'GEMINI', 'CHATGPT', 'PERPLEXITY'];
+    let aiIdx = 0, aiHold = null;
+    const dockAi = document.getElementById('dockAi');
+    dockAi.addEventListener('pointerdown', () => {
+      aiHold = setTimeout(() => {
+        aiHold = null;
+        aiIdx = (aiIdx + 1) % aiEngines.length;
+        document.getElementById('aiName').textContent = aiEngines[aiIdx];
+        toast('MOTOR IA: ' + aiEngines[aiIdx]);
+      }, 360);
+    });
+    dockAi.addEventListener('pointerup', () => {
+      if (aiHold) { clearTimeout(aiHold); toast('LANZANDO ' + aiEngines[aiIdx]); }
+    });
+
+    // Hold-to-Light Flashlight
+    const dockTorch = document.getElementById('dockTorch');
+    const torchLabel = document.getElementById('torchLabel');
+    const levels = [0, 25, 50, 75, 100];
+    let torchPct = 0, torchHold = null, isHoldingTorch = false;
+    function setTorch(pct) {
+      torchPct = pct;
+      phoneScreen.style.setProperty('--beam-power', (pct / 100).toFixed(2));
+      dockTorch.classList.toggle('lit', pct > 0);
+      torchLabel.textContent = pct === 0 ? 'OFF' : pct === 100 ? 'MÁX' : pct + '%';
+    }
+    dockTorch.addEventListener('pointerdown', () => {
+      isHoldingTorch = false;
+      torchHold = setTimeout(() => {
+        isHoldingTorch = true;
+        setTorch(100);
+        toast('LINTERNA: MANTÉN PULSADO');
+      }, 170);
+    });
+    const endTorch = () => {
+      clearTimeout(torchHold);
+      if (isHoldingTorch) { setTorch(0); isHoldingTorch = false; }
+      else { setTorch(levels[(levels.indexOf(torchPct) + 1) % levels.length]); }
+    };
+    dockTorch.addEventListener('pointerup', endTorch);
+    dockTorch.addEventListener('pointercancel', () => { clearTimeout(torchHold); if (isHoldingTorch) setTorch(0); });
+
+    // Right Pill: Quick Calculator + Long-Press Radial Selector
+    const dockTool = document.getElementById('dockTool');
+    const radialMenu = document.getElementById('radialMenu');
+    const calcPod = document.getElementById('calcPod');
+    let equippedTool = 'CALC', toolHold = null, radialOpened = false;
+
+    dockTool.addEventListener('pointerdown', () => {
+      radialOpened = false;
+      toolHold = setTimeout(() => {
+        radialOpened = true;
+        calcPod.classList.remove('open');
+        radialMenu.classList.add('open');
+        toast('ELIGE HERRAMIENTA RÁPIDA');
+      }, 340);
+    });
+    dockTool.addEventListener('pointerup', () => {
+      clearTimeout(toolHold);
+      if (!radialOpened) {
+        if (equippedTool === 'CALC') {
+          radialMenu.classList.remove('open');
+          calcPod.classList.toggle('open');
+        } else {
+          toast('ABRIENDO ' + equippedTool);
+        }
+      }
+    });
+
+    radialMenu.querySelectorAll('.radial-node').forEach(node => {
+      node.addEventListener('click', () => {
+        equippedTool = node.dataset.tool;
+        document.getElementById('toolLabel').textContent = equippedTool;
+        radialMenu.querySelectorAll('.radial-node').forEach(n => n.classList.toggle('selected', n === node));
+        radialMenu.classList.remove('open');
+        toast('EQUIPADO: ' + equippedTool);
+      });
+    });
+
+    function closePods() {
+      calcPod.classList.remove('open');
+      radialMenu.classList.remove('open');
+    }
+
+    // Working Calculator Pod
+    let calcExpr = '';
+    const calcDisp = document.getElementById('calcDisp');
+    document.querySelectorAll('.calc-key').forEach(k => {
+      k.addEventListener('click', () => {
+        const v = k.dataset.k;
+        if (v === 'C') calcExpr = '';
+        else if (v === 'B') calcExpr = calcExpr.slice(0, -1);
+        else if (v === '=') {
+          try { calcExpr = String(Function('"use strict";return (' + (calcExpr || '0') + ')')()); }
+          catch { calcExpr = 'ERR'; }
+        } else { calcExpr += v; }
+        calcDisp.textContent = calcExpr || '0';
+      });
+    });
+
+    let toastT;
+    function toast(msg) {
+      const el = document.getElementById('screenToast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastT);
+      toastT = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+  </script>
+</body>
+</html>

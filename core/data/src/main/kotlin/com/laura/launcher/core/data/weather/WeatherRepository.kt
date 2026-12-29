@@ -1,8 +1,11 @@
 package com.laura.launcher.core.data.weather
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.pm.PackageManager
 import android.location.LocationManager
+import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,14 +69,33 @@ class WeatherRepository @Inject constructor(
     private val _weather = MutableStateFlow(WeatherState())
     val weather: StateFlow<WeatherState> = _weather.asStateFlow()
 
+    @Volatile
+    var lastFetchTimeMs: Long = 0L
+        private set
+
+    suspend fun refreshWeatherIfStale(minIntervalMs: Long = 15 * 60_000L) {
+        val now = System.currentTimeMillis()
+        if (_weather.value.isLoaded && now - lastFetchTimeMs < minIntervalMs) return
+        refresh()
+    }
+
     @SuppressLint("MissingPermission")
     suspend fun refresh() = withContext(Dispatchers.IO) {
-        val (lat, lon) = runCatching {
-            val lm = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-            val loc = lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
-                ?: lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)
-            if (loc != null) loc.latitude to loc.longitude else -33.45 to -70.66
-        }.getOrDefault(-33.45 to -70.66)
+        val hasCoarseLocation = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+        ) == PackageManager.PERMISSION_GRANTED
+
+        val (lat, lon) = if (hasCoarseLocation) {
+            runCatching {
+                val lm = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+                val loc = lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+                    ?: lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                if (loc != null) loc.latitude to loc.longitude else -33.45 to -70.66
+            }.getOrDefault(-33.45 to -70.66)
+        } else {
+            -33.45 to -70.66
+        }
 
         runCatching {
             val url = "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
@@ -112,6 +134,7 @@ class WeatherRepository @Inject constructor(
                     hourly = hourlyPoints,
                     isLoaded = true,
                 )
+                lastFetchTimeMs = System.currentTimeMillis()
             }
         }
     }
